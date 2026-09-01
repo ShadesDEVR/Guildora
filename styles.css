@@ -26,7 +26,10 @@ body {
   background: radial-gradient(circle, var(--blue-glow) 0%, transparent 70%);
   pointer-events: none; transform: translate(-50%, -50%); z-index: 0; opacity: 0.5;
 }
-.logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.6px; cursor: pointer; user-select: none; }
+.logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.6px; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 0.55rem; }
+.logo-img { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; }
+.logo-img.sm { width: 30px; height: 30px; }
+.favicon-note { display: none; }
 .logo .g { color: var(--blue); }
 .logo .o { color: var(--yellow); }
 .btn {
