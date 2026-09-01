@@ -411,10 +411,11 @@
           <h1>My Organizations</h1>
           <button class="btn btn-primary" onclick="openCreateCommunity()">Create Organization</button>
         </div>
+        <p class="text-muted" style="margin-top:-0.75rem;margin-bottom:1.25rem;font-size:0.9rem">Organizations you own, plus any Roblox group you are in that already has a Guildora organization.</p>
         <div id="orgs-list">
           <div class="empty-state" id="orgs-empty">
             <h3>No organizations yet</h3>
-            <p>Create your first organization to unlock activity tracking, sessions, mod calls, and more.</p>
+            <p>Create an organization for a group you own, or join a Roblox group that already has a Guildora organization. Those will show up here automatically.</p>
             <button class="btn btn-yellow" onclick="openCreateCommunity()">Create Organization</button>
           </div>
         </div>
@@ -682,17 +683,49 @@
         }
       });
     });
+    function loadPlatformOrgs() {
+      try {
+        return JSON.parse(localStorage.getItem('guildora_all_orgs') || '[]');
+      } catch (e) { return []; }
+    }
+    function savePlatformOrgs(all) {
+      localStorage.setItem('guildora_all_orgs', JSON.stringify(all));
+    }
+    /** Orgs you own OR belong to (Roblox group member). Backend will resolve membership via Roblox Groups API. */
+    function orgsForCurrentUser() {
+      const all = loadPlatformOrgs();
+      const u = (currentUser || '').toLowerCase();
+      return all.filter(org => {
+        const owner = (org.ownerUsername || '').toLowerCase();
+        const members = (org.members || []).map(m => String(m).toLowerCase());
+        return owner === u || members.includes(u);
+      });
+    }
     function renderOrgsList() {
+      organizations = orgsForCurrentUser();
       const list = document.getElementById('orgs-list');
       const empty = document.getElementById('orgs-empty');
       if (!organizations.length) {
-        list.innerHTML = ''; list.appendChild(empty); empty.classList.remove('hidden'); return;
+        list.innerHTML = '';
+        list.appendChild(empty);
+        empty.classList.remove('hidden');
+        return;
       }
       empty.classList.add('hidden');
-      list.innerHTML = organizations.map((org, i) =>
-        '<div class="org-card" onclick="enterOrg(organizations[' + i + '])"><div class="org-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div><div style="flex:1"><div style="font-weight:600;font-size:1rem">' + org.name + '</div><div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">' + (org.plan || 'Free') + ' plan</div></div><span class="text-muted" style="font-size:0.82rem">Enter</span></div>'
-      ).join('');
+      list.innerHTML = organizations.map((org, i) => {
+        const isOwner = (org.ownerUsername || '').toLowerCase() === (currentUser || '').toLowerCase();
+        const role = isOwner ? 'Owner' : 'Member';
+        const roleColor = isOwner ? 'var(--yellow)' : 'var(--blue)';
+        return '<div class="org-card" onclick="enterOrg(organizations[' + i + '])">' +
+          '<div class="org-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>' +
+          '<div style="flex:1">' +
+          '<div style="font-weight:600;font-size:1rem">' + org.name + '</div>' +
+          '<div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">' + (org.plan || 'Free') + ' plan · <span style="color:' + roleColor + '">' + role + '</span></div>' +
+          '</div>' +
+          '<span class="text-muted" style="font-size:0.82rem">Enter</span></div>';
+      }).join('');
     }
+
     function openCreateCommunity() { createStep = 0; document.getElementById('create-overlay').classList.add('active'); renderCreate(); }
     function closeCreate() { document.getElementById('create-overlay').classList.remove('active'); }
     function renderCreate() {
@@ -714,17 +747,30 @@
     }
     function finishCreate(plan) {
       const groupInput = document.getElementById('group-id');
-      const raw = groupInput && groupInput.value.trim();
-      let name = raw ? raw : 'New Organization';
-      name = name.replace(/^https?:\\/\\/(www\\.)?roblox\\.com\\/groups\\/\\d+\\/?/i, 'Group ').slice(0, 48) || 'New Organization';
-      organizations.push({ name: name, plan: plan, id: Date.now() });
-      localStorage.setItem('guildora_orgs', JSON.stringify(organizations));
-      closeCreate(); spawnConfetti();
+      const raw = (groupInput && groupInput.value.trim()) || '';
+      let name = raw || 'New Organization';
+      name = name.replace(/^https?:\/\/(www\.)?roblox\.com\/groups\/\d+\/?/i, 'Group ').slice(0, 48) || 'New Organization';
+      const groupId = (raw.match(/groups\/(\d+)/i) || [])[1] || String(Date.now());
+      const org = {
+        id: Date.now(),
+        name: name,
+        plan: plan,
+        groupId: groupId,
+        ownerUsername: currentUser,
+        members: [currentUser]
+      };
+      const all = loadPlatformOrgs();
+      all.push(org);
+      savePlatformOrgs(all);
+      closeCreate();
+      spawnConfetti();
       setTimeout(() => {
-        alert('YOU DID IT!\\nOrganization created on the ' + plan + ' plan.\\nClick it to enter and use the tabs.');
-        renderOrgsList(); goToOrgs();
+        alert('YOU DID IT!\nOrganization created on the ' + plan + ' plan.\nAnyone in this Roblox group will see it under My Organizations when they sign in.');
+        renderOrgsList();
+        goToOrgs();
       }, 350);
     }
+
     function adminAction(type) {
       if (type === 'ban-user') { const u = prompt('Username to ban from platform:'); if (u) alert('@' + u + ' has been banned from Guildora.'); }
       else if (type === 'logout-user') { const u = prompt('Username or ID to force logout:'); if (u) alert('Session for @' + u + ' terminated.'); }
@@ -756,8 +802,6 @@
       const saved = localStorage.getItem('guildora_user');
       if (saved) {
         currentUser = saved;
-        const orgs = localStorage.getItem('guildora_orgs');
-        if (orgs) { try { organizations = JSON.parse(orgs); } catch(e) { organizations = []; } }
         enterDashboard();
       }
     });
