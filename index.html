@@ -64,6 +64,55 @@
     .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
     .btn-ghost:hover { border-color: #3b82f6; color: var(--text); }
     .btn-danger { background: var(--danger); color: #fff; }
+    .btn-roblox {
+      background: #000;
+      color: #fff;
+      border: 1px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .btn-roblox:hover {
+      background: #111;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    .btn-roblox img, .btn-roblox svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .sign-in-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .sign-in-sub {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+    .emoji-code {
+      background: var(--bg);
+      border: 1px solid rgba(251,191,36,0.45);
+      border-radius: 10px;
+      padding: 1.1rem 1rem;
+      font-size: 1.75rem;
+      letter-spacing: 0.35rem;
+      text-align: center;
+      margin: 1rem 0;
+      cursor: pointer;
+      user-select: all;
+      line-height: 1.4;
+    }
+
     .hero { text-align: center; padding: 5.5rem 2rem 3.5rem; max-width: 860px; margin: 0 auto; }
     .hero h1 {
       font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 800; line-height: 1.18;
@@ -489,29 +538,75 @@
     });
     function startAuth() { authStep = 0; document.getElementById('auth-overlay').classList.add('active'); renderAuth(); }
     function closeAuth() { document.getElementById('auth-overlay').classList.remove('active'); }
-    function genCode() {
-      const parts = ['magic-guild-' + Math.random().toString(36).slice(2, 8), 'verify-me-' + Date.now().toString(36).slice(-5), Math.random().toString(36).slice(2, 10)];
-      return parts[Math.floor(Math.random() * parts.length)];
+    function genEmojiCode() {
+      const pool = ['🌟','✨','🔥','💎','🚀','⚡','🎯','🛡️','🎮','🏆','🌈','💫','🔮','❄️','🌙','☀️','🍀','🎵','🔑','👑','🌊','🪐','☄️','🔔','💜','💙','💛','💚','❤️','🧡'];
+      let out = [];
+      for (let i = 0; i < 5; i++) out.push(pool[Math.floor(Math.random() * pool.length)]);
+      return out.join('');
     }
     function renderAuth() {
       const modal = document.getElementById('auth-modal');
       if (authStep === 0) {
-        modal.innerHTML = '<h2>Before you continue</h2><p>By signing up you agree to our <a href="#" style="color:var(--yellow)" onclick="showTOS(event)">Terms of Service</a> and <a href="#" style="color:var(--yellow)" onclick="showPrivacy(event)">Privacy Policy</a>.</p><div class="checkbox-row"><input type="checkbox" id="agree-tos"><label for="agree-tos">I have read and agree to the Terms of Service and Privacy Policy</label></div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeAuth()">Cancel</button><button class="btn btn-yellow" onclick="if(document.getElementById(\'agree-tos\').checked){authStep=1;renderAuth()}else alert(\'Please agree to continue\')">Continue</button></div>';
+        modal.innerHTML = `
+          <p class="sign-in-title">Sign in</p>
+          <p class="sign-in-sub">Connect your Roblox account to continue</p>
+          <button class="btn btn-roblox" onclick="authStep=1;renderAuth()">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M18.926 4.001H5.074A1.07 1.07 0 0 0 4 5.07v13.856a1.07 1.07 0 0 0 1.074 1.073h13.852A1.07 1.07 0 0 0 20 18.926V5.074A1.07 1.07 0 0 0 18.926 4zM8.61 16.25l-.974-3.617 5.666-1.525.974 3.617-5.666 1.525zm8.88-6.72-1.66 6.165a.75.75 0 0 1-.925.53l-7.04-1.896a.75.75 0 0 1-.53-.925l1.66-6.165a.75.75 0 0 1 .925-.53l7.04 1.896a.75.75 0 0 1 .53.925z"/></svg>
+            Sign in with Roblox
+          </button>
+          <p class="text-muted" style="text-align:center;margin-top:1.25rem;font-size:0.8rem">By continuing you agree to our <a href="#" style="color:var(--yellow)" onclick="showTOS(event)">Terms</a> and <a href="#" style="color:var(--yellow)" onclick="showPrivacy(event)">Privacy Policy</a></p>
+          <button class="btn btn-ghost w-full mt-2" onclick="closeAuth()">Cancel</button>`;
       } else if (authStep === 1) {
-        modal.innerHTML = '<h2>Lets sign you in!</h2><p>Enter your Roblox username</p><label>Username</label><input type="text" id="auth-username" placeholder="e.g. coolbuilder22" autofocus><div class="modal-actions"><button class="btn btn-ghost" onclick="authStep=0;renderAuth()">Back</button><button class="btn btn-yellow" onclick="goVerify()">Confirm</button></div>';
+        modal.innerHTML = `
+          <h2>Enter your username</h2>
+          <p>Type your Roblox username exactly as it appears on Roblox.</p>
+          <label>Roblox username</label>
+          <input type="text" id="auth-username" placeholder="e.g. coolbuilder22" autofocus>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="authStep=0;renderAuth()">Back</button>
+            <button class="btn btn-yellow" onclick="goVerify()">Continue</button>
+          </div>`;
         setTimeout(() => document.getElementById('auth-username')?.focus(), 80);
       } else if (authStep === 2) {
-        secretCode = genCode();
-        modal.innerHTML = '<h2>Lets verify it is you!</h2><p>Put this secret magical code in your Roblox bio, then press Verify.</p><div class="code-box" onclick="navigator.clipboard.writeText(secretCode);this.textContent=\'Copied!\'">' + secretCode + '</div><p class="text-muted" style="font-size:0.82rem">After pasting into your bio, click Verify. (This demo always succeeds.)</p><div class="modal-actions"><button class="btn btn-ghost" onclick="authStep=1;renderAuth()">Back</button><button class="btn btn-yellow" onclick="authStep=3;renderAuth()">Verify</button></div>';
+        secretCode = genEmojiCode();
+        modal.innerHTML = `
+          <h2>Verify it is you</h2>
+          <p>Put this code in your Roblox bio (About section), then press Verify.</p>
+          <div class="emoji-code" title="Click to copy" onclick="navigator.clipboard.writeText(secretCode);this.setAttribute('data-copied','1');this.style.borderColor='#22c55e'">${secretCode}</div>
+          <p class="text-muted" style="font-size:0.82rem;text-align:center">Click the code to copy. Keep it in your bio until verification finishes.</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="authStep=1;renderAuth()">Back</button>
+            <button class="btn btn-yellow" onclick="doVerify()">Verify</button>
+          </div>`;
       } else if (authStep === 3) {
-        modal.innerHTML = '<h2>Welcome to Guildora!</h2><p>We would like to know where you heard from us!</p><div class="option-btns"><button class="btn btn-ghost" onclick="finishAuth(\'Friend\')">Friend</button><button class="btn btn-ghost" onclick="finishAuth(\'Google\')">Google</button><button class="btn btn-ghost" onclick="finishAuth(\'Social Media\')">Social Media</button><button class="btn btn-ghost" onclick="showOther()">Other</button></div><div id="other-box" class="hidden"><input type="text" id="other-source" placeholder="Where did you hear about us?"><button class="btn btn-yellow w-full mt-1" onclick="finishAuth(document.getElementById(\'other-source\').value || \'Other\')">Submit</button></div><button class="btn btn-ghost w-full mt-2" onclick="finishAuth(\'Skipped\')">Skip</button>';
+        modal.innerHTML = `
+          <h2>Welcome to Guildora!</h2>
+          <p>Where did you hear about us?</p>
+          <div class="option-btns">
+            <button class="btn btn-ghost" onclick="finishAuth('Friend')">Friend</button>
+            <button class="btn btn-ghost" onclick="finishAuth('Google')">Google</button>
+            <button class="btn btn-ghost" onclick="finishAuth('Social Media')">Social Media</button>
+            <button class="btn btn-ghost" onclick="showOther()">Other</button>
+          </div>
+          <div id="other-box" class="hidden">
+            <input type="text" id="other-source" placeholder="Where did you hear about us?">
+            <button class="btn btn-yellow w-full mt-1" onclick="finishAuth(document.getElementById('other-source').value || 'Other')">Submit</button>
+          </div>
+          <button class="btn btn-ghost w-full mt-2" onclick="finishAuth('Skipped')">Skip</button>`;
       }
     }
     function goVerify() {
       const u = document.getElementById('auth-username').value.trim();
       if (!u) return alert('Please enter a username');
       currentUser = u.replace(/^@/, '');
-      authStep = 2; renderAuth();
+      authStep = 2;
+      renderAuth();
+    }
+    async function doVerify() {
+      // Frontend demo: always succeed. Backend can check Roblox bio for the emoji code.
+      // When backend is live, call: POST /api/auth/verify { username, code }
+      authStep = 3;
+      renderAuth();
     }
     function showOther() { document.getElementById('other-box').classList.remove('hidden'); }
     function finishAuth(source) {
@@ -519,7 +614,8 @@
       localStorage.setItem('guildora_source', source);
       const saved = localStorage.getItem('guildora_orgs');
       if (saved) { try { organizations = JSON.parse(saved); } catch(e) { organizations = []; } }
-      closeAuth(); enterDashboard();
+      closeAuth();
+      enterDashboard();
     }
     function showTOS(e) {
       e.preventDefault();
