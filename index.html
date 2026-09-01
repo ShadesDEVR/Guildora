@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guildora | Manage Your Roblox Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050508;
+      --bg-card: #0d0d12;
+      --bg-elevated: #14141c;
+      --blue: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.35);
+      --yellow: #fbbf24;
+      --yellow-glow: rgba(251, 191, 36, 0.4);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e1e2a;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--blue-glow) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      transition: opacity 0.3s;
+      opacity: 0.6;
+    }
+
+    /* LANDING */
+    .landing { position: relative; z-index: 1; }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      position: sticky;
+      top: 0;
+      background: rgba(5,5,8,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+    .logo .g { color: var(--blue); }
+    .logo .o { color: var(--yellow); }
+    .nav-actions { display: flex; gap: 1rem; align-items: center; }
+    .btn {
+      padding: 0.65rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), #2563eb);
+      color: white;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--blue-glow); }
+    .btn-yellow {
+      background: linear-gradient(135deg, var(--yellow), #f59e0b);
+      color: #1a1a1a;
+    }
+    .btn-yellow:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--yellow-glow); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--blue); color: var(--text); }
+
+    .hero {
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(to right, #fff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero .sub {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      padding: 3rem 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: transform 0.25s ease, border-color 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card:hover {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 1px var(--yellow), 0 12px 40px rgba(251,191,36,0.12);
+      transform: translateY(-4px);
+    }
+    .feature-card .icon {
+      width: 48px; height: 48px;
+      background: rgba(59,130,246,0.15);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .feature-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+    .used-by {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+    .used-by strong { color: var(--text); }
+
+    .reviews-section {
+      padding: 3rem 2.5rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .reviews-section h2 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+    }
+    .reviews {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .review-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .stars { color: var(--yellow); margin-bottom: 0.75rem; letter-spacing: 2px; }
+    .review-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem; }
+    .review-author { font-weight: 600; font-size: 0.9rem; }
+
+    .write-review {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-muted);
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem;
+      text-align: center;
+    }
+    .footer-tagline {
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      color: var(--text-muted);
+    }
+    .integrations {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .integrations img { width: 42px; height: 42px; opacity: 0.85; }
+    .footer-copy { color: #64748b; font-size: 0.85rem; }
+
+    /* MODALS */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .overlay.active { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.25s;
+    }
+    .overlay.active .modal { transform: translateY(0); }
+    .modal h2 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+    .modal p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; line-height: 1.5; }
+    .modal label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .modal input[type="text"], .modal textarea, .modal select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--blue); }
+    .code-box {
+      background: var(--bg);
+      border: 1px dashed var(--yellow);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 1.05rem;
+      text-align: center;
+      margin: 1rem 0;
+      cursor: pointer;
+      user-select: all;
+      color: var(--yellow);
+    }
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .checkbox-row input { margin-top: 3px; accent-color: var(--yellow); }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+    .modal-actions .btn { flex: 1; }
+    .option-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; }
+    .option-btns .btn { flex: 1 1 40%; }
+
+    /* DASHBOARD */
+    .dashboard { display: none; min-height: 100vh; }
+    .dashboard.active { display: flex; }
+    .sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar .logo { padding: 0 0.75rem 1.5rem; font-size: 1.35rem; }
+    .side-nav { flex: 1; }
+    .side-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+    .side-item:hover, .side-item.active {
+      background: rgba(59,130,246,0.12);
+      color: var(--text);
+    }
+    .side-item.active { color: var(--blue); }
+    .side-item .icon { font-size: 1.15rem; width: 22px; text-align: center; }
+    .user-chip {
+      padding: 0.75rem;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.9rem;
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+    }
+
+    .main {
+      flex: 1;
+      padding: 1.75rem 2rem;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .page-header h1 { font-size: 1.6rem; font-weight: 700; }
+    .greeting { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .greeting span { color: var(--blue); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .stat-card .label { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.35rem; }
+    .stat-card .value { font-size: 1.6rem; font-weight: 700; }
+    .stat-card .value.yellow { color: var(--yellow); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h3 { margin-bottom: 1rem; font-size: 1.1rem; }
+
+    .session-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .session-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+    .session-item .type { font-weight: 600; color: var(--blue); min-width: 120px; }
+    .session-item .host { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
+    .session-item .host .av {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #334155;
+    }
+    .session-item .join { margin-left: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .admin-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text);
+    }
+    .admin-btn:hover { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow); }
+    .admin-btn h4 { margin-bottom: 0.35rem; }
+    .admin-btn p { color: var(--text-muted); font-size: 0.85rem; }
+
+    .badges { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+    .badge-icon { width: 22px; height: 22px; }
+
+    .org-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 0.75rem;
+    }
+    .org-card:hover {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 1px var(--yellow);
+      transform: translateY(-2px);
+    }
+    .org-icon {
+      width: 56px; height: 56px;
+      border-radius: 12px;
+      background: #334155;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+    }
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      font-size: 1.3rem;
+    }
+    .empty-state p { margin-bottom: 1.5rem; }
+
+    .comm-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .comm-header .back {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .comm-header .back:hover { border-color: var(--blue); color: var(--text); }
+
+    .confetti-container {
+      position: fixed; inset: 0; pointer-events: none; z-index: 999;
+      overflow: hidden;
+    }
+    .confetti {
+      position: absolute;
+      width: 10px; height: 10px;
+      background: var(--yellow);
+      animation: fall 3s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .hidden { display: none !important; }
+    .text-muted { color: var(--text-muted); }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .flex { display: flex; }
+    .gap-2 { gap: 0.5rem; }
+    .w-full { width: 100%; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 70px; }
+      .side-item span:not(.icon) { display: none; }
+      .nav { padding: 1rem; }
+      .hero { padding: 4rem 1.25rem 3rem; }
+      .features, .reviews-section { padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor-glow"></div>
+
+  <!-- LANDING -->
+  <div id="landing" class="landing">
+    <nav class="nav">
+      <div class="logo" onclick="showLanding()">
+        <span class="g">Guild</span><span class="o">Ora</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="startAuth()">Log In</button>
+        <button class="btn btn-primary" onclick="startAuth()">Get Started</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Made by 2 small developers to bring big communities together!</h1>
+      <p class="sub">Managing platform for your community with many features</p>
+      <button class="btn btn-yellow" style="font-size:1.1rem;padding:0.9rem 2.2rem" onclick="startAuth()">Get Started</button>
+    </section>
+
+    <div class="features">
+      <div class="feature-card" data-tilt>
+        <div class="icon">📊</div>
+        <h3>Activity Tracking</h3>
+        <p>Track playtime, AFK minutes, joins and total time automatically. Leaderboards keep your team motivated.</p>
+      </div>
+      <div class="feature-card" data-tilt>
+        <div class="icon">🎮</div>
+        <h3>Sessions and Training</h3>
+        <p>Host trainings, CTF, and custom events. Manage phases, grades, promotions and cooldowns with ease.</p>
+      </div>
+      <div class="feature-card" data-tilt>
+        <div class="icon">🛡️</div>
+        <h3>Mod Calls</h3>
+        <p>Players type !modcall and you respond instantly. Claim, join, flag or resolve. All logged.</p>
+      </div>
+      <div class="feature-card" data-tilt>
+        <div class="icon">👥</div>
+        <h3>User Management</h3>
+        <p>Ban, warn, promote or demote with reasons. Full history for every member of your community.</p>
+      </div>
+      <div class="feature-card" data-tilt>
+        <div class="icon">⚙️</div>
+        <h3>Community Settings</h3>
+        <p>Custom backgrounds, ranks, rules, Discord and Roblox integration. Free, Pro and Guild+ plans.</p>
+      </div>
+      <div class="feature-card" data-tilt>
+        <div class="icon">📜</div>
+        <h3>Appeals and Logs</h3>
+        <p>Banned communities can appeal. Admins review, respond and reinstate with full transparency.</p>
+      </div>
+    </div>
+
+    <div class="used-by">
+      <strong>Used by many small communities</strong> across Roblox
+    </div>
+
+    <section class="reviews-section">
+      <h2>What communities are saying</h2>
+      <div class="reviews">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"Guildora made managing our staff team effortless. Sessions and mod calls alone are worth it."</p>
+          <div class="review-author">Alex, Owner of Obby World</div>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"The free plan is already powerful. We upgraded to Plus for unlimited session types and custom backgrounds."</p>
+          <div class="review-author">Tiger, Admin @ Cafe Roleplay</div>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★☆</div>
+          <p>"Love the verification and rank auto sync. Looking forward to more Discord features!"</p>
+          <div class="review-author">Chief, Group Manager</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="write-review">
+      Write a review we want to hear from you
+    </div>
+
+    <footer class="footer">
+      <p class="footer-tagline">To make work easier by connecting tools</p>
+      <div class="integrations">
+        <img src="https://cdn.simpleicons.org/discord/5865F2" alt="Discord" title="Discord">
+        <img src="https://cdn.simpleicons.org/roblox/E2231A" alt="Roblox" title="Roblox">
+      </div>
+      <p class="footer-copy">© 2026 Guildora · Made by 2 small developers</p>
+    </footer>
+  </div>
+
+  <!-- AUTH OVERLAY -->
+  <div id="auth-overlay" class="overlay">
+    <div class="modal" id="auth-modal"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="dashboard">
+    <aside class="sidebar">
+      <div class="logo" onclick="goToOrgs()"><span class="g">Guild</span><span class="o">Ora</span></div>
+
+      <!-- TOP LEVEL NAV (only when not inside a community) -->
+      <nav class="side-nav" id="nav-orgs">
+        <div class="side-item active" data-page="orgs" data-level="orgs"><span class="icon">🏛️</span> <span>My Organizations</span></div>
+        <div class="side-item" id="admin-nav" data-page="admin" data-level="orgs" style="display:none"><span class="icon">⚡</span> <span>Admin Panel</span></div>
+      </nav>
+
+      <!-- COMMUNITY NAV (only when inside a community) -->
+      <nav class="side-nav hidden" id="nav-community">
+        <div class="side-item active" data-page="home" data-level="comm"><span class="icon">🏠</span> <span>Home</span></div>
+        <div class="side-item" data-page="activity" data-level="comm"><span class="icon">🎮</span> <span>Activity</span></div>
+        <div class="side-item" data-page="leaderboard" data-level="comm"><span class="icon">🏆</span> <span>Leaderboard</span></div>
+        <div class="side-item" data-page="servers" data-level="comm"><span class="icon">🖥️</span> <span>Servers</span></div>
+        <div class="side-item" data-page="sessions" data-level="comm"><span class="icon">📅</span> <span>Sessions</span></div>
+        <div class="side-item" data-page="modcalls" data-level="comm"><span class="icon">🛡️</span> <span>Mod Calls</span></div>
+        <div class="side-item" data-page="usermgmt" data-level="comm"><span class="icon">👤</span> <span>User Management</span></div>
+        <div class="side-item" data-page="history" data-level="comm"><span class="icon">📜</span> <span>User History</span></div>
+        <div class="side-item" data-page="rules" data-level="comm"><span class="icon">📋</span> <span>Rules</span></div>
+        <div class="side-item" data-page="settings" data-level="comm"><span class="icon">⚙️</span> <span>Settings</span></div>
+      </nav>
+
+      <div class="user-chip">
+        <div class="avatar" id="user-avatar">?</div>
+        <div>
+          <div id="user-name" style="font-weight:600">User</div>
+          <div style="font-size:0.75rem;color:var(--text-muted)">Online</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ========== ORGS LEVEL ========== -->
+      <div id="page-orgs" class="page active">
+        <div class="page-header">
+          <h1>My Organizations</h1>
+          <button class="btn btn-primary" onclick="openCreateCommunity()">+ Create Organization</button>
+        </div>
+        <div id="orgs-list">
+          <div class="empty-state" id="orgs-empty">
+            <h3>No organizations yet</h3>
+            <p>Create your first organization to unlock activity tracking, sessions, mod calls, and more.</p>
+            <button class="btn btn-yellow" onclick="openCreateCommunity()">Create Organization</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-admin" class="page">
+        <div class="page-header"><h1>Admin Panel</h1></div>
+        <p class="text-muted" style="margin-bottom:1.25rem">Welcome, <span id="admin-welcome">Admin</span></p>
+        <div class="admin-grid">
+          <button class="admin-btn" onclick="adminAction('ban-user')">
+            <h4>Ban User</h4>
+            <p>Prevent a user from using the platform</p>
+          </button>
+          <button class="admin-btn" onclick="adminAction('logout-user')">
+            <h4>Force Logout</h4>
+            <p>Log out a user by username or ID</p>
+          </button>
+          <button class="admin-btn" onclick="adminAction('manage-comms')">
+            <h4>Manage Communities</h4>
+            <p>View, search, business, verify, warn, blacklist</p>
+          </button>
+          <button class="admin-btn" onclick="adminAction('appeals')">
+            <h4>Appeals</h4>
+            <p>Review community ban appeals</p>
+          </button>
+          <button class="admin-btn" onclick="adminAction('plan-requests')">
+            <h4>Plan Requests</h4>
+            <p>Accept or deny free Pro or Plus requests</p>
+          </button>
+          <button class="admin-btn" onclick="adminAction('blacklist')">
+            <h4>Blacklist Community</h4>
+            <p>Block a group ID from creating communities</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== COMMUNITY LEVEL ========== -->
+      <div id="page-home" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong id="comm-name-home">Community</strong>
+        </div>
+        <div class="greeting">Good day, <span id="greet-name">User</span></div>
+        <p class="text-muted" style="margin-bottom:1.5rem">Overview for this organization.</p>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Playtime (min)</div><div class="value yellow">0</div></div>
+          <div class="stat-card"><div class="label">AFK Minutes</div><div class="value">0</div></div>
+          <div class="stat-card"><div class="label">Total Minutes</div><div class="value">0</div></div>
+          <div class="stat-card"><div class="label">Active Punishments</div><div class="value">0</div></div>
+        </div>
+        <div class="card">
+          <h3>News and Updates</h3>
+          <p class="text-muted">You are inside this organization. Use the tabs on the left for activity, sessions, mod calls, and more.</p>
+        </div>
+      </div>
+
+      <div id="page-activity" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong id="comm-name-activity">Community</strong>
+        </div>
+        <div class="page-header"><h1>Activity</h1></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">In Game Minutes</div><div class="value yellow">0</div></div>
+          <div class="stat-card"><div class="label">AFK Minutes</div><div class="value">0</div></div>
+          <div class="stat-card"><div class="label">Total Minutes</div><div class="value">0</div></div>
+        </div>
+        <div class="card">
+          <h3>Recent Joins</h3>
+          <p class="text-muted">No joins recorded yet. Connect your game to start tracking.</p>
+        </div>
+      </div>
+
+      <div id="page-leaderboard" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>Leaderboard</strong>
+        </div>
+        <div class="page-header"><h1>Playtime Leaderboard</h1></div>
+        <div class="card">
+          <p class="text-muted">No data yet. Playtime will show here once members are tracked.</p>
+        </div>
+      </div>
+
+      <div id="page-servers" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>Servers</strong>
+        </div>
+        <div class="page-header"><h1>Servers</h1></div>
+        <div class="card">
+          <p class="text-muted">No live servers detected yet.</p>
+        </div>
+      </div>
+
+      <div id="page-sessions" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>Sessions</strong>
+        </div>
+        <div class="page-header">
+          <h1>Sessions</h1>
+          <button class="btn btn-yellow" onclick="alert('Host flow: Select type, add players, assign ranks, start. (Demo)')">Host Session</button>
+        </div>
+        <div class="card">
+          <h3>Active Sessions</h3>
+          <p class="text-muted">No active sessions.</p>
+        </div>
+        <div class="card">
+          <h3>Scheduled</h3>
+          <p class="text-muted">No upcoming sessions.</p>
+        </div>
+        <p class="text-muted" style="font-size:0.85rem">Free: 3 session types · Pro: 10 · Guild+: Unlimited + temp sessions</p>
+      </div>
+
+      <div id="page-modcalls" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>Mod Calls</strong>
+        </div>
+        <div class="page-header"><h1>Mod Calls</h1></div>
+        <div class="card">
+          <p class="text-muted">No open mod calls. When a player types !modcall in game it will appear here.</p>
+        </div>
+      </div>
+
+      <div id="page-usermgmt" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>User Management</strong>
+        </div>
+        <div class="page-header"><h1>User Management</h1></div>
+        <div class="card">
+          <label>Username or ID</label>
+          <input type="text" id="mgmt-user" placeholder="Enter Roblox username" style="width:100%;padding:0.75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-bottom:1rem">
+          <div class="flex gap-2" style="flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="mockAction('Promote')">Promote</button>
+            <button class="btn btn-ghost" onclick="mockAction('Demote')">Demote</button>
+            <button class="btn btn-ghost" onclick="mockAction('Warn')">Warn</button>
+            <button class="btn" style="background:var(--danger);color:white" onclick="mockAction('Ban')">Ban</button>
+          </div>
+          <p class="text-muted mt-2" style="font-size:0.85rem">Actions run through the group rank bot. Custom reasons on Guild+.</p>
+        </div>
+      </div>
+
+      <div id="page-history" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>User History</strong>
+        </div>
+        <div class="page-header"><h1>User History</h1></div>
+        <div class="card">
+          <p class="text-muted">Nothing here. No punishments or rank changes yet.</p>
+        </div>
+      </div>
+
+      <div id="page-rules" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>Rules</strong>
+        </div>
+        <div class="page-header"><h1>Rules</h1></div>
+        <div class="card">
+          <h3>General</h3>
+          <p class="text-muted">1. Be respectful to all members.<br>2. No exploiting or cheating.<br>3. Follow Roblox Terms of Service.</p>
+          <h3 class="mt-2">Sessions</h3>
+          <p class="text-muted">1. Arrive on time for scheduled trainings.<br>2. Listen to hosts and supervisors.</p>
+        </div>
+      </div>
+
+      <div id="page-settings" class="page">
+        <div class="comm-header">
+          <button class="back" onclick="goToOrgs()">← Back</button>
+          <strong>Settings</strong>
+        </div>
+        <div class="page-header"><h1>Community Settings</h1></div>
+        <div class="card">
+          <h3>Plan</h3>
+          <p class="text-muted" id="settings-plan">Free</p>
+          <h3 class="mt-2">Background (Guild+)</h3>
+          <p class="text-muted">White, Black, Glass, Wave, Gradient (custom)</p>
+          <h3 class="mt-2">Ranks</h3>
+          <p class="text-muted">Import from group and set permissions here.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- CREATE ORG MODAL -->
+  <div id="create-overlay" class="overlay">
+    <div class="modal" id="create-modal" style="max-width:480px"></div>
+  </div>
+
+  <div class="confetti-container" id="confetti"></div>
+
+  <script>
+    let currentUser = null;
+    let authStep = 0;
+    let secretCode = '';
+    let createStep = 0;
+    let organizations = [];
+    let currentOrg = null;
+
+    const ADMINS = ['GSDobie', 'bixqen', 'gsdobie', 'Bixqen'];
+
+    const glow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', e => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        card.style.transform = `translateY(-4px) rotateX(${-y/30}deg) rotateY(${x/30}deg)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+
+    // AUTH
+    function startAuth() {
+      authStep = 0;
+      document.getElementById('auth-overlay').classList.add('active');
+      renderAuth();
+    }
+    function closeAuth() {
+      document.getElementById('auth-overlay').classList.remove('active');
+    }
+    function genCode() {
+      const parts = [
+        'magic-guild-' + Math.random().toString(36).slice(2, 8),
+        'verify-me-' + Date.now().toString(36).slice(-5),
+        Math.random().toString(36).slice(2, 10)
+      ];
+      return parts[Math.floor(Math.random() * parts.length)];
+    }
+    function renderAuth() {
+      const modal = document.getElementById('auth-modal');
+      if (authStep === 0) {
+        modal.innerHTML = `
+          <h2>Before you continue</h2>
+          <p>By signing up you agree to our <a href="#" style="color:var(--yellow)" onclick="showTOS(event)">Terms of Service</a> and <a href="#" style="color:var(--yellow)" onclick="showPrivacy(event)">Privacy Policy</a>.</p>
+          <div class="checkbox-row">
+            <input type="checkbox" id="agree-tos">
+            <label for="agree-tos">I have read and agree to the Terms of Service and Privacy Policy</label>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeAuth()">Cancel</button>
+            <button class="btn btn-yellow" onclick="if(document.getElementById('agree-tos').checked){authStep=1;renderAuth()}else alert('Please agree to continue')">Continue</button>
+          </div>`;
+      } else if (authStep === 1) {
+        modal.innerHTML = `
+          <h2>Lets sign you in!</h2>
+          <p>Enter your Roblox username</p>
+          <label>Username</label>
+          <input type="text" id="auth-username" placeholder="e.g. coolbuilder22" autofocus>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="authStep=0;renderAuth()">Back</button>
+            <button class="btn btn-yellow" onclick="goVerify()">Confirm</button>
+          </div>`;
+        setTimeout(() => document.getElementById('auth-username')?.focus(), 100);
+      } else if (authStep === 2) {
+        secretCode = genCode();
+        modal.innerHTML = `
+          <h2>Lets verify it is you!</h2>
+          <p>Put this secret magical code in your Roblox bio, then press Verify.</p>
+          <div class="code-box" onclick="navigator.clipboard.writeText(secretCode);this.textContent='Copied!'">${secretCode}</div>
+          <p class="text-muted" style="font-size:0.85rem">After pasting into your bio, click Verify. (This demo always succeeds.)</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="authStep=1;renderAuth()">Back</button>
+            <button class="btn btn-yellow" onclick="authStep=3;renderAuth()">Verify</button>
+          </div>`;
+      } else if (authStep === 3) {
+        modal.innerHTML = `
+          <h2>Welcome to Guildora!</h2>
+          <p>We would like to know where you heard from us!</p>
+          <div class="option-btns">
+            <button class="btn btn-ghost" onclick="finishAuth('Friend')">Friend</button>
+            <button class="btn btn-ghost" onclick="finishAuth('Google')">Google</button>
+            <button class="btn btn-ghost" onclick="finishAuth('Social Media')">Social Media</button>
+            <button class="btn btn-ghost" onclick="showOther()">Other</button>
+          </div>
+          <div id="other-box" class="hidden">
+            <input type="text" id="other-source" placeholder="Where did you hear about us?">
+            <button class="btn btn-yellow w-full mt-1" onclick="finishAuth(document.getElementById('other-source').value || 'Other')">Submit</button>
+          </div>
+          <button class="btn btn-ghost w-full mt-2" onclick="finishAuth('Skipped')">Skip</button>`;
+      }
+    }
+    function goVerify() {
+      const u = document.getElementById('auth-username').value.trim();
+      if (!u) return alert('Please enter a username');
+      currentUser = u.replace(/^@/, '');
+      authStep = 2;
+      renderAuth();
+    }
+    function showOther() {
+      document.getElementById('other-box').classList.remove('hidden');
+    }
+    function finishAuth(source) {
+      localStorage.setItem('guildora_user', currentUser);
+      localStorage.setItem('guildora_source', source);
+      const saved = localStorage.getItem('guildora_orgs');
+      if (saved) {
+        try { organizations = JSON.parse(saved); } catch(e) { organizations = []; }
+      }
+      closeAuth();
+      enterDashboard();
+    }
+    function showTOS(e) {
+      e.preventDefault();
+      alert(`GUILDORA TERMS OF SERVICE (Summary)
+
+1. You must own or hold the highest rank in any Roblox group you claim.
+2. Do not abuse ban, rank, or moderation tools.
+3. Guildora is provided as is. We are not liable for group actions taken through the platform.
+4. We may suspend accounts that violate Roblox ToS or our rules.
+5. You are responsible for securing your bot credentials and API keys.
+6. Features may change. Paid plan terms will be shown at upgrade.
+
+This is a demo.`);
+    }
+    function showPrivacy(e) {
+      e.preventDefault();
+      alert(`GUILDORA PRIVACY POLICY (Summary)
+
+We store your Roblox username, linked group IDs, activity logs, and session data needed to operate the service.
+We do not sell personal data.
+Verification codes are temporary.
+You can request deletion of your account data.
+Cookies and localStorage keep you logged in on this browser.
+
+This is a frontend demo. No real server stores your data.`);
+    }
+
+    // DASHBOARD
+    function enterDashboard() {
+      document.getElementById('landing').style.display = 'none';
+      document.getElementById('dashboard').classList.add('active');
+      const name = currentUser || 'User';
+      document.getElementById('user-name').textContent = '@' + name;
+      document.getElementById('greet-name').textContent = name;
+      document.getElementById('user-avatar').textContent = name.slice(0,2).toUpperCase();
+      document.getElementById('admin-welcome').textContent = name;
+
+      if (ADMINS.map(a => a.toLowerCase()).includes(name.toLowerCase())) {
+        document.getElementById('admin-nav').style.display = 'flex';
+      }
+
+      goToOrgs();
+      renderOrgsList();
+    }
+
+    function showLanding() {
+      document.getElementById('dashboard').classList.remove('active');
+      document.getElementById('landing').style.display = 'block';
+    }
+
+    function goToOrgs() {
+      currentOrg = null;
+      document.getElementById('nav-orgs').classList.remove('hidden');
+      document.getElementById('nav-community').classList.add('hidden');
+      showPage('orgs');
+      document.querySelectorAll('#nav-orgs .side-item').forEach(i => i.classList.remove('active'));
+      document.querySelector('#nav-orgs [data-page="orgs"]')?.classList.add('active');
+    }
+
+    function enterOrg(org) {
+      currentOrg = org;
+      document.getElementById('nav-orgs').classList.add('hidden');
+      document.getElementById('nav-community').classList.remove('hidden');
+      document.querySelectorAll('#nav-community .side-item').forEach(i => i.classList.remove('active'));
+      document.querySelector('#nav-community [data-page="home"]')?.classList.add('active');
+      document.getElementById('comm-name-home').textContent = org.name;
+      document.getElementById('comm-name-activity').textContent = org.name;
+      document.getElementById('settings-plan').textContent = org.plan || 'Free';
+      showPage('home');
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + id)?.classList.add('active');
+    }
+
+    // Sidebar clicks
+    document.querySelectorAll('.side-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const level = item.dataset.level;
+        const page = item.dataset.page;
+        if (level === 'orgs') {
+          document.querySelectorAll('#nav-orgs .side-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          showPage(page);
+        } else if (level === 'comm') {
+          if (!currentOrg) return;
+          document.querySelectorAll('#nav-community .side-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          showPage(page);
+        }
+      });
+    });
+
+    function renderOrgsList() {
+      const list = document.getElementById('orgs-list');
+      const empty = document.getElementById('orgs-empty');
+      if (!organizations.length) {
+        list.innerHTML = '';
+        list.appendChild(empty);
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = organizations.map((org, i) => `
+        <div class="org-card" onclick="enterOrg(organizations[${i}])">
+          <div class="org-icon">🏛️</div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:1.05rem">${org.name}</div>
+            <div class="badges">
+              <img class="badge-icon" src="https://pics.freeicons.io/uploads/icons/png/20723432281659626066-512.png" title="Community" alt="">
+            </div>
+            <div class="text-muted" style="font-size:0.85rem;margin-top:0.25rem">${org.plan || 'Free'} plan</div>
+          </div>
+          <span class="text-muted" style="font-size:0.85rem">Enter →</span>
+        </div>
+      `).join('');
+    }
+
+    // CREATE ORG
+    function openCreateCommunity() {
+      createStep = 0;
+      document.getElementById('create-overlay').classList.add('active');
+      renderCreate();
+    }
+    function closeCreate() {
+      document.getElementById('create-overlay').classList.remove('active');
+    }
+    function renderCreate() {
+      const m = document.getElementById('create-modal');
+      if (createStep === 0) {
+        m.innerHTML = `
+          <h2>Welcome!</h2>
+          <p>Please enter the link or ID of your community. Keep in mind you have to have the highest rank in the community!</p>
+          <label>Group Link or ID</label>
+          <input type="text" id="group-id" placeholder="https://www.roblox.com/groups/... or numeric ID">
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeCreate()">Cancel</button>
+            <button class="btn btn-yellow" onclick="createStep=1;renderCreate()">Confirm</button>
+          </div>`;
+      } else if (createStep === 1) {
+        m.innerHTML = `
+          <h2>Lets add your game!</h2>
+          <p>To connect activity tracking and mod calls, paste the following into a Script in ServerScriptService:</p>
+          <div class="code-box" style="font-size:0.8rem;text-align:left;white-space:pre-wrap">-- Guildora Connector (demo)
+local HttpService = game:GetService("HttpService")
+-- Replace YOUR_KEY with the key from Community Settings
+</div>
+          <p class="text-muted" style="font-size:0.85rem">Full setup instructions appear here (API key, place ID binding, etc.).</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="createStep=0;renderCreate()">Back</button>
+            <button class="btn btn-yellow" onclick="createStep=2;renderCreate()">Continue</button>
+          </div>`;
+      } else if (createStep === 2) {
+        m.innerHTML = `
+          <h2>Import group ranks?</h2>
+          <p>Would you like us to record your group ranks and auto set them?</p>
+          <div class="checkbox-row">
+            <input type="checkbox" id="import-ranks" checked>
+            <label for="import-ranks">Yes, import ranks from the group</label>
+          </div>
+          <p class="text-muted" style="font-size:0.85rem"><strong>Disclaimer:</strong> You must still configure permissions for each rank in Community Settings.</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="createStep=1;renderCreate()">Back</button>
+            <button class="btn btn-yellow" onclick="createStep=3;renderCreate()">Continue</button>
+          </div>`;
+      } else if (createStep === 3) {
+        m.innerHTML = `
+          <h2>Upgrade your plan?</h2>
+          <p>Choose a plan (you can change later). Request a free trial of any plan with a reason. Admins review requests.</p>
+          <div style="display:flex;flex-direction:column;gap:0.6rem;margin:1rem 0">
+            <button class="btn btn-ghost" onclick="finishCreate('Free')">Free: 3 session types, basic features</button>
+            <button class="btn btn-primary" onclick="finishCreate('Pro')">Pro: 10 session types, auto server detect, more ranks</button>
+            <button class="btn btn-yellow" onclick="finishCreate('Guild+')">Guild+: Unlimited + custom backgrounds + custom reasons</button>
+          </div>
+          <button class="btn btn-ghost w-full" onclick="requestPlan()">Request free membership (with reason)</button>`;
+      }
+    }
+    function requestPlan() {
+      const reason = prompt('Why should we grant a free Pro or Plus membership?');
+      if (reason) alert('Request submitted! Admins will review it.');
+      finishCreate('Free');
+    }
+    function finishCreate(plan) {
+      const groupInput = document.getElementById('group-id');
+      const name = (groupInput && groupInput.value.trim()) ? 'Organization ' + (organizations.length + 1) : 'New Organization';
+      const org = { name: name, plan: plan, id: Date.now() };
+      organizations.push(org);
+      localStorage.setItem('guildora_orgs', JSON.stringify(organizations));
+      closeCreate();
+      spawnConfetti();
+      setTimeout(() => {
+        alert('YOU DID IT!\nOrganization created on the ' + plan + ' plan.\nClick it to enter and use the tabs.');
+        renderOrgsList();
+        goToOrgs();
+      }, 400);
+    }
+
+    // ADMIN
+    function adminAction(type) {
+      if (type === 'ban-user') {
+        const u = prompt('Username to ban from platform:');
+        if (u) alert('@' + u + ' has been banned from Guildora.');
+      } else if (type === 'logout-user') {
+        const u = prompt('Username or ID to force logout:');
+        if (u) alert('Session for @' + u + ' terminated.');
+      } else if (type === 'manage-comms') {
+        alert('Community list with search would open here.\nClick a community to grant Business, Verified, Warn, or Ban.');
+      } else if (type === 'appeals') {
+        alert('Appeals queue: view reason, owner message, Approve / Reject / Respond.');
+      } else if (type === 'plan-requests') {
+        const ok = confirm('Approve a pending Pro request for 1 month? (Demo)');
+        if (ok) {
+          spawnConfetti();
+          alert('Approved! Owner will see confetti and a message about the Pro plan.');
+        }
+      } else if (type === 'blacklist') {
+        const id = prompt('Group ID to blacklist:');
+        if (id) alert('Group ' + id + ' blacklisted. Cannot create communities.');
+      }
+    }
+
+    function mockAction(action) {
+      const u = document.getElementById('mgmt-user').value.trim() || 'user';
+      alert(action + ' applied to @' + u + ' (with reason). Executed via rank bot.');
+    }
+
+    function spawnConfetti() {
+      const box = document.getElementById('confetti');
+      const colors = ['#fbbf24', '#3b82f6', '#22c55e', '#a78bfa', '#f472b6'];
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDelay = Math.random() * 0.5 + 's';
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = c.style.width;
+        box.appendChild(c);
+        setTimeout(() => c.remove(), 3500);
+      }
+    }
+
+    // Restore session
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('guildora_user');
+      if (saved) {
+        currentUser = saved;
+        const orgs = localStorage.getItem('guildora_orgs');
+        if (orgs) {
+          try { organizations = JSON.parse(orgs); } catch(e) { organizations = []; }
+        }
+        enterDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
