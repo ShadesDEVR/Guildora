@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard | Guildora</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>My Organizations | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,28 +12,16 @@
   <div id="cursor-glow"></div>
   <div class="dashboard">
     <aside class="sidebar">
-      <div class="logo" onclick="goToOrgs()"><span class="g">Guild</span><span class="o">Ora</span></div>
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt="Guildora"><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav" id="nav-orgs">
-        <div class="side-item active" data-page="orgs" data-level="orgs">
+        <div class="side-item active">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
           <span>My Organizations</span>
         </div>
-        <div class="side-item" id="admin-nav" data-page="admin" data-level="orgs" style="display:none">
+        <div class="side-item" id="admin-nav" style="display:none" onclick="document.getElementById('page-admin').classList.add('active');document.getElementById('page-orgs').classList.remove('active');">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
           <span>Admin Panel</span>
         </div>
-      </nav>
-      <nav class="side-nav hidden" id="nav-community">
-        <div class="side-item active" data-page="home" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></div>
-        <div class="side-item" data-page="activity" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></div>
-        <div class="side-item" data-page="leaderboard" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></div>
-        <div class="side-item" data-page="servers" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></div>
-        <div class="side-item" data-page="sessions" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></div>
-        <div class="side-item" data-page="modcalls" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></div>
-        <div class="side-item" data-page="usermgmt" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>User Management</span></div>
-        <div class="side-item" data-page="history" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>User History</span></div>
-        <div class="side-item" data-page="rules" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></div>
-        <div class="side-item" data-page="settings" data-level="comm"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></div>
       </nav>
       <div class="user-area">
         <div class="user-chip">
@@ -45,7 +33,7 @@
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
-          <button class="btn btn-ghost" onclick="logout()">Log out</button>
+          <button class="btn btn-ghost" onclick="clearSession();location.href='index.html'">Log out</button>
         </div>
       </div>
     </aside>
@@ -55,166 +43,46 @@
           <h1>My Organizations</h1>
           <button class="btn btn-primary" onclick="openCreate()">Create Organization</button>
         </div>
-        <p class="text-muted" style="margin-top:-0.75rem;margin-bottom:1.25rem;font-size:0.9rem">Organizations you own, plus any Roblox group you are in that already has a Guildora organization.</p>
+        <p class="text-muted" style="margin-top:-0.75rem;margin-bottom:1.25rem;font-size:0.9rem">
+          Create limits: Free 3 · Pro 5 · Guild+ 15. Delete an org you own to free a slot. Member orgs are unlimited.
+        </p>
         <div id="orgs-list">
           <div class="empty-state" id="orgs-empty">
             <h3>No organizations yet</h3>
-            <p>Create an organization for a group you own, or join a Roblox group that already has a Guildora organization.</p>
+            <p>Create one for a group you own, or join a Roblox group that already has a Guildora organization.</p>
             <button class="btn btn-yellow" onclick="openCreate()">Create Organization</button>
           </div>
         </div>
       </div>
       <div id="page-admin" class="page">
         <div class="page-header"><h1>Admin Panel</h1></div>
-        <p class="text-muted" style="margin-bottom:1.15rem">Welcome, <span id="admin-welcome">Admin</span></p>
+        <p class="text-muted" style="margin-bottom:1rem">Welcome, <span id="admin-welcome">Admin</span></p>
         <div class="admin-grid">
-          <button class="admin-btn" onclick="alert('Ban user (demo)')"><h4>Ban User</h4><p>Prevent a user from using the platform</p></button>
-          <button class="admin-btn" onclick="alert('Force logout (demo)')"><h4>Force Logout</h4><p>Log out a user by username or ID</p></button>
-          <button class="admin-btn" onclick="alert('Manage communities (demo)')"><h4>Manage Communities</h4><p>View, search, business, verify, warn, blacklist</p></button>
-          <button class="admin-btn" onclick="alert('Appeals (demo)')"><h4>Appeals</h4><p>Review community ban appeals</p></button>
-          <button class="admin-btn" onclick="alert('Plan requests (demo)')"><h4>Plan Requests</h4><p>Accept or deny free Pro or Plus requests</p></button>
-          <button class="admin-btn" onclick="alert('Blacklist (demo)')"><h4>Blacklist Community</h4><p>Block a group ID from creating communities</p></button>
-        </div>
-      </div>
-      <div id="page-home" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong id="comm-name">Community</strong></div>
-        <div class="greeting">Good day, <span id="greet-name">User</span></div>
-        <p class="text-muted" style="margin-bottom:1.35rem">Overview for this organization.</p>
-        <div class="stats-grid">
-          <div class="stat-card"><div class="label">Playtime (min)</div><div class="value yellow">0</div></div>
-          <div class="stat-card"><div class="label">AFK Minutes</div><div class="value">0</div></div>
-          <div class="stat-card"><div class="label">Total Minutes</div><div class="value">0</div></div>
-          <div class="stat-card"><div class="label">Active Punishments</div><div class="value">0</div></div>
-        </div>
-        <div class="card"><h3>News and Updates</h3><p class="text-muted">You are inside this organization. Use the tabs on the left for activity, sessions, mod calls, and more.</p></div>
-      </div>
-      <div id="page-activity" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Activity</strong></div>
-        <div class="page-header"><h1>Activity</h1></div>
-        <div class="card"><p class="text-muted">No joins recorded yet. Connect your game to start tracking.</p></div>
-      </div>
-      <div id="page-leaderboard" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Leaderboard</strong></div>
-        <div class="page-header"><h1>Playtime Leaderboard</h1></div>
-        <div class="card"><p class="text-muted">No data yet.</p></div>
-      </div>
-      <div id="page-servers" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Servers</strong></div>
-        <div class="page-header"><h1>Servers</h1></div>
-        <div class="card"><p class="text-muted">No live servers detected yet.</p></div>
-      </div>
-      <div id="page-sessions" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Sessions</strong></div>
-        <div class="page-header"><h1>Sessions</h1><button class="btn btn-yellow" onclick="alert('Host session (demo)')">Host Session</button></div>
-        <div class="card"><h3>Active Sessions</h3><p class="text-muted">No active sessions.</p></div>
-      </div>
-      <div id="page-modcalls" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Mod Calls</strong></div>
-        <div class="page-header"><h1>Mod Calls</h1></div>
-        <div class="card"><p class="text-muted">No open mod calls. When a player types !modcall in game it will appear here.</p></div>
-      </div>
-      <div id="page-usermgmt" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>User Management</strong></div>
-        <div class="page-header"><h1>User Management</h1></div>
-        <div class="card">
-          <label style="font-size:0.8rem;color:var(--text-muted)">Username or ID</label>
-          <input type="text" id="mgmt-user" placeholder="Enter Roblox username" style="width:100%;padding:0.7rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);margin:0.35rem 0 1rem;font-family:inherit">
-          <div class="flex gap-2" style="flex-wrap:wrap">
-            <button class="btn btn-primary" onclick="alert('Promote (demo)')">Promote</button>
-            <button class="btn btn-ghost" onclick="alert('Demote (demo)')">Demote</button>
-            <button class="btn btn-ghost" onclick="alert('Warn (demo)')">Warn</button>
-            <button class="btn btn-danger" onclick="alert('Ban (demo)')">Ban</button>
-          </div>
-        </div>
-      </div>
-      <div id="page-history" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>User History</strong></div>
-        <div class="page-header"><h1>User History</h1></div>
-        <div class="card"><p class="text-muted">Nothing here yet.</p></div>
-      </div>
-      <div id="page-rules" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Rules</strong></div>
-        <div class="page-header"><h1>Rules</h1></div>
-        <div class="card">
-          <h3>General</h3>
-          <p class="text-muted">1. Be respectful.<br>2. No exploiting.<br>3. Follow Roblox Terms of Service.</p>
-        </div>
-      </div>
-      <div id="page-settings" class="page">
-        <div class="comm-header"><button class="back" onclick="goToOrgs()">Back</button><strong>Settings</strong></div>
-        <div class="page-header"><h1>Community Settings</h1></div>
-        <div class="card">
-          <h3>Plan</h3>
-          <p class="text-muted" id="settings-plan">Free</p>
-          <h3 class="mt-2">Background (Guild+)</h3>
-          <p class="text-muted">White, Black, Glass, Wave, Gradient</p>
+          <button class="admin-btn" onclick="alert('Ban user (demo)')"><h4>Ban User</h4><p>Platform ban</p></button>
+          <button class="admin-btn" onclick="alert('Force logout (demo)')"><h4>Force Logout</h4><p>End a session</p></button>
+          <button class="admin-btn" onclick="alert('Manage communities (demo)')"><h4>Manage Communities</h4><p>Verify, warn, ban</p></button>
+          <button class="admin-btn" onclick="alert('Appeals (demo)')"><h4>Appeals</h4><p>Review appeals</p></button>
+          <button class="admin-btn" onclick="alert('Plan requests (demo)')"><h4>Plan Requests</h4><p>Pro / Plus requests</p></button>
+          <button class="admin-btn" onclick="alert('Blacklist (demo)')"><h4>Blacklist</h4><p>Block group IDs</p></button>
         </div>
       </div>
     </main>
   </div>
-
-  <div id="create-overlay" class="overlay">
-    <div class="modal" id="create-modal"></div>
-  </div>
+  <div id="create-overlay" class="overlay"><div class="modal" id="create-modal"></div></div>
   <div class="confetti-container" id="confetti"></div>
-
   <script src="app.js"></script>
   <script>
-    if (!requireAuth()) { /* redirecting */ }
+    if (!requireAuth()) {}
     const currentUser = getUser();
-    let currentOrg = null;
     let createStep = 0;
-    let organizations = [];
-
+    let pendingPlan = 'Free';
     document.getElementById('user-name').textContent = '@' + currentUser;
-    document.getElementById('greet-name').textContent = currentUser;
-    document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
+    document.getElementById('user-avatar').textContent = currentUser.slice(0,2).toUpperCase();
     document.getElementById('admin-welcome').textContent = currentUser;
     if (isAdmin(currentUser)) document.getElementById('admin-nav').style.display = 'flex';
 
-    function logout() {
-      clearSession();
-      window.location.href = 'index.html';
-    }
-    function showPage(id) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + id)?.classList.add('active');
-    }
-    function goToOrgs() {
-      currentOrg = null;
-      document.getElementById('nav-orgs').classList.remove('hidden');
-      document.getElementById('nav-community').classList.add('hidden');
-      showPage('orgs');
-      document.querySelectorAll('#nav-orgs .side-item').forEach(i => i.classList.remove('active'));
-      document.querySelector('#nav-orgs [data-page="orgs"]')?.classList.add('active');
-      renderOrgs();
-    }
-    function enterOrg(org) {
-      currentOrg = org;
-      document.getElementById('nav-orgs').classList.add('hidden');
-      document.getElementById('nav-community').classList.remove('hidden');
-      document.querySelectorAll('#nav-community .side-item').forEach(i => i.classList.remove('active'));
-      document.querySelector('#nav-community [data-page="home"]')?.classList.add('active');
-      document.getElementById('comm-name').textContent = org.name;
-      document.getElementById('settings-plan').textContent = org.plan || 'Free';
-      showPage('home');
-    }
-    document.querySelectorAll('.side-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const level = item.dataset.level, page = item.dataset.page;
-        if (level === 'orgs') {
-          document.querySelectorAll('#nav-orgs .side-item').forEach(i => i.classList.remove('active'));
-          item.classList.add('active');
-          showPage(page);
-        } else if (level === 'comm' && currentOrg) {
-          document.querySelectorAll('#nav-community .side-item').forEach(i => i.classList.remove('active'));
-          item.classList.add('active');
-          showPage(page);
-        }
-      });
-    });
     function renderOrgs() {
-      organizations = orgsForUser(currentUser);
+      const organizations = orgsForUser(currentUser);
       const list = document.getElementById('orgs-list');
       const empty = document.getElementById('orgs-empty');
       if (!organizations.length) {
@@ -224,19 +92,35 @@
         return;
       }
       empty.classList.add('hidden');
-      list.innerHTML = organizations.map((org, i) => {
+      list.innerHTML = organizations.map(org => {
         const isOwner = (org.ownerUsername || '').toLowerCase() === currentUser.toLowerCase();
         const role = isOwner ? 'Owner' : 'Member';
         const color = isOwner ? 'var(--yellow)' : 'var(--blue)';
-        return `<div class="org-card" onclick="enterOrg(organizations[${i}])">
+        const del = isOwner
+          ? `<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg('${org.id}')">Delete</button>`
+          : `<span class="text-muted" style="font-size:0.82rem">Enter</span>`;
+        return `<div class="org-card" onclick="openOrg('${org.id}')">
           <div class="org-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
           <div style="flex:1">
             <div style="font-weight:600">${org.name}</div>
-            <div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">${org.plan || 'Free'} plan · <span style="color:${color}">${role}</span></div>
+            <div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">${org.plan || 'Free'} · <span style="color:${color}">${role}</span></div>
           </div>
-          <span class="text-muted" style="font-size:0.82rem">Enter</span>
+          ${del}
         </div>`;
       }).join('');
+    }
+    function removeOrg(id) {
+      if (!confirm('Delete this organization? This frees a create slot. Members will lose access.')) return;
+      if (deleteOrg(id, currentUser)) {
+        alert('Organization deleted. You can create another within your plan limit.');
+        renderOrgs();
+      } else {
+        alert('Only the owner can delete this organization.');
+      }
+    }
+    function openOrg(id) {
+      setCurrentOrgId(id);
+      location.href = 'org-home.html';
     }
     function openCreate() {
       createStep = 0;
@@ -249,8 +133,8 @@
     function renderCreate() {
       const m = document.getElementById('create-modal');
       if (createStep === 0) {
-        m.innerHTML = `<h2>Welcome!</h2>
-          <p>Enter the link or ID of your community. You must have the highest rank.</p>
+        m.innerHTML = `<h2>Create organization</h2>
+          <p>Enter group link or ID. You must hold the highest rank.</p>
           <label>Group Link or ID</label>
           <input type="text" id="group-id" placeholder="Roblox group link or ID">
           <div class="modal-actions">
@@ -259,34 +143,36 @@
           </div>`;
       } else if (createStep === 1) {
         m.innerHTML = `<h2>Add your game</h2>
-          <p>Paste connector script into ServerScriptService (demo).</p>
-          <div class="code-box">-- Guildora Connector (demo)
-local HttpService = game:GetService("HttpService")</div>
+          <p>Connector script goes in ServerScriptService (demo).</p>
+          <div class="code-box">-- Guildora Connector (demo)</div>
           <div class="modal-actions">
             <button class="btn btn-ghost" onclick="createStep=0;renderCreate()">Back</button>
             <button class="btn btn-yellow" onclick="createStep=2;renderCreate()">Continue</button>
           </div>`;
       } else if (createStep === 2) {
         m.innerHTML = `<h2>Import ranks?</h2>
-          <p>Record group ranks and auto set them?</p>
-          <div class="checkbox-row"><input type="checkbox" id="import-ranks" checked><label for="import-ranks">Yes, import ranks</label></div>
-          <p class="text-muted" style="font-size:0.82rem"><strong>Disclaimer:</strong> Configure permissions in Settings.</p>
+          <div class="checkbox-row"><input type="checkbox" id="import-ranks" checked><label for="import-ranks">Import ranks from the group</label></div>
+          <p class="text-muted" style="font-size:0.82rem">You still set permissions in Settings.</p>
           <div class="modal-actions">
             <button class="btn btn-ghost" onclick="createStep=1;renderCreate()">Back</button>
             <button class="btn btn-yellow" onclick="createStep=3;renderCreate()">Continue</button>
           </div>`;
       } else {
         m.innerHTML = `<h2>Choose a plan</h2>
-          <p>You can change later. Request free Pro/Plus with a reason (admins review).</p>
+          <p class="text-muted" style="font-size:0.85rem">Create limits: Free 3 · Pro 5 · Guild+ 15. Delete an owned org to free a slot. Member orgs unlimited.</p>
           <div style="display:flex;flex-direction:column;gap:0.55rem;margin:0.9rem 0">
-            <button class="btn btn-ghost" onclick="finishCreate('Free')">Free</button>
-            <button class="btn btn-primary" onclick="finishCreate('Pro')">Pro</button>
-            <button class="btn btn-yellow" onclick="finishCreate('Guild+')">Guild+</button>
-          </div>
-          <button class="btn btn-ghost w-full" onclick="finishCreate('Free')">Request free membership later</button>`;
+            <button class="btn btn-ghost" onclick="finishCreate('Free')">Free (create up to 3)</button>
+            <button class="btn btn-primary" onclick="finishCreate('Pro')">Pro (create up to 5)</button>
+            <button class="btn btn-yellow" onclick="finishCreate('Guild+')">Guild+ (create up to 15)</button>
+          </div>`;
       }
     }
     function finishCreate(plan) {
+      if (!canCreateOrg(currentUser, plan)) {
+        const lim = CREATE_LIMITS[plan] || 1;
+        alert('You already own the maximum organizations for the ' + plan + ' plan (' + lim + '). Member orgs are still unlimited.');
+        return;
+      }
       const raw = (document.getElementById('group-id')?.value || '').trim();
       let name = raw || 'New Organization';
       name = name.replace(/^https?:\/\/(www\.)?roblox\.com\/groups\/\d+\/?/i, 'Group ').slice(0, 48) || 'New Organization';
@@ -301,23 +187,18 @@ local HttpService = game:GetService("HttpService")</div>
       savePlatformOrgs(all);
       closeCreate();
       spawnConfetti();
-      setTimeout(() => {
-        alert('YOU DID IT!\nOrganization created on the ' + plan + ' plan.');
-        renderOrgs();
-        goToOrgs();
-      }, 300);
+      setTimeout(() => { alert('Organization created on ' + plan + '!'); renderOrgs(); }, 250);
     }
     function spawnConfetti() {
       const box = document.getElementById('confetti');
-      const colors = ['#fbbf24', '#3b82f6', '#22c55e', '#a78bfa', '#f472b6'];
+      const colors = ['#fbbf24','#3b82f6','#22c55e','#a78bfa','#f472b6'];
       for (let i = 0; i < 40; i++) {
         const c = document.createElement('div');
         c.className = 'confetti';
-        c.style.left = Math.random() * 100 + 'vw';
-        c.style.background = colors[Math.floor(Math.random() * colors.length)];
-        c.style.animationDelay = Math.random() * 0.4 + 's';
-        c.style.width = (5 + Math.random() * 7) + 'px';
-        c.style.height = c.style.width;
+        c.style.left = Math.random()*100+'vw';
+        c.style.background = colors[i%5];
+        c.style.animationDelay = Math.random()*0.4+'s';
+        c.style.width = c.style.height = (5+Math.random()*7)+'px';
         box.appendChild(c);
         setTimeout(() => c.remove(), 3000);
       }
