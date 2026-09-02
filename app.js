@@ -65,11 +65,11 @@ function isAdmin(username) {
 }
 function showTOS(e) {
   if (e) e.preventDefault();
-  alert('GUILDORA TERMS OF SERVICE (Summary)\n\n1. Highest rank required to claim a group.\n2. Do not abuse moderation tools.\n3. Provided as is.\n4. Accounts may be suspended for ToS abuse.\n5. You secure your own bot credentials.\n\nThis is a demo.');
+  window.location.href = 'terms.html';
 }
 function showPrivacy(e) {
   if (e) e.preventDefault();
-  alert('GUILDORA PRIVACY POLICY (Summary)\n\nWe store username, group links, and activity needed for the product.\nWe do not sell data.\nCodes are temporary.\nlocalStorage keeps you signed in on this browser.\n\nFrontend demo.');
+  window.location.href = 'privacy.html';
 }
 function initCursorGlow() {
   const glow = document.getElementById('cursor-glow');
@@ -94,3 +94,111 @@ function deleteOrg(orgId, username) {
   if (cur && String(cur) === String(orgId)) sessionStorage.removeItem('guildora_current_org');
   return true;
 }
+
+
+/** Roblox group icon (works when groupId is known). Caches on the org in localStorage. */
+async function fetchGroupIcon(groupId) {
+  if (!groupId) return null;
+  try {
+    const r = await fetch('https://thumbnails.roblox.com/v1/groups/icons?groupIds=' + encodeURIComponent(groupId) + '&size=150x150&format=Png&isCircular=false');
+    const data = await r.json();
+    const url = data && data.data && data.data[0] && data.data[0].imageUrl;
+    return url || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function ensureOrgIcon(org) {
+  if (!org) return org;
+  if (org.iconUrl) return org;
+  if (!org.groupId) return org;
+  const url = await fetchGroupIcon(org.groupId);
+  if (url) {
+    org.iconUrl = url;
+    const all = loadPlatformOrgs();
+    const i = all.findIndex(o => String(o.id) === String(org.id));
+    if (i >= 0) {
+      all[i].iconUrl = url;
+      savePlatformOrgs(all);
+    }
+  }
+  return org;
+}
+
+function orgIconHtml(org, size) {
+  size = size || 48;
+  if (org && org.iconUrl) {
+    return '<img src="' + org.iconUrl + '" alt="" width="' + size + '" height="' + size + '" style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;object-fit:cover;background:#222">';
+  }
+  return '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;background:var(--blue-dim);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.7"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>';
+}
+
+
+/* Custom Guildora popup (replaces browser alert / confirm) */
+function ensureGModal() {
+  let el = document.getElementById('g-modal-overlay');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'g-modal-overlay';
+  el.className = 'g-modal-overlay';
+  el.innerHTML = '<div class="g-modal" role="dialog" aria-modal="true">' +
+    '<div class="g-modal-title" id="g-modal-title">Guildora</div>' +
+    '<div class="g-modal-body" id="g-modal-body"></div>' +
+    '<div class="g-modal-actions" id="g-modal-actions"></div>' +
+    '</div>';
+  document.body.appendChild(el);
+  return el;
+}
+
+function guildoraAlert(message, title) {
+  return new Promise(function (resolve) {
+    const overlay = ensureGModal();
+    document.getElementById('g-modal-title').textContent = title || 'Guildora';
+    document.getElementById('g-modal-body').textContent = message;
+    const actions = document.getElementById('g-modal-actions');
+    actions.innerHTML = '';
+    const ok = document.createElement('button');
+    ok.className = 'btn btn-yellow';
+    ok.textContent = 'OK';
+    ok.onclick = function () {
+      overlay.classList.remove('open');
+      resolve();
+    };
+    actions.appendChild(ok);
+    overlay.classList.add('open');
+    ok.focus();
+  });
+}
+
+function guildoraConfirm(message, title) {
+  return new Promise(function (resolve) {
+    const overlay = ensureGModal();
+    document.getElementById('g-modal-title').textContent = title || 'Guildora';
+    document.getElementById('g-modal-body').textContent = message;
+    const actions = document.getElementById('g-modal-actions');
+    actions.innerHTML = '';
+    const cancel = document.createElement('button');
+    cancel.className = 'btn btn-ghost';
+    cancel.textContent = 'Cancel';
+    cancel.onclick = function () {
+      overlay.classList.remove('open');
+      resolve(false);
+    };
+    const ok = document.createElement('button');
+    ok.className = 'btn btn-yellow';
+    ok.textContent = 'Confirm';
+    ok.onclick = function () {
+      overlay.classList.remove('open');
+      resolve(true);
+    };
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    overlay.classList.add('open');
+    ok.focus();
+  });
+}
+
+// Prefer custom UI over browser dialogs when possible
+window.guildoraAlert = guildoraAlert;
+window.guildoraConfirm = guildoraConfirm;
