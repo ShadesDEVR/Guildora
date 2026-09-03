@@ -1165,3 +1165,41 @@ body {
 .admin-tile p { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
 .admin-section { display: none; }
 .admin-section.active { display: block; }
+
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(59,130,246,0.2);
+  color: #60a5fa;
+  border: 1px solid rgba(59,130,246,0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.verified-badge::before {
+  content: '✓';
+  font-weight: 900;
+}
+.warn-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(251,191,36,0.15);
+  color: var(--yellow);
+  border: 1px solid rgba(251,191,36,0.35);
+}
+.lock-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(239,68,68,0.15);
+  color: #f87171;
+  border: 1px solid rgba(239,68,68,0.35);
+}
