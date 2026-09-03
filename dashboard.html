@@ -18,7 +18,7 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
           <span>My Organizations</span>
         </div>
-        <div class="side-item" id="admin-nav" style="display:none" onclick="document.getElementById('page-admin').classList.add('active');document.getElementById('page-orgs').classList.remove('active');">
+        <div class="side-item" id="admin-nav" style="display:none" onclick="location.href='platform-admin.html'">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
           <span>Admin Panel</span>
         </div>
@@ -176,10 +176,16 @@
           ? `<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg('${org.id}')">Delete</button>`
           : `<span class="text-muted" style="font-size:0.82rem">Enter</span>`;
         const icon = orgIconHtml(org, 48);
+        const locked = typeof isOrgPlatformBanned === 'function' && isOrgPlatformBanned(org.id);
+        const warned = org.platformWarn === true;
+        let badges = '';
+        if (org.verified) badges += '<span class="verified-badge" title="Verified">Verified</span>';
+        if (warned && !locked) badges += '<span class="warn-badge">Warned</span>';
+        if (locked) badges += '<span class="lock-badge">Locked</span>';
         return `<div class="org-card" onclick="openOrg('${org.id}')">
           ${icon}
-          <div style="flex:1">
-            <div style="font-weight:600">${org.name}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">${org.name}${badges}</div>
             <div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">${org.plan || 'Free'} · <span style="color:${color}">${role}</span></div>
           </div>
           ${del}
@@ -198,6 +204,10 @@
       });
     }
     function openOrg(id) {
+      if (typeof isOrgPlatformBanned === 'function' && isOrgPlatformBanned(id)) {
+        guildoraAlert('This organization is locked by Guildora staff.', 'Locked');
+        return;
+      }
       setCurrentOrgId(id);
       location.href = 'org-home.html';
     }
