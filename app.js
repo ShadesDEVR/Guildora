@@ -38,6 +38,11 @@ function requireAuth() {
     window.location.href = 'login.html';
     return false;
   }
+  if (typeof isPlatformBanned === 'function' && isPlatformBanned(getUser())) {
+    clearSession();
+    window.location.href = 'login.html';
+    return false;
+  }
   return true;
 }
 function genEmojiCode() {
@@ -624,4 +629,48 @@ function userHasPerm(org, username, perm) {
   } catch (e) {
     return false;
   }
+}
+
+
+function loadPlatformBans() {
+  try { return JSON.parse(localStorage.getItem('guildora_platform_bans') || '[]'); }
+  catch (e) { return []; }
+}
+function savePlatformBans(list) {
+  localStorage.setItem('guildora_platform_bans', JSON.stringify(list));
+}
+function isPlatformBanned(username) {
+  const u = (username || '').toLowerCase();
+  return loadPlatformBans().some(b => b.active !== false && (b.username || '').toLowerCase() === u);
+}
+function banPlatformUser(username, reason, by) {
+  const list = loadPlatformBans().filter(b => (b.username || '').toLowerCase() !== (username || '').toLowerCase());
+  list.unshift({
+    username: username,
+    reason: reason || 'No reason',
+    by: by,
+    at: Date.now(),
+    active: true
+  });
+  savePlatformBans(list);
+}
+function unbanPlatformUser(username) {
+  const list = loadPlatformBans().map(b => {
+    if ((b.username || '').toLowerCase() === (username || '').toLowerCase()) {
+      return Object.assign({}, b, { active: false, unbannedAt: Date.now() });
+    }
+    return b;
+  });
+  savePlatformBans(list);
+}
+
+function loadPlatformOrgBans() {
+  try { return JSON.parse(localStorage.getItem('guildora_org_bans') || '[]'); }
+  catch (e) { return []; }
+}
+function savePlatformOrgBans(list) {
+  localStorage.setItem('guildora_org_bans', JSON.stringify(list));
+}
+function isOrgPlatformBanned(orgId) {
+  return loadPlatformOrgBans().some(b => b.active !== false && String(b.orgId) === String(orgId));
 }
