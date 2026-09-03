@@ -706,3 +706,138 @@ body {
   outline: none;
 }
 .host-grid input:focus, .host-grid select:focus { border-color: var(--blue); }
+
+
+/* Hyra-inspired session board (Guildora unique theme) */
+.board-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+.board-week-label {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.board-nav {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+.board-day {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+.board-day-head {
+  padding: 0.65rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.board-day-head .num {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 0.15rem;
+}
+.board-day.today {
+  border-color: rgba(59,130,246,0.45);
+  box-shadow: 0 0 0 1px rgba(59,130,246,0.2);
+}
+.board-day.today .board-day-head .num { color: var(--blue); }
+.board-day-body {
+  padding: 0.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sess-tile {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.55rem 0.6rem;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  color: var(--text);
+}
+.sess-tile:hover {
+  border-color: var(--yellow);
+  transform: translateY(-1px);
+}
+.sess-tile .t {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  line-height: 1.25;
+}
+.sess-tile .m {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.sess-tile .claim-row {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+.sess-tile .mini-btn {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+}
+.sess-tile .mini-btn:hover { border-color: var(--blue); color: var(--text); }
+.sess-tile .mini-btn.claimed {
+  background: var(--blue-dim);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.detail-panel {
+  margin-top: 1.25rem;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin: 0.85rem 0;
+}
+.detail-grid .box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.75rem 0.85rem;
+}
+.detail-grid .box .l { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+.detail-grid .box .v { font-weight: 600; font-size: 0.95rem; }
+@media (max-width: 1100px) {
+  .board-grid { grid-template-columns: repeat(7, minmax(120px, 1fr)); }
+}
