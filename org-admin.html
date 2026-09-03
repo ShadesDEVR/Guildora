@@ -53,6 +53,13 @@
       </div>
       <p class="text-muted" style="margin-bottom:1.15rem;font-size:0.9rem">Control ranks, tab access, and promotion cooldowns. Roblox group sync can fill ranks later.</p>
 
+      <div class="card" id="founders-card">
+        <h3>Guildora founders</h3>
+        <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Platform admins with full system access.</p>
+        <div class="flex gap-2" style="flex-wrap:wrap" id="founder-list"></div>
+        <p class="text-muted" id="admin-access-note" style="margin-top:0.75rem;font-size:0.82rem"></p>
+      </div>
+
       <div class="card">
         <h3>Ranks</h3>
         <div class="rank-chip-list" id="rank-chips"></div>
@@ -117,6 +124,42 @@
     let ranks = loadOrgRanks(org.id);
     let selectedId = ranks[0] ? ranks[0].id : null;
 
+    const isPlatformAdmin = typeof isAdmin === 'function' && isAdmin(user);
+    const isOwner = (org.ownerUsername || '').toLowerCase() === (user || '').toLowerCase();
+    const canEditAdmin = isPlatformAdmin || isOwner;
+
+    (function renderFounders() {
+      const names = (typeof ADMINS !== 'undefined' ? ADMINS : ['GSDobie','bixqen'])
+        .filter((n,i,a) => a.findIndex(x => x.toLowerCase() === n.toLowerCase()) === i);
+      const box = document.getElementById('founder-list');
+      if (box) {
+        box.innerHTML = names.map(n =>
+          '<div class="rank-row" style="margin:0;flex:1;min-width:160px">' +
+          '<div class="rank-av">' + n.slice(0,2).toUpperCase() + '</div>' +
+          '<div class="rank-meta"><div class="dn">' + n + '</div><div class="un">Platform admin</div></div></div>'
+        ).join('');
+      }
+      const note = document.getElementById('admin-access-note');
+      if (note) {
+        if (isPlatformAdmin) note.innerHTML = 'You are signed in as a <strong style="color:var(--yellow)">Guildora founder</strong> — full admin access.';
+        else if (isOwner) note.textContent = 'You are the organization owner. You can edit ranks and cooldowns for this community.';
+        else note.textContent = 'View only. Ask the org owner or a Guildora founder to change permissions.';
+      }
+      if (!canEditAdmin) {
+        document.querySelectorAll('#perm-body input, #cd-hours, #cd-bypass, #new-rank-name').forEach(function(){});
+        // soft-disable save buttons via overlay message on actions
+        window.__adminReadOnly = true;
+      }
+    })();
+
+    function guardEdit() {
+      if (window.__adminReadOnly) {
+        guildoraAlert('Only the organization owner or Guildora founders (GSDobie, bixqen) can change admin settings.', 'Admin');
+        return false;
+      }
+      return true;
+    }
+
     function renderChips() {
       document.getElementById('rank-chips').innerHTML = ranks.map(r =>
         '<button type="button" class="rank-chip'+(r.id===selectedId?' active':'')+'" onclick="selectRank(\''+r.id+'\')">'+r.name+'</button>'
@@ -144,6 +187,7 @@
     }
 
     function savePerms() {
+      if (!guardEdit()) return;
       const r = ranks.find(x => x.id === selectedId);
       if (!r || r.id === 'owner') {
         guildoraAlert('Owner always has full access.', 'Admin');
@@ -158,6 +202,7 @@
     }
 
     function addRank() {
+      if (!guardEdit()) return;
       const name = document.getElementById('new-rank-name').value.trim();
       if (!name) return guildoraAlert('Enter a rank name.', 'Admin');
       const id = name.toLowerCase().replace(/\s+/g,'_') + '_' + Date.now();
@@ -169,6 +214,7 @@
     }
 
     function importDemoRanks() {
+      if (!guardEdit()) return;
       guildoraConfirm('Reset ranks to Guildora defaults?', 'Reset').then(function(ok) {
         if (!ok) return;
         localStorage.removeItem('guildora_ranks_' + org.id);
@@ -179,6 +225,7 @@
     }
 
     function saveCd() {
+      if (!guardEdit()) return;
       const hours = parseInt(document.getElementById('cd-hours').value, 10) || 2;
       const bypassable = document.getElementById('cd-bypass').checked;
       saveCooldownSettings(org.id, { hours: hours, bypassable: bypassable });
@@ -197,6 +244,7 @@
     }
 
     function assignUserRank() {
+      if (!guardEdit()) return;
       const u = document.getElementById('assign-user').value.trim().replace(/^@/,'');
       const rid = document.getElementById('assign-rank').value;
       if (!u) return guildoraAlert('Enter a username.', 'Admin');
