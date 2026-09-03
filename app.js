@@ -396,3 +396,23 @@ function removeServer(orgId, jobId) {
   saveOrgServers(orgId, list);
   return list;
 }
+
+
+function loadOrgSessions(orgId) {
+  try {
+    return JSON.parse(localStorage.getItem('guildora_sessions_' + orgId) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveOrgSessions(orgId, list) {
+  localStorage.setItem('guildora_sessions_' + orgId, JSON.stringify(list));
+}
+
+function sessionPlanLimits(plan) {
+  const p = plan || 'Free';
+  if (p === 'Guild+' || p === 'Plus') return { types: 999, temp: true };
+  if (p === 'Pro') return { types: 10, temp: true };
+  return { types: 3, temp: false };
+}
