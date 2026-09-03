@@ -265,3 +265,56 @@ function loadUserStanding(orgId, username) {
     return { standing: 'Good', warns: [], bans: [], playtime: 0, afk: 0, total: 0 };
   }
 }
+
+
+function loadOrgActivity(orgId) {
+  try {
+    return JSON.parse(localStorage.getItem('guildora_activity_' + orgId) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveOrgActivity(orgId, list) {
+  localStorage.setItem('guildora_activity_' + orgId, JSON.stringify(list));
+}
+
+/** Demo: push a join event (game connector will call API later) */
+function addActivityEvent(orgId, event) {
+  const list = loadOrgActivity(orgId);
+  list.unshift({
+    id: Date.now() + Math.random(),
+    username: event.username || 'Unknown',
+    type: event.type || 'join',
+    minutes: event.minutes || 0,
+    afk: event.afk || 0,
+    at: event.at || Date.now(),
+    serverId: event.serverId || ''
+  });
+  if (list.length > 500) list.length = 500;
+  saveOrgActivity(orgId, list);
+  return list;
+}
+
+function formatWhen(ts) {
+  const d = new Date(ts);
+  const now = Date.now();
+  const diff = now - ts;
+  if (diff < 60000) return 'Just now';
+  if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+    ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function filterActivityByRange(list, range) {
+  const now = Date.now();
+  if (range === 'today') {
+    const start = new Date(); start.setHours(0,0,0,0);
+    return list.filter(e => e.at >= start.getTime());
+  }
+  if (range === 'week') {
+    return list.filter(e => e.at >= now - 7 * 86400000);
+  }
+  return list;
+}
