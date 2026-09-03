@@ -13,7 +13,8 @@
   <div class="dashboard">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
         <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
         <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
         <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
@@ -22,7 +23,8 @@
         <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>User Management</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>User History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a></nav>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+      </nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
@@ -44,7 +46,6 @@
         <strong id="comm-name">Community</strong>
       </div>
 
-      <!-- CALENDAR VIEW -->
       <div id="view-cal">
         <div class="bc-top">
           <div>
@@ -56,9 +57,6 @@
             <button class="btn btn-primary" type="button" onclick="openHostFlow()">Host</button>
           </div>
         </div>
-        <div class="bc-tabs">
-          <button type="button" class="active">Calendar</button>
-        </div>
         <div class="board-nav" style="margin-bottom:0.85rem">
           <button class="btn btn-ghost" type="button" onclick="shiftWeek(-1)">Prev</button>
           <button class="btn btn-ghost" type="button" onclick="shiftWeek(0)">Today</button>
@@ -68,16 +66,28 @@
         <div class="bc-cal" id="bc-cal"></div>
       </div>
 
-      <!-- LIVE / MANAGE VIEW -->
+      <div id="view-ready" class="hidden">
+        <div class="bc-live-bar">
+          <button class="btn btn-ghost" type="button" onclick="backCal()">Back</button>
+          <h2 id="ready-title">Training</h2>
+          <span class="bc-pill wait">Awaiting start</span>
+          <div style="margin-left:auto"><button class="btn btn-primary" type="button" onclick="startLive()">Start</button></div>
+        </div>
+        <div class="card" style="text-align:center;padding:3rem 1.5rem">
+          <h3 style="margin-bottom:0.4rem">Ready to start</h3>
+          <p class="text-muted">Start when staff and attendees are ready.</p>
+        </div>
+      </div>
+
       <div id="view-live" class="hidden">
         <div class="bc-live-bar">
-          <button class="btn btn-ghost" type="button" onclick="backCal()" style="padding:0.35rem 0.6rem">Back</button>
+          <button class="btn btn-ghost" type="button" onclick="backCal()">Back</button>
           <h2 id="live-title">Training</h2>
           <span class="bc-pill live" id="live-status">Live</span>
           <span class="text-muted" id="live-meta" style="font-size:0.85rem"></span>
           <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap">
-            <button class="btn btn-yellow" type="button" onclick="openGrade()">End &amp; grade</button>
-            <button class="btn btn-ghost" type="button" onclick="endOnly()">Close</button>
+            <button class="btn btn-yellow" type="button" id="btn-ranking" onclick="openRanking()">Ranking</button>
+            <button class="btn btn-ghost" type="button" onclick="endOnly()">End session</button>
           </div>
         </div>
         <div class="bc-layout">
@@ -86,69 +96,49 @@
             <div class="bc-phases" id="live-phases"></div>
             <div class="card" style="padding:0.85rem">
               <div class="page-header" style="margin-bottom:0.5rem">
-                <h3 style="font-size:1rem;margin:0">Attendees <span class="text-muted" id="att-count" style="font-weight:500"></span></h3>
+                <h3 style="font-size:1rem;margin:0">Attendees <span class="text-muted" id="att-count"></span></h3>
                 <button class="btn btn-ghost" type="button" style="font-size:0.8rem" onclick="openAddAtt()">Add attendees</button>
               </div>
               <div style="overflow-x:auto">
                 <table class="bc-att-table">
-                  <thead>
-                    <tr>
-                      <th>Attendee</th>
-                      <th>Briefing</th>
-                      <th>Drills</th>
-                      <th>Passed</th>
-                      <th>Exceptional</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>Attendee</th><th>Briefing</th><th>Drills</th><th>Passed</th><th>Exceptional</th></tr></thead>
                   <tbody id="att-body"></tbody>
                 </table>
               </div>
             </div>
           </div>
           <div class="bc-admin">
-            <div class="page-header" style="margin-bottom:0.5rem">
-              <h3 style="margin:0">Administration</h3>
-              <button class="btn btn-ghost" type="button" style="font-size:0.75rem;padding:0.25rem 0.5rem" onclick="openHostFlow()">Edit</button>
-            </div>
+            <h3>Administration</h3>
             <div id="admin-list"></div>
+            <div class="side-grade">
+              <h3 style="margin-bottom:0.5rem">Grade staff</h3>
+              <div id="side-grade-list"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- READY TO START -->
-      <div id="view-ready" class="hidden">
+      <div id="view-ranking" class="hidden">
         <div class="bc-live-bar">
-          <button class="btn btn-ghost" type="button" onclick="backCal()">Back</button>
-          <h2 id="ready-title">Training</h2>
-          <span class="bc-pill wait">Awaiting start</span>
-          <span class="text-muted" style="font-size:0.85rem">Connected</span>
+          <button class="btn btn-ghost" type="button" onclick="backToLive()">Back</button>
+          <h2>Guildora Rank Management</h2>
           <div style="margin-left:auto">
-            <button class="btn btn-primary" type="button" onclick="startLive()">Start</button>
+            <button class="btn btn-primary" type="button" onclick="finishRanking()">Done</button>
           </div>
         </div>
-        <div class="card" style="text-align:center;padding:3rem 1.5rem">
-          <div style="font-size:2rem;margin-bottom:0.75rem;opacity:0.7">((•))</div>
-          <h3 style="margin-bottom:0.4rem">Ready to start</h3>
-          <p class="text-muted">The slot has been claimed. You can start the session once everyone is ready.</p>
-        </div>
+        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Passed attendees. Promote with the rank dropdown. Cooldown applies after promote (bypassable unless the owner disables it).</p>
+        <div id="rank-list" class="rank-panel"></div>
       </div>
     </main>
   </div>
 
-  <!-- Reserve modal -->
   <div id="reserve-overlay" class="overlay">
     <div class="modal" style="max-width:400px">
       <h2>Reserve session slot</h2>
       <p class="text-muted" id="reserve-when" style="margin-bottom:0.75rem"></p>
       <div class="host-grid">
-        <div>
-          <label>Session type</label>
-          <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option><option>Mass Shift</option></select>
-        </div>
-        <div>
-          <label>Note (optional)</label>
-          <input type="text" id="r-note" placeholder="Title / note for this session">
-        </div>
+        <div><label>Session type</label><select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select></div>
+        <div><label>Note</label><input type="text" id="r-note" placeholder="Optional title"></div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" onclick="closeReserve()">Cancel</button>
@@ -157,34 +147,14 @@
     </div>
   </div>
 
-  <!-- Host flow modal -->
   <div id="host-overlay" class="overlay">
-    <div class="modal" style="max-width:520px">
+    <div class="modal" style="max-width:480px">
       <h2>Host a session</h2>
       <div class="host-grid">
-        <div>
-          <label>When</label>
-          <select id="h-when">
-            <option value="now">On-demand — start now</option>
-            <option value="claim">Claim reserved / scheduled slot</option>
-          </select>
-        </div>
-        <div>
-          <label>Session type</label>
-          <select id="h-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select>
-        </div>
-        <div>
-          <label>Co-host</label>
-          <input type="text" id="h-co" placeholder="Username">
-        </div>
-        <div>
-          <label>Supervisor</label>
-          <input type="text" id="h-sup" placeholder="Username">
-        </div>
-        <div>
-          <label>Helpers (comma-separated)</label>
-          <input type="text" id="h-help" placeholder="user1, user2">
-        </div>
+        <div><label>Type</label><select id="h-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select></div>
+        <div><label>Co-host</label><input type="text" id="h-co" placeholder="Username"></div>
+        <div><label>Supervisor</label><input type="text" id="h-sup" placeholder="Username"></div>
+        <div><label>Helpers (comma-separated)</label><input type="text" id="h-help" placeholder="user1, user2"></div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" onclick="closeHostFlow()">Cancel</button>
@@ -193,28 +163,14 @@
     </div>
   </div>
 
-  <!-- Add attendees -->
   <div id="add-overlay" class="overlay">
     <div class="modal" style="max-width:400px">
       <h2>Add attendees</h2>
-      <p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">Pick players from the server (demo list).</p>
-      <input type="text" id="add-search" placeholder="Search players…" style="width:100%;padding:0.6rem 0.85rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-bottom:0.75rem;font-family:inherit">
+      <input type="text" id="add-search" placeholder="Search…" style="width:100%;padding:0.6rem 0.85rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-bottom:0.75rem;font-family:inherit">
       <div id="add-list" style="max-height:240px;overflow:auto;margin-bottom:0.75rem"></div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" onclick="closeAddAtt()">Close</button>
         <button class="btn btn-primary" type="button" onclick="commitAdd()">Add</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Grade modal -->
-  <div id="grade-overlay" class="overlay">
-    <div class="modal" style="max-width:380px">
-      <h2>Grade your team</h2>
-      <div id="grade-list" style="margin:0.75rem 0 1rem"></div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" onclick="closeGrade()">Cancel</button>
-        <button class="btn btn-primary" type="button" onclick="submitGrades()">Submit grades</button>
       </div>
     </div>
   </div>
@@ -230,14 +186,17 @@
     document.getElementById('comm-name').textContent = org.name;
 
     let weekAnchor = startOfWeek(new Date());
-    let reserveDay = null;
-    let reserveHour = 15;
     let liveId = null;
+    let reserveDay = null, reserveHour = 15;
     let pendingAdd = new Set();
     const DEMO_NEAR = [
-      {n:'winneristome',r:'Cadet'},{n:'Tiggerst20200',r:'Cadet'},{n:'chiefkeefff10',r:'Officer'},
-      {n:'Alexnp2022',r:'Cadet'},{n:'AJHero67',r:'Officer'},{n:'Hangryb0y8',r:'Cadet'}
+      {n:'winneristome',r:'Cadet',dn:'Winner'},
+      {n:'Tiggerst20200',r:'Cadet',dn:'Tigger'},
+      {n:'chiefkeefff10',r:'Officer',dn:'Chief'},
+      {n:'CoolGuy72',r:'Cadet',dn:'CoolGuy72'},
+      {n:'Badguy475',r:'Sergeant',dn:'Badguy475'}
     ];
+    const LADDER = defaultRankLadder();
 
     function saveS(s) {
       const list = loadOrgSessions(org.id);
@@ -246,6 +205,13 @@
       saveOrgSessions(org.id, list);
     }
     function getS(id) { return loadOrgSessions(org.id).find(x => String(x.id) === String(id)); }
+    function dayKey(d) { return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+    function show(id) {
+      ['view-cal','view-live','view-ready','view-ranking'].forEach(v => document.getElementById(v).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function backCal() { liveId = null; show('view-cal'); renderCal(); }
 
     function shiftWeek(d) {
       if (d === 0) weekAnchor = startOfWeek(new Date());
@@ -253,19 +219,13 @@
       renderCal();
     }
 
-    function openSlotsForDay(d) {
-      // demo open slots if no sessions
-      return [10, 13, 15, 18];
-    }
-
     function renderCal() {
       const days = weekDays(weekAnchor);
       document.getElementById('week-label').textContent =
         days[0].toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' – ' +
         days[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-      const todayK = dayKey(new Date());
       const sessions = loadOrgSessions(org.id);
-
+      const todayK = dayKey(new Date());
       document.getElementById('bc-cal').innerHTML = days.map(d => {
         const k = dayKey(d);
         const daySess = sessions.filter(s => dayKey(new Date(s.startsAt)) === k);
@@ -274,117 +234,140 @@
           let cls = 'upcoming';
           if (s.status === 'ended') cls = 'ended';
           else if (s.status === 'active') cls = 'live';
-          else if (s.status === 'reserved' || s.status === 'scheduled') cls = s.exclusive ? 'reserved' : 'upcoming';
-          return '<button type="button" class="bc-chip '+cls+'" onclick="openSession(\''+s.id+'\')">'+t+' '+s.type+(s.note?': '+s.note:'')+'</button>';
+          return '<button type="button" class="bc-chip '+cls+'" onclick="openSession(\''+s.id+'\')">'+t+' '+(s.type||s.title)+'</button>';
         }).join('');
-
-        const usedHours = new Set(daySess.map(s => new Date(s.startsAt).getHours()));
-        openSlotsForDay(d).forEach(h => {
-          if (usedHours.has(h)) return;
+        const used = new Set(daySess.map(s => new Date(s.startsAt).getHours()));
+        [10,13,15,18].forEach(h => {
+          if (used.has(h)) return;
           const label = new Date(2000,0,1,h).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
           chips += '<button type="button" class="bc-chip open" onclick="openReserve('+d.getTime()+','+h+')">'+label+'</button>';
         });
-
-        return '<div class="bc-day'+(dayKey(d)===todayK?' today':'')+'"><div class="bc-day-h">'+
-          d.toLocaleDateString(undefined,{weekday:'short'})+'<span>'+d.getDate()+'</span></div>'+chips+'</div>';
+        return '<div class="bc-day'+(dayKey(d)===todayK?' today':'')+'"><div class="bc-day-h">'+d.toLocaleDateString(undefined,{weekday:'short'})+'<span>'+d.getDate()+'</span></div>'+chips+'</div>';
       }).join('');
     }
-
-    function dayKey(d) { return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 
     function openReserve(ts, hour) {
       reserveDay = new Date(ts); reserveHour = hour;
       const when = new Date(reserveDay); when.setHours(hour,0,0,0);
-      document.getElementById('reserve-when').textContent = when.toLocaleString(undefined,{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+      document.getElementById('reserve-when').textContent = when.toLocaleString();
       document.getElementById('reserve-overlay').classList.add('active');
     }
     function closeReserve() { document.getElementById('reserve-overlay').classList.remove('active'); }
-
     function doReserve() {
       const type = document.getElementById('r-type').value;
       const note = document.getElementById('r-note').value.trim();
       const when = new Date(reserveDay); when.setHours(reserveHour,0,0,0);
-      const s = {
-        id: Date.now(), title: note || type, type, note, status: 'scheduled', exclusive: false,
-        startsAt: when.getTime(), createdAt: Date.now(),
+      saveS({
+        id: Date.now(), title: note || type, type, status: 'scheduled', startsAt: when.getTime(), createdAt: Date.now(),
         staff: { host: '', coHost: '', supervisor: '', helpers: [] },
-        attendees: [], marks: {}, grades: {},
+        attendees: [], marks: {}, grades: {}, phaseOrder: [], phaseEnded: {},
         phases: { briefing: 'idle', drills: 'idle', passed: 'outcome', exceptional: 'outcome' }
-      };
-      saveS(s); closeReserve(); renderCal();
+      });
+      closeReserve(); renderCal();
     }
 
     function openHostFlow() { document.getElementById('host-overlay').classList.add('active'); }
     function closeHostFlow() { document.getElementById('host-overlay').classList.remove('active'); }
-
     function confirmHost() {
       const type = document.getElementById('h-type').value;
-      const co = document.getElementById('h-co').value.trim();
-      const sup = document.getElementById('h-sup').value.trim();
       const help = document.getElementById('h-help').value.split(',').map(x=>x.trim()).filter(Boolean);
       const s = {
         id: Date.now(), title: type, type, status: 'ready', startsAt: Date.now(), createdAt: Date.now(),
-        staff: { host: user, coHost: co, supervisor: sup, helpers: help },
-        attendees: [], marks: {}, grades: {},
+        staff: {
+          host: user,
+          coHost: document.getElementById('h-co').value.trim(),
+          supervisor: document.getElementById('h-sup').value.trim(),
+          helpers: help
+        },
+        attendees: [], marks: {}, grades: {}, phaseOrder: [], phaseEnded: {},
         phases: { briefing: 'idle', drills: 'idle', passed: 'outcome', exceptional: 'outcome' }
       };
-      saveS(s); closeHostFlow(); liveId = s.id;
-      showReady();
+      saveS(s); liveId = s.id; closeHostFlow();
+      document.getElementById('ready-title').textContent = type;
+      show('view-ready');
     }
 
     function openSession(id) {
       liveId = id;
       const s = getS(id);
-      if (!s) return;
       if (s.status === 'active') showLive();
-      else showReady();
-    }
-
-    function show(id) {
-      ['view-cal','view-live','view-ready'].forEach(v => document.getElementById(v).classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function backCal() { liveId = null; show('view-cal'); renderCal(); }
-    function showReady() {
-      const s = getS(liveId); if (!s) return backCal();
-      document.getElementById('ready-title').textContent = s.type || s.title;
-      show('view-ready');
+      else { document.getElementById('ready-title').textContent = s.type || s.title; show('view-ready'); }
     }
     function startLive() {
       const s = getS(liveId); if (!s) return;
-      s.status = 'active'; s.startedAt = Date.now();
+      s.status = 'active'; s.startedAt = Date.now(); saveS(s); showLive();
+    }
+
+    function endPhase(key) {
+      const s = getS(liveId); if (!s) return;
+      if (s.phaseEnded && s.phaseEnded[key]) {
+        guildoraAlert('This phase already ended. It cannot be reopened until a new session.', 'Phases');
+        return;
+      }
+      guildoraConfirm('End phase "' + key + '"? You cannot go back to it in this session.', 'End phase').then(function(ok) {
+        if (!ok) return;
+        s.phases = s.phases || {};
+        s.phases[key] = 'ended';
+        s.phaseEnded = s.phaseEnded || {};
+        s.phaseEnded[key] = true;
+        if (s.phases.briefing === 'active') s.phases.briefing = 'ended';
+        saveS(s); showLive();
+      });
+    }
+
+    function startPhase(key) {
+      const s = getS(liveId); if (!s) return;
+      if (s.phaseEnded && s.phaseEnded[key]) {
+        guildoraAlert('This phase already ended and is locked.', 'Phases');
+        return;
+      }
+      s.phases = s.phases || {};
+      // end other active non-outcome
+      ['briefing','drills'].forEach(k => {
+        if (s.phases[k] === 'active') {
+          /* require explicit end */
+        }
+      });
+      s.phases[key] = 'active';
       saveS(s); showLive();
     }
+
     function showLive() {
       const s = getS(liveId); if (!s) return backCal();
       document.getElementById('live-title').textContent = s.type || s.title;
-      document.getElementById('live-status').textContent = 'Live';
       const mins = s.startedAt ? Math.floor((Date.now()-s.startedAt)/60000) : 0;
-      document.getElementById('live-meta').textContent = mins + 'm · ' + ((s.attendees&&s.attendees.length)||0) + ' · Connected';
-      // phases
+      document.getElementById('live-meta').textContent = mins + 'm · ' + ((s.attendees&&s.attendees.length)||0) + ' attendees · Connected';
+
       const ph = s.phases || {};
+      const ended = s.phaseEnded || {};
       document.getElementById('live-phases').innerHTML = ['briefing','drills','passed','exceptional'].map(key => {
         const label = key.charAt(0).toUpperCase()+key.slice(1);
         const st = ph[key] || 'idle';
+        const locked = !!ended[key];
         const isOutcome = key === 'passed' || key === 'exceptional';
-        let body = isOutcome ? '<p>Outcome</p>' : (st==='active'?'<p style="color:#34d399">In progress</p>':'<p>Not started</p>');
-        if (!isOutcome && st !== 'active') body += '<button class="btn btn-primary" style="margin-top:0.4rem;font-size:0.75rem;padding:0.25rem 0.55rem" type="button" onclick="startPhase(\''+key+'\')">Start</button>';
-        return '<div class="bc-phase '+(st==='active'?'active':'')+(isOutcome?' outcome':'')+'"><h4>'+label+'</h4>'+body+'</div>';
+        let body = '';
+        if (locked) body = '<p style="color:#94a3b8">Ended (locked)</p>';
+        else if (isOutcome) body = '<p>Outcome column</p>';
+        else if (st === 'active') body = '<p style="color:#34d399">In progress</p><button class="btn btn-ghost" style="margin-top:0.35rem;font-size:0.75rem;padding:0.25rem 0.5rem" type="button" onclick="endPhase(\''+key+'\')">End phase</button>';
+        else body = '<p>Not started</p><button class="btn btn-primary" style="margin-top:0.35rem;font-size:0.75rem;padding:0.25rem 0.5rem" type="button" onclick="startPhase(\''+key+'\')">Start</button>';
+        return '<div class="bc-phase '+(st==='active'&&!locked?'active':'')+(locked?' phase-done-lock':'')+(isOutcome?' outcome':'')+'"><h4>'+label+'</h4>'+body+'</div>';
       }).join('');
-      // admin
+
       const st = s.staff || {};
       let adminHtml = '';
-      const rows = [
-        [st.host || user, 'Host'],
-        [st.coHost, 'Co-Host'],
-        [st.supervisor, 'Supervisor']
-      ];
-      (st.helpers||[]).forEach(h => rows.push([h, 'Helper']));
-      rows.filter(r => r[0]).forEach(r => {
-        adminHtml += '<div class="bc-admin-row"><div><div>@'+r[0]+(r[0]===user?' (you)':'')+'</div><div class="role">'+r[1]+'</div></div><span class="pct">—</span></div>';
+      [[st.host||user,'Host'],[st.coHost,'Co-Host'],[st.supervisor,'Supervisor']].concat((st.helpers||[]).map(h=>[h,'Helper'])).filter(r=>r[0]).forEach(r => {
+        adminHtml += '<div class="bc-admin-row"><div><div>@'+r[0]+(r[0]===user?' (you)':'')+'</div><div class="role">'+r[1]+'</div></div></div>';
       });
-      document.getElementById('admin-list').innerHTML = adminHtml || '<p class="text-muted" style="font-size:0.85rem">No staff</p>';
-      // attendees
+      document.getElementById('admin-list').innerHTML = adminHtml || '<p class="text-muted">No staff</p>';
+
+      // side grade
+      const gradeTargets = [st.coHost, st.supervisor].concat(st.helpers||[]).filter(Boolean);
+      document.getElementById('side-grade-list').innerHTML = gradeTargets.length ? gradeTargets.map(n => {
+        const g = (s.grades && s.grades[n]) || 0;
+        return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;font-size:0.85rem"><span>@'+n+'</span><div class="star-row">'+
+          [1,2,3,4,5].map(i => '<button type="button" class="'+(i<=g?'on':'')+'" onclick="setStaffGrade(\''+n+'\','+i+')">★</button>').join('')+'</div></div>';
+      }).join('') : '<p class="text-muted" style="font-size:0.82rem">No co-host/helpers</p>';
+
       const att = s.attendees || [];
       document.getElementById('att-count').textContent = '· ' + att.length;
       const marks = s.marks || {};
@@ -394,81 +377,149 @@
           ['briefing','drills','passed','exceptional'].map(k =>
             '<td><input type="checkbox" '+(m[k]?'checked':'')+' onchange="toggleMark(\''+n+'\',\''+k+'\',this.checked)"></td>'
           ).join('') + '</tr>';
-      }).join('') : '<tr><td colspan="5" class="text-muted">No attendees yet — add players from the server.</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="text-muted">No attendees yet.</td></tr>';
       show('view-live');
     }
 
-    function startPhase(key) {
+    function setStaffGrade(n, stars) {
       const s = getS(liveId); if (!s) return;
-      s.phases = s.phases || {};
-      Object.keys(s.phases).forEach(k => { if (s.phases[k]==='active') s.phases[k]='done'; });
-      s.phases[key] = 'active';
-      saveS(s); showLive();
+      s.grades = s.grades || {}; s.grades[n] = stars; saveS(s); showLive();
     }
-
     function toggleMark(name, key, val) {
       const s = getS(liveId); if (!s) return;
-      s.marks = s.marks || {};
-      s.marks[name] = s.marks[name] || {};
-      s.marks[name][key] = val;
-      saveS(s);
+      s.marks = s.marks || {}; s.marks[name] = s.marks[name] || {}; s.marks[name][key] = val; saveS(s);
     }
 
     function openAddAtt() {
-      pendingAdd = new Set();
-      renderAddList();
+      pendingAdd = new Set(); renderAddList();
       document.getElementById('add-overlay').classList.add('active');
     }
     function closeAddAtt() { document.getElementById('add-overlay').classList.remove('active'); }
     function renderAddList() {
-      const q = (document.getElementById('add-search').value || '').toLowerCase();
-      const s = getS(liveId);
-      const have = new Set((s && s.attendees) || []);
-      document.getElementById('add-list').innerHTML = DEMO_NEAR.filter(p => p.n.toLowerCase().includes(q)).map(p => {
+      const q = (document.getElementById('add-search').value||'').toLowerCase();
+      const s = getS(liveId); const have = new Set((s&&s.attendees)||[]);
+      document.getElementById('add-list').innerHTML = DEMO_NEAR.filter(p=>p.n.toLowerCase().includes(q)).map(p => {
         const on = pendingAdd.has(p.n) || have.has(p.n);
-        return '<div class="attendee-item" style="cursor:pointer" onclick="togglePend(\''+p.n+'\')">' +
-          '<span>@'+p.n+' <span class="text-muted">'+p.r+'</span></span>' +
-          '<span class="type-pill type-join">'+(have.has(p.n)?'In':(on?'Selected':'Near'))+'</span></div>';
+        return '<div class="attendee-item" style="cursor:pointer" onclick="togglePend(\''+p.n+'\')"><span>@'+p.n+'</span><span class="type-pill type-join">'+(have.has(p.n)?'In':on?'Selected':'Near')+'</span></div>';
       }).join('');
     }
     document.getElementById('add-search').addEventListener('input', renderAddList);
-    function togglePend(n) {
-      if (pendingAdd.has(n)) pendingAdd.delete(n); else pendingAdd.add(n);
-      renderAddList();
-    }
+    function togglePend(n) { if (pendingAdd.has(n)) pendingAdd.delete(n); else pendingAdd.add(n); renderAddList(); }
     function commitAdd() {
       const s = getS(liveId); if (!s) return;
       s.attendees = Array.from(new Set([...(s.attendees||[]), ...pendingAdd]));
       saveS(s); closeAddAtt(); showLive();
     }
 
-    function openGrade() {
-      const s = getS(liveId); if (!s) return;
-      const staff = [s.staff&&s.staff.coHost, s.staff&&s.staff.supervisor, ...((s.staff&&s.staff.helpers)||[])].filter(Boolean);
-      document.getElementById('grade-list').innerHTML = staff.length ? staff.map(n =>
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem">' +
-        '<span>@'+n+'</span><div class="star-row" data-user="'+n+'">' +
-        [1,2,3,4,5].map(i => '<button type="button" data-star="'+i+'" onclick="setStar(\''+n+'\','+i+')">★</button>').join('') +
-        '</div></div>'
-      ).join('') : '<p class="text-muted">No co-host / helpers to grade.</p>';
-      document.getElementById('grade-overlay').classList.add('active');
+    function passedUsers(s) {
+      const marks = s.marks || {};
+      return (s.attendees || []).filter(n => marks[n] && (marks[n].passed || marks[n].exceptional));
     }
-    function closeGrade() { document.getElementById('grade-overlay').classList.remove('active'); }
-    function setStar(n, stars) {
+
+    async function openRanking() {
       const s = getS(liveId); if (!s) return;
-      s.grades = s.grades || {}; s.grades[n] = stars; saveS(s);
-      document.querySelectorAll('.star-row[data-user="'+n+'"] button').forEach(b => {
-        b.classList.toggle('on', parseInt(b.dataset.star,10) <= stars);
+      const passed = passedUsers(s);
+      if (!passed.length) {
+        guildoraAlert('Mark attendees as Passed or Exceptional first.', 'Ranking');
+        return;
+      }
+      const box = document.getElementById('rank-list');
+      box.innerHTML = '<p class="text-muted">Loading…</p>';
+      show('view-ranking');
+
+      const rows = [];
+      for (const n of passed) {
+        const demo = DEMO_NEAR.find(p => p.n === n);
+        const dn = (demo && demo.dn) || n;
+        const cur = (demo && demo.r) || 'Cadet';
+        const cd = getPromotionCooldown(org.id, n);
+        let av = null;
+        try { av = await fetchRobloxAvatar(n); } catch(e) {}
+        rows.push({ n, dn, cur, cd, av });
+      }
+
+      box.innerHTML = rows.map(r => {
+        const opts = LADDER.map(rk => '<option value="'+rk+'"'+(rk===r.cur?' selected':'')+'>'+rk+'</option>').join('');
+        let cdHtml = '';
+        if (r.cd) {
+          cdHtml = '<div class="cooldown-note"><strong>Cooldown active!</strong> Last rank: '+r.cd.from+
+            ' → '+r.cd.to+' · '+r.cd.hoursLeft+' hour(s) remain'+
+            ' <button class="btn btn-ghost" type="button" style="font-size:0.72rem;padding:0.15rem 0.4rem;margin-left:0.35rem" onclick="bypassCd(\''+r.n+'\')">Bypass</button></div>';
+        }
+        const avHtml = r.av
+          ? '<img class="rank-av" src="'+r.av+'" alt="">'
+          : '<div class="rank-av">'+r.n.slice(0,2).toUpperCase()+'</div>';
+        return '<div class="rank-row" id="rank-row-'+r.n+'">'+avHtml+
+          '<div class="rank-meta"><div class="dn">'+r.dn+'</div><div class="un">@'+r.n+'</div></div>'+
+          '<select class="rank-dd" id="rank-sel-'+r.n+'" onchange="onRankChange(\''+r.n+'\',\''+r.cur+'\',this.value)">'+opts+'</select>'+
+          cdHtml+'</div>';
+      }).join('');
+    }
+
+    function onRankChange(username, fromRank, toRank) {
+      if (fromRank === toRank) return;
+      const cd = getPromotionCooldown(org.id, username);
+      const settings = orgCooldownSettings(org);
+      if (cd && !settings.bypassable) {
+        guildoraAlert('This member is on cooldown and bypass is disabled for this organization.', 'Cooldown');
+        openRanking();
+        return;
+      }
+      if (cd && settings.bypassable) {
+        guildoraConfirm(
+          '@'+username+' is on cooldown ('+cd.hoursLeft+'h left, was '+cd.from+' → '+cd.to+'). Bypass and promote to '+toRank+'?',
+          'Bypass cooldown'
+        ).then(function(ok) {
+          if (!ok) { openRanking(); return; }
+          applyPromote(username, fromRank, toRank);
+        });
+        return;
+      }
+      guildoraConfirm('Promote @'+username+' from '+fromRank+' to '+toRank+'? A cooldown will start.', 'Promote').then(function(ok) {
+        if (!ok) { openRanking(); return; }
+        applyPromote(username, fromRank, toRank);
       });
     }
-    function submitGrades() {
-      const s = getS(liveId); if (!s) return;
-      s.status = 'ended'; saveS(s); closeGrade(); backCal();
-      guildoraAlert('Session ended and grades saved.','Sessions');
+
+    function applyPromote(username, fromRank, toRank) {
+      const settings = orgCooldownSettings(org);
+      setPromotionCooldown(org.id, username, fromRank, toRank, settings.hours);
+      // log action
+      try {
+        const key = 'guildora_actions_'+org.id;
+        const a = JSON.parse(localStorage.getItem(key)||'[]');
+        a.unshift({ id: Date.now(), type: 'promote', target: username, reason: fromRank+' → '+toRank+' (session ranking)', by: user, at: Date.now() });
+        localStorage.setItem(key, JSON.stringify(a));
+      } catch(e) {}
+      guildoraAlert('@'+username+' promoted to '+toRank+'. Cooldown: '+settings.hours+'h.', 'Promoted');
+      openRanking();
     }
-    function endOnly() {
+
+    function bypassCd(username) {
+      const settings = orgCooldownSettings(org);
+      if (!settings.bypassable) {
+        guildoraAlert('Cooldown bypass is turned off by the organization owner.', 'Cooldown');
+        return;
+      }
+      const map = loadOrgCooldowns(org.id);
+      delete map[username.toLowerCase()];
+      saveOrgCooldowns(org.id, map);
+      guildoraAlert('Cooldown cleared for @'+username+'.', 'Bypass');
+      openRanking();
+    }
+
+    function backToLive() { showLive(); }
+    function finishRanking() {
       const s = getS(liveId); if (!s) return;
       s.status = 'ended'; saveS(s); backCal();
+      guildoraAlert('Session closed.', 'Sessions');
+    }
+    function endOnly() {
+      guildoraConfirm('End session without ranking?', 'End').then(function(ok) {
+        if (!ok) return;
+        const s = getS(liveId); if (!s) return;
+        s.status = 'ended'; saveS(s); backCal();
+      });
     }
 
     renderCal();
