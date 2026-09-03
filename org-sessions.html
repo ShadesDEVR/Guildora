@@ -13,8 +13,7 @@
   <div class="dashboard">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+      <nav class="side-nav">        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
         <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
         <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
         <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
@@ -23,8 +22,7 @@
         <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>User Management</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>User History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-      </nav>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
@@ -46,50 +44,177 @@
         <strong id="comm-name">Community</strong>
       </div>
 
-      <div id="view-list">
-        <div class="page-header">
-          <h1>Sessions</h1>
-          <button class="btn btn-yellow" type="button" onclick="openCreate()">Create session</button>
+      <!-- CALENDAR VIEW -->
+      <div id="view-cal">
+        <div class="bc-top">
+          <div>
+            <h1>Sessions</h1>
+            <p class="text-muted" style="font-size:0.88rem">Host, schedule and run your group sessions.</p>
+          </div>
+          <div class="flex gap-2" style="flex-wrap:wrap">
+            <a class="btn btn-ghost" href="org-leaderboard.html" style="text-decoration:none">Leaderboard</a>
+            <button class="btn btn-primary" type="button" onclick="openHostFlow()">Host</button>
+          </div>
         </div>
-        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Pick a slot · set staff · lock attendees · run phases · rank — BloxCord-style manage flow.</p>
-        <div id="slot-list"></div>
+        <div class="bc-tabs">
+          <button type="button" class="active">Calendar</button>
+        </div>
+        <div class="board-nav" style="margin-bottom:0.85rem">
+          <button class="btn btn-ghost" type="button" onclick="shiftWeek(-1)">Prev</button>
+          <button class="btn btn-ghost" type="button" onclick="shiftWeek(0)">Today</button>
+          <button class="btn btn-ghost" type="button" onclick="shiftWeek(1)">Next</button>
+          <span class="text-muted" id="week-label" style="margin-left:0.5rem;font-size:0.9rem"></span>
+        </div>
+        <div class="bc-cal" id="bc-cal"></div>
       </div>
 
-      <div id="view-manage" class="hidden">
-        <div class="page-header">
-          <h1 id="mg-title">Manage session</h1>
-          <button class="btn btn-ghost" type="button" onclick="backToList()">Back to list</button>
+      <!-- LIVE / MANAGE VIEW -->
+      <div id="view-live" class="hidden">
+        <div class="bc-live-bar">
+          <button class="btn btn-ghost" type="button" onclick="backCal()" style="padding:0.35rem 0.6rem">Back</button>
+          <h2 id="live-title">Training</h2>
+          <span class="bc-pill live" id="live-status">Live</span>
+          <span class="text-muted" id="live-meta" style="font-size:0.85rem"></span>
+          <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap">
+            <button class="btn btn-yellow" type="button" onclick="openGrade()">End &amp; grade</button>
+            <button class="btn btn-ghost" type="button" onclick="endOnly()">Close</button>
+          </div>
         </div>
-        <div class="session-badges" id="mg-badges" style="margin-bottom:1rem"></div>
-        <div class="manage-tabs" id="mg-tabs">
-          <button type="button" class="active" data-tab="overview">Overview</button>
-          <button type="button" data-tab="staff">Staff</button>
-          <button type="button" data-tab="attendees">Attendees</button>
-          <button type="button" data-tab="phases">Phases</button>
-          <button type="button" data-tab="ranking">Ranking</button>
+        <div class="bc-layout">
+          <div>
+            <div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.05em">Phases</div>
+            <div class="bc-phases" id="live-phases"></div>
+            <div class="card" style="padding:0.85rem">
+              <div class="page-header" style="margin-bottom:0.5rem">
+                <h3 style="font-size:1rem;margin:0">Attendees <span class="text-muted" id="att-count" style="font-weight:500"></span></h3>
+                <button class="btn btn-ghost" type="button" style="font-size:0.8rem" onclick="openAddAtt()">Add attendees</button>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="bc-att-table">
+                  <thead>
+                    <tr>
+                      <th>Attendee</th>
+                      <th>Briefing</th>
+                      <th>Drills</th>
+                      <th>Passed</th>
+                      <th>Exceptional</th>
+                    </tr>
+                  </thead>
+                  <tbody id="att-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="bc-admin">
+            <div class="page-header" style="margin-bottom:0.5rem">
+              <h3 style="margin:0">Administration</h3>
+              <button class="btn btn-ghost" type="button" style="font-size:0.75rem;padding:0.25rem 0.5rem" onclick="openHostFlow()">Edit</button>
+            </div>
+            <div id="admin-list"></div>
+          </div>
         </div>
-        <div id="tab-overview" class="card"></div>
-        <div id="tab-staff" class="card hidden"></div>
-        <div id="tab-attendees" class="card hidden"></div>
-        <div id="tab-phases" class="card hidden"></div>
-        <div id="tab-ranking" class="card hidden"></div>
+      </div>
+
+      <!-- READY TO START -->
+      <div id="view-ready" class="hidden">
+        <div class="bc-live-bar">
+          <button class="btn btn-ghost" type="button" onclick="backCal()">Back</button>
+          <h2 id="ready-title">Training</h2>
+          <span class="bc-pill wait">Awaiting start</span>
+          <span class="text-muted" style="font-size:0.85rem">Connected</span>
+          <div style="margin-left:auto">
+            <button class="btn btn-primary" type="button" onclick="startLive()">Start</button>
+          </div>
+        </div>
+        <div class="card" style="text-align:center;padding:3rem 1.5rem">
+          <div style="font-size:2rem;margin-bottom:0.75rem;opacity:0.7">((•))</div>
+          <h3 style="margin-bottom:0.4rem">Ready to start</h3>
+          <p class="text-muted">The slot has been claimed. You can start the session once everyone is ready.</p>
+        </div>
       </div>
     </main>
   </div>
 
-  <div id="create-overlay" class="overlay">
-    <div class="modal" style="max-width:420px">
-      <h2>Create session</h2>
+  <!-- Reserve modal -->
+  <div id="reserve-overlay" class="overlay">
+    <div class="modal" style="max-width:400px">
+      <h2>Reserve session slot</h2>
+      <p class="text-muted" id="reserve-when" style="margin-bottom:0.75rem"></p>
       <div class="host-grid">
-        <div><label>Title</label><input type="text" id="c-title" placeholder="Shift / Training / CTF"></div>
-        <div><label>Type</label>
-          <select id="c-type"><option>Training</option><option>Shift</option><option>CTF</option><option>Tryout</option><option>Custom</option></select>
+        <div>
+          <label>Session type</label>
+          <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option><option>Mass Shift</option></select>
         </div>
-        <div><label>Time today</label><input type="time" id="c-time" value="16:00"></div>
+        <div>
+          <label>Note (optional)</label>
+          <input type="text" id="r-note" placeholder="Title / note for this session">
+        </div>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" onclick="closeCreate()">Cancel</button>
-        <button class="btn btn-yellow" type="button" onclick="createSlot()">Create</button>
+        <button class="btn btn-ghost" type="button" onclick="closeReserve()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="doReserve()">Reserve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host flow modal -->
+  <div id="host-overlay" class="overlay">
+    <div class="modal" style="max-width:520px">
+      <h2>Host a session</h2>
+      <div class="host-grid">
+        <div>
+          <label>When</label>
+          <select id="h-when">
+            <option value="now">On-demand — start now</option>
+            <option value="claim">Claim reserved / scheduled slot</option>
+          </select>
+        </div>
+        <div>
+          <label>Session type</label>
+          <select id="h-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select>
+        </div>
+        <div>
+          <label>Co-host</label>
+          <input type="text" id="h-co" placeholder="Username">
+        </div>
+        <div>
+          <label>Supervisor</label>
+          <input type="text" id="h-sup" placeholder="Username">
+        </div>
+        <div>
+          <label>Helpers (comma-separated)</label>
+          <input type="text" id="h-help" placeholder="user1, user2">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" onclick="closeHostFlow()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="confirmHost()">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add attendees -->
+  <div id="add-overlay" class="overlay">
+    <div class="modal" style="max-width:400px">
+      <h2>Add attendees</h2>
+      <p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">Pick players from the server (demo list).</p>
+      <input type="text" id="add-search" placeholder="Search players…" style="width:100%;padding:0.6rem 0.85rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-bottom:0.75rem;font-family:inherit">
+      <div id="add-list" style="max-height:240px;overflow:auto;margin-bottom:0.75rem"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" onclick="closeAddAtt()">Close</button>
+        <button class="btn btn-primary" type="button" onclick="commitAdd()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade modal -->
+  <div id="grade-overlay" class="overlay">
+    <div class="modal" style="max-width:380px">
+      <h2>Grade your team</h2>
+      <div id="grade-list" style="margin:0.75rem 0 1rem"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" onclick="closeGrade()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="submitGrades()">Submit grades</button>
       </div>
     </div>
   </div>
@@ -104,273 +229,250 @@
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
     document.getElementById('comm-name').textContent = org.name;
 
-    let manageId = null;
-    let manageTab = 'overview';
-    let pool = []; // nearby / available names for demo
-
-    function openCreate() { document.getElementById('create-overlay').classList.add('active'); }
-    function closeCreate() { document.getElementById('create-overlay').classList.remove('active'); }
-
-    function createSlot() {
-      const title = document.getElementById('c-title').value.trim() || 'Session';
-      const type = document.getElementById('c-type').value;
-      const time = document.getElementById('c-time').value || '16:00';
-      const [hh, mm] = time.split(':').map(Number);
-      const starts = new Date(); starts.setHours(hh, mm, 0, 0);
-      const list = loadOrgSessions(org.id);
-      list.unshift({
-        id: Date.now(),
-        title, type,
-        status: 'scheduled',
-        phase: 'Setup',
-        locked: false,
-        host: '',
-        staff: { host: '', coHost: '', ranker: '', supervisor: '' },
-        attendees: [],
-        pool: [],
-        startsAt: starts.getTime(),
-        createdAt: Date.now(),
-        phases: [
-          { name: 'Briefing', done: false },
-          { name: 'Main', done: false },
-          { name: 'Ranking', done: false },
-          { name: 'Closing', done: false }
-        ],
-        grades: {}
-      });
-      saveOrgSessions(org.id, list);
-      closeCreate();
-      renderList();
-    }
-
-    function getS(id) { return loadOrgSessions(org.id).find(x => String(x.id) === String(id)); }
-
-    function renderList() {
-      const list = loadOrgSessions(org.id).filter(s => s.status !== 'ended').sort((a,b) => (a.startsAt||0)-(b.startsAt||0));
-      const box = document.getElementById('slot-list');
-      if (!list.length) {
-        box.innerHTML = '<div class="card"><p class="text-muted">No sessions yet. Create one to open Manage Session.</p></div>';
-        return;
-      }
-      box.innerHTML = list.map(s => {
-        const t = new Date(s.startsAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-        const st = s.locked || s.status === 'active' ? 'Live' : 'Open';
-        const host = (s.staff && s.staff.host) || s.host || 'Unclaimed';
-        return '<div class="slot-row">' +
-          '<div class="slot-time">' + t + '</div>' +
-          '<div style="flex:1;min-width:140px"><strong>' + s.title + '</strong>' +
-          '<div class="text-muted" style="font-size:0.82rem">' + s.type + ' · ' + st + ' · Host: @' + host +
-          ' · Attendees: ' + ((s.attendees&&s.attendees.length)||0) + '</div></div>' +
-          '<button class="btn btn-primary" type="button" style="font-size:0.85rem" onclick="openManage(\'' + s.id + '\')">Manage session</button>' +
-          '</div>';
-      }).join('');
-    }
-
-    function openManage(id) {
-      manageId = id;
-      document.getElementById('view-list').classList.add('hidden');
-      document.getElementById('view-manage').classList.remove('hidden');
-      renderManage();
-    }
-    function backToList() {
-      manageId = null;
-      document.getElementById('view-manage').classList.add('hidden');
-      document.getElementById('view-list').classList.remove('hidden');
-      renderList();
-    }
-
-    document.getElementById('mg-tabs').addEventListener('click', function(ev) {
-      const b = ev.target.closest('button[data-tab]');
-      if (!b) return;
-      manageTab = b.dataset.tab;
-      document.querySelectorAll('#mg-tabs button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      ['overview','staff','attendees','phases','ranking'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== manageTab);
-      });
-      renderManage();
-    });
+    let weekAnchor = startOfWeek(new Date());
+    let reserveDay = null;
+    let reserveHour = 15;
+    let liveId = null;
+    let pendingAdd = new Set();
+    const DEMO_NEAR = [
+      {n:'winneristome',r:'Cadet'},{n:'Tiggerst20200',r:'Cadet'},{n:'chiefkeefff10',r:'Officer'},
+      {n:'Alexnp2022',r:'Cadet'},{n:'AJHero67',r:'Officer'},{n:'Hangryb0y8',r:'Cadet'}
+    ];
 
     function saveS(s) {
       const list = loadOrgSessions(org.id);
       const i = list.findIndex(x => String(x.id) === String(s.id));
-      if (i >= 0) list[i] = s;
+      if (i >= 0) list[i] = s; else list.unshift(s);
       saveOrgSessions(org.id, list);
     }
+    function getS(id) { return loadOrgSessions(org.id).find(x => String(x.id) === String(id)); }
 
-    function renderManage() {
-      const s = getS(manageId);
-      if (!s) return backToList();
-      document.getElementById('mg-title').textContent = 'Manage · ' + s.title;
-      document.getElementById('mg-badges').innerHTML =
-        '<span class="session-badge ' + (s.status==='active'?'live':'scheduled') + '">' + (s.locked?'Locked · ':'') + s.status + '</span>' +
-        '<span class="session-badge">' + s.type + '</span>' +
-        '<span class="session-badge phase">' + (s.phase||'') + '</span>';
-
-      // Overview
-      document.getElementById('tab-overview').innerHTML =
-        '<h3>Overview</h3>' +
-        '<div class="detail-grid">' +
-          '<div class="box"><div class="l">Time</div><div class="v">' + new Date(s.startsAt).toLocaleString() + '</div></div>' +
-          '<div class="box"><div class="l">Host</div><div class="v">@' + ((s.staff&&s.staff.host)||s.host||'—') + '</div></div>' +
-          '<div class="box"><div class="l">Attendees</div><div class="v">' + ((s.attendees&&s.attendees.length)||0) + '</div></div>' +
-          '<div class="box"><div class="l">Locked</div><div class="v">' + (s.locked?'Yes':'No') + '</div></div>' +
-        '</div>' +
-        '<div class="session-actions">' +
-          (!s.locked ? '<button class="btn btn-yellow" type="button" onclick="doLockStart()">Lock &amp; Start Session</button>' : '') +
-          '<button class="btn btn-ghost" type="button" onclick="doCancel()">Cancel session</button>' +
-        '</div>';
-
-      // Staff
-      const st = s.staff || { host:'', coHost:'', ranker:'', supervisor:'' };
-      document.getElementById('tab-staff').innerHTML =
-        '<h3>Session administration</h3>' +
-        '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Assign host, co-host, ranker, and supervisor (BloxCord-style staff).</p>' +
-        '<div class="host-grid">' +
-          staffField('Host','host',st.host) + staffField('Co-host','coHost',st.coHost) +
-          staffField('Ranker','ranker',st.ranker) + staffField('Supervisor','supervisor',st.supervisor) +
-        '</div>' +
-        '<button class="btn btn-primary" type="button" onclick="saveStaff()">Save staff</button>';
-
-      // Attendees
-      const att = s.attendees || [];
-      const available = (s.pool || pool).filter(n => !att.includes(n));
-      document.getElementById('tab-attendees').innerHTML =
-        '<h3>Attendees</h3>' +
-        '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.88rem">Refresh pulls nearby players (demo adds names). Move people in or out, then lock.</p>' +
-        '<div class="flex gap-2" style="margin-bottom:0.75rem;flex-wrap:wrap">' +
-          '<button class="btn btn-ghost" type="button" onclick="refreshNearby()">Refresh nearby</button>' +
-          '<input type="text" id="add-att" placeholder="Username" style="padding:0.5rem 0.7rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit">' +
-          '<button class="btn btn-primary" type="button" onclick="addAttendeeManual()">Add</button>' +
-        '</div>' +
-        '<div class="attendee-cols">' +
-          '<div class="attendee-box"><h4>In session (' + att.length + ')</h4>' +
-            (att.length?att.map(n=>'<div class="attendee-item"><span>@'+n+'</span><button class="mini-btn" type="button" onclick="moveAtt(\''+n+'\',false)">Remove</button></div>').join(''):'<p class="text-muted" style="font-size:0.85rem">Empty</p>') +
-          '</div>' +
-          '<div class="attendee-box"><h4>Nearby / pool</h4>' +
-            (available.length?available.map(n=>'<div class="attendee-item"><span>@'+n+'</span><button class="mini-btn" type="button" onclick="moveAtt(\''+n+'\',true)">Add</button></div>').join(''):'<p class="text-muted" style="font-size:0.85rem">Refresh to load</p>') +
-          '</div>' +
-        '</div>';
-
-      // Phases
-      const phases = s.phases || [];
-      document.getElementById('tab-phases').innerHTML =
-        '<h3>Phases</h3>' +
-        '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.88rem">Check each phase when it is complete (PASS).</p>' +
-        phases.map(p =>
-          '<label class="phase-check' + (p.done?' done':'') + '"><input type="checkbox" ' + (p.done?'checked':'') +
-          ' onchange="togglePhase(\'' + p.name + '\')"> <span><strong>' + p.name + '</strong>' +
-          (p.done?' · passed':'') + '</span></label>'
-        ).join('') +
-        (s.locked ? '' : '<p class="text-muted" style="margin-top:0.75rem">Lock &amp; Start to begin phases.</p>');
-
-      // Ranking
-      document.getElementById('tab-ranking').innerHTML =
-        '<h3>Ranking</h3>' +
-        '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Grade attendees after the session. Promotions go through User Management / rank bot later.</p>' +
-        (att.length ? att.map(n =>
-          '<div class="attendee-item"><span>@'+n+'</span>' +
-          '<select onchange="setGrade(\''+n+'\',this.value)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0.25rem 0.4rem;font-family:inherit">' +
-          ['','Pass','Fail','Promote','Cooldown'].map(g =>
-            '<option value="'+g+'"' + ((s.grades&&s.grades[n])===g?' selected':'') + '>'+(g||'Grade…')+'</option>'
-          ).join('') + '</select></div>'
-        ).join('') : '<p class="text-muted">No attendees yet.</p>') +
-        '<div class="session-actions" style="margin-top:1rem">' +
-          '<button class="btn btn-yellow" type="button" onclick="endSession()">End &amp; save</button></div>';
-
-      ['overview','staff','attendees','phases','ranking'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== manageTab);
-      });
+    function shiftWeek(d) {
+      if (d === 0) weekAnchor = startOfWeek(new Date());
+      else { const x = new Date(weekAnchor); x.setDate(x.getDate()+d*7); weekAnchor = startOfWeek(x); }
+      renderCal();
     }
 
-    function staffField(label, key, val) {
-      return '<div><label>' + label + '</label><input type="text" id="staff-' + key + '" value="' + (val||'') + '" placeholder="Username"></div>';
+    function openSlotsForDay(d) {
+      // demo open slots if no sessions
+      return [10, 13, 15, 18];
     }
 
-    function saveStaff() {
-      const s = getS(manageId); if (!s) return;
-      s.staff = {
-        host: document.getElementById('staff-host').value.trim(),
-        coHost: document.getElementById('staff-coHost').value.trim(),
-        ranker: document.getElementById('staff-ranker').value.trim(),
-        supervisor: document.getElementById('staff-supervisor').value.trim()
+    function renderCal() {
+      const days = weekDays(weekAnchor);
+      document.getElementById('week-label').textContent =
+        days[0].toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' – ' +
+        days[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+      const todayK = dayKey(new Date());
+      const sessions = loadOrgSessions(org.id);
+
+      document.getElementById('bc-cal').innerHTML = days.map(d => {
+        const k = dayKey(d);
+        const daySess = sessions.filter(s => dayKey(new Date(s.startsAt)) === k);
+        let chips = daySess.map(s => {
+          const t = new Date(s.startsAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+          let cls = 'upcoming';
+          if (s.status === 'ended') cls = 'ended';
+          else if (s.status === 'active') cls = 'live';
+          else if (s.status === 'reserved' || s.status === 'scheduled') cls = s.exclusive ? 'reserved' : 'upcoming';
+          return '<button type="button" class="bc-chip '+cls+'" onclick="openSession(\''+s.id+'\')">'+t+' '+s.type+(s.note?': '+s.note:'')+'</button>';
+        }).join('');
+
+        const usedHours = new Set(daySess.map(s => new Date(s.startsAt).getHours()));
+        openSlotsForDay(d).forEach(h => {
+          if (usedHours.has(h)) return;
+          const label = new Date(2000,0,1,h).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+          chips += '<button type="button" class="bc-chip open" onclick="openReserve('+d.getTime()+','+h+')">'+label+'</button>';
+        });
+
+        return '<div class="bc-day'+(dayKey(d)===todayK?' today':'')+'"><div class="bc-day-h">'+
+          d.toLocaleDateString(undefined,{weekday:'short'})+'<span>'+d.getDate()+'</span></div>'+chips+'</div>';
+      }).join('');
+    }
+
+    function dayKey(d) { return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+    function openReserve(ts, hour) {
+      reserveDay = new Date(ts); reserveHour = hour;
+      const when = new Date(reserveDay); when.setHours(hour,0,0,0);
+      document.getElementById('reserve-when').textContent = when.toLocaleString(undefined,{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+      document.getElementById('reserve-overlay').classList.add('active');
+    }
+    function closeReserve() { document.getElementById('reserve-overlay').classList.remove('active'); }
+
+    function doReserve() {
+      const type = document.getElementById('r-type').value;
+      const note = document.getElementById('r-note').value.trim();
+      const when = new Date(reserveDay); when.setHours(reserveHour,0,0,0);
+      const s = {
+        id: Date.now(), title: note || type, type, note, status: 'scheduled', exclusive: false,
+        startsAt: when.getTime(), createdAt: Date.now(),
+        staff: { host: '', coHost: '', supervisor: '', helpers: [] },
+        attendees: [], marks: {}, grades: {},
+        phases: { briefing: 'idle', drills: 'idle', passed: 'outcome', exceptional: 'outcome' }
       };
-      s.host = s.staff.host;
+      saveS(s); closeReserve(); renderCal();
+    }
+
+    function openHostFlow() { document.getElementById('host-overlay').classList.add('active'); }
+    function closeHostFlow() { document.getElementById('host-overlay').classList.remove('active'); }
+
+    function confirmHost() {
+      const type = document.getElementById('h-type').value;
+      const co = document.getElementById('h-co').value.trim();
+      const sup = document.getElementById('h-sup').value.trim();
+      const help = document.getElementById('h-help').value.split(',').map(x=>x.trim()).filter(Boolean);
+      const s = {
+        id: Date.now(), title: type, type, status: 'ready', startsAt: Date.now(), createdAt: Date.now(),
+        staff: { host: user, coHost: co, supervisor: sup, helpers: help },
+        attendees: [], marks: {}, grades: {},
+        phases: { briefing: 'idle', drills: 'idle', passed: 'outcome', exceptional: 'outcome' }
+      };
+      saveS(s); closeHostFlow(); liveId = s.id;
+      showReady();
+    }
+
+    function openSession(id) {
+      liveId = id;
+      const s = getS(id);
+      if (!s) return;
+      if (s.status === 'active') showLive();
+      else showReady();
+    }
+
+    function show(id) {
+      ['view-cal','view-live','view-ready'].forEach(v => document.getElementById(v).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function backCal() { liveId = null; show('view-cal'); renderCal(); }
+    function showReady() {
+      const s = getS(liveId); if (!s) return backCal();
+      document.getElementById('ready-title').textContent = s.type || s.title;
+      show('view-ready');
+    }
+    function startLive() {
+      const s = getS(liveId); if (!s) return;
+      s.status = 'active'; s.startedAt = Date.now();
+      saveS(s); showLive();
+    }
+    function showLive() {
+      const s = getS(liveId); if (!s) return backCal();
+      document.getElementById('live-title').textContent = s.type || s.title;
+      document.getElementById('live-status').textContent = 'Live';
+      const mins = s.startedAt ? Math.floor((Date.now()-s.startedAt)/60000) : 0;
+      document.getElementById('live-meta').textContent = mins + 'm · ' + ((s.attendees&&s.attendees.length)||0) + ' · Connected';
+      // phases
+      const ph = s.phases || {};
+      document.getElementById('live-phases').innerHTML = ['briefing','drills','passed','exceptional'].map(key => {
+        const label = key.charAt(0).toUpperCase()+key.slice(1);
+        const st = ph[key] || 'idle';
+        const isOutcome = key === 'passed' || key === 'exceptional';
+        let body = isOutcome ? '<p>Outcome</p>' : (st==='active'?'<p style="color:#34d399">In progress</p>':'<p>Not started</p>');
+        if (!isOutcome && st !== 'active') body += '<button class="btn btn-primary" style="margin-top:0.4rem;font-size:0.75rem;padding:0.25rem 0.55rem" type="button" onclick="startPhase(\''+key+'\')">Start</button>';
+        return '<div class="bc-phase '+(st==='active'?'active':'')+(isOutcome?' outcome':'')+'"><h4>'+label+'</h4>'+body+'</div>';
+      }).join('');
+      // admin
+      const st = s.staff || {};
+      let adminHtml = '';
+      const rows = [
+        [st.host || user, 'Host'],
+        [st.coHost, 'Co-Host'],
+        [st.supervisor, 'Supervisor']
+      ];
+      (st.helpers||[]).forEach(h => rows.push([h, 'Helper']));
+      rows.filter(r => r[0]).forEach(r => {
+        adminHtml += '<div class="bc-admin-row"><div><div>@'+r[0]+(r[0]===user?' (you)':'')+'</div><div class="role">'+r[1]+'</div></div><span class="pct">—</span></div>';
+      });
+      document.getElementById('admin-list').innerHTML = adminHtml || '<p class="text-muted" style="font-size:0.85rem">No staff</p>';
+      // attendees
+      const att = s.attendees || [];
+      document.getElementById('att-count').textContent = '· ' + att.length;
+      const marks = s.marks || {};
+      document.getElementById('att-body').innerHTML = att.length ? att.map(n => {
+        const m = marks[n] || {};
+        return '<tr><td><strong>@'+n+'</strong></td>' +
+          ['briefing','drills','passed','exceptional'].map(k =>
+            '<td><input type="checkbox" '+(m[k]?'checked':'')+' onchange="toggleMark(\''+n+'\',\''+k+'\',this.checked)"></td>'
+          ).join('') + '</tr>';
+      }).join('') : '<tr><td colspan="5" class="text-muted">No attendees yet — add players from the server.</td></tr>';
+      show('view-live');
+    }
+
+    function startPhase(key) {
+      const s = getS(liveId); if (!s) return;
+      s.phases = s.phases || {};
+      Object.keys(s.phases).forEach(k => { if (s.phases[k]==='active') s.phases[k]='done'; });
+      s.phases[key] = 'active';
+      saveS(s); showLive();
+    }
+
+    function toggleMark(name, key, val) {
+      const s = getS(liveId); if (!s) return;
+      s.marks = s.marks || {};
+      s.marks[name] = s.marks[name] || {};
+      s.marks[name][key] = val;
       saveS(s);
-      guildoraAlert('Staff saved.','Sessions');
-      renderManage();
     }
 
-    function doLockStart() {
-      lockAndStartSession(org.id, manageId);
-      guildoraAlert('Session locked and started.','Sessions');
-      manageTab = 'phases';
-      document.querySelectorAll('#mg-tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab==='phases'));
-      renderManage();
+    function openAddAtt() {
+      pendingAdd = new Set();
+      renderAddList();
+      document.getElementById('add-overlay').classList.add('active');
+    }
+    function closeAddAtt() { document.getElementById('add-overlay').classList.remove('active'); }
+    function renderAddList() {
+      const q = (document.getElementById('add-search').value || '').toLowerCase();
+      const s = getS(liveId);
+      const have = new Set((s && s.attendees) || []);
+      document.getElementById('add-list').innerHTML = DEMO_NEAR.filter(p => p.n.toLowerCase().includes(q)).map(p => {
+        const on = pendingAdd.has(p.n) || have.has(p.n);
+        return '<div class="attendee-item" style="cursor:pointer" onclick="togglePend(\''+p.n+'\')">' +
+          '<span>@'+p.n+' <span class="text-muted">'+p.r+'</span></span>' +
+          '<span class="type-pill type-join">'+(have.has(p.n)?'In':(on?'Selected':'Near'))+'</span></div>';
+      }).join('');
+    }
+    document.getElementById('add-search').addEventListener('input', renderAddList);
+    function togglePend(n) {
+      if (pendingAdd.has(n)) pendingAdd.delete(n); else pendingAdd.add(n);
+      renderAddList();
+    }
+    function commitAdd() {
+      const s = getS(liveId); if (!s) return;
+      s.attendees = Array.from(new Set([...(s.attendees||[]), ...pendingAdd]));
+      saveS(s); closeAddAtt(); showLive();
     }
 
-    function doCancel() {
-      guildoraConfirm('Cancel and end this session?','Cancel').then(function(ok) {
-        if (!ok) return;
-        const s = getS(manageId); if (!s) return;
-        s.status = 'ended'; s.phase = 'Cancelled';
-        saveS(s); backToList();
+    function openGrade() {
+      const s = getS(liveId); if (!s) return;
+      const staff = [s.staff&&s.staff.coHost, s.staff&&s.staff.supervisor, ...((s.staff&&s.staff.helpers)||[])].filter(Boolean);
+      document.getElementById('grade-list').innerHTML = staff.length ? staff.map(n =>
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem">' +
+        '<span>@'+n+'</span><div class="star-row" data-user="'+n+'">' +
+        [1,2,3,4,5].map(i => '<button type="button" data-star="'+i+'" onclick="setStar(\''+n+'\','+i+')">★</button>').join('') +
+        '</div></div>'
+      ).join('') : '<p class="text-muted">No co-host / helpers to grade.</p>';
+      document.getElementById('grade-overlay').classList.add('active');
+    }
+    function closeGrade() { document.getElementById('grade-overlay').classList.remove('active'); }
+    function setStar(n, stars) {
+      const s = getS(liveId); if (!s) return;
+      s.grades = s.grades || {}; s.grades[n] = stars; saveS(s);
+      document.querySelectorAll('.star-row[data-user="'+n+'"] button').forEach(b => {
+        b.classList.toggle('on', parseInt(b.dataset.star,10) <= stars);
       });
     }
-
-    function refreshNearby() {
-      const s = getS(manageId); if (!s) return;
-      const demo = ['AlphaUser','BetaTrainee','GammaCadet','DeltaStaff','EchoMember', user];
-      s.pool = Array.from(new Set([...(s.pool||[]), ...demo]));
-      saveS(s); renderManage();
+    function submitGrades() {
+      const s = getS(liveId); if (!s) return;
+      s.status = 'ended'; saveS(s); closeGrade(); backCal();
+      guildoraAlert('Session ended and grades saved.','Sessions');
+    }
+    function endOnly() {
+      const s = getS(liveId); if (!s) return;
+      s.status = 'ended'; saveS(s); backCal();
     }
 
-    function moveAtt(name, into) {
-      const s = getS(manageId); if (!s) return;
-      s.attendees = s.attendees || [];
-      s.pool = s.pool || [];
-      if (into) {
-        if (!s.attendees.includes(name)) s.attendees.push(name);
-        s.pool = s.pool.filter(n => n !== name);
-      } else {
-        s.attendees = s.attendees.filter(n => n !== name);
-        if (!s.pool.includes(name)) s.pool.push(name);
-      }
-      saveS(s); renderManage();
-    }
-
-    function addAttendeeManual() {
-      const n = document.getElementById('add-att').value.trim().replace(/^@/,'');
-      if (!n) return;
-      moveAtt(n, true);
-      document.getElementById('add-att').value = '';
-    }
-
-    function togglePhase(name) {
-      toggleSessionPhase(org.id, manageId, name);
-      renderManage();
-    }
-
-    function setGrade(name, grade) {
-      const s = getS(manageId); if (!s) return;
-      s.grades = s.grades || {};
-      s.grades[name] = grade;
-      saveS(s);
-    }
-
-    function endSession() {
-      const s = getS(manageId); if (!s) return;
-      s.status = 'ended'; s.phase = 'Ended';
-      saveS(s);
-      guildoraAlert('Session ended and saved.','Sessions');
-      backToList();
-    }
-
-    renderList();
-    (async function () {
-      org = await ensureOrgIcon(org);
-      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-    })();
+    renderCal();
+    (async function(){ org = await ensureOrgIcon(org); document.getElementById('comm-icon').innerHTML = orgIconHtml(org,32); })();
   </script>
 </body>
 </html>
