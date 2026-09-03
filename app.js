@@ -462,3 +462,52 @@ function weekDays(from) {
   }
   return days;
 }
+
+
+function lockAndStartSession(orgId, sessionId) {
+  const list = loadOrgSessions(orgId);
+  const s = list.find(x => String(x.id) === String(sessionId));
+  if (!s) return false;
+  s.status = 'active';
+  s.phase = 'Briefing';
+  s.locked = true;
+  s.startedAt = Date.now();
+  s.phases = s.phases || [
+    { name: 'Briefing', done: false },
+    { name: 'Main', done: false },
+    { name: 'Ranking', done: false },
+    { name: 'Closing', done: false }
+  ];
+  saveOrgSessions(orgId, list);
+  return true;
+}
+
+function toggleSessionPhase(orgId, sessionId, phaseName) {
+  const list = loadOrgSessions(orgId);
+  const s = list.find(x => String(x.id) === String(sessionId));
+  if (!s || !s.phases) return false;
+  const p = s.phases.find(x => x.name === phaseName);
+  if (p) p.done = !p.done;
+  s.phase = (s.phases.find(x => !x.done) || s.phases[s.phases.length - 1]).name;
+  saveOrgSessions(orgId, list);
+  return true;
+}
+
+function setSessionAttendees(orgId, sessionId, attendees) {
+  const list = loadOrgSessions(orgId);
+  const s = list.find(x => String(x.id) === String(sessionId));
+  if (!s) return false;
+  s.attendees = attendees;
+  saveOrgSessions(orgId, list);
+  return true;
+}
+
+function setSessionStaff(orgId, sessionId, staff) {
+  const list = loadOrgSessions(orgId);
+  const s = list.find(x => String(x.id) === String(sessionId));
+  if (!s) return false;
+  s.staff = staff; // { host, coHost, ranker, supervisor }
+  if (staff.host) s.host = staff.host;
+  saveOrgSessions(orgId, list);
+  return true;
+}
