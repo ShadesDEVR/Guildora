@@ -511,3 +511,55 @@ function setSessionStaff(orgId, sessionId, staff) {
   saveOrgSessions(orgId, list);
   return true;
 }
+
+
+function loadOrgCooldowns(orgId) {
+  try { return JSON.parse(localStorage.getItem('guildora_cooldowns_' + orgId) || '{}'); }
+  catch (e) { return {}; }
+}
+function saveOrgCooldowns(orgId, map) {
+  localStorage.setItem('guildora_cooldowns_' + orgId, JSON.stringify(map));
+}
+
+/** Default ranks for dropdown demo */
+function defaultRankLadder() {
+  return ['Guest','Cadet','Private','Corporal','Sergeant','Lieutenant','Captain','Major','Commander','General'];
+}
+
+function getPromotionCooldown(orgId, username) {
+  const map = loadOrgCooldowns(orgId);
+  const row = map[(username || '').toLowerCase()];
+  if (!row) return null;
+  const left = (row.until || 0) - Date.now();
+  if (left <= 0) return null;
+  return {
+    from: row.from,
+    to: row.to,
+    until: row.until,
+    hoursLeft: Math.ceil(left / 3600000),
+    msLeft: left,
+    at: row.at
+  };
+}
+
+function setPromotionCooldown(orgId, username, fromRank, toRank, hours) {
+  const map = loadOrgCooldowns(orgId);
+  const h = hours == null ? 2 : hours;
+  map[(username || '').toLowerCase()] = {
+    from: fromRank,
+    to: toRank,
+    at: Date.now(),
+    until: Date.now() + h * 3600000
+  };
+  saveOrgCooldowns(orgId, map);
+}
+
+function orgCooldownSettings(org) {
+  // bypassable by default unless owner turns off
+  const s = (org && org.cooldownSettings) || {};
+  return {
+    bypassable: s.bypassable !== false,
+    hours: s.hours || 2,
+    bypassRanks: s.bypassRanks || ['Owner', 'Admin', 'Commander', 'General']
+  };
+}
