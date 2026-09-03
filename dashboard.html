@@ -12,7 +12,7 @@
   <div id="cursor-glow"></div>
   <div class="dashboard">
     <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt="Guildora"><span class="g">Guild</span><span class="o">Ora</span></div>
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav" id="nav-orgs">
         <div class="side-item active">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
@@ -81,8 +81,13 @@
     document.getElementById('admin-welcome').textContent = currentUser;
     if (isAdmin(currentUser)) document.getElementById('admin-nav').style.display = 'flex';
 
-    function renderOrgs() {
-      const organizations = orgsForUser(currentUser);
+    async function renderOrgs() {
+      let organizations = orgsForUser(currentUser);
+      // load Roblox group icons
+      for (let i = 0; i < organizations.length; i++) {
+        organizations[i] = await ensureOrgIcon(organizations[i]);
+      }
+      organizations = orgsForUser(currentUser);
       const list = document.getElementById('orgs-list');
       const empty = document.getElementById('orgs-empty');
       if (!organizations.length) {
@@ -99,8 +104,9 @@
         const del = isOwner
           ? `<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg('${org.id}')">Delete</button>`
           : `<span class="text-muted" style="font-size:0.82rem">Enter</span>`;
+        const icon = orgIconHtml(org, 48);
         return `<div class="org-card" onclick="openOrg('${org.id}')">
-          <div class="org-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+          ${icon}
           <div style="flex:1">
             <div style="font-weight:600">${org.name}</div>
             <div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">${org.plan || 'Free'} · <span style="color:${color}">${role}</span></div>
@@ -110,13 +116,15 @@
       }).join('');
     }
     function removeOrg(id) {
-      if (!confirm('Delete this organization? This frees a create slot. Members will lose access.')) return;
-      if (deleteOrg(id, currentUser)) {
-        alert('Organization deleted. You can create another within your plan limit.');
-        renderOrgs();
-      } else {
-        alert('Only the owner can delete this organization.');
-      }
+      guildoraConfirm('Delete this organization? This frees a create slot. Members will lose access.', 'Delete organization').then(function(ok) {
+        if (!ok) return;
+        if (deleteOrg(id, currentUser)) {
+          guildoraAlert('Organization deleted. You can create another within your plan limit.', 'Deleted');
+          renderOrgs();
+        } else {
+          guildoraAlert('Only the owner can delete this organization.', 'Error');
+        }
+      });
     }
     function openOrg(id) {
       setCurrentOrgId(id);
@@ -170,7 +178,7 @@
     function finishCreate(plan) {
       if (!canCreateOrg(currentUser, plan)) {
         const lim = CREATE_LIMITS[plan] || 1;
-        alert('You already own the maximum organizations for the ' + plan + ' plan (' + lim + '). Member orgs are still unlimited.');
+        guildoraAlert('You already own the maximum organizations for the ' + plan + ' plan (' + lim + '). Member orgs are still unlimited.', 'Limit reached');
         return;
       }
       const raw = (document.getElementById('group-id')?.value || '').trim();
@@ -187,7 +195,7 @@
       savePlatformOrgs(all);
       closeCreate();
       spawnConfetti();
-      setTimeout(() => { alert('Organization created on ' + plan + '!'); renderOrgs(); }, 250);
+      setTimeout(() => { guildoraAlert('Organization created on ' + plan + '!', 'Success'); renderOrgs(); }, 250);
     }
     function spawnConfetti() {
       const box = document.getElementById('confetti');
