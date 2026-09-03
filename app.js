@@ -318,3 +318,41 @@ function filterActivityByRange(list, range) {
   }
   return list;
 }
+
+
+/** Build leaderboard rows from standing + activity for an org */
+function buildLeaderboard(orgId) {
+  const map = {};
+  // standing store: guildora_standing_<orgId> = { usernameLower: { playtime, afk, total, ... } }
+  try {
+    const standing = JSON.parse(localStorage.getItem('guildora_standing_' + orgId) || '{}');
+    Object.keys(standing).forEach(u => {
+      const s = standing[u] || {};
+      map[u] = {
+        username: s.username || u,
+        playtime: s.playtime || 0,
+        afk: s.afk || 0,
+        total: s.total || ((s.playtime || 0) + (s.afk || 0)),
+        sessions: s.sessions || 0
+      };
+      if (s.username) map[u].username = s.username;
+    });
+  } catch (e) {}
+
+  // fold activity events
+  const events = loadOrgActivity(orgId);
+  events.forEach(e => {
+    const key = (e.username || '').toLowerCase();
+    if (!key) return;
+    if (!map[key]) {
+      map[key] = { username: e.username, playtime: 0, afk: 0, total: 0, sessions: 0 };
+    }
+    map[key].username = e.username;
+    map[key].playtime += (e.minutes || 0);
+    map[key].afk += (e.afk || 0);
+    map[key].total = map[key].playtime + map[key].afk;
+    if (e.type === 'join' || e.type === 'session') map[key].sessions += 1;
+  });
+
+  return Object.values(map).sort((a, b) => b.playtime - a.playtime || b.total - a.total);
+}
