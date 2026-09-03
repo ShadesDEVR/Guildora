@@ -645,3 +645,64 @@ body {
 }
 .server-players span { color: var(--text-muted); font-weight: 500; font-size: 0.85rem; }
 .server-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+
+/* Sessions */
+.session-card {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 1.1rem 1.15rem;
+  background: var(--bg-elevated);
+  margin-bottom: 0.75rem;
+}
+.session-card h4 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.session-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0.7rem;
+}
+.session-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--blue-dim);
+  color: var(--blue);
+}
+.session-badge.phase { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.session-badge.live { background: rgba(34,197,94,0.15); color: #4ade80; }
+.session-badge.scheduled { background: rgba(148,163,184,0.15); color: var(--text-muted); }
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.host-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+.host-grid label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.host-grid input, .host-grid select {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+}
+.host-grid input:focus, .host-grid select:focus { border-color: var(--blue); }
