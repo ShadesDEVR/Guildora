@@ -1136,3 +1136,32 @@ body {
   gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border);
 }
 .toggle-row:last-child { border-bottom: none; }
+
+
+/* Platform admin tile nav */
+.admin-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.65rem;
+  margin: 1rem 0 1.5rem;
+}
+.admin-tile {
+  background: #12141c;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.05rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-tile:hover { border-color: rgba(59,130,246,0.45); }
+.admin-tile.active {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px rgba(251,191,36,0.35);
+}
+.admin-tile h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem; }
+.admin-tile p { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
+.admin-section { display: none; }
+.admin-section.active { display: block; }
