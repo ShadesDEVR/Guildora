@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rules | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
+        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
+        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
+        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>User Management</span></a>
+        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>User History</span></a>
+        <a class="side-item active" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="comm-header">
+        <button class="back" onclick="location.href='dashboard.html'">Back</button>
+        <span id="comm-icon" style="display:flex;align-items:center"></span>
+        <strong id="comm-name">Community</strong>
+      </div>
+      
+      <div class="page-header">
+        <h1>Rules</h1>
+        <button class="btn btn-yellow" type="button" onclick="addRuleCat()">Add category</button>
+      </div>
+      <div id="rules-box"></div>
+
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    const user = getUser();
+    let org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    document.getElementById('comm-name').textContent = org.name;
+    (async function () {
+      org = await ensureOrgIcon(org);
+      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
+      const av = await fetchRobloxAvatar(user).catch(function(){return null});
+      if (av) {
+        const chip = document.getElementById('user-avatar');
+        if (chip) chip.outerHTML = '<img class="avatar" src="'+av+'" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">';
+      }
+    })();
+    
+    function loadRules(){ try{return JSON.parse(localStorage.getItem('guildora_rules_'+org.id)||'null')}catch(e){return null} }
+    function saveRules(r){ localStorage.setItem('guildora_rules_'+org.id, JSON.stringify(r)); }
+    function defaultRules(){ return [
+      {id:1,name:'General',items:['Be respectful.','No exploiting.','Follow Roblox Terms of Service.']},
+      {id:2,name:'Sessions',items:['Arrive on time.','Listen to hosts.','Do not leave without notice.']}
+    ]; }
+    function renderRules(){
+      let rules=loadRules()||defaultRules();
+      if(!loadRules()) saveRules(rules);
+      document.getElementById('rules-box').innerHTML=rules.map(c=>'<div class="card"><h3>'+c.name+'</h3><p class="text-muted">'+(c.items||[]).map((it,i)=>(i+1)+'. '+it).join('<br>')+'</p></div>').join('')||'<p class="text-muted">No rules yet.</p>';
+    }
+    function addRuleCat(){
+      guildoraAlert('Category editor will expand with permissions. Demo adds a category.','Rules');
+      const rules=loadRules()||defaultRules();
+      rules.push({id:Date.now(),name:'New category',items:['Edit this in settings later.']});
+      saveRules(rules); renderRules();
+    }
+    renderRules();
+
+  </script>
+</body>
+</html>
