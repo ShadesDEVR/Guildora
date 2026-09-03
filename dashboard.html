@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard | Guildora</title>
-  <!-- guildora-dashboard-v3-admin-working -->
+  <!-- guildora-dashboard-v4-admin-sections -->
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
@@ -74,7 +74,7 @@
           <button type="button" class="admin-tile" data-sec="blacklist"><h4>Blacklist</h4><p>Block group IDs</p></button>
         </div>
 
-        <div class="admin-section active" id="sec-ban">
+        <div class="admin-section active" id="sec-ban" style="display:block">
           <div class="card">
             <h3>Ban User</h3>
             <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Banned users cannot use Guildora.</p>
@@ -87,7 +87,7 @@
           <div class="card"><h3>Active bans</h3><div id="ban-list"></div></div>
         </div>
 
-        <div class="admin-section" id="sec-logout">
+        <div class="admin-section" id="sec-logout" style="display:none">
           <div class="card">
             <h3>Force Logout</h3>
             <div class="search-row">
@@ -98,7 +98,7 @@
           <div class="card"><h3>Pending</h3><div id="flog-list"></div></div>
         </div>
 
-        <div class="admin-section" id="sec-communities">
+        <div class="admin-section" id="sec-communities" style="display:none">
           <div class="card">
             <h3>Manage Communities</h3>
             <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Verify, warn, or lock. Verified shows a badge next to the org name.</p>
@@ -117,7 +117,7 @@
           <div class="card"><h3>Actions log</h3><div id="comm-log"></div></div>
         </div>
 
-        <div class="admin-section" id="sec-appeals">
+        <div class="admin-section" id="sec-appeals" style="display:none">
           <div class="card">
             <h3>Appeals</h3>
             <button class="btn btn-ghost" type="button" id="btn-demo-appeal">Add demo appeal</button>
@@ -125,7 +125,7 @@
           <div class="card"><h3>Open appeals</h3><div id="appeal-list"></div></div>
         </div>
 
-        <div class="admin-section" id="sec-plans">
+        <div class="admin-section" id="sec-plans" style="display:none">
           <div class="card">
             <h3>Plan Requests</h3>
             <button class="btn btn-ghost" type="button" id="btn-demo-plan">Add demo request</button>
@@ -133,7 +133,7 @@
           <div class="card"><h3>Pending</h3><div id="plan-list"></div></div>
         </div>
 
-        <div class="admin-section" id="sec-blacklist">
+        <div class="admin-section" id="sec-blacklist" style="display:none">
           <div class="card">
             <h3>Blacklist group IDs</h3>
             <div class="search-row">
@@ -293,13 +293,28 @@
     document.getElementById('admin-tiles').addEventListener('click', function(ev) {
       const t = ev.target.closest('.admin-tile');
       if (!t) return;
-      document.querySelectorAll('.admin-tile').forEach(x => x.classList.remove('active'));
+      const key = t.getAttribute('data-sec');
+      document.querySelectorAll('#admin-tiles .admin-tile').forEach(x => x.classList.remove('active'));
       t.classList.add('active');
-      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-      const sec = document.getElementById('sec-' + t.dataset.sec);
-      if (sec) sec.classList.add('active');
+      document.querySelectorAll('#page-admin .admin-section').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = 'none';
+      });
+      const sec = document.getElementById('sec-' + key);
+      if (sec) {
+        sec.classList.add('active');
+        sec.style.display = 'block';
+      }
       refreshAdmin();
     });
+
+    // force first section visible on admin open
+    (function initAdminSections() {
+      document.querySelectorAll('#page-admin .admin-section').forEach(s => {
+        if (s.classList.contains('active')) s.style.display = 'block';
+        else s.style.display = 'none';
+      });
+    })();
 
     function renderBans() {
       const active = loadPlatformBans().filter(b => b.active !== false);
