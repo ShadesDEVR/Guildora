@@ -43,6 +43,12 @@ function requireAuth() {
     window.location.href = 'login.html';
     return false;
   }
+  if (typeof isForceLoggedOut === 'function' && isForceLoggedOut(getUser())) {
+    clearForceLogout(getUser());
+    clearSession();
+    window.location.href = 'login.html';
+    return false;
+  }
   return true;
 }
 function genEmojiCode() {
@@ -673,4 +679,59 @@ function savePlatformOrgBans(list) {
 }
 function isOrgPlatformBanned(orgId) {
   return loadPlatformOrgBans().some(b => b.active !== false && String(b.orgId) === String(orgId));
+}
+
+
+function loadAppeals() {
+  try { return JSON.parse(localStorage.getItem('guildora_appeals') || '[]'); }
+  catch (e) { return []; }
+}
+function saveAppeals(list) {
+  localStorage.setItem('guildora_appeals', JSON.stringify(list));
+}
+function loadPlanRequests() {
+  try { return JSON.parse(localStorage.getItem('guildora_plan_requests') || '[]'); }
+  catch (e) { return []; }
+}
+function savePlanRequests(list) {
+  localStorage.setItem('guildora_plan_requests', JSON.stringify(list));
+}
+function loadGroupBlacklist() {
+  try { return JSON.parse(localStorage.getItem('guildora_group_blacklist') || '[]'); }
+  catch (e) { return []; }
+}
+function saveGroupBlacklist(list) {
+  localStorage.setItem('guildora_group_blacklist', JSON.stringify(list));
+}
+function isGroupBlacklisted(groupId) {
+  const id = String(groupId || '');
+  return loadGroupBlacklist().some(b => b.active !== false && String(b.groupId) === id);
+}
+function loadForceLogouts() {
+  try { return JSON.parse(localStorage.getItem('guildora_force_logout') || '[]'); }
+  catch (e) { return []; }
+}
+function saveForceLogouts(list) {
+  localStorage.setItem('guildora_force_logout', JSON.stringify(list));
+}
+function isForceLoggedOut(username) {
+  const u = (username || '').toLowerCase();
+  const row = loadForceLogouts().find(x => (x.username || '').toLowerCase() === u && x.active !== false);
+  return !!row;
+}
+function clearForceLogout(username) {
+  const list = loadForceLogouts().map(x => {
+    if ((x.username || '').toLowerCase() === (username || '').toLowerCase()) {
+      return Object.assign({}, x, { active: false });
+    }
+    return x;
+  });
+  saveForceLogouts(list);
+}
+function loadCommunityActions() {
+  try { return JSON.parse(localStorage.getItem('guildora_community_actions') || '[]'); }
+  catch (e) { return []; }
+}
+function saveCommunityActions(list) {
+  localStorage.setItem('guildora_community_actions', JSON.stringify(list));
 }
