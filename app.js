@@ -416,3 +416,49 @@ function sessionPlanLimits(plan) {
   if (p === 'Pro') return { types: 10, temp: true };
   return { types: 3, temp: false };
 }
+
+
+function claimSessionHost(orgId, sessionId, username, role) {
+  const list = loadOrgSessions(orgId);
+  const s = list.find(x => String(x.id) === String(sessionId));
+  if (!s) return false;
+  if (role === 'host') {
+    if (s.host && s.host !== username) return false;
+    s.host = username;
+  } else if (role === 'cohost') {
+    s.coHosts = s.coHosts || [];
+    if (!s.coHosts.includes(username)) s.coHosts.push(username);
+  }
+  saveOrgSessions(orgId, list);
+  return true;
+}
+
+function unclaimSession(orgId, sessionId, username) {
+  const list = loadOrgSessions(orgId);
+  const s = list.find(x => String(x.id) === String(sessionId));
+  if (!s) return false;
+  if (s.host === username) s.host = '';
+  s.coHosts = (s.coHosts || []).filter(h => h !== username);
+  saveOrgSessions(orgId, list);
+  return true;
+}
+
+function startOfWeek(d) {
+  const x = new Date(d);
+  const day = x.getDay(); // 0 Sun
+  const diff = (day + 6) % 7; // Monday start
+  x.setHours(0,0,0,0);
+  x.setDate(x.getDate() - diff);
+  return x;
+}
+
+function weekDays(from) {
+  const start = startOfWeek(from || new Date());
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    days.push(d);
+  }
+  return days;
+}
