@@ -202,3 +202,66 @@ function guildoraConfirm(message, title) {
 // Prefer custom UI over browser dialogs when possible
 window.guildoraAlert = guildoraAlert;
 window.guildoraConfirm = guildoraConfirm;
+
+
+async function fetchRobloxUserId(username) {
+  try {
+    const r = await fetch('https://users.roblox.com/v1/usernames/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
+    });
+    const data = await r.json();
+    if (data && data.data && data.data[0]) return data.data[0].id;
+  } catch (e) {}
+  return null;
+}
+
+async function fetchRobloxAvatar(username) {
+  const id = await fetchRobloxUserId(username);
+  if (!id) return null;
+  try {
+    const r = await fetch('https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=' + id + '&size=150x150&format=Png&isCircular=false');
+    const data = await r.json();
+    return (data && data.data && data.data[0] && data.data[0].imageUrl) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function timeGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+const QUOTES = [
+  'Small steps every day build strong communities.',
+  'Lead with fairness. Log with clarity.',
+  'A clear rulebook saves a long argument.',
+  'Train hard. Host fair. Promote with reason.',
+  'Your rank is a responsibility, not a trophy.',
+  'Good mods fix problems. Great mods prevent them.',
+  'Activity without structure is just noise.',
+  'One good session can change a whole week.',
+  'Document the why, not only the what.',
+  'Community is built in the quiet minutes too.'
+];
+
+function quoteOfDay() {
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const day = Math.floor((Date.now() - start) / 86400000);
+  return QUOTES[day % QUOTES.length];
+}
+
+function loadUserStanding(orgId, username) {
+  try {
+    const key = 'guildora_standing_' + orgId;
+    const all = JSON.parse(localStorage.getItem(key) || '{}');
+    const u = (username || '').toLowerCase();
+    return all[u] || { standing: 'Good', warns: [], bans: [], playtime: 0, afk: 0, total: 0 };
+  } catch (e) {
+    return { standing: 'Good', warns: [], bans: [], playtime: 0, afk: 0, total: 0 };
+  }
+}
