@@ -555,11 +555,73 @@ function setPromotionCooldown(orgId, username, fromRank, toRank, hours) {
 }
 
 function orgCooldownSettings(org) {
-  // bypassable by default unless owner turns off
-  const s = (org && org.cooldownSettings) || {};
+  const stored = org && org.id ? loadCooldownSettings(org.id) : {};
+  const s = Object.assign({}, stored, (org && org.cooldownSettings) || {});
   return {
     bypassable: s.bypassable !== false,
     hours: s.hours || 2,
     bypassRanks: s.bypassRanks || ['Owner', 'Admin', 'Commander', 'General']
   };
+}
+
+
+function loadOrgRanks(orgId) {
+  try {
+    const r = JSON.parse(localStorage.getItem('guildora_ranks_' + orgId) || 'null');
+    if (r && r.length) return r;
+  } catch (e) {}
+  return [
+    { id: 'owner', name: 'Owner', rank: 255, permissions: ['*'] },
+    { id: 'admin', name: 'Admin', rank: 200, permissions: ['view_sessions','host_sessions','manage_modcalls','user_management','view_activity','manage_rules','view_settings','admin_panel','bypass_cooldown'] },
+    { id: 'mod', name: 'Moderator', rank: 100, permissions: ['view_sessions','host_sessions','manage_modcalls','view_activity'] },
+    { id: 'staff', name: 'Staff', rank: 50, permissions: ['view_sessions','view_activity'] },
+    { id: 'member', name: 'Member', rank: 1, permissions: ['view_sessions','view_activity'] }
+  ];
+}
+
+function saveOrgRanks(orgId, ranks) {
+  localStorage.setItem('guildora_ranks_' + orgId, JSON.stringify(ranks));
+}
+
+const PERMISSION_DEFS = [
+  { id: 'view_sessions', label: 'View Sessions' },
+  { id: 'host_sessions', label: 'Host / manage sessions' },
+  { id: 'manage_modcalls', label: 'Mod calls' },
+  { id: 'user_management', label: 'User management' },
+  { id: 'view_activity', label: 'Activity & leaderboard' },
+  { id: 'manage_rules', label: 'Edit rules' },
+  { id: 'view_settings', label: 'Org settings' },
+  { id: 'admin_panel', label: 'Admin panel' },
+  { id: 'bypass_cooldown', label: 'Bypass rank cooldown' }
+];
+
+function loadCooldownSettings(orgId) {
+  try {
+    return Object.assign({
+      hours: 2,
+      bypassable: true
+    }, JSON.parse(localStorage.getItem('guildora_cd_settings_' + orgId) || '{}'));
+  } catch (e) {
+    return { hours: 2, bypassable: true };
+  }
+}
+
+function saveCooldownSettings(orgId, s) {
+  localStorage.setItem('guildora_cd_settings_' + orgId, JSON.stringify(s));
+}
+
+function userHasPerm(org, username, perm) {
+  // Demo: org owner has everything; others use assigned rank from localStorage
+  if (org && (org.ownerUsername || '').toLowerCase() === (username || '').toLowerCase()) return true;
+  try {
+    const assign = JSON.parse(localStorage.getItem('guildora_user_ranks_' + org.id) || '{}');
+    const rankId = assign[(username || '').toLowerCase()] || 'member';
+    const ranks = loadOrgRanks(org.id);
+    const r = ranks.find(x => x.id === rankId) || ranks.find(x => x.name === rankId);
+    if (!r) return false;
+    if ((r.permissions || []).indexOf('*') >= 0) return true;
+    return (r.permissions || []).indexOf(perm) >= 0;
+  } catch (e) {
+    return false;
+  }
 }
