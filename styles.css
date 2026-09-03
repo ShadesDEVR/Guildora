@@ -1203,3 +1203,47 @@ body {
   color: #f87171;
   border: 1px solid rgba(239,68,68,0.35);
 }
+
+
+/* === Admin panel visibility fix v4 === */
+.page { display: none !important; }
+.page.active { display: block !important; }
+
+.admin-tiles {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.65rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.admin-tile {
+  background: #12141c !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 12px !important;
+  padding: 1rem 1.05rem !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+  color: #e2e8f0 !important;
+}
+
+.admin-tile h4 { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.25rem; color: #f1f5f9; }
+.admin-tile p { font-size: 0.78rem; color: #94a3b8; margin: 0; }
+
+.admin-tile.active {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 1px rgba(251,191,36,0.35) !important;
+}
+
+.admin-section {
+  display: none !important;
+}
+.admin-section.active {
+  display: block !important;
+}
+
+.admin-section .card {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
