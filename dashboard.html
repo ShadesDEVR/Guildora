@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Organizations | Guildora</title>
+  <title>Dashboard | Guildora</title>
+  <!-- guildora-dashboard-v3-admin-working -->
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
@@ -12,14 +13,17 @@
   <div id="cursor-glow"></div>
   <div class="dashboard">
     <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav" id="nav-orgs">
-        <div class="side-item active">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
+      <div class="logo" onclick="location.href='index.html'">
+        <img class="logo-img sm" src="logo.png" alt="">
+        <span class="g">Guild</span><span class="o">Ora</span>
+      </div>
+      <nav class="side-nav">
+        <div class="side-item active" id="nav-orgs-btn" onclick="showPage('orgs')">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
           <span>My Organizations</span>
         </div>
-        <div class="side-item" id="admin-nav" style="display:none" onclick="location.href='platform-admin.html'">
-          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <div class="side-item" id="admin-nav" style="display:none" onclick="showPage('admin')">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
           <span>Admin Panel</span>
         </div>
       </nav>
@@ -33,30 +37,33 @@
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
-          <button class="btn btn-ghost" onclick="clearSession();location.href='index.html'">Log out</button>
+          <button class="btn btn-ghost" type="button" onclick="clearSession();location.href='login.html'">Log out</button>
         </div>
       </div>
     </aside>
+
     <main class="main">
+      <!-- ORGS -->
       <div id="page-orgs" class="page active">
         <div class="page-header">
           <h1>My Organizations</h1>
-          <button class="btn btn-primary" onclick="openCreate()">Create Organization</button>
+          <button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button>
         </div>
-        <p class="text-muted" style="margin-top:-0.75rem;margin-bottom:1.25rem;font-size:0.9rem">
+        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">
           Create limits: Free 3 · Pro 5 · Guild+ 15. Delete an org you own to free a slot. Member orgs are unlimited.
         </p>
-        <div id="orgs-list">
-          <div class="empty-state" id="orgs-empty">
-            <h3>No organizations yet</h3>
-            <p>Create one for a group you own, or join a Roblox group that already has a Guildora organization.</p>
-            <button class="btn btn-yellow" onclick="openCreate()">Create Organization</button>
-          </div>
+        <div id="orgs-list"></div>
+        <div class="empty-state" id="orgs-empty">
+          <h3>No organizations yet</h3>
+          <p>Create one for a group you own, or join a Roblox group that already has a Guildora organization.</p>
+          <button class="btn btn-yellow" type="button" onclick="openCreate()">Create Organization</button>
         </div>
       </div>
+
+      <!-- ADMIN (founders only) -->
       <div id="page-admin" class="page">
         <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:0.25rem">Admin Panel</h1>
-        <p class="text-muted" style="margin-bottom:0.25rem">Welcome, <span id="admin-welcome">Admin</span></p>
+        <p class="text-muted" style="margin-bottom:1rem">Welcome, <span id="admin-welcome">Admin</span></p>
 
         <div class="admin-tiles" id="admin-tiles">
           <button type="button" class="admin-tile active" data-sec="ban"><h4>Ban User</h4><p>Platform ban</p></button>
@@ -70,11 +77,11 @@
         <div class="admin-section active" id="sec-ban">
           <div class="card">
             <h3>Ban User</h3>
-            <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Banned users cannot use Guildora until unbanned.</p>
+            <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Banned users cannot use Guildora.</p>
             <div class="search-row">
               <input type="text" id="ban-user" placeholder="Username">
               <input type="text" id="ban-reason" placeholder="Reason">
-              <button class="btn btn-danger" type="button" onclick="doBanUser()">Ban</button>
+              <button class="btn btn-danger" type="button" id="btn-ban">Ban</button>
             </div>
           </div>
           <div class="card"><h3>Active bans</h3><div id="ban-list"></div></div>
@@ -83,10 +90,9 @@
         <div class="admin-section" id="sec-logout">
           <div class="card">
             <h3>Force Logout</h3>
-            <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Ends their session on next page load.</p>
             <div class="search-row">
               <input type="text" id="flog-user" placeholder="Username">
-              <button class="btn btn-primary" type="button" onclick="doForceLogout()">Force logout</button>
+              <button class="btn btn-primary" type="button" id="btn-flog">Force logout</button>
             </div>
           </div>
           <div class="card"><h3>Pending</h3><div id="flog-list"></div></div>
@@ -95,14 +101,16 @@
         <div class="admin-section" id="sec-communities">
           <div class="card">
             <h3>Manage Communities</h3>
+            <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Verify, warn, or lock. Verified shows a badge next to the org name.</p>
             <div class="search-row">
               <input type="text" id="comm-id" placeholder="Org ID or name">
               <input type="text" id="comm-reason" placeholder="Reason">
             </div>
             <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.65rem">
-              <button class="btn btn-primary" type="button" onclick="commAction('verify')">Verify</button>
-              <button class="btn btn-ghost" type="button" onclick="commAction('warn')">Warn</button>
-              <button class="btn btn-danger" type="button" onclick="commAction('ban')">Ban / lock</button>
+              <button class="btn btn-primary" type="button" id="btn-verify">Verify</button>
+              <button class="btn btn-ghost" type="button" id="btn-warn">Warn</button>
+              <button class="btn btn-danger" type="button" id="btn-comm-ban">Ban / lock</button>
+              <button class="btn btn-ghost" type="button" id="btn-unverify">Remove verified</button>
             </div>
           </div>
           <div class="card"><h3>Organizations</h3><div id="comm-list"></div></div>
@@ -112,7 +120,7 @@
         <div class="admin-section" id="sec-appeals">
           <div class="card">
             <h3>Appeals</h3>
-            <button class="btn btn-ghost" type="button" onclick="addDemoAppeal()">Add demo appeal</button>
+            <button class="btn btn-ghost" type="button" id="btn-demo-appeal">Add demo appeal</button>
           </div>
           <div class="card"><h3>Open appeals</h3><div id="appeal-list"></div></div>
         </div>
@@ -120,7 +128,7 @@
         <div class="admin-section" id="sec-plans">
           <div class="card">
             <h3>Plan Requests</h3>
-            <button class="btn btn-ghost" type="button" onclick="addDemoPlan()">Add demo request</button>
+            <button class="btn btn-ghost" type="button" id="btn-demo-plan">Add demo request</button>
           </div>
           <div class="card"><h3>Pending</h3><div id="plan-list"></div></div>
         </div>
@@ -131,7 +139,7 @@
             <div class="search-row">
               <input type="text" id="bl-gid" placeholder="Roblox group ID">
               <input type="text" id="bl-reason" placeholder="Reason">
-              <button class="btn btn-danger" type="button" onclick="doBlacklist()">Blacklist</button>
+              <button class="btn btn-danger" type="button" id="btn-bl">Blacklist</button>
             </div>
           </div>
           <div class="card"><h3>Blacklisted</h3><div id="bl-list"></div></div>
@@ -139,22 +147,35 @@
       </div>
     </main>
   </div>
-  <div id="create-overlay" class="overlay"><div class="modal" id="create-modal"></div></div>
-  <div class="confetti-container" id="confetti"></div>
+
+  <div id="create-overlay" class="overlay">
+    <div class="modal" id="create-modal"></div>
+  </div>
+
   <script src="app.js"></script>
   <script>
     if (!requireAuth()) {}
     const currentUser = getUser();
-    let createStep = 0;
-    let pendingPlan = 'Free';
     document.getElementById('user-name').textContent = '@' + currentUser;
-    document.getElementById('user-avatar').textContent = currentUser.slice(0,2).toUpperCase();
+    document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
     document.getElementById('admin-welcome').textContent = currentUser;
-    if (isAdmin(currentUser)) document.getElementById('admin-nav').style.display = 'flex';
 
+    if (typeof isAdmin === 'function' && isAdmin(currentUser)) {
+      document.getElementById('admin-nav').style.display = 'flex';
+    }
+
+    function showPage(which) {
+      document.getElementById('page-orgs').classList.toggle('active', which === 'orgs');
+      document.getElementById('page-admin').classList.toggle('active', which === 'admin');
+      document.getElementById('nav-orgs-btn').classList.toggle('active', which === 'orgs');
+      document.getElementById('admin-nav').classList.toggle('active', which === 'admin');
+      if (which === 'admin') refreshAdmin();
+      if (which === 'orgs') renderOrgs();
+    }
+
+    // —— Org list with verified badge ——
     async function renderOrgs() {
       let organizations = orgsForUser(currentUser);
-      // load Roblox group icons
       for (let i = 0; i < organizations.length; i++) {
         organizations[i] = await ensureOrgIcon(organizations[i]);
       }
@@ -163,46 +184,41 @@
       const empty = document.getElementById('orgs-empty');
       if (!organizations.length) {
         list.innerHTML = '';
-        list.appendChild(empty);
-        empty.classList.remove('hidden');
+        empty.style.display = 'block';
         return;
       }
-      empty.classList.add('hidden');
+      empty.style.display = 'none';
       list.innerHTML = organizations.map(org => {
         const isOwner = (org.ownerUsername || '').toLowerCase() === currentUser.toLowerCase();
         const role = isOwner ? 'Owner' : 'Member';
         const color = isOwner ? 'var(--yellow)' : 'var(--blue)';
-        const del = isOwner
-          ? `<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg('${org.id}')">Delete</button>`
-          : `<span class="text-muted" style="font-size:0.82rem">Enter</span>`;
-        const icon = orgIconHtml(org, 48);
         const locked = typeof isOrgPlatformBanned === 'function' && isOrgPlatformBanned(org.id);
-        const warned = org.platformWarn === true;
         let badges = '';
-        if (org.verified) badges += '<span class="verified-badge" title="Verified">Verified</span>';
-        if (warned && !locked) badges += '<span class="warn-badge">Warned</span>';
+        if (org.verified) badges += '<span class="verified-badge">Verified</span>';
+        if (org.platformWarn && !locked) badges += '<span class="warn-badge">Warned</span>';
         if (locked) badges += '<span class="lock-badge">Locked</span>';
-        return `<div class="org-card" onclick="openOrg('${org.id}')">
-          ${icon}
-          <div style="flex:1;min-width:0">
-            <div style="font-weight:600;display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">${org.name}${badges}</div>
-            <div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">${org.plan || 'Free'} · <span style="color:${color}">${role}</span></div>
-          </div>
-          ${del}
-        </div>`;
+        const del = isOwner
+          ? '<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg(\\''+org.id+'\\')">Delete</button>'
+          : '<span class="text-muted" style="font-size:0.82rem">Enter</span>';
+        return '<div class="org-card" onclick="openOrg(\\''+org.id+'\\')">' +
+          orgIconHtml(org, 48) +
+          '<div style="flex:1;min-width:0"><div style="font-weight:600;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">' +
+          org.name + badges + '</div>' +
+          '<div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">' + (org.plan || 'Free') +
+          ' · <span style="color:' + color + '">' + role + '</span></div></div>' + del + '</div>';
       }).join('');
     }
+
     function removeOrg(id) {
-      guildoraConfirm('Delete this organization? This frees a create slot. Members will lose access.', 'Delete organization').then(function(ok) {
+      guildoraConfirm('Delete this organization?', 'Delete').then(function(ok) {
         if (!ok) return;
         if (deleteOrg(id, currentUser)) {
-          guildoraAlert('Organization deleted. You can create another within your plan limit.', 'Deleted');
+          guildoraAlert('Deleted.', 'Done');
           renderOrgs();
-        } else {
-          guildoraAlert('Only the owner can delete this organization.', 'Error');
-        }
+        } else guildoraAlert('Only the owner can delete.', 'Error');
       });
     }
+
     function openOrg(id) {
       if (typeof isOrgPlatformBanned === 'function' && isOrgPlatformBanned(id)) {
         guildoraAlert('This organization is locked by Guildora staff.', 'Locked');
@@ -211,6 +227,9 @@
       setCurrentOrgId(id);
       location.href = 'org-home.html';
     }
+
+    // —— Create org ——
+    let createStep = 0;
     function openCreate() {
       createStep = 0;
       document.getElementById('create-overlay').classList.add('active');
@@ -222,301 +241,254 @@
     function renderCreate() {
       const m = document.getElementById('create-modal');
       if (createStep === 0) {
-        m.innerHTML = `<h2>Create organization</h2>
-          <p>Enter group link or ID. You must hold the highest rank.</p>
-          <label>Group Link or ID</label>
-          <input type="text" id="group-id" placeholder="Roblox group link or ID">
-          <div class="modal-actions">
-            <button class="btn btn-ghost" onclick="closeCreate()">Cancel</button>
-            <button class="btn btn-yellow" onclick="createStep=1;renderCreate()">Confirm</button>
-          </div>`;
+        m.innerHTML = '<h2>Create organization</h2><p>Enter group link or ID.</p>' +
+          '<label>Group Link or ID</label><input type="text" id="group-id" placeholder="Roblox group link or ID">' +
+          '<div class="modal-actions"><button class="btn btn-ghost" type="button" onclick="closeCreate()">Cancel</button>' +
+          '<button class="btn btn-yellow" type="button" onclick="createStep=1;renderCreate()">Confirm</button></div>';
       } else if (createStep === 1) {
-        m.innerHTML = `<h2>Add your game</h2>
-          <p>Connector script goes in ServerScriptService (demo).</p>
-          <div class="code-box">-- Guildora Connector (demo)</div>
-          <div class="modal-actions">
-            <button class="btn btn-ghost" onclick="createStep=0;renderCreate()">Back</button>
-            <button class="btn btn-yellow" onclick="createStep=2;renderCreate()">Continue</button>
-          </div>`;
-      } else if (createStep === 2) {
-        m.innerHTML = `<h2>Import ranks?</h2>
-          <div class="checkbox-row"><input type="checkbox" id="import-ranks" checked><label for="import-ranks">Import ranks from the group</label></div>
-          <p class="text-muted" style="font-size:0.82rem">You still set permissions in Settings.</p>
-          <div class="modal-actions">
-            <button class="btn btn-ghost" onclick="createStep=1;renderCreate()">Back</button>
-            <button class="btn btn-yellow" onclick="createStep=3;renderCreate()">Continue</button>
-          </div>`;
-      } else {
-        m.innerHTML = `<h2>Choose a plan</h2>
-          <p class="text-muted" style="font-size:0.85rem">Create limits: Free 3 · Pro 5 · Guild+ 15. Delete an owned org to free a slot. Member orgs unlimited.</p>
-          <div style="display:flex;flex-direction:column;gap:0.55rem;margin:0.9rem 0">
-            <button class="btn btn-ghost" onclick="finishCreate('Free')">Free (create up to 3)</button>
-            <button class="btn btn-primary" onclick="finishCreate('Pro')">Pro (create up to 5)</button>
-            <button class="btn btn-yellow" onclick="finishCreate('Guild+')">Guild+ (create up to 15)</button>
-          </div>`;
+        m.innerHTML = '<h2>Choose a plan</h2>' +
+          '<div style="display:flex;flex-direction:column;gap:0.55rem;margin:0.9rem 0">' +
+          '<button class="btn btn-ghost" type="button" onclick="finishCreate(\\''+'Free'+'\\')">Free (up to 3)</button>' +
+          '<button class="btn btn-primary" type="button" onclick="finishCreate(\\''+'Pro'+'\\')">Pro (up to 5)</button>' +
+          '<button class="btn btn-yellow" type="button" onclick="finishCreate(\\''+'Guild+'+'\\')">Guild+ (up to 15)</button></div>' +
+          '<button class="btn btn-ghost" type="button" onclick="createStep=0;renderCreate()">Back</button>';
       }
     }
     function finishCreate(plan) {
       if (!canCreateOrg(currentUser, plan)) {
-        const lim = CREATE_LIMITS[plan] || 1;
-        guildoraAlert('You already own the maximum organizations for the ' + plan + ' plan (' + lim + '). Member orgs are still unlimited.', 'Limit reached');
+        guildoraAlert('Plan limit reached for ' + plan + '.', 'Limit');
         return;
       }
-      const raw = (document.getElementById('group-id')?.value || '').trim();
-      let name = raw || 'New Organization';
-      name = name.replace(/^https?:\/\/(www\.)?roblox\.com\/groups\/\d+\/?/i, 'Group ').slice(0, 48) || 'New Organization';
-      const groupId = (raw.match(/groups\/(\d+)/i) || [])[1] || String(Date.now());
-      const org = {
-        id: Date.now(), name, plan, groupId,
-        ownerUsername: currentUser,
-        members: [currentUser]
-      };
+      const raw = (document.getElementById('group-id') && document.getElementById('group-id').value) || '';
+      const gid = String(raw).replace(/\\D/g, '') || String(Date.now()).slice(-8);
+      if (typeof isGroupBlacklisted === 'function' && isGroupBlacklisted(gid)) {
+        guildoraAlert('This group ID is blacklisted.', 'Blocked');
+        return;
+      }
       const all = loadPlatformOrgs();
-      all.push(org);
+      const org = {
+        id: String(Date.now()),
+        name: 'Organization ' + gid,
+        groupId: gid,
+        ownerUsername: currentUser,
+        plan: plan,
+        members: [currentUser],
+        verified: false,
+        createdAt: Date.now()
+      };
+      all.unshift(org);
       savePlatformOrgs(all);
       closeCreate();
-      spawnConfetti();
-      setTimeout(() => { guildoraAlert('Organization created on ' + plan + '!', 'Success'); renderOrgs(); }, 250);
+      renderOrgs();
+      guildoraAlert('Organization created.', 'Done');
     }
-    function spawnConfetti() {
-      const box = document.getElementById('confetti');
-      const colors = ['#fbbf24','#3b82f6','#22c55e','#a78bfa','#f472b6'];
-      for (let i = 0; i < 40; i++) {
-        const c = document.createElement('div');
-        c.className = 'confetti';
-        c.style.left = Math.random()*100+'vw';
-        c.style.background = colors[i%5];
-        c.style.animationDelay = Math.random()*0.4+'s';
-        c.style.width = c.style.height = (5+Math.random()*7)+'px';
-        box.appendChild(c);
-        setTimeout(() => c.remove(), 3000);
+
+    // —— Admin tools (NO alert demos) ——
+    function esc(s) { return String(s || '').replace(/\\\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+    function refreshAdmin() {
+      renderBans(); renderFlog(); renderComms(); renderAppeals(); renderPlans(); renderBL();
+    }
+
+    document.getElementById('admin-tiles').addEventListener('click', function(ev) {
+      const t = ev.target.closest('.admin-tile');
+      if (!t) return;
+      document.querySelectorAll('.admin-tile').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      const sec = document.getElementById('sec-' + t.dataset.sec);
+      if (sec) sec.classList.add('active');
+      refreshAdmin();
+    });
+
+    function renderBans() {
+      const active = loadPlatformBans().filter(b => b.active !== false);
+      const box = document.getElementById('ban-list');
+      box.innerHTML = active.length ? active.map(b =>
+        '<div class="server-card"><div class="server-meta"><h4>@' + b.username + '</h4><p>' + b.reason +
+        ' · @' + (b.by || '?') + ' · ' + formatWhen(b.at) + '</p></div>' +
+        '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" data-unban="' + esc(b.username) + '">Unban</button></div>'
+      ).join('') : '<p class="text-muted">No active bans.</p>';
+      box.querySelectorAll('[data-unban]').forEach(btn => {
+        btn.onclick = function() { unbanPlatformUser(btn.getAttribute('data-unban')); renderBans(); };
+      });
+    }
+    document.getElementById('btn-ban').onclick = function() {
+      const u = document.getElementById('ban-user').value.trim().replace(/^@/, '');
+      const reason = document.getElementById('ban-reason').value.trim() || 'Platform ban';
+      if (!u) return guildoraAlert('Enter a username.', 'Ban');
+      if (isAdmin(u)) return guildoraAlert('Cannot ban a founder.', 'Ban');
+      guildoraConfirm('Ban @' + u + ' from Guildora?', 'Ban User').then(function(ok) {
+        if (!ok) return;
+        banPlatformUser(u, reason, currentUser);
+        document.getElementById('ban-user').value = '';
+        document.getElementById('ban-reason').value = '';
+        renderBans();
+        guildoraAlert('@' + u + ' is banned.', 'Banned');
+      });
+    };
+
+    function renderFlog() {
+      const list = loadForceLogouts().filter(x => x.active !== false);
+      const box = document.getElementById('flog-list');
+      box.innerHTML = list.length ? list.map(x =>
+        '<div class="server-card"><div class="server-meta"><h4>@' + x.username + '</h4><p>Pending · ' + formatWhen(x.at) + '</p></div>' +
+        '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" data-clr="' + esc(x.username) + '">Clear</button></div>'
+      ).join('') : '<p class="text-muted">None pending.</p>';
+      box.querySelectorAll('[data-clr]').forEach(btn => {
+        btn.onclick = function() { clearForceLogout(btn.getAttribute('data-clr')); renderFlog(); };
+      });
+    }
+    document.getElementById('btn-flog').onclick = function() {
+      const u = document.getElementById('flog-user').value.trim().replace(/^@/, '');
+      if (!u) return guildoraAlert('Enter a username.', 'Force Logout');
+      if (isAdmin(u)) return guildoraAlert('Cannot force-logout a founder.', 'Force Logout');
+      const list = loadForceLogouts().filter(x => (x.username || '').toLowerCase() !== u.toLowerCase());
+      list.unshift({ username: u, at: Date.now(), by: currentUser, active: true });
+      saveForceLogouts(list);
+      document.getElementById('flog-user').value = '';
+      renderFlog();
+      guildoraAlert('@' + u + ' will be logged out on next page load.', 'Force Logout');
+    };
+
+    function findOrg(q) {
+      const s = (q || '').trim().toLowerCase();
+      return loadPlatformOrgs().find(o =>
+        String(o.id) === s || (o.name || '').toLowerCase() === s ||
+        String(o.id).includes(s) || (o.name || '').toLowerCase().includes(s)
+      );
+    }
+    function renderComms() {
+      const locks = loadPlatformOrgBans().filter(b => b.active !== false);
+      const all = loadPlatformOrgs();
+      document.getElementById('comm-list').innerHTML = all.length ? all.map(o => {
+        const locked = locks.some(l => String(l.orgId) === String(o.id));
+        let badges = '';
+        if (o.verified) badges += ' <span class="verified-badge">Verified</span>';
+        if (o.platformWarn && !locked) badges += ' <span class="warn-badge">Warned</span>';
+        if (locked) badges += ' <span class="lock-badge">Locked</span>';
+        return '<div class="server-card"><div class="server-meta"><h4>' + o.name + badges + '</h4><p>ID ' + o.id +
+          ' · @' + (o.ownerUsername || '?') + '</p></div></div>';
+      }).join('') : '<p class="text-muted">No organizations.</p>';
+      const log = loadCommunityActions().slice(0, 30);
+      document.getElementById('comm-log').innerHTML = log.length ? log.map(a =>
+        '<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.88rem"><strong>' + a.type +
+        '</strong> ' + a.orgName + ' · ' + a.reason + ' <span class="text-muted">@' + a.by + ' · ' + formatWhen(a.at) + '</span></div>'
+      ).join('') : '<p class="text-muted">No actions yet.</p>';
+    }
+    function commAction(type) {
+      const org = findOrg(document.getElementById('comm-id').value);
+      const reason = document.getElementById('comm-reason').value.trim() || type;
+      if (!org) return guildoraAlert('Organization not found. Use the name or ID from the list below.', 'Communities');
+      const all = loadPlatformOrgs();
+      const i = all.findIndex(o => String(o.id) === String(org.id));
+      if (type === 'verify' && i >= 0) { all[i].verified = true; savePlatformOrgs(all); }
+      if (type === 'unverify' && i >= 0) { all[i].verified = false; savePlatformOrgs(all); }
+      if (type === 'warn' && i >= 0) { all[i].platformWarn = true; savePlatformOrgs(all); }
+      if (type === 'ban') {
+        const list = loadPlatformOrgBans().filter(b => String(b.orgId) !== String(org.id));
+        list.unshift({ orgId: org.id, reason: reason, by: currentUser, at: Date.now(), active: true });
+        savePlatformOrgBans(list);
       }
+      const actions = loadCommunityActions();
+      actions.unshift({ type: type, orgId: org.id, orgName: org.name, reason: reason, by: currentUser, at: Date.now() });
+      saveCommunityActions(actions);
+      guildoraAlert(type + ' applied to ' + org.name, 'Communities');
+      renderComms();
+      renderOrgs();
     }
+    document.getElementById('btn-verify').onclick = function() { commAction('verify'); };
+    document.getElementById('btn-warn').onclick = function() { commAction('warn'); };
+    document.getElementById('btn-comm-ban').onclick = function() { commAction('ban'); };
+    document.getElementById('btn-unverify').onclick = function() { commAction('unverify'); };
+
+    function renderAppeals() {
+      const open = loadAppeals().filter(a => a.status === 'open');
+      const box = document.getElementById('appeal-list');
+      box.innerHTML = open.length ? open.map(a =>
+        '<div class="server-card"><div class="server-meta"><h4>@' + a.username + '</h4><p>' + a.message + ' · ' + formatWhen(a.at) + '</p></div>' +
+        '<div class="server-actions">' +
+        '<button class="btn btn-primary" type="button" style="font-size:0.8rem" data-acc="' + a.id + '">Accept</button>' +
+        '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" data-den="' + a.id + '">Deny</button></div></div>'
+      ).join('') : '<p class="text-muted">No open appeals.</p>';
+      box.querySelectorAll('[data-acc]').forEach(b => b.onclick = function() { resolveAppeal(b.getAttribute('data-acc'), 'accepted'); });
+      box.querySelectorAll('[data-den]').forEach(b => b.onclick = function() { resolveAppeal(b.getAttribute('data-den'), 'denied'); });
+    }
+    document.getElementById('btn-demo-appeal').onclick = function() {
+      const list = loadAppeals();
+      list.unshift({ id: String(Date.now()), username: 'DemoUser', message: 'Please unban me.', status: 'open', at: Date.now() });
+      saveAppeals(list); renderAppeals();
+    };
+    function resolveAppeal(id, status) {
+      const list = loadAppeals();
+      const a = list.find(x => String(x.id) === String(id));
+      if (!a) return;
+      a.status = status; a.resolvedBy = currentUser; a.resolvedAt = Date.now();
+      if (status === 'accepted') unbanPlatformUser(a.username);
+      saveAppeals(list); renderAppeals(); renderBans();
+    }
+
+    function renderPlans() {
+      const pending = loadPlanRequests().filter(p => p.status === 'pending');
+      const box = document.getElementById('plan-list');
+      box.innerHTML = pending.length ? pending.map(p =>
+        '<div class="server-card"><div class="server-meta"><h4>@' + p.username + ' → ' + (p.plan || 'Pro') + '</h4><p>' + (p.note || '') + ' · ' + formatWhen(p.at) + '</p></div>' +
+        '<div class="server-actions">' +
+        '<button class="btn btn-primary" type="button" style="font-size:0.8rem" data-ok="' + p.id + '">Approve</button>' +
+        '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" data-no="' + p.id + '">Deny</button></div></div>'
+      ).join('') : '<p class="text-muted">No pending requests.</p>';
+      box.querySelectorAll('[data-ok]').forEach(b => b.onclick = function() { resolvePlan(b.getAttribute('data-ok'), true); });
+      box.querySelectorAll('[data-no]').forEach(b => b.onclick = function() { resolvePlan(b.getAttribute('data-no'), false); });
+    }
+    document.getElementById('btn-demo-plan').onclick = function() {
+      const list = loadPlanRequests();
+      list.unshift({ id: String(Date.now()), username: 'DemoOwner', plan: 'Pro', note: 'More org slots', status: 'pending', at: Date.now() });
+      savePlanRequests(list); renderPlans();
+    };
+    function resolvePlan(id, ok) {
+      const list = loadPlanRequests();
+      const p = list.find(x => String(x.id) === String(id));
+      if (!p) return;
+      p.status = ok ? 'approved' : 'denied'; p.by = currentUser;
+      if (ok) {
+        const orgs = loadPlatformOrgs();
+        orgs.forEach(o => {
+          if ((o.ownerUsername || '').toLowerCase() === (p.username || '').toLowerCase()) o.plan = p.plan || 'Pro';
+        });
+        savePlatformOrgs(orgs);
+      }
+      savePlanRequests(list); renderPlans();
+      guildoraAlert(ok ? 'Approved.' : 'Denied.', 'Plan Requests');
+    }
+
+    function renderBL() {
+      const list = loadGroupBlacklist().filter(b => b.active !== false);
+      const box = document.getElementById('bl-list');
+      box.innerHTML = list.length ? list.map(b =>
+        '<div class="server-card"><div class="server-meta"><h4>Group ' + b.groupId + '</h4><p>' + b.reason + ' · ' + formatWhen(b.at) + '</p></div>' +
+        '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" data-rm="' + esc(b.groupId) + '">Remove</button></div>'
+      ).join('') : '<p class="text-muted">No blacklisted groups.</p>';
+      box.querySelectorAll('[data-rm]').forEach(btn => {
+        btn.onclick = function() {
+          const gid = btn.getAttribute('data-rm');
+          const next = loadGroupBlacklist().map(b => String(b.groupId) === String(gid) ? Object.assign({}, b, { active: false }) : b);
+          saveGroupBlacklist(next); renderBL();
+        };
+      });
+    }
+    document.getElementById('btn-bl').onclick = function() {
+      const gid = document.getElementById('bl-gid').value.trim();
+      const reason = document.getElementById('bl-reason').value.trim() || 'Blacklisted';
+      if (!gid) return guildoraAlert('Enter a group ID.', 'Blacklist');
+      const list = loadGroupBlacklist().filter(b => String(b.groupId) !== gid);
+      list.unshift({ groupId: gid, reason: reason, by: currentUser, at: Date.now(), active: true });
+      saveGroupBlacklist(list);
+      document.getElementById('bl-gid').value = '';
+      document.getElementById('bl-reason').value = '';
+      renderBL();
+    };
+
     renderOrgs();
   </script>
-
-  <script>
-    (function(){
-      const u = typeof getUser === 'function' ? getUser() : null;
-      if (u && typeof isAdmin === 'function' && isAdmin(u)) {
-        // ban check
-        if (typeof isPlatformBanned === 'function' && isPlatformBanned(u)) {
-          clearSession();
-          location.href = 'login.html';
-          return;
-        }
-        var nav = document.querySelector('.side-nav') || document.querySelector('nav');
-        // top actions
-        var actions = document.querySelector('.nav-actions') || document.querySelector('.user-actions');
-        if (document.getElementById('platform-admin-link')) return;
-        var a = document.createElement('a');
-        a.id = 'platform-admin-link';
-        a.href = 'platform-admin.html';
-        a.className = 'btn btn-yellow';
-        a.style.textDecoration = 'none';
-        a.style.fontSize = '0.85rem';
-        a.textContent = 'Platform Admin';
-        if (actions) actions.insertBefore(a, actions.firstChild);
-        else {
-          var bar = document.querySelector('.page-header') || document.querySelector('main');
-          if (bar) bar.appendChild(a);
-        }
-      }
-    })();
-  </script>
-
-
-<script>
-(function(){
-  function esc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
-  function refreshAdmin(){
-    if (typeof renderBans==='function') renderBans();
-    if (typeof renderFlog==='function') renderFlog();
-    if (typeof renderComms==='function') renderComms();
-    if (typeof renderAppeals==='function') renderAppeals();
-    if (typeof renderPlans==='function') renderPlans();
-    if (typeof renderBL==='function') renderBL();
-  }
-  const tiles = document.getElementById('admin-tiles');
-  if (tiles) tiles.addEventListener('click', function(ev){
-    const t = ev.target.closest('.admin-tile');
-    if (!t) return;
-    document.querySelectorAll('.admin-tile').forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
-    document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
-    const sec = document.getElementById('sec-'+t.dataset.sec);
-    if (sec) sec.classList.add('active');
-    refreshAdmin();
-  });
-
-  window.renderBans = function(){
-    const active = loadPlatformBans().filter(b=>b.active!==false);
-    const box = document.getElementById('ban-list');
-    if (!box) return;
-    box.innerHTML = active.length ? active.map(b=>
-      '<div class="server-card"><div class="server-meta"><h4>@'+b.username+'</h4><p>'+b.reason+' · @'+(b.by||'?')+' · '+formatWhen(b.at)+'</p></div>'+
-      '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" onclick="doUnban(\\''+esc(b.username)+'\\')">Unban</button></div>'
-    ).join('') : '<p class="text-muted">No active bans.</p>';
-  };
-  window.doBanUser = function(){
-    const u = document.getElementById('ban-user').value.trim().replace(/^@/,'');
-    const reason = document.getElementById('ban-reason').value.trim() || 'Platform ban';
-    if (!u) return guildoraAlert('Enter a username.','Ban');
-    if (isAdmin(u)) return guildoraAlert('Cannot ban a founder.','Ban');
-    guildoraConfirm('Ban @'+u+' from Guildora?','Ban User').then(function(ok){
-      if (!ok) return;
-      banPlatformUser(u, reason, getUser());
-      document.getElementById('ban-user').value='';
-      document.getElementById('ban-reason').value='';
-      renderBans();
-      guildoraAlert('@'+u+' banned.','Banned');
-    });
-  };
-  window.doUnban = function(u){ unbanPlatformUser(u); renderBans(); };
-
-  window.renderFlog = function(){
-    const list = loadForceLogouts().filter(x=>x.active!==false);
-    const box = document.getElementById('flog-list');
-    if (!box) return;
-    box.innerHTML = list.length ? list.map(x=>
-      '<div class="server-card"><div class="server-meta"><h4>@'+x.username+'</h4><p>Pending · '+formatWhen(x.at)+'</p></div>'+
-      '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" onclick="clearForceLogout(\\''+esc(x.username)+'\\');renderFlog()">Clear</button></div>'
-    ).join('') : '<p class="text-muted">None pending.</p>';
-  };
-  window.doForceLogout = function(){
-    const u = document.getElementById('flog-user').value.trim().replace(/^@/,'');
-    if (!u) return guildoraAlert('Enter a username.','Force Logout');
-    if (isAdmin(u)) return guildoraAlert('Cannot force-logout a founder.','Force Logout');
-    const list = loadForceLogouts().filter(x=>(x.username||'').toLowerCase()!==u.toLowerCase());
-    list.unshift({username:u,at:Date.now(),by:getUser(),active:true});
-    saveForceLogouts(list);
-    document.getElementById('flog-user').value='';
-    renderFlog();
-    guildoraAlert('@'+u+' will be logged out on next page load.','Force Logout');
-  };
-
-  window.findOrg = function(q){
-    const s=(q||'').trim().toLowerCase();
-    return loadPlatformOrgs().find(o=>String(o.id)===s||(o.name||'').toLowerCase()===s||String(o.id).includes(s));
-  };
-  window.renderComms = function(){
-    const locks = loadPlatformOrgBans().filter(b=>b.active!==false);
-    const all = loadPlatformOrgs();
-    const box = document.getElementById('comm-list');
-    if (box) box.innerHTML = all.length ? all.map(o=>{
-      const locked = locks.some(l=>String(l.orgId)===String(o.id));
-      return '<div class="server-card"><div class="server-meta"><h4>'+o.name+(o.verified?' · ✓':'')+'</h4><p>ID '+o.id+' · @'+(o.ownerUsername||'?')+(locked?' · LOCKED':'')+'</p></div></div>';
-    }).join('') : '<p class="text-muted">No orgs.</p>';
-    const log = loadCommunityActions().slice(0,30);
-    const lb = document.getElementById('comm-log');
-    if (lb) lb.innerHTML = log.length ? log.map(a=>
-      '<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.88rem"><strong>'+a.type+'</strong> '+a.orgName+' · '+a.reason+' <span class="text-muted">@'+a.by+' · '+formatWhen(a.at)+'</span></div>'
-    ).join('') : '<p class="text-muted">No actions yet.</p>';
-  };
-  window.commAction = function(type){
-    const org = findOrg(document.getElementById('comm-id').value);
-    const reason = document.getElementById('comm-reason').value.trim()||type;
-    if (!org) return guildoraAlert('Organization not found.','Communities');
-    const all = loadPlatformOrgs();
-    const i = all.findIndex(o=>String(o.id)===String(org.id));
-    if (type==='verify' && i>=0){ all[i].verified=true; savePlatformOrgs(all); }
-    if (type==='ban'){
-      const list = loadPlatformOrgBans().filter(b=>String(b.orgId)!==String(org.id));
-      list.unshift({orgId:org.id,reason:reason,by:getUser(),at:Date.now(),active:true});
-      savePlatformOrgBans(list);
-    }
-    const actions = loadCommunityActions();
-    actions.unshift({type:type,orgId:org.id,orgName:org.name,reason:reason,by:getUser(),at:Date.now()});
-    saveCommunityActions(actions);
-    guildoraAlert(type+' applied to '+org.name,'Communities');
-    renderComms();
-  };
-
-  window.renderAppeals = function(){
-    const open = loadAppeals().filter(a=>a.status==='open');
-    const box = document.getElementById('appeal-list');
-    if (!box) return;
-    box.innerHTML = open.length ? open.map(a=>
-      '<div class="server-card"><div class="server-meta"><h4>@'+a.username+'</h4><p>'+a.message+' · '+formatWhen(a.at)+'</p></div><div class="server-actions">'+
-      '<button class="btn btn-primary" style="font-size:0.8rem" type="button" onclick="resolveAppeal(\\''+a.id+'\\',\\'accepted\\')">Accept</button>'+
-      '<button class="btn btn-ghost" style="font-size:0.8rem" type="button" onclick="resolveAppeal(\\''+a.id+'\\',\\'denied\\')">Deny</button></div></div>'
-    ).join('') : '<p class="text-muted">No open appeals.</p>';
-  };
-  window.addDemoAppeal = function(){
-    const list = loadAppeals();
-    list.unshift({id:String(Date.now()),username:'DemoUser',message:'Please unban — false report.',status:'open',at:Date.now()});
-    saveAppeals(list); renderAppeals();
-  };
-  window.resolveAppeal = function(id, status){
-    const list = loadAppeals();
-    const a = list.find(x=>String(x.id)===String(id));
-    if (!a) return;
-    a.status=status; a.resolvedBy=getUser(); a.resolvedAt=Date.now();
-    if (status==='accepted') unbanPlatformUser(a.username);
-    saveAppeals(list); renderAppeals(); renderBans();
-  };
-
-  window.renderPlans = function(){
-    const pending = loadPlanRequests().filter(p=>p.status==='pending');
-    const box = document.getElementById('plan-list');
-    if (!box) return;
-    box.innerHTML = pending.length ? pending.map(p=>
-      '<div class="server-card"><div class="server-meta"><h4>@'+p.username+' → '+(p.plan||'Pro')+'</h4><p>'+(p.note||'')+' · '+formatWhen(p.at)+'</p></div><div class="server-actions">'+
-      '<button class="btn btn-primary" style="font-size:0.8rem" type="button" onclick="resolvePlan(\\''+p.id+'\\',true)">Approve</button>'+
-      '<button class="btn btn-ghost" style="font-size:0.8rem" type="button" onclick="resolvePlan(\\''+p.id+'\\',false)">Deny</button></div></div>'
-    ).join('') : '<p class="text-muted">No pending requests.</p>';
-  };
-  window.addDemoPlan = function(){
-    const list = loadPlanRequests();
-    list.unshift({id:String(Date.now()),username:'DemoOwner',plan:'Pro',note:'Want more org slots',status:'pending',at:Date.now()});
-    savePlanRequests(list); renderPlans();
-  };
-  window.resolvePlan = function(id, ok){
-    const list = loadPlanRequests();
-    const p = list.find(x=>String(x.id)===String(id));
-    if (!p) return;
-    p.status = ok?'approved':'denied'; p.by=getUser();
-    if (ok){
-      const orgs = loadPlatformOrgs();
-      orgs.forEach(o=>{ if((o.ownerUsername||'').toLowerCase()===(p.username||'').toLowerCase()) o.plan=p.plan||'Pro'; });
-      savePlatformOrgs(orgs);
-    }
-    savePlanRequests(list); renderPlans();
-    guildoraAlert(ok?'Plan approved.':'Plan denied.','Plan Requests');
-  };
-
-  window.renderBL = function(){
-    const list = loadGroupBlacklist().filter(b=>b.active!==false);
-    const box = document.getElementById('bl-list');
-    if (!box) return;
-    box.innerHTML = list.length ? list.map(b=>
-      '<div class="server-card"><div class="server-meta"><h4>Group '+b.groupId+'</h4><p>'+b.reason+' · '+formatWhen(b.at)+'</p></div>'+
-      '<button class="btn btn-ghost" type="button" style="font-size:0.8rem" onclick="removeBL(\\''+esc(b.groupId)+'\\')">Remove</button></div>'
-    ).join('') : '<p class="text-muted">No blacklisted groups.</p>';
-  };
-  window.doBlacklist = function(){
-    const gid = document.getElementById('bl-gid').value.trim();
-    const reason = document.getElementById('bl-reason').value.trim()||'Blacklisted';
-    if (!gid) return guildoraAlert('Enter a group ID.','Blacklist');
-    const list = loadGroupBlacklist().filter(b=>String(b.groupId)!==gid);
-    list.unshift({groupId:gid,reason:reason,by:getUser(),at:Date.now(),active:true});
-    saveGroupBlacklist(list);
-    document.getElementById('bl-gid').value='';
-    document.getElementById('bl-reason').value='';
-    renderBL();
-  };
-  window.removeBL = function(gid){
-    const list = loadGroupBlacklist().map(b=>String(b.groupId)===String(gid)?Object.assign({},b,{active:false}):b);
-    saveGroupBlacklist(list); renderBL();
-  };
-
-  // when admin nav opened, refresh
-  const adminNav = document.getElementById('admin-nav');
-  if (adminNav) {
-    adminNav.addEventListener('click', function(){ setTimeout(refreshAdmin, 50); });
-  }
-})();
-</script>
-
 </body>
 </html>
