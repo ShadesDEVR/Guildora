@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
+        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
+        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
+        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>User Management</span></a>
+        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>User History</span></a>
+        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
+        <a class="side-item active" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Admin</span></a>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="comm-header">
+        <button class="back" onclick="location.href='dashboard.html'">Back</button>
+        <span id="comm-icon" style="display:flex;align-items:center"></span>
+        <strong id="comm-name">Community</strong>
+      </div>
+
+      <div class="page-header">
+        <h1>Admin</h1>
+        <button class="btn btn-ghost" type="button" onclick="importDemoRanks()">Reset default ranks</button>
+      </div>
+      <p class="text-muted" style="margin-bottom:1.15rem;font-size:0.9rem">Control ranks, tab access, and promotion cooldowns. Roblox group sync can fill ranks later.</p>
+
+      <div class="card">
+        <h3>Ranks</h3>
+        <div class="rank-chip-list" id="rank-chips"></div>
+        <div class="search-row">
+          <input type="text" id="new-rank-name" placeholder="New rank name">
+          <button class="btn btn-primary" type="button" onclick="addRank()">Add rank</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Permissions · <span id="perm-rank-label">Member</span></h3>
+        <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.85rem">Select a rank above, then toggle what they can do.</p>
+        <div style="overflow-x:auto">
+          <table class="perm-table">
+            <thead><tr><th>Permission</th><th>Allow</th></tr></thead>
+            <tbody id="perm-body"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-yellow mt-2" type="button" onclick="savePerms()">Save permissions</button>
+      </div>
+
+      <div class="card">
+        <h3>Promotion cooldown</h3>
+        <div class="toggle-row">
+          <div>
+            <strong>Cooldown length (hours)</strong>
+            <div class="text-muted" style="font-size:0.82rem">Default after a session promote</div>
+          </div>
+          <input type="number" id="cd-hours" min="0" max="168" value="2" style="width:80px;padding:0.45rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit">
+        </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Allow bypass</strong>
+            <div class="text-muted" style="font-size:0.82rem">If off, no one can promote through an active cooldown</div>
+          </div>
+          <input type="checkbox" id="cd-bypass" checked style="width:18px;height:18px;accent-color:var(--blue)">
+        </div>
+        <button class="btn btn-primary mt-2" type="button" onclick="saveCd()">Save cooldown settings</button>
+      </div>
+
+      <div class="card">
+        <h3>Assign rank to user (demo)</h3>
+        <div class="search-row">
+          <input type="text" id="assign-user" placeholder="Username">
+          <select id="assign-rank" style="padding:0.55rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit"></select>
+          <button class="btn btn-ghost" type="button" onclick="assignUserRank()">Assign</button>
+        </div>
+        <p class="text-muted" style="font-size:0.82rem;margin-top:0.5rem">Owner always has full access. Used by permission checks.</p>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    const user = getUser();
+    let org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    document.getElementById('comm-name').textContent = org.name;
+
+    let ranks = loadOrgRanks(org.id);
+    let selectedId = ranks[0] ? ranks[0].id : null;
+
+    function renderChips() {
+      document.getElementById('rank-chips').innerHTML = ranks.map(r =>
+        '<button type="button" class="rank-chip'+(r.id===selectedId?' active':'')+'" onclick="selectRank(\''+r.id+'\')">'+r.name+'</button>'
+      ).join('');
+      const sel = document.getElementById('assign-rank');
+      sel.innerHTML = ranks.map(r => '<option value="'+r.id+'">'+r.name+'</option>').join('');
+    }
+
+    function selectRank(id) {
+      selectedId = id;
+      renderChips();
+      renderPerms();
+    }
+
+    function renderPerms() {
+      const r = ranks.find(x => x.id === selectedId);
+      if (!r) return;
+      document.getElementById('perm-rank-label').textContent = r.name;
+      const perms = r.permissions || [];
+      const all = perms.indexOf('*') >= 0;
+      document.getElementById('perm-body').innerHTML = PERMISSION_DEFS.map(p => {
+        const on = all || perms.indexOf(p.id) >= 0;
+        return '<tr><td>'+p.label+'</td><td><input type="checkbox" data-perm="'+p.id+'" '+(on?'checked':'')+(r.id==='owner'?' disabled':'')+'></td></tr>';
+      }).join('');
+    }
+
+    function savePerms() {
+      const r = ranks.find(x => x.id === selectedId);
+      if (!r || r.id === 'owner') {
+        guildoraAlert('Owner always has full access.', 'Admin');
+        return;
+      }
+      const boxes = document.querySelectorAll('#perm-body input[data-perm]');
+      const next = [];
+      boxes.forEach(b => { if (b.checked) next.push(b.dataset.perm); });
+      r.permissions = next;
+      saveOrgRanks(org.id, ranks);
+      guildoraAlert('Permissions saved for '+r.name+'.', 'Admin');
+    }
+
+    function addRank() {
+      const name = document.getElementById('new-rank-name').value.trim();
+      if (!name) return guildoraAlert('Enter a rank name.', 'Admin');
+      const id = name.toLowerCase().replace(/\s+/g,'_') + '_' + Date.now();
+      ranks.push({ id: id, name: name, rank: 10, permissions: ['view_sessions','view_activity'] });
+      saveOrgRanks(org.id, ranks);
+      document.getElementById('new-rank-name').value = '';
+      selectedId = id;
+      renderChips(); renderPerms();
+    }
+
+    function importDemoRanks() {
+      guildoraConfirm('Reset ranks to Guildora defaults?', 'Reset').then(function(ok) {
+        if (!ok) return;
+        localStorage.removeItem('guildora_ranks_' + org.id);
+        ranks = loadOrgRanks(org.id);
+        selectedId = ranks[0].id;
+        renderChips(); renderPerms();
+      });
+    }
+
+    function saveCd() {
+      const hours = parseInt(document.getElementById('cd-hours').value, 10) || 2;
+      const bypassable = document.getElementById('cd-bypass').checked;
+      saveCooldownSettings(org.id, { hours: hours, bypassable: bypassable });
+      // also mirror onto org object pattern
+      try {
+        const orgs = JSON.parse(localStorage.getItem('guildora_orgs') || '[]');
+        const i = orgs.findIndex(o => o.id === org.id);
+        if (i >= 0) {
+          orgs[i].cooldownSettings = { hours: hours, bypassable: bypassable };
+          localStorage.setItem('guildora_orgs', JSON.stringify(orgs));
+          sessionStorage.setItem('guildora_current_org', JSON.stringify(orgs[i]));
+          org = orgs[i];
+        }
+      } catch(e) {}
+      guildoraAlert('Cooldown settings saved.', 'Admin');
+    }
+
+    function assignUserRank() {
+      const u = document.getElementById('assign-user').value.trim().replace(/^@/,'');
+      const rid = document.getElementById('assign-rank').value;
+      if (!u) return guildoraAlert('Enter a username.', 'Admin');
+      const map = JSON.parse(localStorage.getItem('guildora_user_ranks_' + org.id) || '{}');
+      map[u.toLowerCase()] = rid;
+      localStorage.setItem('guildora_user_ranks_' + org.id, JSON.stringify(map));
+      guildoraAlert('@'+u+' assigned.', 'Admin');
+    }
+
+    // load cd settings into form
+    (function() {
+      const cd = loadCooldownSettings(org.id);
+      document.getElementById('cd-hours').value = cd.hours;
+      document.getElementById('cd-bypass').checked = cd.bypassable !== false;
+    })();
+
+    renderChips();
+    renderPerms();
+
+    (async function () {
+      org = await ensureOrgIcon(org);
+      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
+    })();
+  </script>
+</body>
+</html>
