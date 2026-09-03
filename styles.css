@@ -571,3 +571,40 @@ body {
   outline: none;
 }
 .search-row input:focus { border-color: var(--blue); }
+
+
+/* Leaderboard */
+.lb-rank {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.lb-rank.gold { background: rgba(251,191,36,0.2); border-color: var(--yellow); color: var(--yellow); }
+.lb-rank.silver { background: rgba(148,163,184,0.2); border-color: #94a3b8; color: #e2e8f0; }
+.lb-rank.bronze { background: rgba(180,83,9,0.25); border-color: #d97706; color: #fbbf24; }
+.lb-you {
+  background: rgba(59,130,246,0.08);
+}
+.lb-you td { border-color: rgba(59,130,246,0.25); }
+.your-rank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.1rem;
+  background: var(--blue-dim);
+  border: 1px solid rgba(59,130,246,0.35);
+  border-radius: 10px;
+  margin-bottom: 1.15rem;
+  font-size: 0.92rem;
+}
+.your-rank-banner strong { color: var(--blue); }
