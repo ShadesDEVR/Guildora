@@ -45,59 +45,40 @@
         <span id="comm-icon" style="display:flex;align-items:center"></span>
         <strong id="comm-name">Community</strong>
       </div>
-
+      
       <div class="home-hero">
         <div id="profile-pic"><div class="home-avatar-fallback" id="avatar-fallback">?</div></div>
         <div>
           <h1 id="greeting-line">Good day, <span id="greet-name">User</span></h1>
-          <p class="subline">Your overview in <strong id="org-title" style="color:var(--text)">this community</strong></p>
+          <p class="subline">Overview for <strong id="org-title" style="color:var(--text)">community</strong></p>
           <div id="standing-pill" class="standing-pill standing-good">Standing: Good</div>
         </div>
       </div>
-
       <div class="stats-grid">
-        <div class="stat-card"><div class="label">In-game playtime</div><div class="value yellow" id="stat-play">0 min</div></div>
-        <div class="stat-card"><div class="label">AFK minutes</div><div class="value" id="stat-afk">0</div></div>
-        <div class="stat-card"><div class="label">Total minutes</div><div class="value" id="stat-total">0</div></div>
-        <div class="stat-card"><div class="label">Active punishments</div><div class="value" id="stat-punish">0</div></div>
+        <div class="stat-card"><div class="label">Playtime</div><div class="value yellow" id="stat-play">0 min</div></div>
+        <div class="stat-card"><div class="label">AFK</div><div class="value" id="stat-afk">0</div></div>
+        <div class="stat-card"><div class="label">Total</div><div class="value" id="stat-total">0</div></div>
+        <div class="stat-card"><div class="label">Punishments</div><div class="value" id="stat-punish">0</div></div>
       </div>
-
-      <div class="card quote-card">
-        <div class="label">Quote of the day</div>
-        <p id="quote-text">Loading…</p>
-      </div>
-
       <div class="card">
         <h3>In-game activity</h3>
-        <p class="text-muted" id="activity-summary">No tracked activity yet. After the game connector is added, playtime and joins will show here.</p>
+        <p class="text-muted" id="activity-summary">No tracked activity yet.</p>
         <div class="flex gap-2 mt-2" style="flex-wrap:wrap">
-          <a class="btn btn-ghost" href="org-activity.html" style="text-decoration:none">Full activity</a>
+          <a class="btn btn-ghost" href="org-activity.html" style="text-decoration:none">Activity</a>
           <a class="btn btn-ghost" href="org-leaderboard.html" style="text-decoration:none">Leaderboard</a>
+          <a class="btn btn-ghost" href="org-sessions.html" style="text-decoration:none">Sessions</a>
         </div>
       </div>
-
       <div class="card">
         <h3>Warns and bans</h3>
-        <ul class="mod-list" id="mod-list">
-          <li><span class="text-muted">Nothing active. You’re clear.</span></li>
-        </ul>
-        <a class="btn btn-ghost mt-2" href="org-history.html" style="text-decoration:none;display:inline-block">View full history</a>
+        <ul class="mod-list" id="mod-list"><li><span class="text-muted">Nothing active. You are clear.</span></li></ul>
+        <a class="btn btn-ghost mt-2" href="org-history.html" style="text-decoration:none;display:inline-block">Full history</a>
       </div>
-
       <div class="card">
         <h3>User standing</h3>
-        <p class="text-muted" id="standing-detail">Your standing in this community is <strong style="color:var(--text)">Good</strong>. Keep following the rules and showing up to sessions.</p>
+        <p class="text-muted" id="standing-detail">Standing: Good.</p>
       </div>
 
-      <div class="card">
-        <h3>Quick links</h3>
-        <div class="flex gap-2" style="flex-wrap:wrap">
-          <a class="btn btn-ghost" href="org-sessions.html" style="text-decoration:none">Sessions</a>
-          <a class="btn btn-ghost" href="org-modcalls.html" style="text-decoration:none">Mod Calls</a>
-          <a class="btn btn-ghost" href="org-users.html" style="text-decoration:none">User Management</a>
-          <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none">Settings</a>
-        </div>
-      </div>
     </main>
   </div>
   <script src="app.js"></script>
@@ -106,77 +87,43 @@
     const user = getUser();
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
-
     document.getElementById('user-name').textContent = '@' + user;
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
     document.getElementById('comm-name').textContent = org.name;
-    document.getElementById('greet-name').textContent = user;
-    document.getElementById('org-title').textContent = org.name;
-    document.getElementById('avatar-fallback').textContent = user.slice(0, 2).toUpperCase();
-    document.getElementById('greeting-line').innerHTML =
-      timeGreeting() + ', <span>' + user + '</span>';
-    document.getElementById('quote-text').textContent = quoteOfDay();
-
-    const standing = loadUserStanding(org.id, user);
-    const activeWarns = (standing.warns || []).filter(w => w.active !== false);
-    const activeBans = (standing.bans || []).filter(b => b.active !== false);
-    const punishCount = activeWarns.length + activeBans.length;
-
-    document.getElementById('stat-play').textContent = (standing.playtime || 0) + ' min';
-    document.getElementById('stat-afk').textContent = standing.afk || 0;
-    document.getElementById('stat-total').textContent = standing.total || 0;
-    document.getElementById('stat-punish').textContent = punishCount;
-
-    let standLabel = standing.standing || 'Good';
-    if (activeBans.length) standLabel = 'Banned';
-    else if (activeWarns.length) standLabel = 'Warned';
-
-    const pill = document.getElementById('standing-pill');
-    pill.textContent = 'Standing: ' + standLabel;
-    pill.className = 'standing-pill ' + (
-      standLabel === 'Banned' ? 'standing-bad' :
-      standLabel === 'Warned' ? 'standing-warn' : 'standing-good'
-    );
-
-    document.getElementById('standing-detail').innerHTML =
-      'Your standing in this community is <strong style="color:var(--text)">' + standLabel +
-      '</strong>. ' + (
-        standLabel === 'Good'
-          ? 'Keep following the rules and showing up to sessions.'
-          : 'Check User History for details and next steps.'
-      );
-
-    const list = document.getElementById('mod-list');
-    const items = [];
-    activeBans.forEach(b => items.push({ type: 'Ban', reason: b.reason || 'No reason listed', date: b.date || '' }));
-    activeWarns.forEach(w => items.push({ type: 'Warn', reason: w.reason || 'No reason listed', date: w.date || '' }));
-    if (!items.length) {
-      list.innerHTML = '<li><span class="text-muted">Nothing active. You’re clear.</span></li>';
-    } else {
-      list.innerHTML = items.map(i =>
-        '<li><span><span class="tag ' + (i.type === 'Ban' ? 'tag-ban' : 'tag-warn') + '">' + i.type +
-        '</span> ' + i.reason + '</span><span class="text-muted" style="font-size:0.8rem">' + (i.date || '') + '</span></li>'
-      ).join('');
-    }
-
-    if ((standing.playtime || 0) > 0 || (standing.total || 0) > 0) {
-      document.getElementById('activity-summary').textContent =
-        'You have ' + (standing.playtime || 0) + ' minutes of tracked playtime and ' +
-        (standing.afk || 0) + ' AFK minutes in this community.';
-    }
-
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-
-      const avatarUrl = await fetchRobloxAvatar(user);
-      if (avatarUrl) {
-        document.getElementById('profile-pic').innerHTML =
-          '<img class="home-avatar" src="' + avatarUrl + '" alt="">';
-        document.getElementById('user-avatar').outerHTML =
-          '<img class="avatar" src="' + avatarUrl + '" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">';
+      const av = await fetchRobloxAvatar(user).catch(function(){return null});
+      if (av) {
+        const chip = document.getElementById('user-avatar');
+        if (chip) chip.outerHTML = '<img class="avatar" src="'+av+'" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">';
       }
     })();
+    
+    document.getElementById('greet-name').textContent = user;
+    document.getElementById('org-title').textContent = org.name;
+    document.getElementById('avatar-fallback').textContent = user.slice(0,2).toUpperCase();
+    document.getElementById('greeting-line').innerHTML = timeGreeting() + ', <span>' + user + '</span>';
+    const standing = loadUserStanding(org.id, user);
+    const activeWarns = (standing.warns || []).filter(w => w.active !== false);
+    const activeBans = (standing.bans || []).filter(b => b.active !== false);
+    document.getElementById('stat-play').textContent = (standing.playtime||0)+' min';
+    document.getElementById('stat-afk').textContent = standing.afk||0;
+    document.getElementById('stat-total').textContent = standing.total||0;
+    document.getElementById('stat-punish').textContent = activeWarns.length + activeBans.length;
+    let standLabel = standing.standing || 'Good';
+    if (activeBans.length) standLabel = 'Banned';
+    else if (activeWarns.length) standLabel = 'Warned';
+    const pill = document.getElementById('standing-pill');
+    pill.textContent = 'Standing: ' + standLabel;
+    pill.className = 'standing-pill ' + (standLabel==='Banned'?'standing-bad':standLabel==='Warned'?'standing-warn':'standing-good');
+    document.getElementById('standing-detail').innerHTML = 'Your standing is <strong style="color:var(--text)">'+standLabel+'</strong>.';
+    if ((standing.playtime||0)>0) document.getElementById('activity-summary').textContent = 'You have '+(standing.playtime||0)+' min playtime tracked.';
+    (async function(){
+      const url = await fetchRobloxAvatar(user);
+      if (url) document.getElementById('profile-pic').innerHTML = '<img class="home-avatar" src="'+url+'" alt="">';
+    })();
+
   </script>
 </body>
 </html>
