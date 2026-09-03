@@ -356,3 +356,43 @@ function buildLeaderboard(orgId) {
 
   return Object.values(map).sort((a, b) => b.playtime - a.playtime || b.total - a.total);
 }
+
+
+function loadOrgServers(orgId) {
+  try {
+    return JSON.parse(localStorage.getItem('guildora_servers_' + orgId) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveOrgServers(orgId, list) {
+  localStorage.setItem('guildora_servers_' + orgId, JSON.stringify(list));
+}
+
+function upsertServer(orgId, server) {
+  const list = loadOrgServers(orgId);
+  const id = String(server.jobId || server.id || Date.now());
+  const idx = list.findIndex(s => String(s.jobId) === id || String(s.id) === id);
+  const row = {
+    id: id,
+    jobId: server.jobId || id,
+    name: server.name || 'Server',
+    players: server.players || 0,
+    maxPlayers: server.maxPlayers || 50,
+    region: server.region || 'Unknown',
+    lastSeen: server.lastSeen || Date.now(),
+    placeId: server.placeId || '',
+    joinUrl: server.joinUrl || ''
+  };
+  if (idx >= 0) list[idx] = Object.assign({}, list[idx], row);
+  else list.unshift(row);
+  saveOrgServers(orgId, list);
+  return list;
+}
+
+function removeServer(orgId, jobId) {
+  const list = loadOrgServers(orgId).filter(s => String(s.jobId) !== String(jobId) && String(s.id) !== String(jobId));
+  saveOrgServers(orgId, list);
+  return list;
+}
