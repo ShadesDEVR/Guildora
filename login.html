@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <nav class="nav">
+    <div class="logo" onclick="location.href='index.html'">
+      <img class="logo-img" src="logo.png" alt="">
+      <span class="g">Guild</span><span class="o">Ora</span>
+    </div>
+  </nav>
+  <div class="login-wrap">
+    <div class="login-card" id="step-agree">
+      <h1>Get Started</h1>
+      <p class="hint">By signing up you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin-bottom:1rem">
+        <input type="checkbox" id="agree" style="width:auto">
+        <span style="font-size:0.9rem">I agree to the Terms and Privacy Policy</span>
+      </label>
+      <button class="btn btn-yellow" type="button" style="width:100%" onclick="goSignIn()">Continue</button>
+    </div>
+
+    <div class="login-card hidden" id="step-user">
+      <h1>Let's sign you in!</h1>
+      <p class="hint">Enter your Roblox username.</p>
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Roblox username" autocomplete="username">
+      <button class="btn btn-yellow" type="button" style="width:100%;margin-top:1rem" onclick="goVerify()">Confirm</button>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backAgree()">Back</button>
+    </div>
+
+    <div class="login-card hidden" id="step-verify">
+      <h1>Let's verify it is you!</h1>
+      <p class="hint">Put this secret code in your Roblox bio, then confirm.</p>
+      <div class="emoji-box" id="emoji-code"></div>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-bottom:0.5rem" onclick="newCode()">New code</button>
+      <button class="btn btn-yellow" type="button" style="width:100%" onclick="finishLogin()">I've added it — Sign in</button>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backUser()">Back</button>
+      <p class="text-muted" style="font-size:0.78rem;margin-top:0.85rem">Demo mode: verification is simulated until the backend is connected.</p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    if (getUser()) location.href = 'dashboard.html';
+    let pendingUser = '';
+    let code = genEmojiCode();
+    document.getElementById('emoji-code').textContent = code;
+
+    function goSignIn() {
+      if (!document.getElementById('agree').checked) {
+        guildoraAlert('Please agree to the Terms and Privacy Policy.', 'Almost there');
+        return;
+      }
+      document.getElementById('step-agree').classList.add('hidden');
+      document.getElementById('step-user').classList.remove('hidden');
+    }
+    function backAgree() {
+      document.getElementById('step-user').classList.add('hidden');
+      document.getElementById('step-agree').classList.remove('hidden');
+    }
+    function goVerify() {
+      const u = document.getElementById('username').value.trim().replace(/^@/, '');
+      if (!u) return guildoraAlert('Enter your Roblox username.', 'Sign in');
+      pendingUser = u;
+      document.getElementById('step-user').classList.add('hidden');
+      document.getElementById('step-verify').classList.remove('hidden');
+    }
+    function backUser() {
+      document.getElementById('step-verify').classList.add('hidden');
+      document.getElementById('step-user').classList.remove('hidden');
+    }
+    function newCode() {
+      code = genEmojiCode();
+      document.getElementById('emoji-code').textContent = code;
+    }
+    function finishLogin() {
+      setUser(pendingUser);
+      location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>

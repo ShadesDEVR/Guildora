@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item active" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10"/></svg></span><span>Home</span></a>
+        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z M6 12h4 M14 10v4 M18 10v4"/></svg></span><span>Activity</span></a>
+        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8 M12 17v4 M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
+        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 3h20v6H2z M2 15h20v6H2z"/></svg></span><span>Servers</span></a>
+        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 4h18v18H3z M16 2v4 M8 2v4 M3 10h18"/></svg></span><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span><span>Users</span></a>
+        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 6v6l4 2"/></svg></span><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6"/></svg></span><span>Rules</span></a>
+        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Ranks</span></a>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2"/></svg></span><span>Settings</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="comm-header">
+        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
+        <span id="comm-icon"></span>
+        <strong id="comm-name">Community</strong>
+      </div>
+      
+      <div class="home-hero">
+        <div id="profile-pic"><div class="home-avatar-fallback" id="avatar-fallback">?</div></div>
+        <div>
+          <h1 id="greeting-line">Good day</h1>
+          <p class="subline text-muted">Overview for <strong id="org-title" style="color:var(--text)">community</strong></p>
+          <div id="standing-pill" class="standing-pill standing-good">Standing: Good</div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">Playtime</div><div class="value yellow" id="stat-play">0 min</div></div>
+        <div class="stat-card"><div class="label">AFK</div><div class="value" id="stat-afk">0</div></div>
+        <div class="stat-card"><div class="label">Total</div><div class="value" id="stat-total">0</div></div>
+        <div class="stat-card"><div class="label">Punishments</div><div class="value" id="stat-punish">0</div></div>
+      </div>
+      <div class="card">
+        <h3>Quick links</h3>
+        <div class="flex gap-2" style="flex-wrap:wrap">
+          <a class="btn btn-ghost" href="org-sessions.html" style="text-decoration:none">Sessions</a>
+          <a class="btn btn-ghost" href="org-activity.html" style="text-decoration:none">Activity</a>
+          <a class="btn btn-ghost" href="org-modcalls.html" style="text-decoration:none">Mod Calls</a>
+          <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none">Settings</a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    const user = getUser();
+    let org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    document.getElementById('comm-name').textContent = org.name;
+    (async function () {
+      org = await ensureOrgIcon(org);
+      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
+    })();
+    
+    document.getElementById('avatar-fallback').textContent = user.slice(0,2).toUpperCase();
+    document.getElementById('org-title').textContent = org.name;
+    document.getElementById('greeting-line').textContent = timeGreeting() + ', ' + user;
+    const standing = loadUserStanding(org.id, user);
+    document.getElementById('stat-play').textContent = (standing.playtime||0)+' min';
+    document.getElementById('stat-afk').textContent = standing.afk||0;
+    document.getElementById('stat-total').textContent = standing.total||0;
+    const aw = (standing.warns||[]).filter(w=>w.active!==false).length;
+    const ab = (standing.bans||[]).filter(b=>b.active!==false).length;
+    document.getElementById('stat-punish').textContent = aw+ab;
+    (async function(){
+      const url = await fetchRobloxAvatar(user).catch(function(){return null});
+      if (url) document.getElementById('profile-pic').innerHTML = '<img class="home-avatar" src="'+url+'" alt="">';
+    })();
+
+  </script>
+</body>
+</html>
