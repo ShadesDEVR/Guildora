@@ -284,3 +284,37 @@ function toggleSessionPhase(orgId, sessionId, phaseName) {
   saveOrgSessions(orgId, list);
   return true;
 }
+
+
+function loadOrgSettings(orgId) {
+  try {
+    return Object.assign({
+      theme: 'default',
+      sessionTypes: ['Training', 'Shift', 'Tryout', 'CTF'],
+      modcallClaimable: true,
+      modcallAutoLog: true,
+      requireReason: true
+    }, JSON.parse(localStorage.getItem('guildora_org_settings_' + orgId) || '{}'));
+  } catch (e) {
+    return { theme: 'default', sessionTypes: ['Training', 'Shift', 'Tryout', 'CTF'], modcallClaimable: true, modcallAutoLog: true, requireReason: true };
+  }
+}
+function saveOrgSettings(orgId, s) {
+  localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
+}
+function applyOrgTheme(org) {
+  document.body.classList.remove('theme-gradient', 'theme-glass', 'theme-wave', 'theme-aura');
+  const plan = (org && org.plan) || 'Free';
+  const isPlus = plan === 'Guild+' || plan === 'Plus';
+  const settings = org && org.id ? loadOrgSettings(org.id) : {};
+  const theme = isPlus ? (settings.theme || 'default') : 'default';
+  if (theme && theme !== 'default') document.body.classList.add('theme-' + theme);
+}
+function updateOrgFields(orgId, fields) {
+  const all = loadPlatformOrgs();
+  const i = all.findIndex(o => String(o.id) === String(orgId));
+  if (i < 0) return null;
+  Object.assign(all[i], fields);
+  savePlatformOrgs(all);
+  return all[i];
+}
