@@ -47,10 +47,30 @@
         <strong id="comm-name">Community</strong>
       </div>
       
-      <div class="page-header"><h1>Mod Calls</h1>
-        <button class="btn btn-ghost" type="button" id="btn-demo-mc">Demo call</button>
+      <div class="page-header">
+        <h1>Mod Calls</h1>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost" type="button" id="btn-demo-mc">Simulate call</button>
+          <button class="btn btn-primary" type="button" id="btn-refresh-mc">Refresh</button>
+        </div>
       </div>
-      <div class="card"><h3>Open queue</h3><div id="mc-list"></div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="label">Open</div><div class="value yellow" id="st-open">0</div></div>
+        <div class="stat-card"><div class="label">Claimed</div><div class="value" id="st-claimed">0</div></div>
+        <div class="stat-card"><div class="label">Resolved today</div><div class="value" id="st-done">0</div></div>
+      </div>
+      <div class="mc-board">
+        <div>
+          <h3 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.55rem;text-transform:uppercase;letter-spacing:0.04em">Queue</h3>
+          <div id="mc-queue"></div>
+        </div>
+        <div>
+          <h3 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.55rem;text-transform:uppercase;letter-spacing:0.04em">Active claim</h3>
+          <div id="mc-active" class="card"><p class="text-muted">Claim a call to work it here.</p></div>
+          <h3 style="font-size:0.85rem;color:var(--text-muted);margin:1rem 0 0.55rem;text-transform:uppercase;letter-spacing:0.04em">Recent log</h3>
+          <div id="mc-log" class="card"></div>
+        </div>
+      </div>
 
     </main>
   </div>
@@ -63,32 +83,119 @@
     document.getElementById('user-name').textContent = '@' + user;
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
     document.getElementById('comm-name').textContent = org.name;
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
     })();
     
+    const settings = loadOrgSettings(org.id);
     function loadMC(){ try{return JSON.parse(localStorage.getItem('guildora_modcalls_'+org.id)||'[]')}catch(e){return[]} }
     function saveMC(a){ localStorage.setItem('guildora_modcalls_'+org.id, JSON.stringify(a)); }
-    function renderMC(){
-      const open = loadMC().filter(c => c.status==='open'||c.status==='claimed');
-      document.getElementById('mc-list').innerHTML = open.length ? open.map(c =>
-        '<div class="server-card"><div class="server-meta"><h4>@'+c.username+'</h4><p>'+c.reason+' · '+formatWhen(c.at)+(c.claimedBy?' · @'+c.claimedBy:'')+'</p></div>'+
-        '<div class="server-actions">'+
-        (c.status==='open'?'<button class="btn btn-primary" style="font-size:0.8rem" type="button" data-claim="'+c.id+'">Claim</button>':'')+
-        '<button class="btn btn-yellow" style="font-size:0.8rem" type="button" data-res="'+c.id+'">Resolve</button></div></div>'
-      ).join('') : '<p class="text-muted">No open mod calls.</p>';
-      document.querySelectorAll('[data-claim]').forEach(b=>b.onclick=function(){
-        const a=loadMC(); const c=a.find(x=>String(x.id)===b.getAttribute('data-claim')); if(c){c.status='claimed';c.claimedBy=user;saveMC(a);renderMC();}
-      });
-      document.querySelectorAll('[data-res]').forEach(b=>b.onclick=function(){
-        const a=loadMC(); const c=a.find(x=>String(x.id)===b.getAttribute('data-res')); if(c){c.status='resolved';saveMC(a);renderMC();}
-      });
+    function logMC(msg){
+      if (settings.modcallAutoLog === false) return;
+      try {
+        const key = 'guildora_mclog_'+org.id;
+        const log = JSON.parse(localStorage.getItem(key)||'[]');
+        log.unshift({ msg: msg, at: Date.now(), by: user });
+        localStorage.setItem(key, JSON.stringify(log.slice(0, 40)));
+      } catch(e) {}
     }
-    document.getElementById('btn-demo-mc').onclick=function(){
-      const a=loadMC(); a.unshift({id:Date.now(),username:'Player'+Math.floor(Math.random()*90),reason:'Need help',status:'open',at:Date.now()}); saveMC(a); renderMC();
+
+    function render() {
+      const all = loadMC();
+      const open = all.filter(c => c.status === 'open');
+      const claimed = all.filter(c => c.status === 'claimed');
+      const mine = claimed.find(c => (c.claimedBy||'').toLowerCase() === user.toLowerCase());
+      const doneToday = all.filter(c => c.status === 'resolved' && (Date.now() - (c.resolvedAt||0)) < 86400000).length;
+      document.getElementById('st-open').textContent = open.length;
+      document.getElementById('st-claimed').textContent = claimed.length;
+      document.getElementById('st-done').textContent = doneToday;
+
+      document.getElementById('mc-queue').innerHTML = (open.concat(claimed.filter(c => c !== mine))).length
+        ? open.concat(claimed.filter(c => c !== mine)).map(c => {
+            const cls = c.status === 'claimed' ? 'claimed' : (c.urgent ? 'urgent' : '');
+            return '<div class="mc-card '+cls+'"><div class="mc-head"><div class="mc-av">'+(c.username||'?').slice(0,2).toUpperCase()+'</div>'+
+              '<div><strong>@'+c.username+'</strong><div class="text-muted" style="font-size:0.8rem">'+(c.displayName||'')+' · '+formatWhen(c.at)+'</div></div></div>'+
+              '<p style="font-size:0.9rem">'+(c.reason||'No reason')+'</p>'+
+              (c.place ? '<p class="text-muted" style="font-size:0.8rem">In: '+c.place+'</p>' : '')+
+              '<div class="mc-actions">'+
+              (c.status==='open' && settings.modcallClaimable !== false ? '<button class="btn btn-primary" type="button" data-claim="'+c.id+'">Claim</button>' : '')+
+              (c.status==='claimed' ? '<span class="text-muted" style="font-size:0.8rem">Claimed by @'+c.claimedBy+'</span>' : '')+
+              '</div></div>';
+          }).join('')
+        : '<div class="card"><p class="text-muted">Queue is clear.</p></div>';
+
+      document.querySelectorAll('[data-claim]').forEach(b => {
+        b.onclick = function() {
+          const a = loadMC();
+          const c = a.find(x => String(x.id) === b.getAttribute('data-claim'));
+          if (!c || c.status !== 'open') return;
+          c.status = 'claimed'; c.claimedBy = user; c.claimedAt = Date.now();
+          saveMC(a); logMC('Claimed call from @'+c.username); render();
+        };
+      });
+
+      if (mine) {
+        document.getElementById('mc-active').innerHTML =
+          '<div class="mc-head"><div class="mc-av">'+(mine.username||'?').slice(0,2).toUpperCase()+'</div>'+
+          '<div><strong>@'+mine.username+'</strong><div class="text-muted" style="font-size:0.8rem">Claimed '+formatWhen(mine.claimedAt)+'</div></div></div>'+
+          '<p style="margin:0.5rem 0">'+(mine.reason||'')+'</p>'+
+          '<div class="detail-grid" style="margin-bottom:0.75rem">'+
+          '<div class="box"><div class="l">On call</div><div class="v">'+Math.max(0, Math.floor((Date.now()-(mine.claimedAt||Date.now()))/60000))+'m</div></div>'+
+          '<div class="box"><div class="l">Status</div><div class="v">Active</div></div></div>'+
+          '<div class="mc-actions">'+
+          '<button class="btn btn-primary" type="button" id="btn-respond">Respond</button>'+
+          '<button class="btn btn-ghost" type="button" id="btn-flag">Flag false report</button>'+
+          '<button class="btn btn-yellow" type="button" id="btn-resolve">Resolve & close</button></div>';
+        document.getElementById('btn-respond').onclick = function() {
+          guildoraAlert('Open the player server from Servers / Roblox job when backend is live. For now, mark resolved after helping.', 'Respond');
+        };
+        document.getElementById('btn-flag').onclick = function() {
+          guildoraConfirm('Flag as false report and close?', 'Flag').then(function(ok){
+            if (!ok) return;
+            const a = loadMC(); const c = a.find(x => String(x.id) === String(mine.id));
+            if (c) { c.status = 'resolved'; c.outcome = 'false'; c.resolvedAt = Date.now(); c.resolvedBy = user; saveMC(a); logMC('Flagged false @'+c.username); }
+            render();
+          });
+        };
+        document.getElementById('btn-resolve').onclick = function() {
+          let reason = '';
+          if (settings.requireReason !== false) {
+            reason = prompt('Resolve note / reason') || '';
+            if (!reason.trim()) return guildoraAlert('A reason is required.', 'Resolve');
+          }
+          const a = loadMC(); const c = a.find(x => String(x.id) === String(mine.id));
+          if (c) { c.status = 'resolved'; c.outcome = 'resolved'; c.note = reason; c.resolvedAt = Date.now(); c.resolvedBy = user; saveMC(a); logMC('Resolved @'+c.username); }
+          render();
+        };
+      } else {
+        document.getElementById('mc-active').innerHTML = '<p class="text-muted">Claim a call to work it here.</p>';
+      }
+
+      let log = [];
+      try { log = JSON.parse(localStorage.getItem('guildora_mclog_'+org.id)||'[]'); } catch(e) {}
+      document.getElementById('mc-log').innerHTML = log.length
+        ? log.slice(0,12).map(x => '<div style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">'+x.msg+' <span class="text-muted">'+formatWhen(x.at)+'</span></div>').join('')
+        : '<p class="text-muted">No log yet.</p>';
+    }
+
+    document.getElementById('btn-demo-mc').onclick = function() {
+      const a = loadMC();
+      a.unshift({
+        id: Date.now(),
+        username: 'Player' + Math.floor(Math.random()*900+100),
+        displayName: 'Player',
+        reason: ['Stuck in map', 'Rule break', 'Need rank help', 'Exploiter report'][Math.floor(Math.random()*4)],
+        status: 'open',
+        at: Date.now(),
+        place: 'Main game',
+        urgent: Math.random() > 0.7
+      });
+      saveMC(a); render();
     };
-    renderMC();
+    document.getElementById('btn-refresh-mc').onclick = render;
+    render();
 
   </script>
 </body>
