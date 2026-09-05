@@ -150,7 +150,7 @@
       <h2>Reserve slot</h2>
       <p class="text-muted" id="reserve-when" style="margin-bottom:0.75rem"></p>
       <label>Type</label>
-      <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select>
+      <select id="r-type"></select>
       <label>Note</label>
       <input type="text" id="r-note" placeholder="Optional title">
       <div class="modal-actions">
@@ -165,7 +165,7 @@
     <div class="modal" style="max-width:460px">
       <h2>Host a session</h2>
       <div class="host-grid">
-        <div><label>Type</label><select id="h-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select></div>
+        <div><label>Type</label><select id="h-type"></select></div>
         <div><label>Co-host</label><input type="text" id="h-co" placeholder="Username"></div>
         <div><label>Supervisor</label><input type="text" id="h-sup" placeholder="Username"></div>
         <div><label>Helpers (comma)</label><input type="text" id="h-help" placeholder="user1, user2"></div>
@@ -200,7 +200,15 @@
     document.getElementById('user-name').textContent = '@' + user;
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
     document.getElementById('comm-name').textContent = org.name;
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
 
+    function fillTypes() {
+      const types = (typeof loadOrgSettings === 'function' && loadOrgSettings(org.id).sessionTypes) || ['Training','Shift','Tryout','CTF'];
+      const html = types.map(t => '<option>'+t+'</option>').join('');
+      const r = document.getElementById('r-type'); const h = document.getElementById('h-type');
+      if (r) r.innerHTML = html; if (h) h.innerHTML = html;
+    }
+    fillTypes();
     let weekAnchor = startOfWeek(new Date());
     let liveId = null;
     let reserveDay = null, reserveHour = 15;
