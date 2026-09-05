@@ -82,6 +82,7 @@
     document.getElementById('user-name').textContent = '@' + user;
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
     document.getElementById('comm-name').textContent = org.name;
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
