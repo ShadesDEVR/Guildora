@@ -437,27 +437,183 @@ function removeOrgHard(orgId) {
     sessionStorage.removeItem('guildora_current_org');
   }
 }
-function setUserVerified(username, on) {
+
+
+
+
+
+
+function getServerStatus() {
+  try {
+    const s = JSON.parse(localStorage.getItem('guildora_server_status') || '{}');
+    return Object.assign({ online: true, message: '' }, s);
+  } catch (e) { return { online: true, message: '' }; }
+}
+function setServerStatus(online, message) {
+  localStorage.setItem('guildora_server_status', JSON.stringify({ online: !!online, message: message || '', at: Date.now() }));
+}
+function loadAppeals() {
+  try { return JSON.parse(localStorage.getItem('guildora_appeals') || '[]'); }
+  catch (e) { return []; }
+}
+function saveAppeals(a) { localStorage.setItem('guildora_appeals', JSON.stringify(a)); }
+function loadMailbox(username) {
+  const key = 'guildora_mail_' + String(username || '').toLowerCase();
+  try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+  catch (e) { return []; }
+}
+function saveMailbox(username, list) {
+  const key = 'guildora_mail_' + String(username || '').toLowerCase();
+  localStorage.setItem(key, JSON.stringify(list));
+}
+function pushMail(username, mail) {
+  const list = loadMailbox(username);
+  list.unshift(Object.assign({ id: Date.now(), read: false, at: Date.now() }, mail));
+  saveMailbox(username, list.slice(0, 50));
+}
+function markMailRead(username, id) {
+  const list = loadMailbox(username).map(m => String(m.id) === String(id) ? Object.assign({}, m, { read: true }) : m);
+  saveMailbox(username, list);
+}
+function unreadMailCount(username) {
+  return loadMailbox(username).filter(m => !m.read).length;
+}
+
+/** User badge types: verified, verified_owner, alliance, icon, hammer (founders/devs) */
+function getUserBadges(username) {
   const meta = loadPlatformMeta();
-  meta.verifiedUsers = meta.verifiedUsers || {};
+  meta.userBadges = meta.userBadges || {};
+  return meta.userBadges[String(username || '').toLowerCase()] || [];
+}
+function setUserBadges(username, badges) {
+  const meta = loadPlatformMeta();
+  meta.userBadges = meta.userBadges || {};
   const key = String(username || '').toLowerCase();
-  if (on) meta.verifiedUsers[key] = { at: Date.now(), by: getUser() };
+  meta.userBadges[key] = badges || [];
+  if (meta.userBadges[key].length === 0) delete meta.userBadges[key];
+  // keep verifiedUsers in sync for simple verified
+  meta.verifiedUsers = meta.verifiedUsers || {};
+  if (badges && badges.includes('verified')) meta.verifiedUsers[key] = { at: Date.now(), by: getUser() };
   else delete meta.verifiedUsers[key];
   savePlatformMeta(meta);
 }
+function grantUserBadge(username, badge) {
+  const list = getUserBadges(username);
+  if (!list.includes(badge)) list.push(badge);
+  setUserBadges(username, list);
+}
+function revokeUserBadge(username, badge) {
+  setUserBadges(username, getUserBadges(username).filter(b => b !== badge));
+}
 function isUserVerified(username) {
+  const b = getUserBadges(username);
+  if (b.includes('verified') || b.includes('verified_owner') || b.includes('hammer')) return true;
   const meta = loadPlatformMeta();
   return !!(meta.verifiedUsers && meta.verifiedUsers[String(username || '').toLowerCase()]);
+}
+function userBadgeHtml(username) {
+  const badges = getUserBadges(username);
+  // legacy verifiedUsers
+  const meta = loadPlatformMeta();
+  if (meta.verifiedUsers && meta.verifiedUsers[String(username || '').toLowerCase()] && !badges.includes('verified')) {
+    badges.push('verified');
+  }
+  if (!badges.length) return '';
+  const icons = {
+    verified: '<span class="ubadge ub-verified" title="Verified">✓</span>',
+    verified_owner: '<span class="ubadge ub-owner" title="Verified Owner"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2l2.4 7.4H22l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"/></svg></span>',
+    alliance: '<span class="ubadge ub-alliance" title="Alliance"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 3.93-2.67 7.61-6 8.63-3.33-1.02-6-4.7-6-8.63V6.43l6-2.25z"/></svg></span>',
+    icon: '<span class="ubadge ub-icon" title="Icon"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></span>',
+    hammer: '<span class="ubadge ub-hammer" title="Founder / Developer"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M2 19.5L12.5 9l2.5 2.5L4.5 22 2 19.5zM14.7 2.3l7 7-1.4 1.4-1.8-1.8-2.1 2.1 1.4 1.4-1.4 1.4-1.4-1.4-2.1 2.1 1.8 1.8-1.4 1.4-7-7 1.4-1.4 1.8 1.8 2.1-2.1-1.4-1.4 1.4-1.4 1.4 1.4 2.1-2.1-1.8-1.8 1.4-1.4z"/></svg></span>'
+  };
+  return badges.map(b => icons[b] || '').join('');
 }
 function orgBadgeHtml(org) {
   if (!org) return '';
   let h = '';
-  if (org.verified) h += '<span class="badge-verified" title="Verified community">✓</span>';
-  if (org.business) h += '<span class="badge-business" title="Business">🏢</span>';
+  if (org.verified) h += '<span class="obadge ob-verified" title="Verified community"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" fill="#3b82f6"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  if (org.business) h += '<span class="obadge ob-business" title="Business"><img src="https://cdn.simpleicons.org/building/94a3b8" alt="Business" width="15" height="15"></span>';
   if (org.banned) h += '<span class="badge-banned" title="Banned">Banned</span>';
   return h;
 }
-function userBadgeHtml(username) {
-  if (!isUserVerified(username)) return '';
-  return '<span class="badge-verified" title="Verified user">✓</span>';
+
+function celebrate(title, body) {
+  return new Promise(function(resolve) {
+    fireConfetti();
+    const ov = document.createElement('div');
+    ov.className = 'overlay active';
+    ov.innerHTML = '<div class="modal notice-modal" style="max-width:400px;text-align:center">' +
+      '<div class="notice-icon">✦</div>' +
+      '<h2 style="margin:0.5rem 0">' + (title || 'Notice') + '</h2>' +
+      '<p style="color:var(--text-muted);margin-bottom:1.25rem">' + (body || '') + '</p>' +
+      '<button class="btn btn-yellow" type="button">Awesome</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('button').onclick = function() { ov.remove(); resolve(); };
+  });
+}
+function fireConfetti() {
+  const colors = ['#3b82f6', '#fbbf24', '#a855f7', '#34d399', '#f472b6', '#60a5fa'];
+  for (let i = 0; i < 48; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[i % colors.length];
+    el.style.animationDelay = (Math.random() * 0.4) + 's';
+    el.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    document.body.appendChild(el);
+    setTimeout(function() { el.remove(); }, 2800);
+  }
+}
+function checkOrgCelebration(org, username) {
+  if (!org || !username) return;
+  const isOwner = (org.ownerUsername || '').toLowerCase() === String(username).toLowerCase();
+  if (!isOwner) return;
+  const key = 'guildora_seen_org_' + org.id + '_' + String(username).toLowerCase();
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  if (org.verified && !seen.verified) {
+    seen.verified = true;
+    localStorage.setItem(key, JSON.stringify(seen));
+    celebrate('Your community has been Verified!', (org.name || 'Your organization') + ' now shows a verified check for everyone.');
+  } else if (org.business && !seen.business) {
+    seen.business = true;
+    localStorage.setItem(key, JSON.stringify(seen));
+    celebrate('Your community is Business!', (org.name || 'Your organization') + ' now shows the business mark.');
+  }
+}
+function checkUserCelebration(username) {
+  if (!username) return;
+  const key = 'guildora_seen_user_' + String(username).toLowerCase();
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  const badges = getUserBadges(username);
+  const meta = loadPlatformMeta();
+  if (meta.verifiedUsers && meta.verifiedUsers[String(username).toLowerCase()] && !badges.includes('verified')) badges.push('verified');
+  if ((badges.includes('verified') || badges.includes('verified_owner') || badges.includes('hammer')) && !seen.verified) {
+    seen.verified = true;
+    localStorage.setItem(key, JSON.stringify(seen));
+    celebrate('You are verified!', 'Your profile now shows special badges next to your name.');
+  }
+}
+
+function showGate(message, title, onOk) {
+  return new Promise(function(resolve) {
+    const ov = document.createElement('div');
+    ov.className = 'overlay active';
+    ov.innerHTML = '<div class="modal" style="max-width:420px">' +
+      '<h2>' + (title || 'Guildora') + '</h2>' +
+      '<p style="color:var(--text-muted);margin:0.75rem 0 1.25rem;line-height:1.5">' + message + '</p>' +
+      '<div class="modal-actions"><button class="btn btn-yellow" type="button">Okay</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('button').onclick = function() {
+      ov.remove();
+      if (onOk) onOk();
+      resolve();
+    };
+  });
+}
+
+function setUserVerified(username, on) {
+  if (on) grantUserBadge(username, 'verified');
+  else revokeUserBadge(username, 'verified');
 }
