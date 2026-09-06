@@ -302,33 +302,7 @@ function loadOrgSettings(orgId) {
 function saveOrgSettings(orgId, s) {
   localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
 }
-function applyOrgTheme(org) {
-  const classes = ['theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom'];
-  classes.forEach(c => document.body.classList.remove(c));
-  document.body.style.backgroundImage = '';
-  document.body.style.background = '';
-  const plan = (org && org.plan) || 'Free';
-  const settings = org && org.id ? loadOrgSettings(org.id) : {};
-  let theme = settings.theme || 'default';
-  const proThemes = ['default','dark','white','gradient','glass','wave'];
-  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
-  const isPlus = plan === 'Guild+' || plan === 'Plus';
-  if (!isPro && theme !== 'default') theme = 'default';
-  if (theme === 'custom' && !isPlus) theme = 'default';
-  if (theme === 'aura' && !isPlus) theme = isPro ? 'gradient' : 'default';
-  if (theme && theme !== 'default') document.body.classList.add('theme-' + theme);
-  if (theme === 'custom' && isPlus) {
-    document.body.classList.add('theme-custom');
-    if (settings.customImage) {
-      document.body.style.backgroundImage = 'linear-gradient(rgba(6,8,14,0.55), rgba(6,8,14,0.75)), url(' + settings.customImage + ')';
-      document.body.style.backgroundSize = 'cover';
-      document.body.style.backgroundPosition = 'center';
-      document.body.style.backgroundAttachment = 'fixed';
-    } else if (settings.customFrom && settings.customTo) {
-      document.body.style.background = 'linear-gradient(155deg, ' + settings.customFrom + ', ' + settings.customTo + ')';
-    }
-  }
-}
+
 function updateOrgFields(orgId, fields) {
   const all = loadPlatformOrgs();
   const i = all.findIndex(o => String(o.id) === String(orgId));
@@ -336,4 +310,81 @@ function updateOrgFields(orgId, fields) {
   Object.assign(all[i], fields);
   savePlatformOrgs(all);
   return all[i];
+}
+
+
+function loadUserSettings(username) {
+  const key = 'guildora_user_settings_' + String(username || getUser() || 'guest').toLowerCase();
+  try {
+    return Object.assign({
+      premium: false,
+      theme: 'default',
+      customFrom: '#1e1b4b',
+      customTo: '#3b82f6',
+      customImage: ''
+    }, JSON.parse(localStorage.getItem(key) || '{}'));
+  } catch (e) {
+    return { premium: false, theme: 'default', customFrom: '#1e1b4b', customTo: '#3b82f6', customImage: '' };
+  }
+}
+function saveUserSettings(username, s) {
+  const key = 'guildora_user_settings_' + String(username || getUser() || 'guest').toLowerCase();
+  localStorage.setItem(key, JSON.stringify(s));
+}
+function isPremiumUser(username) {
+  const s = loadUserSettings(username || getUser());
+  if (s.premium) return true;
+  const u = String(username || getUser() || '').toLowerCase();
+  return ['gsdobie', 'bixqen'].includes(u);
+}
+function clearThemeClasses() {
+  ['theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom'].forEach(c => {
+    document.body.classList.remove(c);
+  });
+  document.body.style.backgroundImage = '';
+  document.body.style.background = '';
+  document.body.style.backgroundSize = '';
+  document.body.style.backgroundPosition = '';
+  document.body.style.backgroundAttachment = '';
+}
+function paintThemeName(theme, custom) {
+  clearThemeClasses();
+  if (!theme || theme === 'default') return;
+  document.body.classList.add('theme-' + theme);
+  if (theme === 'custom' && custom) {
+    document.body.classList.add('theme-custom');
+    if (custom.customImage) {
+      document.body.style.backgroundImage = 'linear-gradient(rgba(6,8,14,0.55), rgba(6,8,14,0.75)), url(' + custom.customImage + ')';
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    } else if (custom.customFrom && custom.customTo) {
+      document.body.style.background = 'linear-gradient(155deg, ' + custom.customFrom + ', ' + custom.customTo + ')';
+    }
+  }
+}
+/** Org-wide theme: Pro/Guild+ only. Affects everyone viewing the org. */
+function applyOrgTheme(org) {
+  const plan = (org && org.plan) || 'Free';
+  const settings = org && org.id ? loadOrgSettings(org.id) : {};
+  let theme = settings.theme || 'default';
+  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+  const isPlus = plan === 'Guild+' || plan === 'Plus';
+  if (!isPro) theme = 'default';
+  if ((theme === 'custom' || theme === 'aura') && !isPlus) theme = isPro ? 'gradient' : 'default';
+  if (['dark','white','gradient','glass','wave'].includes(theme) && !isPro) theme = 'default';
+  paintThemeName(theme, {
+    customFrom: settings.customFrom,
+    customTo: settings.customTo,
+    customImage: settings.customImage
+  });
+}
+/** Personal theme: Premium user perk only. Affects only this user (dashboard + override). */
+function applyUserTheme(username) {
+  if (!isPremiumUser(username)) {
+    clearThemeClasses();
+    return;
+  }
+  const s = loadUserSettings(username);
+  paintThemeName(s.theme || 'default', s);
 }
