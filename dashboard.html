@@ -58,9 +58,30 @@
   </div>
 
   
+  
+  <div id="mail-overlay" class="overlay">
+    <div class="modal" style="max-width:440px">
+      <h2>Mailbox</h2>
+      <div id="mail-list" style="max-height:360px;overflow:auto;margin:0.75rem 0"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" type="button" id="mail-close">Close</button></div>
+    </div>
+  </div>
+  <div id="appeal-overlay" class="overlay">
+    <div class="modal" style="max-width:440px">
+      <h2>Appeal organization</h2>
+      <p class="text-muted" id="appeal-org-label" style="margin-bottom:0.65rem"></p>
+      <label>Why should this organization be restored?</label>
+      <textarea id="appeal-msg" rows="4" style="width:100%;padding:0.65rem;background:#080a10;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-family:inherit"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="appeal-cancel">Cancel</button>
+        <button class="btn btn-yellow" type="button" id="appeal-submit">Submit appeal</button>
+      </div>
+    </div>
+  </div>
   <div id="create-overlay" class="overlay">
     <div class="modal" id="create-modal"></div>
   </div>
+
 
   <script src="app.js"></script>
   <script>
@@ -180,10 +201,8 @@
       document.getElementById('appeal-msg').value = '';
       document.getElementById('appeal-overlay').classList.add('active');
     }
-    document.getElementById('appeal-cancel').onclick = function() {
-      document.getElementById('appeal-overlay').classList.remove('active');
-    };
-    document.getElementById('appeal-submit').onclick = function() {
+    var _ac = document.getElementById('appeal-cancel'); if (_ac) _ac.onclick = function(){ var o=document.getElementById('appeal-overlay'); if(o) o.classList.remove('active'); };
+    var _as = document.getElementById('appeal-submit'); if (_as) _as.onclick = function() {
       if (!appealTarget) return;
       const message = document.getElementById('appeal-msg').value.trim();
       if (!message) return guildoraAlert('Write why you should be restored.', 'Appeal');
@@ -228,20 +247,21 @@
       });
       document.getElementById('mail-overlay').classList.add('active');
     }
-    document.getElementById('btn-mailbox').onclick = openMailbox;
-    document.getElementById('mail-close').onclick = function() {
-      document.getElementById('mail-overlay').classList.remove('active');
-    };
+    var _mb = document.getElementById('btn-mailbox'); if (_mb) _mb.onclick = openMailbox;
+    var _mc = document.getElementById('mail-close'); if (_mc) _mc.onclick = function(){ var o=document.getElementById('mail-overlay'); if(o) o.classList.remove('active'); };
 
     let createStep = 0;
     let draftGroup = '';
     let draftName = '';
 
+    window.openCreate = openCreate;
     function openCreate() {
       createStep = 0;
       draftGroup = '';
       draftName = '';
-      document.getElementById('create-overlay').classList.add('active');
+      var ov = document.getElementById('create-overlay');
+      if (!ov) { alert('Create dialog missing — re-upload dashboard.html'); return; }
+      ov.classList.add('active');
       renderCreate();
     }
     function closeCreate() {
@@ -287,8 +307,12 @@
       }
     }
 
+    window.finishCreate = finishCreate;
     function finishCreate(plan) {
-      if (!canCreateOrg(currentUser, plan)) {
+      plan = plan || 'Free';
+      var allowed = true;
+      try { allowed = canCreateOrg(currentUser, plan); } catch (e) { allowed = true; }
+      if (!allowed) {
         guildoraAlert('You already own the maximum for ' + plan + '. Delete an org to free a slot.', 'Limit reached');
         return;
       }
