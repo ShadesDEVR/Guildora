@@ -388,3 +388,76 @@ function applyUserTheme(username) {
   const s = loadUserSettings(username);
   paintThemeName(s.theme || 'default', s);
 }
+
+
+function isPlatformAdmin(username) {
+  return isAdmin(username || getUser());
+}
+function loadPlatformMeta() {
+  try {
+    return Object.assign({
+      bannedOrgs: {},
+      verifiedUsers: {}
+    }, JSON.parse(localStorage.getItem('guildora_platform_meta') || '{}'));
+  } catch (e) {
+    return { bannedOrgs: {}, verifiedUsers: {} };
+  }
+}
+function savePlatformMeta(m) {
+  localStorage.setItem('guildora_platform_meta', JSON.stringify(m));
+}
+function setOrgFlags(orgId, flags) {
+  const all = loadPlatformOrgs();
+  const i = all.findIndex(o => String(o.id) === String(orgId));
+  if (i < 0) return null;
+  Object.assign(all[i], flags);
+  savePlatformOrgs(all);
+  return all[i];
+}
+function banOrg(orgId, reason, by) {
+  const meta = loadPlatformMeta();
+  meta.bannedOrgs = meta.bannedOrgs || {};
+  meta.bannedOrgs[String(orgId)] = { reason: reason || 'Banned', by: by || getUser(), at: Date.now() };
+  savePlatformMeta(meta);
+  return setOrgFlags(orgId, { banned: true, banReason: reason || 'Banned' });
+}
+function unbanOrg(orgId) {
+  const meta = loadPlatformMeta();
+  if (meta.bannedOrgs) delete meta.bannedOrgs[String(orgId)];
+  savePlatformMeta(meta);
+  return setOrgFlags(orgId, { banned: false, banReason: '' });
+}
+function removeOrgHard(orgId) {
+  const all = loadPlatformOrgs().filter(o => String(o.id) !== String(orgId));
+  savePlatformOrgs(all);
+  const meta = loadPlatformMeta();
+  if (meta.bannedOrgs) delete meta.bannedOrgs[String(orgId)];
+  savePlatformMeta(meta);
+  if (sessionStorage.getItem('guildora_current_org') === String(orgId)) {
+    sessionStorage.removeItem('guildora_current_org');
+  }
+}
+function setUserVerified(username, on) {
+  const meta = loadPlatformMeta();
+  meta.verifiedUsers = meta.verifiedUsers || {};
+  const key = String(username || '').toLowerCase();
+  if (on) meta.verifiedUsers[key] = { at: Date.now(), by: getUser() };
+  else delete meta.verifiedUsers[key];
+  savePlatformMeta(meta);
+}
+function isUserVerified(username) {
+  const meta = loadPlatformMeta();
+  return !!(meta.verifiedUsers && meta.verifiedUsers[String(username || '').toLowerCase()]);
+}
+function orgBadgeHtml(org) {
+  if (!org) return '';
+  let h = '';
+  if (org.verified) h += '<span class="badge-verified" title="Verified community">✓</span>';
+  if (org.business) h += '<span class="badge-business" title="Business">🏢</span>';
+  if (org.banned) h += '<span class="badge-banned" title="Banned">Banned</span>';
+  return h;
+}
+function userBadgeHtml(username) {
+  if (!isUserVerified(username)) return '';
+  return '<span class="badge-verified" title="Verified user">✓</span>';
+}
