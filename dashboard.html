@@ -17,6 +17,7 @@
         <span class="g">Guild</span><span class="o">Ora</span>
       </div>
       <nav class="side-nav">
+        <a class="side-item" href="platform-admin.html" id="nav-platform-admin" style="display:none"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Platform Admin</span></a>
         <div class="side-item active">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
           <span>My Organizations</span>
@@ -82,9 +83,13 @@
   <script>
     if (!requireAuth()) {}
     const currentUser = getUser();
-    document.getElementById('user-name').textContent = '@' + currentUser;
+    document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
     document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
     if (typeof applyUserTheme === 'function') applyUserTheme(currentUser);
+    if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(currentUser)) {
+      var pa = document.getElementById('nav-platform-admin');
+      if (pa) pa.style.display = 'flex';
+    }
 
     async function renderOrgs() {
       let orgs = orgsForUser(currentUser);
@@ -104,11 +109,10 @@
         const isOwner = (org.ownerUsername || '').toLowerCase() === currentUser.toLowerCase();
         const role = isOwner ? 'Owner' : 'Member';
         const color = isOwner ? 'var(--yellow)' : 'var(--blue)';
-        let badges = '';
-        if (org.verified) badges += '<span class="verified-badge">Verified</span>';
+        const badges = (typeof orgBadgeHtml === 'function' ? orgBadgeHtml(org) : '');
         const del = isOwner
           ? '<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg(\'' + org.id + '\')">Delete</button>'
-          : '<span class="text-muted" style="font-size:0.82rem">Enter</span>';
+          : '<span class="text-muted" style="font-size:0.82rem">' + (org.banned ? 'Banned' : 'Enter') + '</span>';
         return '<div class="org-card" onclick="openOrg(\'' + org.id + '\')">' +
           orgIconHtml(org, 48) +
           '<div style="flex:1;min-width:0"><div style="font-weight:600;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">' +
@@ -198,6 +202,11 @@
     }
 
     function openOrg(id) {
+      const o = loadPlatformOrgs().find(x => String(x.id) === String(id));
+      if (o && o.banned && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(currentUser))) {
+        guildoraAlert('This community is banned from Guildora.' + (o.banReason ? ' Reason: ' + o.banReason : ''), 'Banned');
+        return;
+      }
       setCurrentOrgId(id);
       location.href = 'org-home.html';
     }
