@@ -88,8 +88,14 @@
     if (!requireAuth()) {}
     const currentUser = getUser();
     document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
-    document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
+    if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar');
+    else document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
     try { syncOwnedOrgsToAccountPlan(currentUser); } catch (e) {}
+    try {
+      if (typeof apiSyncOrgsFromServer === 'function') {
+        apiSyncOrgsFromServer(currentUser).then(function(){ try { renderOrgs(); } catch(e){} });
+      }
+    } catch (e) {}
 
     // Server status gate (client-sided mode)
     (function(){
@@ -330,6 +336,17 @@
       };
       all.unshift(org);
       savePlatformOrgs(all);
+      try {
+        if (typeof apiCreateOrg === 'function' && typeof apiEnabled === 'function' && apiEnabled()) {
+          apiCreateOrg(org).then(function(serverOrg) {
+            if (serverOrg && serverOrg.id) {
+              var all3 = loadPlatformOrgs();
+              var j = all3.findIndex(function(x){ return String(x.id) === String(org.id); });
+              if (j >= 0) { all3[j] = Object.assign({}, all3[j], serverOrg); savePlatformOrgs(all3); renderOrgs(); }
+            }
+          }).catch(function(){});
+        }
+      } catch (e) {}
       try {
         const acct = getAccountPlan(currentUser);
         if (plan !== 'Free' && (!acct.plan || acct.plan === 'Free')) {
