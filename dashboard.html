@@ -39,7 +39,7 @@
     <main class="main">
       <div class="page-header">
         <h1>My Organizations</h1>
-        <button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button>
+        <div class="flex gap-2" style="flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="btn-my-theme">My theme</button><button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button></div>
       </div>
       <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">
         Free 3 · Pro 5 · Guild+ 15 owned orgs. Delete an owned org to free a slot. Member orgs unlimited.
@@ -53,6 +53,27 @@
     </main>
   </div>
 
+  
+  <div id="user-theme-overlay" class="overlay">
+    <div class="modal" style="max-width:520px">
+      <h2>Your appearance</h2>
+      <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Premium user perk — only you see this. Does not change any organization.</p>
+      <div id="user-theme-grid" class="theme-grid" style="margin-bottom:0.75rem"></div>
+      <div id="user-custom-builder" style="display:none" class="custom-builder">
+        <div class="row">
+          <div><label>From</label><input type="color" id="u-from" value="#1e1b4b"></div>
+          <div><label>To</label><input type="color" id="u-to" value="#3b82f6"></div>
+        </div>
+        <div class="preview-strip" id="u-grad-preview"></div>
+        <div><label>Background image</label><input type="file" id="u-image" accept="image/*"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="u-theme-close">Close</button>
+        <button class="btn btn-yellow" type="button" id="u-theme-save">Apply for me</button>
+      </div>
+    </div>
+  </div>
+
   <div id="create-overlay" class="overlay">
     <div class="modal" id="create-modal"></div>
   </div>
@@ -63,6 +84,7 @@
     const currentUser = getUser();
     document.getElementById('user-name').textContent = '@' + currentUser;
     document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
+    if (typeof applyUserTheme === 'function') applyUserTheme(currentUser);
 
     async function renderOrgs() {
       let orgs = orgsForUser(currentUser);
@@ -101,7 +123,74 @@
         if (!ok) return;
         if (deleteOrg(id, currentUser)) {
           guildoraAlert('Organization deleted.', 'Done');
-          renderOrgs();
+          
+    (function(){
+      const us = loadUserSettings(currentUser);
+      let sel = us.theme || 'default';
+      let img = us.customImage || '';
+      const presets = [
+        { id:'default', label:'Default' },
+        { id:'dark', label:'Dark' },
+        { id:'white', label:'White' },
+        { id:'gradient', label:'Gradient' },
+        { id:'glass', label:'Glass' },
+        { id:'wave', label:'Wave' },
+        { id:'aura', label:'Aura' },
+        { id:'custom', label:'Custom' }
+      ];
+      function openTheme() {
+        if (!isPremiumUser(currentUser)) {
+          guildoraAlert('My theme is a Premium user perk. It only changes what you see — not organizations. Demo: GSDobie and bixqen count as Premium.', 'Premium');
+          return;
+        }
+        const grid = document.getElementById('user-theme-grid');
+        grid.innerHTML = presets.map(p =>
+          '<button type="button" class="theme-card'+(sel===p.id?' active':'')+'" data-ut="'+p.id+'"><div class="theme-swatch '+p.id+'"></div><strong>'+p.label+'</strong></button>'
+        ).join('');
+        grid.querySelectorAll('[data-ut]').forEach(b => {
+          b.onclick = function(){
+            sel = b.getAttribute('data-ut');
+            grid.querySelectorAll('.theme-card').forEach(x => x.classList.toggle('active', x.getAttribute('data-ut')===sel));
+            document.getElementById('user-custom-builder').style.display = sel==='custom' ? 'grid' : 'none';
+          };
+        });
+        document.getElementById('u-from').value = us.customFrom || '#1e1b4b';
+        document.getElementById('u-to').value = us.customTo || '#3b82f6';
+        document.getElementById('u-grad-preview').style.background = 'linear-gradient(135deg,'+document.getElementById('u-from').value+','+document.getElementById('u-to').value+')';
+        document.getElementById('user-custom-builder').style.display = sel==='custom' ? 'grid' : 'none';
+        document.getElementById('user-theme-overlay').classList.add('active');
+      }
+      document.getElementById('u-from').oninput = document.getElementById('u-to').oninput = function(){
+        document.getElementById('u-grad-preview').style.background = 'linear-gradient(135deg,'+document.getElementById('u-from').value+','+document.getElementById('u-to').value+')';
+      };
+      document.getElementById('u-image').onchange = function(ev){
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        if (f.size > 1800000) return guildoraAlert('Image too large (max ~1.5MB).', 'Theme');
+        const r = new FileReader();
+        r.onload = function(){ img = String(r.result||''); sel = 'custom'; };
+        r.readAsDataURL(f);
+      };
+      document.getElementById('u-theme-close').onclick = function(){
+        document.getElementById('user-theme-overlay').classList.remove('active');
+      };
+      document.getElementById('u-theme-save').onclick = function(){
+        const next = loadUserSettings(currentUser);
+        next.theme = sel;
+        next.customFrom = document.getElementById('u-from').value;
+        next.customTo = document.getElementById('u-to').value;
+        next.customImage = sel === 'custom' ? img : '';
+        next.premium = true;
+        try { saveUserSettings(currentUser, next); }
+        catch(e){ next.customImage=''; saveUserSettings(currentUser, next); }
+        applyUserTheme(currentUser);
+        document.getElementById('user-theme-overlay').classList.remove('active');
+        guildoraAlert('Theme applied for you only. Organizations are unchanged.', 'Premium');
+      };
+      document.getElementById('btn-my-theme').onclick = openTheme;
+    })();
+
+    renderOrgs();
         } else {
           guildoraAlert('Only the owner can delete this organization.', 'Error');
         }
