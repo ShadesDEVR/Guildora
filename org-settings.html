@@ -229,7 +229,9 @@
     })();
 
     const isOwner = (org.ownerUsername || '').toLowerCase() === user.toLowerCase();
-    const isPlus = (org.plan === 'Guild+' || org.plan === 'Plus');
+    const _plan = (typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (org.plan || 'Free'));
+    const isPlus = (_plan === 'Guild+' || _plan === 'Plus');
+    const isPro = _plan === 'Pro' || isPlus;
 
     // Auto-seed defaults
     let settings = loadOrgSettings(org.id);
@@ -463,7 +465,7 @@
       'local HttpService = game:GetService("HttpService")',
       'local Players = game:GetService("Players")',
       'local ORG_KEY = "' + String(org.id).replace(/"/g, '') + '"',
-      'local ENDPOINT = "https://guildora.app/api/heartbeat"',
+      'local ENDPOINT = "https://guildora-api.adamjcocolin.workers.dev/api/heartbeat"',
       'local function payload()',
       '  local list = {}',
       '  for _, plr in ipairs(Players:GetPlayers()) do',
