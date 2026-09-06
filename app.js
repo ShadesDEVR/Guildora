@@ -303,12 +303,31 @@ function saveOrgSettings(orgId, s) {
   localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
 }
 function applyOrgTheme(org) {
-  document.body.classList.remove('theme-gradient', 'theme-glass', 'theme-wave', 'theme-aura');
+  const classes = ['theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom'];
+  classes.forEach(c => document.body.classList.remove(c));
+  document.body.style.backgroundImage = '';
+  document.body.style.background = '';
   const plan = (org && org.plan) || 'Free';
-  const isPlus = plan === 'Guild+' || plan === 'Plus';
   const settings = org && org.id ? loadOrgSettings(org.id) : {};
-  const theme = isPlus ? (settings.theme || 'default') : 'default';
+  let theme = settings.theme || 'default';
+  const proThemes = ['default','dark','white','gradient','glass','wave'];
+  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+  const isPlus = plan === 'Guild+' || plan === 'Plus';
+  if (!isPro && theme !== 'default') theme = 'default';
+  if (theme === 'custom' && !isPlus) theme = 'default';
+  if (theme === 'aura' && !isPlus) theme = isPro ? 'gradient' : 'default';
   if (theme && theme !== 'default') document.body.classList.add('theme-' + theme);
+  if (theme === 'custom' && isPlus) {
+    document.body.classList.add('theme-custom');
+    if (settings.customImage) {
+      document.body.style.backgroundImage = 'linear-gradient(rgba(6,8,14,0.55), rgba(6,8,14,0.75)), url(' + settings.customImage + ')';
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+    } else if (settings.customFrom && settings.customTo) {
+      document.body.style.background = 'linear-gradient(155deg, ' + settings.customFrom + ', ' + settings.customTo + ')';
+    }
+  }
 }
 function updateOrgFields(orgId, fields) {
   const all = loadPlatformOrgs();
