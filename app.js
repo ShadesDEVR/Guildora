@@ -37,8 +37,17 @@ function ownedOrgCount(username) {
   return loadPlatformOrgs().filter(o => (o.ownerUsername || '').toLowerCase() === u).length;
 }
 function canCreateOrg(username, plan) {
-  const limit = CREATE_LIMITS[plan] || CREATE_LIMITS.Free;
-  return ownedOrgCount(username) < limit;
+  try {
+    const acct = typeof getAccountPlan === 'function' ? getAccountPlan(username) : null;
+    let usePlan = plan || 'Free';
+    if (acct && acct.active && acct.plan && acct.plan !== 'Free' && !acct.foreverOrgId) {
+      usePlan = acct.plan;
+    }
+    const limit = CREATE_LIMITS[usePlan] || CREATE_LIMITS[plan] || CREATE_LIMITS.Free || 3;
+    return ownedOrgCount(username) < limit;
+  } catch (e) {
+    return ownedOrgCount(username) < 3;
+  }
 }
 function orgsForUser(username) {
   const u = (username || '').toLowerCase();
