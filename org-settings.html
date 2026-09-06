@@ -46,8 +46,14 @@
         <span id="comm-icon"></span>
         <strong id="comm-name">Community</strong>
       </div>
-      
-      <div class="page-header"><h1>Settings</h1></div>
+
+      <div class="page-header">
+        <div>
+          <h1>Settings</h1>
+          <p class="text-muted" style="font-size:0.88rem;margin-top:0.15rem">Each tab opens its own control window</p>
+        </div>
+      </div>
+
       <div class="settings-tabs" id="set-tabs">
         <button type="button" class="settings-tab active" data-tab="general">General</button>
         <button type="button" class="settings-tab" data-tab="permissions">Permissions</button>
@@ -57,99 +63,127 @@
         <button type="button" class="settings-tab" data-tab="setup">Setup</button>
       </div>
 
+      <!-- GENERAL WINDOW -->
       <div class="settings-panel active" id="panel-general">
-        <div class="card">
-          <h3>Organization</h3>
-          <label style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem">Name</label>
-          <input type="text" id="set-name" style="margin-bottom:0.75rem">
-          <label style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem">Group ID</label>
-          <input type="text" id="set-gid" style="margin-bottom:0.75rem">
-          <div class="detail-grid" style="margin-bottom:0.85rem">
-            <div class="box"><div class="l">Plan</div><div class="v" id="set-plan">Free</div></div>
-            <div class="box"><div class="l">Owner</div><div class="v" id="set-owner">—</div></div>
-            <div class="box"><div class="l">Org ID</div><div class="v" id="set-id">—</div></div>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> General</h3><span class="text-muted" style="font-size:0.75rem">Org profile</span></div>
+          <div class="set-window-body">
+            <div class="hint-bar">Defaults are filled from your organization. Edit and save.</div>
+            <div class="field"><label>Organization name</label><input type="text" id="set-name"></div>
+            <div class="field"><label>Roblox group ID</label><input type="text" id="set-gid"></div>
+            <div class="detail-grid" style="margin-bottom:1rem">
+              <div class="box"><div class="l">Plan</div><div class="v" id="set-plan">Free</div></div>
+              <div class="box"><div class="l">Owner</div><div class="v" id="set-owner">—</div></div>
+              <div class="box"><div class="l">Org key</div><div class="v" id="set-id" style="font-size:0.8rem">—</div></div>
+            </div>
+            <button class="btn btn-yellow" type="button" id="btn-save-general">Save changes</button>
           </div>
-          <button class="btn btn-yellow" type="button" id="btn-save-general">Save changes</button>
         </div>
-        <div class="card">
-          <h3>Danger zone</h3>
-          <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Delete permanently. Only the owner can do this. Frees a create slot.</p>
-          <button class="btn btn-danger" type="button" id="btn-del-org">Delete organization</button>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot" style="background:#ef4444"></span> Danger zone</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Delete this organization permanently. Owner only.</p>
+            <button class="btn btn-danger" type="button" id="btn-del-org">Delete organization</button>
+          </div>
         </div>
       </div>
 
+      <!-- PERMISSIONS WINDOW -->
       <div class="settings-panel" id="panel-permissions">
-        <div class="card">
-          <h3>Rank permissions</h3>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Toggle what each rank can access. Full matrix lives here and in Ranks.</p>
-          <div style="overflow-x:auto">
-            <table class="perm-matrix" id="perm-table"></table>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Permissions matrix</h3><span class="text-muted" style="font-size:0.75rem">Auto ranks included</span></div>
+          <div class="set-window-body">
+            <div class="hint-bar">Owner always has full access. Default ranks are created automatically.</div>
+            <div style="overflow-x:auto"><table class="perm-matrix" id="perm-table"></table></div>
+            <button class="btn btn-yellow" type="button" id="btn-save-perms" style="margin-top:0.9rem">Save permissions</button>
           </div>
-          <button class="btn btn-yellow" type="button" id="btn-save-perms" style="margin-top:0.85rem">Save permissions</button>
         </div>
       </div>
 
+      <!-- SESSIONS WINDOW -->
       <div class="settings-panel" id="panel-sessions">
-        <div class="card">
-          <h3>Session types</h3>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.65rem">Types available when hosting or reserving a slot.</p>
-          <div class="search-row">
-            <input type="text" id="new-stype" placeholder="New type (e.g. Patrol)">
-            <button class="btn btn-primary" type="button" id="btn-add-stype">Add</button>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Session types</h3></div>
+          <div class="set-window-body">
+            <div class="hint-bar">Training, Shift, Tryout, and CTF are ready by default. Add more for your community.</div>
+            <div class="search-row">
+              <input type="text" id="new-stype" placeholder="New type">
+              <button class="btn btn-primary" type="button" id="btn-add-stype">Add type</button>
+            </div>
+            <div class="chip-list" id="stype-list"></div>
           </div>
-          <div class="chip-list" id="stype-list"></div>
         </div>
-        <div class="card">
-          <h3>How sessions work</h3>
-          <p class="text-muted" style="font-size:0.88rem">Calendar slots → Host or Reserve → Ready → Start live → mark phases → grade staff → rank passed attendees. Phase end is permanent for that session. Promotion applies cooldown (see Ranks).</p>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> How sessions work</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="font-size:0.9rem;line-height:1.55">
+              1. Reserve a calendar slot or press Host<br>
+              2. Fill staff → Ready → Start live<br>
+              3. Run phases (end locks that phase)<br>
+              4. Mark attendees Passed / Exceptional<br>
+              5. Ranking promotes with cooldown
+            </p>
+          </div>
         </div>
       </div>
 
+      <!-- MODCALLS WINDOW -->
       <div class="settings-panel" id="panel-modcalls">
-        <div class="card">
-          <h3>Mod call behavior</h3>
-          <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem;font-size:0.9rem"><input type="checkbox" id="mc-claim" style="width:auto"> Staff can claim open calls</label>
-          <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem;font-size:0.9rem"><input type="checkbox" id="mc-log" style="width:auto"> Log claims and resolves</label>
-          <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.85rem;font-size:0.9rem"><input type="checkbox" id="mc-reason" style="width:auto"> Require reason on resolve</label>
-          <button class="btn btn-yellow" type="button" id="btn-save-mc">Save mod call settings</button>
-        </div>
-        <div class="card">
-          <h3>Flow</h3>
-          <p class="text-muted" style="font-size:0.88rem">Player raises call → appears Open → staff Claim → Respond / Flag false / Resolve & close. History stays in logs.</p>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Mod call rules</h3></div>
+          <div class="set-window-body">
+            <div class="hint-bar">Defaults are on: claimable, auto-log, require resolve reason.</div>
+            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;font-size:0.9rem"><input type="checkbox" id="mc-claim" style="width:auto" checked> Staff can claim open calls</label>
+            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;font-size:0.9rem"><input type="checkbox" id="mc-log" style="width:auto" checked> Log claims and resolves</label>
+            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.9rem;font-size:0.9rem"><input type="checkbox" id="mc-reason" style="width:auto" checked> Require reason on resolve</label>
+            <button class="btn btn-yellow" type="button" id="btn-save-mc">Save mod call settings</button>
+          </div>
         </div>
       </div>
 
+      <!-- THEME WINDOW -->
       <div class="settings-panel" id="panel-theme">
-        <div class="card">
-          <h3>Community theme</h3>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem" id="theme-hint">Guild+ can use custom themes.</p>
-          <div class="theme-grid" id="theme-grid">
-            <button type="button" class="theme-card" data-theme="default"><div class="theme-swatch default"></div><strong>Default</strong><div class="text-muted" style="font-size:0.75rem">Clean dark</div></button>
-            <button type="button" class="theme-card" data-theme="gradient"><div class="theme-swatch gradient"></div><strong>Gradient</strong><div class="text-muted" style="font-size:0.75rem">Deep indigo</div></button>
-            <button type="button" class="theme-card" data-theme="glass"><div class="theme-swatch glass"></div><strong>Glass</strong><div class="text-muted" style="font-size:0.75rem">Blur panels</div></button>
-            <button type="button" class="theme-card" data-theme="wave"><div class="theme-swatch wave"></div><strong>Wave</strong><div class="text-muted" style="font-size:0.75rem">Soft glow</div></button>
-            <button type="button" class="theme-card" data-theme="aura"><div class="theme-swatch aura"></div><strong>Aura</strong><div class="text-muted" style="font-size:0.75rem">Gold + blue glow</div></button>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Community theme</h3><span class="text-muted" style="font-size:0.75rem">Guild+</span></div>
+          <div class="set-window-body">
+            <div class="hint-bar" id="theme-hint">Pick a look for this organization.</div>
+            <div class="theme-grid" id="theme-grid">
+              <button type="button" class="theme-card" data-theme="default"><div class="theme-swatch default"></div><strong>Default</strong><div class="text-muted" style="font-size:0.75rem">Clean dark</div></button>
+              <button type="button" class="theme-card" data-theme="gradient"><div class="theme-swatch gradient"></div><strong>Gradient</strong><div class="text-muted" style="font-size:0.75rem">Indigo depth</div></button>
+              <button type="button" class="theme-card" data-theme="glass"><div class="theme-swatch glass"></div><strong>Glass</strong><div class="text-muted" style="font-size:0.75rem">Frosted panels</div></button>
+              <button type="button" class="theme-card" data-theme="wave"><div class="theme-swatch wave"></div><strong>Wave</strong><div class="text-muted" style="font-size:0.75rem">Soft glow</div></button>
+              <button type="button" class="theme-card" data-theme="aura"><div class="theme-swatch aura"></div><strong>Aura</strong><div class="text-muted" style="font-size:0.75rem">Premium glow buttons</div></button>
+            </div>
+            <button class="btn btn-yellow" type="button" id="btn-save-theme" style="margin-top:0.9rem">Apply theme</button>
           </div>
-          <button class="btn btn-yellow" type="button" id="btn-save-theme" style="margin-top:0.9rem">Apply theme</button>
         </div>
       </div>
 
+      <!-- SETUP WINDOW -->
       <div class="settings-panel" id="panel-setup">
-        <div class="card">
-          <h3>Game connector</h3>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Paste this as a <strong>Script</strong> under <strong>ServerScriptService</strong>. It reports server heartbeat data for Guildora (demo endpoint until backend).</p>
-          <div class="code-block" id="setup-script"></div>
-          <div class="flex gap-2" style="margin-top:0.75rem;flex-wrap:wrap">
-            <button class="btn btn-primary" type="button" id="btn-copy-script">Copy script</button>
-            <button class="btn btn-ghost" type="button" id="btn-copy-key">Copy org key</button>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Game connector</h3><span class="text-muted" style="font-size:0.75rem">ServerScriptService</span></div>
+          <div class="set-window-body">
+            <div class="hint-bar">Org key is already injected. Paste as a Script under ServerScriptService.</div>
+            <div class="code-block" id="setup-script"></div>
+            <div class="flex gap-2" style="margin-top:0.85rem;flex-wrap:wrap">
+              <button class="btn btn-primary" type="button" id="btn-copy-script">Copy script</button>
+              <button class="btn btn-ghost" type="button" id="btn-copy-key">Copy org key</button>
+            </div>
           </div>
         </div>
-        <div class="card">
-          <h3>Setup checklist</h3>
-          <p class="text-muted" style="font-size:0.88rem">1. Create Script in ServerScriptService<br>2. Paste the code<br>3. Replace nothing if already filled<br>4. Publish the game<br>5. Register Job IDs under Servers when live</p>
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Checklist</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="font-size:0.9rem;line-height:1.6">
+              1. Open Studio → ServerScriptService → insert Script<br>
+              2. Paste the connector (already filled for this org)<br>
+              3. Publish the place<br>
+              4. Register live Job IDs under Servers when online
+            </p>
+          </div>
         </div>
       </div>
-
     </main>
   </div>
   <script src="app.js"></script>
@@ -166,13 +200,37 @@
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
     })();
-    
+
     const isOwner = (org.ownerUsername || '').toLowerCase() === user.toLowerCase();
     const isPlus = (org.plan === 'Guild+' || org.plan === 'Plus');
+
+    // Auto-seed defaults
     let settings = loadOrgSettings(org.id);
+    if (!settings.sessionTypes || !settings.sessionTypes.length) {
+      settings.sessionTypes = ['Training', 'Shift', 'Tryout', 'CTF'];
+    }
+    if (settings.modcallClaimable == null) settings.modcallClaimable = true;
+    if (settings.modcallAutoLog == null) settings.modcallAutoLog = true;
+    if (settings.requireReason == null) settings.requireReason = true;
+    if (!settings.theme) settings.theme = 'default';
+    saveOrgSettings(org.id, settings);
+
+    // Auto ranks if missing
+    if (!localStorage.getItem('guildora_ranks_' + org.id)) {
+      saveOrgRanks(org.id, loadOrgRanks(org.id));
+    }
+    // Auto rules if missing
+    if (!localStorage.getItem('guildora_rules_' + org.id)) {
+      localStorage.setItem('guildora_rules_' + org.id, JSON.stringify([
+        { id: 1, name: 'General', items: ['Be respectful.', 'No exploiting.', 'Follow Roblox ToS.'] },
+        { id: 2, name: 'Sessions', items: ['Arrive on time.', 'Listen to hosts.'] },
+        { id: 3, name: 'Moderation', items: ['Do not abuse mod calls.', 'False reports may be punished.'] }
+      ]));
+    }
+
     let selectedTheme = settings.theme || 'default';
 
-    document.getElementById('set-tabs').addEventListener('click', function(ev) {
+    document.getElementById('set-tabs').addEventListener('click', function (ev) {
       const t = ev.target.closest('.settings-tab');
       if (!t) return;
       document.querySelectorAll('.settings-tab').forEach(x => x.classList.remove('active'));
@@ -187,7 +245,7 @@
     document.getElementById('set-owner').textContent = '@' + (org.ownerUsername || '—');
     document.getElementById('set-id').textContent = org.id;
 
-    document.getElementById('btn-save-general').onclick = function() {
+    document.getElementById('btn-save-general').onclick = function () {
       if (!isOwner) return guildoraAlert('Only the owner can change organization details.', 'Settings');
       const name = document.getElementById('set-name').value.trim();
       const gid = document.getElementById('set-gid').value.trim().replace(/\D/g, '') || org.groupId;
@@ -196,10 +254,9 @@
       document.getElementById('comm-name').textContent = org.name;
       guildoraAlert('Saved.', 'Settings');
     };
-
-    document.getElementById('btn-del-org').onclick = function() {
+    document.getElementById('btn-del-org').onclick = function () {
       if (!isOwner) return guildoraAlert('Only the owner can delete this organization.', 'Settings');
-      guildoraConfirm('Delete this organization forever?', 'Delete').then(function(ok) {
+      guildoraConfirm('Delete this organization forever?', 'Delete').then(function (ok) {
         if (!ok) return;
         if (deleteOrg(org.id, user)) location.href = 'dashboard.html';
       });
@@ -216,7 +273,6 @@
       { id: 'admin_panel', label: 'Ranks admin' },
       { id: 'bypass_cooldown', label: 'Bypass cooldown' }
     ];
-
     function renderPerms() {
       const ranks = loadOrgRanks(org.id);
       let html = '<thead><tr><th>Permission</th>' + ranks.map(r => '<th>' + r.name + '</th>').join('') + '</tr></thead><tbody>';
@@ -229,11 +285,10 @@
         });
         html += '</tr>';
       });
-      html += '</tbody>';
-      document.getElementById('perm-table').innerHTML = html;
+      document.getElementById('perm-table').innerHTML = html + '</tbody>';
     }
     renderPerms();
-    document.getElementById('btn-save-perms').onclick = function() {
+    document.getElementById('btn-save-perms').onclick = function () {
       if (!isOwner) return guildoraAlert('Only the owner can edit permissions.', 'Settings');
       const ranks = loadOrgRanks(org.id);
       ranks.forEach(r => {
@@ -253,15 +308,16 @@
         '<span class="chip">' + t + ' <button type="button" data-rm="' + t + '">×</button></span>'
       ).join('');
       document.querySelectorAll('#stype-list [data-rm]').forEach(b => {
-        b.onclick = function() {
+        b.onclick = function () {
           settings.sessionTypes = (settings.sessionTypes || []).filter(x => x !== b.getAttribute('data-rm'));
+          if (!settings.sessionTypes.length) settings.sessionTypes = ['Training'];
           saveOrgSettings(org.id, settings);
           renderTypes();
         };
       });
     }
     renderTypes();
-    document.getElementById('btn-add-stype').onclick = function() {
+    document.getElementById('btn-add-stype').onclick = function () {
       const t = document.getElementById('new-stype').value.trim();
       if (!t) return;
       settings.sessionTypes = settings.sessionTypes || [];
@@ -274,7 +330,7 @@
     document.getElementById('mc-claim').checked = settings.modcallClaimable !== false;
     document.getElementById('mc-log').checked = settings.modcallAutoLog !== false;
     document.getElementById('mc-reason').checked = settings.requireReason !== false;
-    document.getElementById('btn-save-mc').onclick = function() {
+    document.getElementById('btn-save-mc').onclick = function () {
       settings.modcallClaimable = document.getElementById('mc-claim').checked;
       settings.modcallAutoLog = document.getElementById('mc-log').checked;
       settings.requireReason = document.getElementById('mc-reason').checked;
@@ -283,40 +339,34 @@
     };
 
     document.getElementById('theme-hint').textContent = isPlus
-      ? 'Guild+ unlocked. Pick a theme for this organization.'
-      : 'Upgrade to Guild+ to unlock Gradient, Glass, Wave, and Aura themes.';
+      ? 'Guild+ unlocked. Choose Default, Gradient, Glass, Wave, or Aura.'
+      : 'Custom themes need Guild+. Default is always available.';
     function paintThemes() {
       document.querySelectorAll('.theme-card').forEach(c => {
         c.classList.toggle('active', c.dataset.theme === selectedTheme);
-        if (!isPlus && c.dataset.theme !== 'default') c.style.opacity = '0.45';
+        if (!isPlus && c.dataset.theme !== 'default') c.style.opacity = '0.4';
+        else c.style.opacity = '1';
       });
     }
     paintThemes();
     document.querySelectorAll('.theme-card').forEach(c => {
-      c.onclick = function() {
-        if (!isPlus && c.dataset.theme !== 'default') {
-          guildoraAlert('Custom themes require Guild+ plan.', 'Theme');
-          return;
-        }
+      c.onclick = function () {
+        if (!isPlus && c.dataset.theme !== 'default') return guildoraAlert('Custom themes require Guild+.', 'Theme');
         selectedTheme = c.dataset.theme;
         paintThemes();
       };
     });
-    document.getElementById('btn-save-theme').onclick = function() {
-      if (!isPlus && selectedTheme !== 'default') {
-        guildoraAlert('Custom themes require Guild+.', 'Theme');
-        return;
-      }
+    document.getElementById('btn-save-theme').onclick = function () {
+      if (!isPlus && selectedTheme !== 'default') return guildoraAlert('Custom themes require Guild+.', 'Theme');
       settings.theme = selectedTheme;
       saveOrgSettings(org.id, settings);
-      applyOrgTheme(org);
+      applyOrgTheme(Object.assign({}, org, { plan: org.plan }));
       guildoraAlert('Theme applied.', 'Theme');
     };
 
     const connector = [
       'local HttpService = game:GetService("HttpService")',
       'local Players = game:GetService("Players")',
-      'local RunService = game:GetService("RunService")',
       'local ORG_KEY = "' + String(org.id).replace(/"/g, '') + '"',
       'local ENDPOINT = "https://guildora.app/api/heartbeat"',
       'local function payload()',
@@ -327,7 +377,7 @@
       '  return HttpService:JSONEncode({ orgKey = ORG_KEY, jobId = game.JobId, players = list, placeId = game.PlaceId })',
       'end',
       'local function send()',
-      '  local ok, err = pcall(function()',
+      '  local ok = pcall(function()',
       '    HttpService:RequestAsync({ Url = ENDPOINT, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = payload() })',
       '  end)',
       '  if not ok then',
@@ -340,21 +390,18 @@
       '    task.wait(30)',
       '  end',
       'end)'
-    ].join('\\n');
+    ].join('\n');
     document.getElementById('setup-script').textContent = connector;
-    document.getElementById('btn-copy-script').onclick = function() {
-      navigator.clipboard.writeText(connector).then(function() {
-        guildoraAlert('Script copied. Paste into ServerScriptService.', 'Setup');
-      }).catch(function() {
-        guildoraAlert('Copy failed. Select the code manually.', 'Setup');
+    document.getElementById('btn-copy-script').onclick = function () {
+      navigator.clipboard.writeText(connector).then(function () {
+        guildoraAlert('Script copied.', 'Setup');
       });
     };
-    document.getElementById('btn-copy-key').onclick = function() {
-      navigator.clipboard.writeText(String(org.id)).then(function() {
+    document.getElementById('btn-copy-key').onclick = function () {
+      navigator.clipboard.writeText(String(org.id)).then(function () {
         guildoraAlert('Org key copied.', 'Setup');
       });
     };
-
   </script>
 </body>
 </html>
