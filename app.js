@@ -1,3 +1,79 @@
+/* ===== Guildora API (Cloudflare Worker) =====
+ * Set your deployed worker URL here after `npx wrangler deploy`.
+ * Leave empty to use localStorage only (offline demo).
+ */
+const GUILDORA_API = "https://guildora-api.adamjcocolin.workers.dev"; // Cloudflare Worker API
+
+function apiEnabled() {
+  return !!(GUILDORA_API && String(GUILDORA_API).trim());
+}
+function apiHeaders() {
+  const h = { "Content-Type": "application/json" };
+  const u = (typeof getUser === "function" ? getUser() : null) || localStorage.getItem("guildora_user");
+  if (u) h["X-Guildora-User"] = u;
+  return h;
+}
+async function api(path, opts) {
+  if (!apiEnabled()) throw new Error("API disabled");
+  const res = await fetch(String(GUILDORA_API).replace(/\/$/, "") + path, Object.assign({
+    headers: apiHeaders(),
+  }, opts || {}));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+async function apiSyncOrgsFromServer(username) {
+  if (!apiEnabled()) return null;
+  try {
+    const data = await api("/orgs?user=" + encodeURIComponent(username || ""));
+    if (Array.isArray(data.orgs)) {
+      // merge: keep full platform list if admin fetch; for members store visible set into local cache
+      const all = JSON.parse(localStorage.getItem("guildora_all_orgs") || "[]");
+      const byId = {};
+      all.forEach(o => { byId[String(o.id)] = o; });
+      data.orgs.forEach(o => { byId[String(o.id)] = Object.assign({}, byId[String(o.id)] || {}, o); });
+      const merged = Object.values(byId);
+      localStorage.setItem("guildora_all_orgs", JSON.stringify(merged));
+      return merged;
+    }
+  } catch (e) {
+    console.warn("Guildora API orgs sync failed", e);
+  }
+  return null;
+}
+async function apiCreateOrg(org) {
+  if (!apiEnabled()) return org;
+  try {
+    const data = await api("/orgs", { method: "POST", body: JSON.stringify(org) });
+    return data.org || org;
+  } catch (e) {
+    console.warn("apiCreateOrg failed, using local", e);
+    return org;
+  }
+}
+async function apiSaveOrgs(all) {
+  localStorage.setItem("guildora_all_orgs", JSON.stringify(all));
+  // full list push not exposed; patches happen per-org
+}
+async function apiPatchOrg(id, fields) {
+  if (!apiEnabled()) return null;
+  try {
+    return await api("/orgs/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(fields) });
+  } catch (e) {
+    console.warn("apiPatchOrg", e);
+    return null;
+  }
+}
+async function apiDeleteOrg(id) {
+  if (!apiEnabled()) return false;
+  try {
+    await api("/orgs/" + encodeURIComponent(id), { method: "DELETE" });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 /* Guildora core — static frontend, backend later */
 const ADMINS = ['GSDobie', 'bixqen', 'gsdobie', 'Bixqen'];
 const CREATE_LIMITS = { Free: 3, Pro: 5, 'Guild+': 15, Plus: 15 };
@@ -69,11 +145,12 @@ function deleteOrg(orgId, username) {
   const all = loadPlatformOrgs();
   const org = all.find(o => String(o.id) === String(orgId));
   if (!org) return false;
-  if ((org.ownerUsername || '').toLowerCase() !== (username || '').toLowerCase()) return false;
+  if ((org.ownerUsername || '').toLowerCase() !== (username || '').toLowerCase() && !isAdmin(username)) return false;
   savePlatformOrgs(all.filter(o => String(o.id) !== String(orgId)));
   if (sessionStorage.getItem('guildora_current_org') === String(orgId)) {
     sessionStorage.removeItem('guildora_current_org');
   }
+  try { apiDeleteOrg(orgId); } catch (e) {}
   return true;
 }
 
@@ -421,6 +498,7 @@ function setOrgFlags(orgId, flags) {
   if (i < 0) return null;
   Object.assign(all[i], flags);
   savePlatformOrgs(all);
+  try { apiPatchOrg(orgId, flags); } catch (e) {}
   return all[i];
 }
 function banOrg(orgId, reason, by) {
