@@ -532,7 +532,7 @@ function orgBadgeHtml(org) {
   if (!org) return '';
   let h = '';
   if (org.verified) h += '<span class="obadge ob-verified" title="Verified community"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" fill="#3b82f6"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-  if (org.business) h += '<span class="obadge ob-business" title="Business"><img src="https://cdn.simpleicons.org/building/94a3b8" alt="Business" width="15" height="15"></span>';
+  if (org.business) h += '<span class="obadge ob-business" title="Business community"><svg viewBox="0 0 24 24" width="16" height="16" aria-label="Business"><path fill="#94a3b8" d="M4 21h16v-2H4v2zm2-4h2v-3h2v3h2v-3h2v3h2v-3h2v3h2V9l-8-5-8 5v8h2v-3h2v3zm8-8h2v2h-2V9zm-4 0h2v2h-2V9zm0 3h2v2h-2v-2zm4 0h2v2h-2v-2z"/></svg></span>';
   if (org.banned) h += '<span class="badge-banned" title="Banned">Banned</span>';
   return h;
 }
