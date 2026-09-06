@@ -83,6 +83,13 @@
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    if (org.banned || org.removed) {
+      if (!(typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) {
+        location.href = 'dashboard.html';
+      }
+    }
+    try { checkOrgCelebration(org, user); } catch (e) {}
+    try { checkUserCelebration(user); } catch (e) {}
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
