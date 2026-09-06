@@ -147,7 +147,7 @@
         <div class="set-window">
           <div class="set-window-head"><h3><span class="dot"></span> Community theme</h3><span class="text-muted" style="font-size:0.75rem">Pro & Guild+</span></div>
           <div class="set-window-body">
-            <div class="hint-bar" id="theme-hint">Pro unlocks presets. Guild+ unlocks custom gradient or image.</div>
+            <div class="hint-bar" id="theme-hint">Organization themes only. Pro/Guild+ change what everyone in this org sees. Premium user themes are separate (My theme on dashboard).</div>
             <div class="theme-grid" id="theme-grid">
               <button type="button" class="theme-card" data-theme="default" data-tier="free"><div class="theme-swatch default"></div><strong>Default</strong><div class="text-muted" style="font-size:0.75rem">All plans</div></button>
               <button type="button" class="theme-card" data-theme="dark" data-tier="pro"><div class="theme-swatch dark"></div><strong>Dark</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
@@ -368,8 +368,8 @@
     
     const isPro = org.plan === 'Pro' || isPlus;
     document.getElementById('theme-hint').textContent = isPlus
-      ? 'Guild+: all presets + Custom (gradient or image).'
-      : (isPro ? 'Pro: Dark, White, Gradient, Glass, Wave. Guild+ for Custom & Aura.' : 'Free: Default only. Pro unlocks more themes.');
+      ? 'Org Guild+: presets + Custom. This affects every member of this organization.'
+      : (isPro ? 'Org Pro: Dark, White, Gradient, Glass, Wave for all members. Guild+ for Custom & Aura.' : 'Org Free: Default for everyone. Upgrade the organization plan — Premium user does not unlock org themes.');
 
     let customImageData = settings.customImage || '';
     document.getElementById('c-from').value = settings.customFrom || '#1e1b4b';
