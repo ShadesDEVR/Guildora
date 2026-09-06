@@ -41,7 +41,8 @@
       <div class="page-header">
         <h1>My Organizations</h1>
         <button type="button" class="mail-btn" id="btn-mailbox" title="Mailbox">✉ Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
-        <div class="flex gap-2" style="flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="btn-my-theme">My theme</button><button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button></div>
+        <div class="flex gap-2" style="flex-wrap:wrap"><button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button>
+        <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a></div>
       </div>
       <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">
         Free 3 · Pro 5 · Guild+ 15 owned orgs. Delete an owned org to free a slot. Member orgs unlimited.
@@ -51,52 +52,12 @@
         <h3>No organizations yet</h3>
         <p>Create one for your Roblox group to open community tools.</p>
         <button class="btn btn-yellow" type="button" onclick="openCreate()">Create Organization</button>
+        <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
       </div>
     </main>
   </div>
 
   
-  <div id="user-theme-overlay" class="overlay">
-    <div class="modal" style="max-width:520px">
-      <h2>Your appearance</h2>
-      <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Premium user perk — only you see this. Does not change any organization.</p>
-      <div id="user-theme-grid" class="theme-grid" style="margin-bottom:0.75rem"></div>
-      <div id="user-custom-builder" style="display:none" class="custom-builder">
-        <div class="row">
-          <div><label>From</label><input type="color" id="u-from" value="#1e1b4b"></div>
-          <div><label>To</label><input type="color" id="u-to" value="#3b82f6"></div>
-        </div>
-        <div class="preview-strip" id="u-grad-preview"></div>
-        <div><label>Background image</label><input type="file" id="u-image" accept="image/*"></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" id="u-theme-close">Close</button>
-        <button class="btn btn-yellow" type="button" id="u-theme-save">Apply for me</button>
-      </div>
-    </div>
-  </div>
-
-  
-  <div id="mail-overlay" class="overlay">
-    <div class="modal" style="max-width:440px">
-      <h2>Mailbox</h2>
-      <div id="mail-list" style="max-height:360px;overflow:auto;margin:0.75rem 0"></div>
-      <div class="modal-actions"><button class="btn btn-ghost" type="button" id="mail-close">Close</button></div>
-    </div>
-  </div>
-  <div id="appeal-overlay" class="overlay">
-    <div class="modal" style="max-width:440px">
-      <h2>Appeal organization</h2>
-      <p class="text-muted" id="appeal-org-label" style="margin-bottom:0.65rem"></p>
-      <label>Why should this organization be restored?</label>
-      <textarea id="appeal-msg" rows="4" style="width:100%;padding:0.65rem;background:#080a10;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-family:inherit"></textarea>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" id="appeal-cancel">Cancel</button>
-        <button class="btn btn-yellow" type="button" id="appeal-submit">Submit appeal</button>
-      </div>
-    </div>
-  </div>
-
   <div id="create-overlay" class="overlay">
     <div class="modal" id="create-modal"></div>
   </div>
@@ -107,7 +68,7 @@
     const currentUser = getUser();
     document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
     document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
-    if (typeof applyUserTheme === 'function') applyUserTheme(currentUser);
+    try { syncOwnedOrgsToAccountPlan(currentUser); } catch (e) {}
 
     // Server status gate (client-sided mode)
     (function(){
@@ -166,72 +127,6 @@
         if (deleteOrg(id, currentUser)) {
           guildoraAlert('Organization deleted.', 'Done');
           
-    (function(){
-      const us = loadUserSettings(currentUser);
-      let sel = us.theme || 'default';
-      let img = us.customImage || '';
-      const presets = [
-        { id:'default', label:'Default' },
-        { id:'dark', label:'Dark' },
-        { id:'white', label:'White' },
-        { id:'gradient', label:'Gradient' },
-        { id:'glass', label:'Glass' },
-        { id:'wave', label:'Wave' },
-        { id:'aura', label:'Aura' },
-        { id:'custom', label:'Custom' }
-      ];
-      function openTheme() {
-        if (!isPremiumUser(currentUser)) {
-          guildoraAlert('My theme is a Premium user perk. It only changes what you see — not organizations. Demo: GSDobie and bixqen count as Premium.', 'Premium');
-          return;
-        }
-        const grid = document.getElementById('user-theme-grid');
-        grid.innerHTML = presets.map(p =>
-          '<button type="button" class="theme-card'+(sel===p.id?' active':'')+'" data-ut="'+p.id+'"><div class="theme-swatch '+p.id+'"></div><strong>'+p.label+'</strong></button>'
-        ).join('');
-        grid.querySelectorAll('[data-ut]').forEach(b => {
-          b.onclick = function(){
-            sel = b.getAttribute('data-ut');
-            grid.querySelectorAll('.theme-card').forEach(x => x.classList.toggle('active', x.getAttribute('data-ut')===sel));
-            document.getElementById('user-custom-builder').style.display = sel==='custom' ? 'grid' : 'none';
-          };
-        });
-        document.getElementById('u-from').value = us.customFrom || '#1e1b4b';
-        document.getElementById('u-to').value = us.customTo || '#3b82f6';
-        document.getElementById('u-grad-preview').style.background = 'linear-gradient(135deg,'+document.getElementById('u-from').value+','+document.getElementById('u-to').value+')';
-        document.getElementById('user-custom-builder').style.display = sel==='custom' ? 'grid' : 'none';
-        document.getElementById('user-theme-overlay').classList.add('active');
-      }
-      document.getElementById('u-from').oninput = document.getElementById('u-to').oninput = function(){
-        document.getElementById('u-grad-preview').style.background = 'linear-gradient(135deg,'+document.getElementById('u-from').value+','+document.getElementById('u-to').value+')';
-      };
-      document.getElementById('u-image').onchange = function(ev){
-        const f = ev.target.files && ev.target.files[0];
-        if (!f) return;
-        if (f.size > 1800000) return guildoraAlert('Image too large (max ~1.5MB).', 'Theme');
-        const r = new FileReader();
-        r.onload = function(){ img = String(r.result||''); sel = 'custom'; };
-        r.readAsDataURL(f);
-      };
-      document.getElementById('u-theme-close').onclick = function(){
-        document.getElementById('user-theme-overlay').classList.remove('active');
-      };
-      document.getElementById('u-theme-save').onclick = function(){
-        const next = loadUserSettings(currentUser);
-        next.theme = sel;
-        next.customFrom = document.getElementById('u-from').value;
-        next.customTo = document.getElementById('u-to').value;
-        next.customImage = sel === 'custom' ? img : '';
-        next.premium = true;
-        try { saveUserSettings(currentUser, next); }
-        catch(e){ next.customImage=''; saveUserSettings(currentUser, next); }
-        applyUserTheme(currentUser);
-        document.getElementById('user-theme-overlay').classList.remove('active');
-        guildoraAlert('Theme applied for you only. Organizations are unchanged.', 'Premium');
-      };
-      document.getElementById('btn-my-theme').onclick = openTheme;
-    })();
-
     renderOrgs();
         } else {
           guildoraAlert('Only the owner can delete this organization.', 'Error');
@@ -411,6 +306,18 @@
       };
       all.unshift(org);
       savePlatformOrgs(all);
+      try {
+        const acct = getAccountPlan(currentUser);
+        if (plan !== 'Free' && (!acct.plan || acct.plan === 'Free')) {
+          setAccountPlan(currentUser, { plan: plan, billing: 'demo', active: true });
+          syncOwnedOrgsToAccountPlan(currentUser);
+        } else if (acct.plan && acct.plan !== 'Free' && !acct.foreverOrgId) {
+          org.plan = acct.plan;
+          const all2 = loadPlatformOrgs();
+          const ix = all2.findIndex(x => String(x.id) === String(org.id));
+          if (ix >= 0) { all2[ix].plan = acct.plan; savePlatformOrgs(all2); }
+        }
+      } catch (e) {}
       closeCreate();
       renderOrgs();
       guildoraAlert('Organization created. Open it from the list.', 'Done');
