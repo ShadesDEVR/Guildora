@@ -82,6 +82,39 @@ const EMOJI_POOL = ['🌟','✨','🔥','💎','🚀','⚡','🎯','🛡️','�
 
 function getUser() { return localStorage.getItem('guildora_user'); }
 function setUser(name) { localStorage.setItem('guildora_user', name); }
+function setUserProfile(profile) {
+  localStorage.setItem('guildora_profile', JSON.stringify(profile || {}));
+  if (profile && profile.username) localStorage.setItem('guildora_user', profile.username);
+}
+function getUserProfile() {
+  try { return JSON.parse(localStorage.getItem('guildora_profile') || '{}'); }
+  catch (e) { return {}; }
+}
+function applyUserAvatar(imgOrEl) {
+  const p = getUserProfile();
+  const el = typeof imgOrEl === 'string' ? document.getElementById(imgOrEl) : imgOrEl;
+  if (!el) return;
+  if (p.avatarUrl) {
+    if (el.tagName === 'IMG') {
+      el.src = p.avatarUrl;
+      el.style.display = 'block';
+    } else {
+      el.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = p.avatarUrl;
+      img.alt = '';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      img.style.borderRadius = '50%';
+      el.appendChild(img);
+    }
+  } else {
+    const u = getUser() || '?';
+    if (el.tagName !== 'IMG') el.textContent = u.slice(0, 2).toUpperCase();
+  }
+}
+
 function clearSession() {
   localStorage.removeItem('guildora_user');
   localStorage.removeItem('guildora_source');
