@@ -593,3 +593,98 @@ body.theme-aura .side-item.active {
 .chip button {
   background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 0;
 }
+
+
+/* Settings custom windows */
+.set-window {
+  background: linear-gradient(165deg, #12151f 0%, #0c0e16 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 0;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.set-window-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.85rem 1.1rem;
+  background: rgba(0,0,0,0.35);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.set-window-head h3 {
+  font-size: 0.95rem; font-weight: 700; margin: 0;
+  display: flex; align-items: center; gap: 0.45rem;
+}
+.set-window-head .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #fbbf24);
+  box-shadow: 0 0 8px rgba(59,130,246,0.6);
+}
+.set-window-body { padding: 1.1rem 1.15rem 1.25rem; }
+.set-window .field {
+  margin-bottom: 0.85rem;
+}
+.set-window .field label {
+  display: block; font-size: 0.78rem; color: #94a3b8;
+  margin-bottom: 0.3rem; font-weight: 600; letter-spacing: 0.02em;
+}
+.set-window input[type=text],
+.set-window input[type=number],
+.set-window select {
+  background: #080a10 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  color: #f1f5f9 !important;
+  border-radius: 10px !important;
+}
+.set-window input:focus {
+  outline: none;
+  border-color: rgba(59,130,246,0.55) !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+.settings-tabs {
+  display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.1rem;
+  padding: 0.35rem;
+  background: #0a0c12;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+}
+.settings-tab {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #94a3b8 !important;
+  padding: 0.55rem 1rem !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.settings-tab:hover { color: #e2e8f0 !important; background: rgba(255,255,255,0.04) !important; }
+.settings-tab.active {
+  color: #fff !important;
+  background: linear-gradient(135deg, rgba(59,130,246,0.35), rgba(124,58,237,0.25)) !important;
+  border-color: rgba(59,130,246,0.4) !important;
+  box-shadow: 0 4px 16px rgba(59,130,246,0.2);
+}
+
+.hint-bar {
+  font-size: 0.82rem; color: #94a3b8;
+  padding: 0.65rem 0.85rem;
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 10px;
+  margin-bottom: 0.9rem;
+}
+
+/* kill any accidental white surfaces */
+.card, .modal, .org-card, .mc-card, .set-window, .bc-day, .bc-admin {
+  background-color: #12141c;
+  color: #f1f5f9;
+}
+input, select, textarea {
+  background: #080a10;
+  color: #f1f5f9;
+  border: 1px solid rgba(255,255,255,0.1);
+}
