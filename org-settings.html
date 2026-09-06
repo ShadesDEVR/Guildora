@@ -142,18 +142,45 @@
       </div>
 
       <!-- THEME WINDOW -->
+      
       <div class="settings-panel" id="panel-theme">
         <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Community theme</h3><span class="text-muted" style="font-size:0.75rem">Guild+</span></div>
+          <div class="set-window-head"><h3><span class="dot"></span> Community theme</h3><span class="text-muted" style="font-size:0.75rem">Pro & Guild+</span></div>
           <div class="set-window-body">
-            <div class="hint-bar" id="theme-hint">Pick a look for this organization.</div>
+            <div class="hint-bar" id="theme-hint">Pro unlocks presets. Guild+ unlocks custom gradient or image.</div>
             <div class="theme-grid" id="theme-grid">
-              <button type="button" class="theme-card" data-theme="default"><div class="theme-swatch default"></div><strong>Default</strong><div class="text-muted" style="font-size:0.75rem">Clean dark</div></button>
-              <button type="button" class="theme-card" data-theme="gradient"><div class="theme-swatch gradient"></div><strong>Gradient</strong><div class="text-muted" style="font-size:0.75rem">Indigo depth</div></button>
-              <button type="button" class="theme-card" data-theme="glass"><div class="theme-swatch glass"></div><strong>Glass</strong><div class="text-muted" style="font-size:0.75rem">Frosted panels</div></button>
-              <button type="button" class="theme-card" data-theme="wave"><div class="theme-swatch wave"></div><strong>Wave</strong><div class="text-muted" style="font-size:0.75rem">Soft glow</div></button>
-              <button type="button" class="theme-card" data-theme="aura"><div class="theme-swatch aura"></div><strong>Aura</strong><div class="text-muted" style="font-size:0.75rem">Premium glow buttons</div></button>
+              <button type="button" class="theme-card" data-theme="default" data-tier="free"><div class="theme-swatch default"></div><strong>Default</strong><div class="text-muted" style="font-size:0.75rem">All plans</div></button>
+              <button type="button" class="theme-card" data-theme="dark" data-tier="pro"><div class="theme-swatch dark"></div><strong>Dark</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
+              <button type="button" class="theme-card" data-theme="white" data-tier="pro"><div class="theme-swatch white"></div><strong>White</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
+              <button type="button" class="theme-card" data-theme="gradient" data-tier="pro"><div class="theme-swatch gradient"></div><strong>Gradient</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
+              <button type="button" class="theme-card" data-theme="glass" data-tier="pro"><div class="theme-swatch glass"></div><strong>Glass</strong><div class="text-muted" style="font-size:0.75rem">Pro · frosted</div></button>
+              <button type="button" class="theme-card" data-theme="wave" data-tier="pro"><div class="theme-swatch wave"></div><strong>Wave</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
+              <button type="button" class="theme-card" data-theme="aura" data-tier="plus"><div class="theme-swatch aura"></div><strong>Aura</strong><div class="text-muted" style="font-size:0.75rem">Guild+</div></button>
+              <button type="button" class="theme-card" data-theme="custom" data-tier="plus"><div class="theme-swatch custom"></div><strong>Custom</strong><div class="text-muted" style="font-size:0.75rem">Guild+ builder</div></button>
             </div>
+
+            <div class="custom-builder" id="custom-builder" style="display:none">
+              <p class="text-muted" style="font-size:0.88rem;margin:0">Build a custom theme with a gradient or background image.</p>
+              <div class="row">
+                <div>
+                  <label>From color</label>
+                  <input type="color" id="c-from" value="#1e1b4b">
+                </div>
+                <div>
+                  <label>To color</label>
+                  <input type="color" id="c-to" value="#3b82f6">
+                </div>
+                <button class="btn btn-ghost" type="button" id="btn-preview-grad">Preview gradient</button>
+              </div>
+              <div class="preview-strip" id="grad-preview"></div>
+              <div>
+                <label>Or upload background image</label>
+                <input type="file" id="c-image" accept="image/*" style="margin-top:0.35rem">
+                <p class="text-muted" style="font-size:0.75rem;margin-top:0.35rem">Stored in this browser for the demo. Backend can host images later.</p>
+              </div>
+              <div class="preview-strip" id="img-preview" style="display:none;background-size:cover;background-position:center"></div>
+            </div>
+
             <button class="btn btn-yellow" type="button" id="btn-save-theme" style="margin-top:0.9rem">Apply theme</button>
           </div>
         </div>
@@ -338,29 +365,97 @@
       guildoraAlert('Mod call settings saved.', 'Settings');
     };
 
+    
+    const isPro = org.plan === 'Pro' || isPlus;
     document.getElementById('theme-hint').textContent = isPlus
-      ? 'Guild+ unlocked. Choose Default, Gradient, Glass, Wave, or Aura.'
-      : 'Custom themes need Guild+. Default is always available.';
+      ? 'Guild+: all presets + Custom (gradient or image).'
+      : (isPro ? 'Pro: Dark, White, Gradient, Glass, Wave. Guild+ for Custom & Aura.' : 'Free: Default only. Pro unlocks more themes.');
+
+    let customImageData = settings.customImage || '';
+    document.getElementById('c-from').value = settings.customFrom || '#1e1b4b';
+    document.getElementById('c-to').value = settings.customTo || '#3b82f6';
+    function updateGradPreview() {
+      const a = document.getElementById('c-from').value;
+      const b = document.getElementById('c-to').value;
+      document.getElementById('grad-preview').style.background = 'linear-gradient(135deg, ' + a + ', ' + b + ')';
+    }
+    updateGradPreview();
+    document.getElementById('c-from').oninput = updateGradPreview;
+    document.getElementById('c-to').oninput = updateGradPreview;
+    document.getElementById('btn-preview-grad').onclick = function() {
+      selectedTheme = 'custom';
+      customImageData = '';
+      document.getElementById('img-preview').style.display = 'none';
+      paintThemes();
+      document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom');
+      document.body.classList.add('theme-custom');
+      document.body.style.backgroundImage = '';
+      document.body.style.background = 'linear-gradient(155deg, ' + document.getElementById('c-from').value + ', ' + document.getElementById('c-to').value + ')';
+    };
+    document.getElementById('c-image').onchange = function(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (file.size > 1800000) return guildoraAlert('Image too large for browser storage. Use under ~1.5MB.', 'Theme');
+      const reader = new FileReader();
+      reader.onload = function() {
+        customImageData = String(reader.result || '');
+        selectedTheme = 'custom';
+        const prev = document.getElementById('img-preview');
+        prev.style.display = 'block';
+        prev.style.backgroundImage = 'url(' + customImageData + ')';
+        paintThemes();
+        document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white');
+        document.body.classList.add('theme-custom');
+        document.body.style.backgroundImage = 'linear-gradient(rgba(6,8,14,0.55), rgba(6,8,14,0.75)), url(' + customImageData + ')';
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+      };
+      reader.readAsDataURL(file);
+    };
+
     function paintThemes() {
+      document.getElementById('custom-builder').style.display = (selectedTheme === 'custom' && isPlus) ? 'grid' : 'none';
       document.querySelectorAll('.theme-card').forEach(c => {
+        const tier = c.dataset.tier;
+        let locked = false;
+        if (tier === 'pro' && !isPro) locked = true;
+        if (tier === 'plus' && !isPlus) locked = true;
         c.classList.toggle('active', c.dataset.theme === selectedTheme);
-        if (!isPlus && c.dataset.theme !== 'default') c.style.opacity = '0.4';
-        else c.style.opacity = '1';
+        c.style.opacity = locked ? '0.4' : '1';
+        c.style.pointerEvents = locked ? 'none' : 'auto';
       });
     }
     paintThemes();
     document.querySelectorAll('.theme-card').forEach(c => {
       c.onclick = function () {
-        if (!isPlus && c.dataset.theme !== 'default') return guildoraAlert('Custom themes require Guild+.', 'Theme');
+        const tier = c.dataset.tier;
+        if (tier === 'pro' && !isPro) return guildoraAlert('This theme needs Pro or Guild+.', 'Theme');
+        if (tier === 'plus' && !isPlus) return guildoraAlert('Custom and Aura need Guild+.', 'Theme');
         selectedTheme = c.dataset.theme;
         paintThemes();
       };
     });
     document.getElementById('btn-save-theme').onclick = function () {
-      if (!isPlus && selectedTheme !== 'default') return guildoraAlert('Custom themes require Guild+.', 'Theme');
+      const tierNeed = document.querySelector('.theme-card[data-theme="' + selectedTheme + '"]');
+      const tier = tierNeed ? tierNeed.dataset.tier : 'free';
+      if (tier === 'pro' && !isPro) return guildoraAlert('Needs Pro or Guild+.', 'Theme');
+      if (tier === 'plus' && !isPlus) return guildoraAlert('Needs Guild+.', 'Theme');
       settings.theme = selectedTheme;
-      saveOrgSettings(org.id, settings);
-      applyOrgTheme(Object.assign({}, org, { plan: org.plan }));
+      settings.customFrom = document.getElementById('c-from').value;
+      settings.customTo = document.getElementById('c-to').value;
+      if (selectedTheme === 'custom') {
+        if (customImageData) settings.customImage = customImageData;
+        else settings.customImage = '';
+      }
+      try {
+        saveOrgSettings(org.id, settings);
+      } catch (e) {
+        settings.customImage = '';
+        saveOrgSettings(org.id, settings);
+        return guildoraAlert('Image too large to save. Theme colors still work — try a smaller image.', 'Theme');
+      }
+      applyOrgTheme(org);
       guildoraAlert('Theme applied.', 'Theme');
     };
 
