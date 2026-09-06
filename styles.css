@@ -842,3 +842,33 @@ body.theme-custom .modal {
   height: 56px; border-radius: 10px;
   border: 1px solid rgba(255,255,255,0.12);
 }
+
+.badge-verified {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #3b82f6; color: #fff; font-size: 0.7rem; font-weight: 800;
+  margin-left: 0.25rem; vertical-align: middle;
+}
+.badge-business {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 0.25rem; font-size: 0.85rem; vertical-align: middle;
+}
+.badge-banned {
+  font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem;
+  border-radius: 999px; background: rgba(239,68,68,0.2); color: #f87171;
+  margin-left: 0.3rem; vertical-align: middle;
+}
+.pa-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+.pa-tile {
+  background: #12151f; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 1rem; cursor: pointer; text-align: left;
+  font-family: inherit; color: #f1f5f9; transition: border-color .15s, transform .1s;
+}
+.pa-tile:hover { border-color: rgba(59,130,246,0.45); transform: translateY(-2px); }
+.pa-tile h3 { font-size: 0.92rem; margin-bottom: 0.25rem; }
+.pa-tile p { font-size: 0.78rem; color: #94a3b8; margin: 0; }
+.pa-section { display: none; }
+.pa-section.active { display: block; }
