@@ -89,8 +89,8 @@
     })();
     
     document.getElementById('avatar-fallback').textContent = user.slice(0,2).toUpperCase();
-    document.getElementById('org-title').textContent = org.name;
-    document.getElementById('greeting-line').textContent = timeGreeting() + ', ' + user;
+    document.getElementById('org-title').innerHTML = (org.name || 'community') + (typeof orgBadgeHtml === 'function' ? ' ' + orgBadgeHtml(org) : '');
+    document.getElementById('greeting-line').innerHTML = timeGreeting() + ', ' + user + (typeof userBadgeHtml === 'function' ? ' ' + userBadgeHtml(user) : '');
     const standing = loadUserStanding(org.id, user);
     document.getElementById('stat-play').textContent = (standing.playtime||0)+' min';
     document.getElementById('stat-afk').textContent = standing.afk||0;
