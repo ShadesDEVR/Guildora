@@ -365,7 +365,7 @@ function paintThemeName(theme, custom) {
 }
 /** Org-wide theme: Pro/Guild+ only. Affects everyone viewing the org. */
 function applyOrgTheme(org) {
-  const plan = (org && org.plan) || 'Free';
+  const plan = (org && typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, org.ownerUsername) : ((org && org.plan) || 'Free');
   const settings = org && org.id ? loadOrgSettings(org.id) : {};
   let theme = settings.theme || 'default';
   const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
@@ -616,4 +616,49 @@ function showGate(message, title, onOk) {
 function setUserVerified(username, on) {
   if (on) grantUserBadge(username, 'verified');
   else revokeUserBadge(username, 'verified');
+}
+
+
+function getAccountPlan(username) {
+  const key = 'guildora_account_plan_' + String(username || getUser() || '').toLowerCase();
+  try {
+    return Object.assign({
+      plan: 'Free',
+      billing: 'none',
+      foreverOrgId: null,
+      active: true
+    }, JSON.parse(localStorage.getItem(key) || '{}'));
+  } catch (e) {
+    return { plan: 'Free', billing: 'none', foreverOrgId: null, active: true };
+  }
+}
+function setAccountPlan(username, data) {
+  const key = 'guildora_account_plan_' + String(username || getUser() || '').toLowerCase();
+  const cur = getAccountPlan(username);
+  localStorage.setItem(key, JSON.stringify(Object.assign({}, cur, data, { updatedAt: Date.now() })));
+}
+function effectiveOrgPlan(org, username) {
+  if (!org) return 'Free';
+  const acct = getAccountPlan(username || org.ownerUsername);
+  if (acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && acct.plan && acct.plan !== 'Free') {
+    return acct.plan;
+  }
+  if (acct.active && acct.plan && acct.plan !== 'Free' &&
+      (org.ownerUsername || '').toLowerCase() === String(username || org.ownerUsername || '').toLowerCase()) {
+    return acct.plan;
+  }
+  return org.plan || 'Free';
+}
+function syncOwnedOrgsToAccountPlan(username) {
+  const acct = getAccountPlan(username);
+  if (!acct.active || !acct.plan || acct.plan === 'Free') return;
+  if (acct.foreverOrgId) return;
+  const all = loadPlatformOrgs();
+  let changed = false;
+  all.forEach(function(o) {
+    if ((o.ownerUsername || '').toLowerCase() === String(username).toLowerCase()) {
+      if (o.plan !== acct.plan) { o.plan = acct.plan; changed = true; }
+    }
+  });
+  if (changed) savePlatformOrgs(all);
 }
