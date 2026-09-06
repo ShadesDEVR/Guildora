@@ -913,3 +913,13 @@ body.theme-custom .modal {
   padding: 0.75rem 0; border-bottom: 1px solid var(--border); cursor: pointer;
 }
 .mail-item.unread { background: rgba(59,130,246,0.06); border-radius: 8px; padding: 0.75rem; }
+
+.ob-business {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 5px;
+  background: rgba(148,163,184,0.15);
+  border: 1px solid rgba(148,163,184,0.35);
+  margin-left: 0.3rem; vertical-align: middle;
+}
+.ob-business svg { display: block; }
+.ob-verified { margin-left: 0.3rem; vertical-align: middle; }
