@@ -27,7 +27,6 @@
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <button class="btn btn-ghost" type="button" onclick="clearSession();location.href='login.html'">Log out</button>
         </div>
       </div>
     </aside>
@@ -41,8 +40,10 @@
 
       <div class="pa-grid">
         <button type="button" class="pa-tile" data-sec="communities"><h3>Manage communities</h3><p>Verify, business, ban, remove</p></button>
-        <button type="button" class="pa-tile" data-sec="users"><h3>Verify users</h3><p>Checkmark next to display name</p></button>
-        <button type="button" class="pa-tile" data-sec="stats"><h3>Overview</h3><p>Counts and banned list</p></button>
+        <button type="button" class="pa-tile" data-sec="users"><h3>User badges</h3><p>Verified, owner, alliance, icon, hammer</p></button>
+        <button type="button" class="pa-tile" data-sec="appeals"><h3>Appeals</h3><p>Approve or deny org appeals</p></button>
+        <button type="button" class="pa-tile" data-sec="status"><h3>Server status</h3><p>Client-sided / down mode</p></button>
+        <button type="button" class="pa-tile" data-sec="stats"><h3>Overview</h3><p>Counts</p></button>
       </div>
 
       <div class="pa-section active" id="sec-communities">
@@ -59,15 +60,44 @@
 
       <div class="pa-section" id="sec-users">
         <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> User verification</h3></div>
+          <div class="set-window-head"><h3><span class="dot"></span> Grant badges</h3></div>
           <div class="set-window-body">
-            <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Verified users get a blue check next to their name on the dashboard.</p>
             <div class="search-row">
               <input type="text" id="vu-name" placeholder="Roblox username">
-              <button class="btn btn-primary" type="button" id="btn-verify-user">Verify</button>
-              <button class="btn btn-ghost" type="button" id="btn-unverify-user">Remove verify</button>
             </div>
+            <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.65rem">
+              <button class="btn btn-primary" type="button" data-grant="verified">Verified ✓</button>
+              <button class="btn btn-ghost" type="button" data-grant="verified_owner">Verified Owner</button>
+              <button class="btn btn-ghost" type="button" data-grant="alliance">Alliance</button>
+              <button class="btn btn-ghost" type="button" data-grant="icon">Icon</button>
+              <button class="btn btn-yellow" type="button" data-grant="hammer">Hammer (Founder/Dev)</button>
+            </div>
+            <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.5rem">
+              <button class="btn btn-danger" type="button" id="btn-clear-badges">Clear all badges</button>
+            </div>
+            <div id="badge-preview" style="margin-top:0.85rem" class="text-muted"></div>
             <div id="verified-users-list" style="margin-top:1rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-appeals">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Open appeals</h3></div>
+          <div class="set-window-body" id="appeal-list"><p class="text-muted">No appeals.</p></div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-status">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Guildora servers</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">When offline, users see a client-sided notice but can still browse cached public UI.</p>
+            <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem">
+              <input type="checkbox" id="srv-online" style="width:auto" checked> Servers online
+            </label>
+            <input type="text" id="srv-msg" placeholder="Optional status message">
+            <button class="btn btn-yellow" type="button" id="btn-save-status" style="margin-top:0.75rem">Save status</button>
           </div>
         </div>
       </div>
@@ -78,7 +108,7 @@
           <div class="stat-card"><div class="label">Verified orgs</div><div class="value" id="st-vorgs">0</div></div>
           <div class="stat-card"><div class="label">Business</div><div class="value" id="st-biz">0</div></div>
           <div class="stat-card"><div class="label">Banned</div><div class="value" id="st-ban">0</div></div>
-          <div class="stat-card"><div class="label">Verified users</div><div class="value" id="st-vusers">0</div></div>
+          <div class="stat-card"><div class="label">Open appeals</div><div class="value" id="st-appeals">0</div></div>
         </div>
       </div>
     </main>
@@ -88,55 +118,48 @@
     if (!requireAuth()) {}
     const user = getUser();
     if (!isPlatformAdmin(user)) {
-      guildoraAlert('Platform Admin is only for GSDobie and bixqen.', 'Access').then(function(){
-        location.href = 'dashboard.html';
-      });
+      location.href = 'dashboard.html';
     }
     document.getElementById('user-name').textContent = '@' + user;
     document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
-    if (typeof applyUserTheme === 'function') applyUserTheme(user);
 
     document.querySelectorAll('.pa-tile').forEach(function(t) {
       t.onclick = function() {
         document.querySelectorAll('.pa-section').forEach(s => s.classList.remove('active'));
         document.getElementById('sec-' + t.dataset.sec).classList.add('active');
         if (t.dataset.sec === 'stats') renderStats();
-        if (t.dataset.sec === 'users') renderVerifiedUsers();
+        if (t.dataset.sec === 'users') renderBadgeUsers();
+        if (t.dataset.sec === 'appeals') renderAppeals();
+        if (t.dataset.sec === 'status') loadStatusForm();
       };
     });
 
     function renderOrgs() {
       const q = (document.getElementById('org-search').value || '').toLowerCase();
       let orgs = loadPlatformOrgs();
-      if (q) orgs = orgs.filter(o =>
-        (o.name || '').toLowerCase().includes(q) ||
-        (o.ownerUsername || '').toLowerCase().includes(q)
-      );
+      if (q) orgs = orgs.filter(o => (o.name||'').toLowerCase().includes(q) || (o.ownerUsername||'').toLowerCase().includes(q));
       const box = document.getElementById('org-list');
-      if (!orgs.length) {
-        box.innerHTML = '<p class="text-muted">No communities found.</p>';
-        return;
-      }
+      if (!orgs.length) { box.innerHTML = '<p class="text-muted">No communities found.</p>'; return; }
       box.innerHTML = orgs.map(function(o) {
         return '<div class="server-card" style="align-items:flex-start">' +
-          '<div class="server-meta" style="flex:1">' +
-          '<h4>' + (o.name || 'Org') + ' ' + orgBadgeHtml(o) + '</h4>' +
-          '<p>Owner @' + (o.ownerUsername || '?') + ' · ' + (o.plan || 'Free') +
-          (o.banned ? ' · <span style="color:#f87171">' + (o.banReason || 'Banned') + '</span>' : '') +
-          '</p></div>' +
-          '<div class="server-actions" style="flex-direction:column;align-items:stretch">' +
-          '<button class="btn btn-primary" style="font-size:0.75rem" type="button" data-v="' + o.id + '">' + (o.verified ? 'Unverify' : 'Verify') + '</button>' +
-          '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-b="' + o.id + '">' + (o.business ? 'Remove business' : 'Business') + '</button>' +
-          '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-ban="' + o.id + '">' + (o.banned ? 'Unban' : 'Ban') + '</button>' +
-          '<button class="btn btn-danger" style="font-size:0.75rem" type="button" data-rm="' + o.id + '">Remove</button>' +
-          '</div></div>';
+          '<div class="server-meta" style="flex:1"><h4>' + (o.name||'Org') + ' ' + orgBadgeHtml(o) + '</h4>' +
+          '<p>@' + (o.ownerUsername||'?') + ' · ' + (o.plan||'Free') +
+          (o.banned ? ' · <span style="color:#f87171">' + (o.banReason||'Banned') + '</span>' : '') +
+          (o.removed ? ' · <span style="color:#f87171">Removed</span>' : '') + '</p></div>' +
+          '<div class="server-actions" style="flex-direction:column">' +
+          '<button class="btn btn-primary" style="font-size:0.75rem" type="button" data-v="' + o.id + '">' + (o.verified?'Unverify':'Verify') + '</button>' +
+          '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-b="' + o.id + '">' + (o.business?'Remove business':'Business') + '</button>' +
+          '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-ban="' + o.id + '">' + (o.banned?'Unban':'Ban') + '</button>' +
+          '<button class="btn btn-danger" style="font-size:0.75rem" type="button" data-rm="' + o.id + '">Remove</button></div></div>';
       }).join('');
-
       box.querySelectorAll('[data-v]').forEach(function(btn) {
         btn.onclick = function() {
           const o = loadPlatformOrgs().find(x => String(x.id) === btn.getAttribute('data-v'));
           if (!o) return;
           setOrgFlags(o.id, { verified: !o.verified });
+          if (!o.verified) {
+            pushMail(o.ownerUsername, { title: 'Community verified', body: (o.name||'Your org') + ' was verified on Guildora.', type: 'verify' });
+          }
           renderOrgs();
         };
       });
@@ -145,6 +168,9 @@
           const o = loadPlatformOrgs().find(x => String(x.id) === btn.getAttribute('data-b'));
           if (!o) return;
           setOrgFlags(o.id, { business: !o.business });
+          if (!o.business) {
+            pushMail(o.ownerUsername, { title: 'Business status', body: (o.name||'Your org') + ' received Business status.', type: 'business' });
+          }
           renderOrgs();
         };
       });
@@ -153,75 +179,127 @@
           const id = btn.getAttribute('data-ban');
           const o = loadPlatformOrgs().find(x => String(x.id) === id);
           if (!o) return;
-          if (o.banned) {
-            unbanOrg(id);
-            renderOrgs();
-            return;
-          }
-          const reason = prompt('Ban reason') || 'Banned by platform';
+          if (o.banned) { unbanOrg(id); setOrgFlags(id, { banned: false }); renderOrgs(); return; }
+          const reason = prompt('Ban reason (shown to owners)') || 'Violated platform rules';
           banOrg(id, reason, user);
+          pushMail(o.ownerUsername, {
+            title: 'Organization banned',
+            body: 'Your organization was taken down for: ' + reason + '. You may appeal from the dashboard.',
+            type: 'ban', orgId: id, reason: reason
+          });
           renderOrgs();
         };
       });
       box.querySelectorAll('[data-rm]').forEach(function(btn) {
         btn.onclick = function() {
           const id = btn.getAttribute('data-rm');
-          guildoraConfirm('Permanently remove this community?', 'Remove').then(function(ok) {
-            if (!ok) return;
-            removeOrgHard(id);
+          const o = loadPlatformOrgs().find(x => String(x.id) === id);
+          guildoraConfirm('Remove this community? Owners can still see a taken-down notice and appeal.', 'Remove').then(function(ok) {
+            if (!ok || !o) return;
+            const reason = prompt('Removal reason') || 'Removed by platform staff';
+            setOrgFlags(id, { removed: true, banned: true, banReason: reason });
+            pushMail(o.ownerUsername, {
+              title: 'Organization removed',
+              body: 'Your organization was taken down for: ' + reason + '. You may appeal from the dashboard.',
+              type: 'remove', orgId: id, reason: reason
+            });
             renderOrgs();
-            renderStats();
           });
         };
       });
     }
-
     document.getElementById('org-search').oninput = renderOrgs;
 
-    function renderVerifiedUsers() {
+    function renderBadgeUsers() {
       const meta = loadPlatformMeta();
-      const map = meta.verifiedUsers || {};
+      const map = meta.userBadges || {};
       const keys = Object.keys(map);
       document.getElementById('verified-users-list').innerHTML = keys.length
         ? keys.map(function(k) {
-            return '<div class="server-card"><div class="server-meta"><h4>@' + k + ' ' + userBadgeHtml(k) + '</h4></div>' +
-              '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-uv="' + k + '">Remove</button></div>';
+            return '<div class="server-card"><div class="server-meta"><h4>@' + k + ' ' + userBadgeHtml(k) + '</h4><p>' + (map[k]||[]).join(', ') + '</p></div></div>';
           }).join('')
-        : '<p class="text-muted">No verified users yet.</p>';
-      document.querySelectorAll('[data-uv]').forEach(function(b) {
-        b.onclick = function() {
-          setUserVerified(b.getAttribute('data-uv'), false);
-          renderVerifiedUsers();
-          renderStats();
+        : '<p class="text-muted">No badge holders yet.</p>';
+    }
+    document.querySelectorAll('[data-grant]').forEach(function(btn) {
+      btn.onclick = function() {
+        const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
+        if (!n) return guildoraAlert('Enter a username.', 'Badges');
+        grantUserBadge(n, btn.getAttribute('data-grant'));
+        document.getElementById('badge-preview').innerHTML = '@' + n + ' ' + userBadgeHtml(n);
+        renderBadgeUsers();
+        guildoraAlert('Granted ' + btn.getAttribute('data-grant') + ' to @' + n, 'Badges');
+      };
+    });
+    document.getElementById('btn-clear-badges').onclick = function() {
+      const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
+      if (!n) return guildoraAlert('Enter a username.', 'Badges');
+      setUserBadges(n, []);
+      renderBadgeUsers();
+      document.getElementById('badge-preview').textContent = 'Cleared';
+    };
+    document.getElementById('vu-name').oninput = function() {
+      const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
+      document.getElementById('badge-preview').innerHTML = n ? ('@' + n + ' ' + userBadgeHtml(n)) : '';
+    };
+
+    function renderAppeals() {
+      const open = loadAppeals().filter(a => a.status === 'open');
+      const box = document.getElementById('appeal-list');
+      if (!open.length) { box.innerHTML = '<p class="text-muted">No open appeals.</p>'; return; }
+      box.innerHTML = open.map(function(a) {
+        return '<div class="server-card" style="flex-direction:column;align-items:stretch;gap:0.5rem">' +
+          '<div><strong>' + (a.orgName||'Org') + '</strong> · @' + a.by +
+          '<p class="text-muted" style="font-size:0.85rem;margin-top:0.25rem">' + (a.reason||'') + '</p>' +
+          '<p style="font-size:0.9rem">' + (a.message||'') + '</p></div>' +
+          '<div class="flex gap-2">' +
+          '<button class="btn btn-primary" type="button" data-ap="' + a.id + '">Approve</button>' +
+          '<button class="btn btn-danger" type="button" data-dn="' + a.id + '">Deny</button></div></div>';
+      }).join('');
+      box.querySelectorAll('[data-ap]').forEach(function(btn) {
+        btn.onclick = function() {
+          const list = loadAppeals();
+          const a = list.find(x => String(x.id) === btn.getAttribute('data-ap'));
+          if (!a) return;
+          a.status = 'approved'; a.reviewedBy = user; a.reviewedAt = Date.now();
+          saveAppeals(list);
+          unbanOrg(a.orgId);
+          setOrgFlags(a.orgId, { banned: false, removed: false, banReason: '' });
+          pushMail(a.by, { title: 'Appeal approved', body: 'Your organization ' + (a.orgName||'') + ' has been restored.', type: 'appeal_ok' });
+          renderAppeals();
+          guildoraAlert('Appeal approved. Org restored.', 'Appeals');
+        };
+      });
+      box.querySelectorAll('[data-dn]').forEach(function(btn) {
+        btn.onclick = function() {
+          const list = loadAppeals();
+          const a = list.find(x => String(x.id) === btn.getAttribute('data-dn'));
+          if (!a) return;
+          a.status = 'denied'; a.reviewedBy = user; a.reviewedAt = Date.now();
+          saveAppeals(list);
+          pushMail(a.by, { title: 'Appeal denied', body: 'Your appeal for ' + (a.orgName||'') + ' was denied.', type: 'appeal_no' });
+          renderAppeals();
+          guildoraAlert('Appeal denied.', 'Appeals');
         };
       });
     }
 
-    document.getElementById('btn-verify-user').onclick = function() {
-      const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
-      if (!n) return guildoraAlert('Enter a username.', 'Users');
-      setUserVerified(n, true);
-      document.getElementById('vu-name').value = '';
-      renderVerifiedUsers();
-      renderStats();
-      guildoraAlert('@' + n + ' is verified.', 'Users');
-    };
-    document.getElementById('btn-unverify-user').onclick = function() {
-      const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
-      if (!n) return guildoraAlert('Enter a username.', 'Users');
-      setUserVerified(n, false);
-      renderVerifiedUsers();
-      renderStats();
+    function loadStatusForm() {
+      const s = getServerStatus();
+      document.getElementById('srv-online').checked = s.online !== false;
+      document.getElementById('srv-msg').value = s.message || '';
+    }
+    document.getElementById('btn-save-status').onclick = function() {
+      setServerStatus(document.getElementById('srv-online').checked, document.getElementById('srv-msg').value.trim());
+      guildoraAlert('Server status saved.', 'Status');
     };
 
     function renderStats() {
       const orgs = loadPlatformOrgs();
-      const meta = loadPlatformMeta();
       document.getElementById('st-orgs').textContent = orgs.length;
       document.getElementById('st-vorgs').textContent = orgs.filter(o => o.verified).length;
       document.getElementById('st-biz').textContent = orgs.filter(o => o.business).length;
-      document.getElementById('st-ban').textContent = orgs.filter(o => o.banned).length;
-      document.getElementById('st-vusers').textContent = Object.keys(meta.verifiedUsers || {}).length;
+      document.getElementById('st-ban').textContent = orgs.filter(o => o.banned || o.removed).length;
+      document.getElementById('st-appeals').textContent = loadAppeals().filter(a => a.status === 'open').length;
     }
 
     renderOrgs();
