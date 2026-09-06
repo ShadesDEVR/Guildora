@@ -40,6 +40,7 @@
     <main class="main">
       <div class="page-header">
         <h1>My Organizations</h1>
+        <button type="button" class="mail-btn" id="btn-mailbox" title="Mailbox">✉ Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
         <div class="flex gap-2" style="flex-wrap:wrap"><button class="btn btn-ghost" type="button" id="btn-my-theme">My theme</button><button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button></div>
       </div>
       <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">
@@ -75,6 +76,27 @@
     </div>
   </div>
 
+  
+  <div id="mail-overlay" class="overlay">
+    <div class="modal" style="max-width:440px">
+      <h2>Mailbox</h2>
+      <div id="mail-list" style="max-height:360px;overflow:auto;margin:0.75rem 0"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" type="button" id="mail-close">Close</button></div>
+    </div>
+  </div>
+  <div id="appeal-overlay" class="overlay">
+    <div class="modal" style="max-width:440px">
+      <h2>Appeal organization</h2>
+      <p class="text-muted" id="appeal-org-label" style="margin-bottom:0.65rem"></p>
+      <label>Why should this organization be restored?</label>
+      <textarea id="appeal-msg" rows="4" style="width:100%;padding:0.65rem;background:#080a10;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-family:inherit"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="appeal-cancel">Cancel</button>
+        <button class="btn btn-yellow" type="button" id="appeal-submit">Submit appeal</button>
+      </div>
+    </div>
+  </div>
+
   <div id="create-overlay" class="overlay">
     <div class="modal" id="create-modal"></div>
   </div>
@@ -86,6 +108,22 @@
     document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
     document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
     if (typeof applyUserTheme === 'function') applyUserTheme(currentUser);
+
+    // Server status gate (client-sided mode)
+    (function(){
+      try {
+        const st = getServerStatus();
+        if (st.online === false) {
+          showGate(
+            'Servers of Guildora are down only client sided.' + (st.message ? ' ' + st.message : ''),
+            'Servers offline'
+          );
+        }
+      } catch (e) {}
+    })();
+    try { checkUserCelebration(currentUser); } catch (e) {}
+    refreshMailDot();
+
     if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(currentUser)) {
       var pa = document.getElementById('nav-platform-admin');
       if (pa) pa.style.display = 'flex';
@@ -203,13 +241,102 @@
 
     function openOrg(id) {
       const o = loadPlatformOrgs().find(x => String(x.id) === String(id));
-      if (o && o.banned && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(currentUser))) {
-        guildoraAlert('This community is banned from Guildora.' + (o.banReason ? ' Reason: ' + o.banReason : ''), 'Banned');
+      if (!o) return;
+      const isOwner = (o.ownerUsername || '').toLowerCase() === currentUser.toLowerCase();
+      const isStaff = typeof isPlatformAdmin === 'function' && isPlatformAdmin(currentUser);
+
+      if ((o.banned || o.removed) && !isStaff) {
+        const state = o.removed ? 'Removed' : 'Banned';
+        const reason = o.banReason || 'moderation action';
+        if (isOwner) {
+          showGate(
+            'Your organization has unfortunately been taken down for: <strong>' + reason + '</strong>. You may appeal by pressing the button below.',
+            'Organization ' + state
+          ).then(function() {
+            openAppeal(o);
+          });
+          // also show appeal button path
+          const ov = document.createElement('div');
+          ov.className = 'overlay active';
+          ov.innerHTML = '<div class="modal" style="max-width:420px"><h2>Organization ' + state + '</h2>' +
+            '<p style="color:var(--text-muted);margin:0.75rem 0 1rem;line-height:1.5">Your organization has unfortunately been taken down for: <strong style="color:#f1f5f9">' + reason + '</strong>.</p>' +
+            '<div class="modal-actions"><button class="btn btn-ghost" type="button" data-x>Close</button>' +
+            '<button class="btn btn-yellow" type="button" data-appeal>Appeal</button></div></div>';
+          document.body.appendChild(ov);
+          ov.querySelector('[data-x]').onclick = function(){ ov.remove(); };
+          ov.querySelector('[data-appeal]').onclick = function(){ ov.remove(); openAppeal(o); };
+          return;
+        }
+        showGate(
+          'Unfortunately this organization has been ' + state + '. Please check back later if it gets restored.',
+          'Unavailable'
+        );
         return;
       }
+
       setCurrentOrgId(id);
       location.href = 'org-home.html';
     }
+
+    let appealTarget = null;
+    function openAppeal(org) {
+      appealTarget = org;
+      document.getElementById('appeal-org-label').textContent = (org.name || 'Organization') + ' · reason: ' + (org.banReason || '—');
+      document.getElementById('appeal-msg').value = '';
+      document.getElementById('appeal-overlay').classList.add('active');
+    }
+    document.getElementById('appeal-cancel').onclick = function() {
+      document.getElementById('appeal-overlay').classList.remove('active');
+    };
+    document.getElementById('appeal-submit').onclick = function() {
+      if (!appealTarget) return;
+      const message = document.getElementById('appeal-msg').value.trim();
+      if (!message) return guildoraAlert('Write why you should be restored.', 'Appeal');
+      const list = loadAppeals();
+      list.unshift({
+        id: Date.now(),
+        orgId: appealTarget.id,
+        orgName: appealTarget.name,
+        reason: appealTarget.banReason || '',
+        message: message,
+        by: currentUser,
+        status: 'open',
+        at: Date.now()
+      });
+      saveAppeals(list);
+      document.getElementById('appeal-overlay').classList.remove('active');
+      pushMail(currentUser, { title: 'Appeal submitted', body: 'We received your appeal for ' + (appealTarget.name||'') + '.', type: 'appeal_sent' });
+      refreshMailDot();
+      guildoraAlert('Appeal submitted. Staff will review it. Check your mailbox for updates.', 'Appeal');
+    }
+
+    function refreshMailDot() {
+      const n = unreadMailCount(currentUser);
+      const dot = document.getElementById('mail-dot');
+      if (dot) dot.style.display = n ? 'block' : 'none';
+    }
+    function openMailbox() {
+      const list = loadMailbox(currentUser);
+      const box = document.getElementById('mail-list');
+      box.innerHTML = list.length ? list.map(function(m) {
+        return '<div class="mail-item' + (m.read ? '' : ' unread') + '" data-mid="' + m.id + '">' +
+          '<strong>' + (m.title||'Message') + '</strong>' +
+          '<p class="text-muted" style="font-size:0.85rem;margin-top:0.25rem">' + (m.body||'') + '</p>' +
+          '<span class="text-muted" style="font-size:0.75rem">' + formatWhen(m.at) + '</span></div>';
+      }).join('') : '<p class="text-muted">Mailbox empty.</p>';
+      box.querySelectorAll('[data-mid]').forEach(function(el) {
+        el.onclick = function() {
+          markMailRead(currentUser, el.getAttribute('data-mid'));
+          refreshMailDot();
+          openMailbox();
+        };
+      });
+      document.getElementById('mail-overlay').classList.add('active');
+    }
+    document.getElementById('btn-mailbox').onclick = openMailbox;
+    document.getElementById('mail-close').onclick = function() {
+      document.getElementById('mail-overlay').classList.remove('active');
+    };
 
     let createStep = 0;
     let draftGroup = '';
