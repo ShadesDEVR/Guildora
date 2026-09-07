@@ -214,6 +214,14 @@
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    if (typeof syncOrgBundle === 'function' && org) {
+      syncOrgBundle(org.id).then(function(){
+        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
+        try { if (typeof renderCal === 'function') renderCal(); } catch(e){}
+        try { if (typeof renderLiveSessionsList === 'function') renderLiveSessionsList(); } catch(e){}
+      });
+    }
+
     if (typeof syncOrgSessionsFromServer === 'function') {
       syncOrgSessionsFromServer(org.id).then(function(){ try { renderCal(); renderLiveSessionsList(); } catch(e){} });
     }
@@ -227,6 +235,188 @@
     fillTypes();
     let weekAnchor = startOfWeek(new Date());
     let liveId = null;
+
+    let livePollTimer = null;
+    function stopLivePoll() {
+      if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
+    }
+    
+    function sessionPeople(s) {
+      s = s || getS(liveId) || {};
+      const set = {};
+      const host = s.host || (s.staff && s.staff.host) || '';
+      if (host) set[host] = true;
+      (s.attendees || []).forEach(function(n){ if (n) set[n] = true; });
+      const staff = s.staff || {};
+      if (staff.coHost) set[staff.coHost] = true;
+      if (staff.supervisor) set[staff.supervisor] = true;
+      [].concat(staff.helpers || []).forEach(function(n){ if (n) set[n] = true; });
+      return Object.keys(set);
+    }
+    function markIsOn(m, key) {
+      if (!m || m[key] == null || m[key] === false) return false;
+      if (m[key] === true) return true;
+      if (typeof m[key] === 'object') return !!m[key].on;
+      return !!m[key];
+    }
+    function markMeta(m, key) {
+      if (!m || m[key] == null) return null;
+      if (typeof m[key] === 'object') return m[key];
+      if (m[key] === true) return { on: true, by: null, avatar: null };
+      return null;
+    }
+    function markChipHtml(person, key, m) {
+      const meta = markMeta(m, key);
+      const on = markIsOn(m, key);
+      const av = (meta && meta.avatar) || '';
+      const by = (meta && meta.by) || '';
+      const title = on ? ('Marked by @' + (by || 'staff')) : 'Click to mark';
+      const inner = on
+        ? ((av ? '<img src="' + av + '" alt="">' : '<span style="font-size:0.65rem;font-weight:700">' + String(by || '?').slice(0,2).toUpperCase() + '</span>') + '<span class="tick">✓</span>')
+        : '<span style="opacity:0.35;font-size:0.75rem">○</span>';
+      return '<button type="button" class="mark-chip' + (on ? ' on' : '') + '" title="' + title + '" data-user="' + person + '" data-mark="' + key + '">' + inner + '</button>';
+    }
+    function myPeerGrades(s) {
+      s = s || {};
+      const all = s.peerGrades || {};
+      return all[user] || {};
+    }
+    function setMyPeerGrade(target, value) {
+      const s2 = getS(liveId); if (!s2) return;
+      s2.peerGrades = s2.peerGrades || {};
+      s2.peerGrades[user] = s2.peerGrades[user] || {};
+      if (!value) delete s2.peerGrades[user][target];
+      else s2.peerGrades[user][target] = { grade: value, at: Date.now() };
+      saveS(s2);
+    }
+    function renderPeerGrades() {
+      const box = document.getElementById('peer-grades-box');
+      if (!box) return;
+      const s = getS(liveId); if (!s) return;
+      const people = sessionPeople(s).filter(function(n){ return String(n).toLowerCase() !== String(user).toLowerCase(); });
+      const mine = myPeerGrades(s);
+      if (!people.length) {
+        box.innerHTML = '<p class="text-muted">Add people to the session to grade them.</p>';
+        return;
+      }
+      box.innerHTML = people.map(function(n) {
+        const cur = (mine[n] && mine[n].grade) || '';
+        return '<div class="peer-grade-row"><span>@' + n + '</span><select data-peer="' + n + '">' +
+          ['', '1','2','3','4','5','6','7','8','9','10'].map(function(v){
+            return '<option value="' + v + '"' + (String(cur)===String(v)?' selected':'') + '>' + (v ? v + '/10' : '— private —') + '</option>';
+          }).join('') + '</select></div>';
+      }).join('');
+      box.querySelectorAll('[data-peer]').forEach(function(sel) {
+        sel.onchange = function() {
+          setMyPeerGrade(sel.getAttribute('data-peer'), sel.value);
+        };
+      });
+    }
+    function renderMetrics() {
+      const body = document.getElementById('metrics-body');
+      if (!body) return;
+      const s = getS(liveId); if (!s) return;
+      s.metrics = s.metrics || {};
+      const people = sessionPeople(s);
+      body.innerHTML = people.map(function(n) {
+        const m = s.metrics[n] || {};
+        const isMe = String(n).toLowerCase() === String(user).toLowerCase();
+        if (isMe) {
+          return '<tr><td><strong>@' + n + ' (you)</strong></td>' +
+            '<td><input data-metric="grammar" type="text" placeholder="e.g. Good" value="' + (m.grammar || '') + '" style="width:7rem"></td>' +
+            '<td><input data-metric="lag" type="number" placeholder="ms" value="' + (m.lag != null ? m.lag : '') + '" style="width:5rem"></td>' +
+            '<td><input data-metric="fps" type="number" placeholder="fps" value="' + (m.fps != null ? m.fps : '') + '" style="width:5rem"></td></tr>';
+        }
+        return '<tr><td>@' + n + '</td><td>' + (m.grammar || '—') + '</td><td>' + (m.lag != null ? m.lag : '—') + '</td><td>' + (m.fps != null ? m.fps : '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="text-muted">No people yet.</td></tr>';
+      body.querySelectorAll('input[data-metric]').forEach(function(inp) {
+        inp.onchange = function() {
+          const s2 = getS(liveId); if (!s2) return;
+          s2.metrics = s2.metrics || {};
+          s2.metrics[user] = s2.metrics[user] || {};
+          const k = inp.getAttribute('data-metric');
+          let val = inp.value;
+          if (k === 'lag' || k === 'fps') val = val === '' ? null : Number(val);
+          s2.metrics[user][k] = val;
+          s2.metrics[user].at = Date.now();
+          saveS(s2);
+        };
+      });
+    }
+    function bindLiveSubtabs() {
+      const tabs = document.getElementById('live-subtabs');
+      if (!tabs || tabs._bound) return;
+      tabs._bound = true;
+      tabs.querySelectorAll('[data-sub]').forEach(function(btn) {
+        btn.onclick = function() {
+          tabs.querySelectorAll('[data-sub]').forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+          const sub = btn.getAttribute('data-sub');
+          document.getElementById('sub-marks').classList.toggle('hidden', sub !== 'marks');
+          document.getElementById('sub-grades').classList.toggle('hidden', sub !== 'grades');
+          document.getElementById('sub-perf').classList.toggle('hidden', sub !== 'perf');
+          if (sub === 'grades') renderPeerGrades();
+          if (sub === 'perf') renderMetrics();
+        };
+      });
+    }
+
+    function startLivePoll() {
+      stopLivePoll();
+      if (!liveId) return;
+      livePollTimer = setInterval(async function () {
+        if (!liveId) return stopLivePoll();
+        const view = document.getElementById('view-live');
+        if (!view || view.classList.contains('hidden')) return;
+        try {
+          if (typeof syncOrgSessionsFromServer === 'function') {
+            await syncOrgSessionsFromServer(org.id);
+          }
+          // soft refresh without restarting poll
+          const s = getS(liveId);
+          if (s && (s.status === 'live' || s.live)) {
+            // re-render marks only
+            try {
+              const att = sessionPeople(s);
+              document.getElementById('att-count').textContent = '· ' + att.length;
+              const marks = s.marks || {};
+              const body = document.getElementById('att-body');
+              if (body) {
+                body.innerHTML = att.map(function(n) {
+                  const m = marks[n] || {};
+                  const isHost = String(n).toLowerCase() === String(s.host || (s.staff && s.staff.host) || '').toLowerCase();
+                  return '<tr><td><strong>@' + n + '</strong>' + (isHost ? ' <span class="text-muted" style="font-size:0.75rem">host</span>' : '') + '</td>' +
+                    ['briefing', 'drills', 'passed', 'exceptional'].map(function(k) {
+                      return '<td>' + markChipHtml(n, k, m) + '</td>';
+                    }).join('') + '</tr>';
+                }).join('');
+                body.querySelectorAll('.mark-chip').forEach(function(btn) {
+                  btn.onclick = function () {
+                    const s2 = getS(liveId); if (!s2) return;
+                    const person = btn.getAttribute('data-user');
+                    const key = btn.getAttribute('data-mark');
+                    s2.marks = s2.marks || {};
+                    s2.marks[person] = s2.marks[person] || {};
+                    const cur = s2.marks[person][key];
+                    const on = !(cur && (cur === true || cur.on));
+                    if (on) {
+                      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+                      s2.marks[person][key] = { on: true, by: user, avatar: p.avatarUrl || '', at: Date.now() };
+                    } else {
+                      s2.marks[person][key] = { on: false };
+                    }
+                    saveS(s2);
+                  };
+                });
+              }
+              if (!document.getElementById('sub-grades').classList.contains('hidden')) renderPeerGrades();
+              if (!document.getElementById('sub-perf').classList.contains('hidden')) renderMetrics();
+            } catch (e) {}
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
 
     function getSessionJoinTarget(session) {
       session = session || getS(liveId) || {};
@@ -495,8 +685,18 @@
     document.getElementById('ready-back').onclick = backCal;
     document.getElementById('btn-start-live').onclick = function () {
       const s = getS(liveId); if (!s) return;
-      s.status = 'active'; s.startedAt = Date.now(); s.host = s.host || (s.staff && s.staff.host) || user;
+      s.status = 'live';
+      s.live = true;
+      s.startedAt = Date.now();
+      s.host = s.host || (s.staff && s.staff.host) || user;
+      s.attendees = s.attendees || [];
+      if (s.host && s.attendees.map(function(x){ return String(x).toLowerCase(); }).indexOf(String(s.host).toLowerCase()) < 0) {
+        s.attendees.unshift(s.host);
+      }
+      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+      if (!s.hostAvatar && p.avatarUrl) s.hostAvatar = p.avatarUrl;
       saveS(s); showLive();
+      try { renderLiveSessionsList(); } catch (e) {}
     };
 
     function endPhase(key) {
@@ -572,26 +772,46 @@
         });
       });
 
-      const att = s.attendees || [];
+      const att = sessionPeople(s);
       document.getElementById('att-count').textContent = '· ' + att.length;
       const marks = s.marks || {};
       document.getElementById('att-body').innerHTML = att.length ? att.map(n => {
         const m = marks[n] || {};
-        return '<tr><td><strong>@' + n + '</strong></td>' +
+        const isHost = String(n).toLowerCase() === String(s.host || (s.staff && s.staff.host) || '').toLowerCase();
+        return '<tr><td><strong>@' + n + '</strong>' + (isHost ? ' <span class="text-muted" style="font-size:0.75rem">host</span>' : '') + '</td>' +
           ['briefing', 'drills', 'passed', 'exceptional'].map(k =>
-            '<td><input type="checkbox" data-user="' + n + '" data-mark="' + k + '"' + (m[k] ? ' checked' : '') + '></td>'
+            '<td>' + markChipHtml(n, k, m) + '</td>'
           ).join('') + '</tr>';
-      }).join('') : '<tr><td colspan="5" class="text-muted">No attendees yet.</td></tr>';
-      document.querySelectorAll('#att-body input[type=checkbox]').forEach(cb => {
-        cb.onchange = function () {
+      }).join('') : '<tr><td colspan="5" class="text-muted">No people yet. Add attendees or host is listed when session starts.</td></tr>';
+      document.querySelectorAll('#att-body .mark-chip').forEach(function(btn) {
+        btn.onclick = function () {
           const s2 = getS(liveId); if (!s2) return;
+          const person = btn.getAttribute('data-user');
+          const key = btn.getAttribute('data-mark');
           s2.marks = s2.marks || {};
-          s2.marks[cb.getAttribute('data-user')] = s2.marks[cb.getAttribute('data-user')] || {};
-          s2.marks[cb.getAttribute('data-user')][cb.getAttribute('data-mark')] = cb.checked;
+          s2.marks[person] = s2.marks[person] || {};
+          const cur = s2.marks[person][key];
+          const on = !(cur && (cur === true || cur.on));
+          if (on) {
+            const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+            s2.marks[person][key] = {
+              on: true,
+              by: user,
+              avatar: p.avatarUrl || '',
+              at: Date.now()
+            };
+          } else {
+            s2.marks[person][key] = { on: false };
+          }
           saveS(s2);
+          showLive();
         };
       });
+      bindLiveSubtabs();
+      try { renderPeerGrades(); } catch (e) {}
+      try { renderMetrics(); } catch (e) {}
       show('view-live');
+      startLivePoll();
     }
 
     document.getElementById('live-back').onclick = backCal;
@@ -641,7 +861,11 @@
 
     function passedUsers(s) {
       const marks = s.marks || {};
-      return (s.attendees || []).filter(n => marks[n] && (marks[n].passed || marks[n].exceptional));
+      const people = typeof sessionPeople === 'function' ? sessionPeople(s) : (s.attendees || []);
+      return people.filter(function(n) {
+        const m = marks[n] || {};
+        return markIsOn(m, 'passed') || markIsOn(m, 'exceptional');
+      });
     }
 
     document.getElementById('btn-join-session').onclick = function () {
