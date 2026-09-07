@@ -83,7 +83,7 @@
       this.disabled = true;
       this.textContent = 'Checking Roblox…';
       try {
-        const data = await api('/auth/start', {
+        const data = await api('/api/auth/start', {
           method: 'POST',
           body: JSON.stringify({ username: u }),
         });
@@ -95,7 +95,11 @@
         document.getElementById('step-verify').classList.remove('hidden');
         document.getElementById('verify-status').textContent = 'Signed as @' + pendingUser + ' · put the code in your bio.';
       } catch (e) {
-        errEl.textContent = e.message || 'Could not start login.';
+        var msg = (e && e.message) ? e.message : 'Could not start login.';
+        if (msg === 'not found' || msg.indexOf('404') >= 0) {
+          msg = 'Auth API not found. Redeploy the Worker with the latest index.js, then hard-refresh.';
+        }
+        errEl.textContent = msg;
       }
       this.disabled = false;
       this.textContent = 'Confirm';
@@ -105,7 +109,7 @@
       if (!pendingUser) return;
       this.disabled = true;
       try {
-        const data = await api('/auth/start', {
+        const data = await api('/api/auth/start', {
           method: 'POST',
           body: JSON.stringify({ username: pendingUser }),
         });
@@ -128,7 +132,7 @@
       this.textContent = 'Checking bio…';
       st.textContent = 'Reading your Roblox profile…';
       try {
-        const data = await api('/auth/verify', {
+        const data = await api('/api/auth/verify', {
           method: 'POST',
           body: JSON.stringify({ username: pendingUser, code: pendingCode }),
         });
