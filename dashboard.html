@@ -7,6 +7,30 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+<style>
+.plan-pick { display:flex; flex-direction:column; gap:0.65rem; }
+.plan-option {
+  text-align:left; cursor:pointer; border-radius:14px; padding:1rem 1.1rem;
+  border:1px solid rgba(255,255,255,0.1); background:#0c0e16; color:#e2e8f0;
+  font-family:inherit; transition:border-color .15s, transform .1s, box-shadow .15s;
+}
+.plan-option:hover { border-color:rgba(59,130,246,0.45); transform:translateY(-1px); }
+.plan-option.pro { border-color:rgba(59,130,246,0.35); }
+.plan-option.guild {
+  border-color:rgba(251,191,36,0.45);
+  background:linear-gradient(180deg,#16120a 0%,#0c0e16 100%);
+  box-shadow:0 0 24px rgba(251,191,36,0.08);
+}
+.plan-option h3 { margin:0 0 0.2rem; font-size:1rem; display:flex; justify-content:space-between; align-items:center; }
+.plan-option p { margin:0; font-size:0.8rem; color:#94a3b8; line-height:1.4; }
+.plan-option .price { font-size:0.85rem; font-weight:700; color:#fbbf24; }
+.plan-option.pro .price { color:#60a5fa; }
+.group-preview {
+  display:flex; align-items:center; gap:0.75rem; margin:0.75rem 0;
+  padding:0.75rem; border-radius:12px; background:#0a0c12; border:1px solid rgba(255,255,255,0.08);
+}
+.group-preview img { width:48px; height:48px; border-radius:10px; object-fit:cover; }
+</style>
 </head>
 <body>
   <div id="cursor-glow"></div>
@@ -146,6 +170,17 @@
           '<div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">' + (org.plan || 'Free') +
           ' · <span style="color:' + color + '">' + role + '</span></div></div>' + del + '</div>';
       }).join('');
+    
+      window.__iconRefresh = window.__iconRefresh || {};
+      orgs.forEach(function(org) {
+        if (!org || org.iconUrl || window.__iconRefresh[org.id]) return;
+        if (typeof ensureOrgIcon !== 'function') return;
+        window.__iconRefresh[org.id] = true;
+        ensureOrgIcon(org).then(function(o) {
+          if (o && o.iconUrl) renderOrgs();
+        });
+      });
+
     }
 
     function removeOrg(id) {
@@ -279,30 +314,65 @@
       if (createStep === 0) {
         m.innerHTML =
           '<h2>Create organization</h2>' +
-          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Link your Roblox group.</p>' +
+          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Link a Roblox group. Anyone in that group can see this org on Guildora.</p>' +
           '<label>Organization name</label>' +
           '<input type="text" id="org-name" placeholder="My community" value="' + (draftName || '') + '">' +
-          '<label>Group ID or link</label>' +
-          '<input type="text" id="group-id" placeholder="123456 or roblox.com/groups/..." value="' + (draftGroup || '') + '">' +
+          '<label>Roblox Group ID or link</label>' +
+          '<input type="text" id="group-id" placeholder="12345678 or roblox.com/groups/..." value="' + (draftGroup || '') + '">' +
+          '<div id="group-preview-box"></div>' +
           '<div class="modal-actions">' +
           '<button class="btn btn-ghost" type="button" id="c-cancel">Cancel</button>' +
           '<button class="btn btn-yellow" type="button" id="c-next">Continue</button></div>';
         document.getElementById('c-cancel').onclick = closeCreate;
+        const gidInput = document.getElementById('group-id');
+        let previewTimer = null;
+        function schedulePreview() {
+          clearTimeout(previewTimer);
+          previewTimer = setTimeout(previewGroup, 450);
+        }
+        gidInput.oninput = schedulePreview;
+        if (draftGroup) previewGroup();
+        async function previewGroup() {
+          const box = document.getElementById('group-preview-box');
+          if (!box) return;
+          const raw = document.getElementById('group-id').value.trim();
+          const gid = raw.replace(/\D/g, '');
+          if (gid.length < 4) { box.innerHTML = ''; return; }
+          box.innerHTML = '<p class="text-muted" style="font-size:0.82rem">Looking up group…</p>';
+          try {
+            let info = null;
+            if (typeof apiEnabled === 'function' && apiEnabled()) {
+              const data = await api('/roblox/group/' + encodeURIComponent(gid));
+              info = data.group;
+            } else if (typeof fetchGroupIcon === 'function') {
+              info = await fetchGroupIcon(gid);
+            }
+            if (!info) { box.innerHTML = '<p class="text-muted" style="font-size:0.82rem">Group not found yet.</p>'; return; }
+            box.innerHTML = '<div class="group-preview">' +
+              (info.iconUrl ? '<img src="' + info.iconUrl + '" alt="">' : '<div style="width:48px;height:48px;border-radius:10px;background:#1e293b"></div>') +
+              '<div><strong>' + (info.name || ('Group ' + gid)) + '</strong>' +
+              '<div class="text-muted" style="font-size:0.8rem">ID ' + gid + (info.memberCount ? ' · ' + info.memberCount + ' members' : '') + '</div></div></div>';
+            window.__draftGroupMeta = info;
+          } catch (e) {
+            box.innerHTML = '<p class="text-muted" style="font-size:0.82rem">Could not preview group.</p>';
+          }
+        }
         document.getElementById('c-next').onclick = function() {
           draftName = document.getElementById('org-name').value.trim();
           draftGroup = document.getElementById('group-id').value.trim();
           if (!draftName) return guildoraAlert('Enter an organization name.', 'Create');
+          if (!String(draftGroup).replace(/\D/g, '')) return guildoraAlert('Enter a Roblox Group ID or group link.', 'Create');
           createStep = 1;
           renderCreate();
         };
       } else {
         m.innerHTML =
           '<h2>Choose a plan</h2>' +
-          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Limits apply to orgs you own.</p>' +
-          '<div style="display:flex;flex-direction:column;gap:0.5rem">' +
-          '<button class="btn btn-ghost" type="button" data-plan="Free">Free — create up to 3</button>' +
-          '<button class="btn btn-primary" type="button" data-plan="Pro">Pro — create up to 5</button>' +
-          '<button class="btn btn-yellow" type="button" data-plan="Guild+">Guild+ — create up to 15</button>' +
+          '<p class="text-muted" style="margin-bottom:0.85rem;font-size:0.88rem">Applies to organizations you own. Payments come later — pick the tier for limits and themes.</p>' +
+          '<div class="plan-pick">' +
+          '<button type="button" class="plan-option" data-plan="Free"><h3>Free <span class="price">$0</span></h3><p>Up to 3 owned orgs · core tools · default theme</p></button>' +
+          '<button type="button" class="plan-option pro" data-plan="Pro"><h3>Pro <span class="price">$5/mo</span></h3><p>Up to 5 owned orgs · Pro themes · live servers</p></button>' +
+          '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+ <span class="price">$10/mo</span></h3><p>Up to 15 owned orgs · Aura and custom themes · full tools</p></button>' +
           '</div>' +
           '<div class="modal-actions" style="margin-top:1rem">' +
           '<button class="btn btn-ghost" type="button" id="c-back">Back</button></div>';
@@ -314,7 +384,7 @@
     }
 
     window.finishCreate = finishCreate;
-    function finishCreate(plan) {
+    async function finishCreate(plan) {
       plan = plan || 'Free';
       var allowed = true;
       try { allowed = canCreateOrg(currentUser, plan); } catch (e) { allowed = true; }
@@ -322,9 +392,13 @@
         guildoraAlert('You already own the maximum for ' + plan + '. Delete an org to free a slot.', 'Limit reached');
         return;
       }
-      const gid = String(draftGroup).replace(/\D/g, '') || String(Date.now()).slice(-8);
-      const all = loadPlatformOrgs();
-      const org = {
+      const gid = String(draftGroup).replace(/\D/g, '');
+      if (!gid) {
+        guildoraAlert('Enter a valid Roblox Group ID.', 'Create');
+        return;
+      }
+      const meta = window.__draftGroupMeta || {};
+      let org = {
         id: String(Date.now()),
         name: draftName || ('Organization ' + gid),
         groupId: gid,
@@ -332,36 +406,43 @@
         plan: plan,
         members: [currentUser],
         verified: false,
+        business: false,
+        banned: false,
+        iconUrl: meta.iconUrl || null,
+        groupName: meta.name || null,
         createdAt: Date.now()
       };
-      all.unshift(org);
-      savePlatformOrgs(all);
       try {
-        if (typeof apiCreateOrg === 'function' && typeof apiEnabled === 'function' && apiEnabled()) {
-          apiCreateOrg(org).then(function(serverOrg) {
-            if (serverOrg && serverOrg.id) {
-              var all3 = loadPlatformOrgs();
-              var j = all3.findIndex(function(x){ return String(x.id) === String(org.id); });
-              if (j >= 0) { all3[j] = Object.assign({}, all3[j], serverOrg); savePlatformOrgs(all3); renderOrgs(); }
-            }
-          }).catch(function(){});
+        if (typeof apiEnabled === 'function' && apiEnabled() && typeof apiCreateOrg === 'function') {
+          const serverOrg = await apiCreateOrg({
+            name: org.name,
+            groupId: gid,
+            plan: plan,
+            iconUrl: org.iconUrl
+          });
+          if (serverOrg && serverOrg.id) org = Object.assign({}, org, serverOrg);
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn(e);
+      }
+      const all = loadPlatformOrgs();
+      if (!all.some(function(o){ return String(o.id) === String(org.id); })) {
+        all.unshift(org);
+        savePlatformOrgs(all);
+      } else {
+        const ix = all.findIndex(function(o){ return String(o.id) === String(org.id); });
+        if (ix >= 0) { all[ix] = org; savePlatformOrgs(all); }
+      }
       try {
         const acct = getAccountPlan(currentUser);
         if (plan !== 'Free' && (!acct.plan || acct.plan === 'Free')) {
           setAccountPlan(currentUser, { plan: plan, billing: 'demo', active: true });
           syncOwnedOrgsToAccountPlan(currentUser);
-        } else if (acct.plan && acct.plan !== 'Free' && !acct.foreverOrgId) {
-          org.plan = acct.plan;
-          const all2 = loadPlatformOrgs();
-          const ix = all2.findIndex(x => String(x.id) === String(org.id));
-          if (ix >= 0) { all2[ix].plan = acct.plan; savePlatformOrgs(all2); }
         }
       } catch (e) {}
       closeCreate();
       renderOrgs();
-      guildoraAlert('Organization created. Open it from the list.', 'Done');
+      guildoraAlert('Organization created. Members of group ' + gid + ' will see it when they log in.', 'Done');
     }
 
     renderOrgs();
