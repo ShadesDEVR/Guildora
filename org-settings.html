@@ -220,9 +220,17 @@
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
-    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    if (typeof syncOrgBundle === 'function' && org) {
+      syncOrgBundle(org.id).then(function(){
+        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
+        try { if (typeof renderCal === 'function') renderCal(); } catch(e){}
+        try { if (typeof renderLiveSessionsList === 'function') renderLiveSessionsList(); } catch(e){}
+      });
+    }
+
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
@@ -464,26 +472,63 @@
     const connector = [
       'local HttpService = game:GetService("HttpService")',
       'local Players = game:GetService("Players")',
-      'local ORG_KEY = "' + String(org.id).replace(/"/g, '') + '"',
-      'local ENDPOINT = "https://guildora-api.adamjcocolin.workers.dev/api/heartbeat"',
-      'local function payload()',
+      'local ORG_ID = "' + String(org.id).replace(/"/g, '') + '"',
+      'local API = "https://guildora-api.adamjcocolin.workers.dev"',
+      'local HEARTBEAT = API .. "/api/heartbeat"',
+      'local MODCALL = API .. "/modcall"',
+      'local function post(url, body)',
+      '  return HttpService:RequestAsync({',
+      '    Url = url,',
+      '    Method = "POST",',
+      '    Headers = { ["Content-Type"] = "application/json" },',
+      '    Body = HttpService:JSONEncode(body)',
+      '  })',
+      'end',
+      'local function sendHeartbeat()',
       '  local list = {}',
       '  for _, plr in ipairs(Players:GetPlayers()) do',
       '    table.insert(list, { userId = plr.UserId, name = plr.Name })',
       '  end',
-      '  return HttpService:JSONEncode({ orgKey = ORG_KEY, jobId = game.JobId, players = list, placeId = game.PlaceId })',
-      'end',
-      'local function send()',
       '  local ok = pcall(function()',
-      '    HttpService:RequestAsync({ Url = ENDPOINT, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = payload() })',
+      '    post(HEARTBEAT, { orgId = ORG_ID, jobId = game.JobId, players = #list, placeId = game.PlaceId })',
       '  end)',
-      '  if not ok then',
-      '    warn("[Guildora] heartbeat failed")',
+      '  if not ok then warn("[Guildora] heartbeat failed") end',
+      'end',
+      'local function sendModcall(player, reason)',
+      '  local ok, err = pcall(function()',
+      '    post(MODCALL, {',
+      '      orgId = ORG_ID,',
+      '      reason = reason,',
+      '      by = player.Name,',
+      '      userId = player.UserId,',
+      '      placeId = game.PlaceId,',
+      '      jobId = game.JobId',
+      '    })',
+      '  end)',
+      '  if ok then',
+      '    player:SendNotification({ Title = "Guildora", Text = "Mod call sent." })',
+      '  else',
+      '    warn("[Guildora] modcall failed")',
       '  end',
+      'end',
+      'local function onChatted(player, message)',
+      '  local reason = string.match(message, "^!modcall%s+(.+)")',
+      '  if not reason then',
+      '    reason = string.match(message, "^!mod%s+(.+)")',
+      '  end',
+      '  if reason and #reason > 0 then',
+      '    sendModcall(player, reason)',
+      '  end',
+      'end',
+      'Players.PlayerAdded:Connect(function(player)',
+      '  player.Chatted:Connect(function(msg) onChatted(player, msg) end)',
+      'end)',
+      'for _, player in ipairs(Players:GetPlayers()) do',
+      '  player.Chatted:Connect(function(msg) onChatted(player, msg) end)',
       'end',
       'task.spawn(function()',
       '  while true do',
-      '    send()',
+      '    sendHeartbeat()',
       '    task.wait(30)',
       '  end',
       'end)'
