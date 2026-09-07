@@ -77,6 +77,73 @@ async function apiPatchOrg(id, fields) {
     return null;
   }
 }
+
+async function orgStorePut(orgId, key, value) {
+  if (!apiEnabled()) return;
+  try {
+    await api('/orgs/' + encodeURIComponent(orgId) + '/store/' + encodeURIComponent(key), {
+      method: 'PUT',
+      body: JSON.stringify({ value: value }),
+    });
+  } catch (e) {
+    console.warn('orgStorePut', key, e);
+  }
+}
+async function orgStoreGet(orgId, key) {
+  if (!apiEnabled()) return null;
+  try {
+    const data = await api('/orgs/' + encodeURIComponent(orgId) + '/store/' + encodeURIComponent(key));
+    return data ? data.value : null;
+  } catch (e) {
+    return null;
+  }
+}
+async function syncOrgBundle(orgId) {
+  if (!apiEnabled() || !orgId) return null;
+  try {
+    const data = await api('/orgs/' + encodeURIComponent(orgId) + '/bundle');
+    const b = (data && data.bundle) || {};
+    if (Array.isArray(b.sessions)) {
+      localStorage.setItem('guildora_sessions_' + orgId, JSON.stringify(b.sessions));
+    }
+    if (Array.isArray(b.modcalls)) {
+      localStorage.setItem('guildora_modcalls_' + orgId, JSON.stringify(b.modcalls));
+    }
+    if (Array.isArray(b.servers)) {
+      localStorage.setItem('guildora_servers_' + orgId, JSON.stringify(b.servers));
+    }
+    if (b.settings != null) {
+      localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(b.settings));
+    }
+    if (b.ranks != null) {
+      localStorage.setItem('guildora_ranks_' + orgId, JSON.stringify(b.ranks));
+    }
+    if (b.rules != null) {
+      localStorage.setItem('guildora_rules_' + orgId, JSON.stringify(b.rules));
+    }
+    if (b.activity != null) {
+      localStorage.setItem('guildora_activity_' + orgId, JSON.stringify(b.activity));
+    }
+    if (b.history != null) {
+      localStorage.setItem('guildora_history_' + orgId, JSON.stringify(b.history));
+    }
+    if (b.standing != null) {
+      localStorage.setItem('guildora_standing_' + orgId, JSON.stringify(b.standing));
+  orgStorePut(orgId, 'standing', JSON.parse(localStorage.getItem('guildora_standing_' + orgId) || '{}'));
+    }
+    if (b.cooldowns != null) {
+      localStorage.setItem('guildora_cooldowns_' + orgId, JSON.stringify(b.cooldowns));
+    }
+    if (b.cd_settings != null) {
+      localStorage.setItem('guildora_cd_settings_' + orgId, JSON.stringify(b.cd_settings));
+    }
+    return b;
+  } catch (e) {
+    console.warn('syncOrgBundle', e);
+    return null;
+  }
+}
+
 async function apiDeleteOrg(id) {
   if (!apiEnabled()) return false;
   try {
@@ -402,7 +469,26 @@ function loadOrgSessions(orgId) {
   catch (e) { return []; }
 }
 function saveOrgSessions(orgId, list) {
-  localStorage.setItem('guildora_sessions_' + orgId, JSON.stringify(list));
+  localStorage.setItem('guildora_sessions_' + orgId, JSON.stringify(list || []));
+  if (typeof apiEnabled === 'function' && apiEnabled()) {
+    api('/orgs/' + encodeURIComponent(orgId) + '/sessions', {
+      method: 'PUT',
+      body: JSON.stringify({ sessions: list || [] }),
+    }).catch(function () {});
+  }
+}
+async function syncOrgSessionsFromServer(orgId) {
+  if (!apiEnabled()) return loadOrgSessions(orgId);
+  try {
+    const data = await api('/orgs/' + encodeURIComponent(orgId) + '/sessions');
+    if (data && Array.isArray(data.sessions)) {
+      localStorage.setItem('guildora_sessions_' + orgId, JSON.stringify(data.sessions));
+      return data.sessions;
+    }
+  } catch (e) {
+    console.warn('sessions sync', e);
+  }
+  return loadOrgSessions(orgId);
 }
 function loadOrgRanks(orgId) {
   try {
@@ -419,6 +505,7 @@ function loadOrgRanks(orgId) {
 }
 function saveOrgRanks(orgId, ranks) {
   localStorage.setItem('guildora_ranks_' + orgId, JSON.stringify(ranks));
+  orgStorePut(orgId, 'ranks', ranks);
 }
 const PERMISSION_DEFS = [
   { id: 'view_sessions', label: 'View Sessions' },
@@ -438,6 +525,7 @@ function loadCooldownSettings(orgId) {
 }
 function saveCooldownSettings(orgId, s) {
   localStorage.setItem('guildora_cd_settings_' + orgId, JSON.stringify(s));
+  orgStorePut(orgId, 'cd_settings', s);
 }
 function orgCooldownSettings(org) {
   const stored = org && org.id ? loadCooldownSettings(org.id) : {};
@@ -452,6 +540,7 @@ function loadOrgCooldowns(orgId) {
 }
 function saveOrgCooldowns(orgId, map) {
   localStorage.setItem('guildora_cooldowns_' + orgId, JSON.stringify(map));
+  orgStorePut(orgId, 'cooldowns', map);
 }
 function getPromotionCooldown(orgId, username) {
   const map = loadOrgCooldowns(orgId);
@@ -511,6 +600,7 @@ function loadOrgSettings(orgId) {
 }
 function saveOrgSettings(orgId, s) {
   localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
+  orgStorePut(orgId, 'settings', s);
 }
 
 function updateOrgFields(orgId, fields) {
@@ -923,3 +1013,50 @@ async function ensureOrgIcon(org) {
     run();
   }
 })();
+
+
+function loadOrgModcalls(orgId) {
+  try { return JSON.parse(localStorage.getItem('guildora_modcalls_' + orgId) || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrgModcalls(orgId, list) {
+  localStorage.setItem('guildora_modcalls_' + orgId, JSON.stringify(list || []));
+  if (typeof apiEnabled === 'function' && apiEnabled()) {
+    api('/orgs/' + encodeURIComponent(orgId) + '/modcalls', {
+      method: 'PUT',
+      body: JSON.stringify({ modcalls: list || [] }),
+    }).catch(function(){});
+  }
+}
+function loadOrgRules(orgId) {
+  try { return JSON.parse(localStorage.getItem('guildora_rules_' + orgId) || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrgRules(orgId, rules) {
+  localStorage.setItem('guildora_rules_' + orgId, JSON.stringify(rules || []));
+  orgStorePut(orgId, 'rules', rules || []);
+}
+function loadOrgActivity(orgId) {
+  try { return JSON.parse(localStorage.getItem('guildora_activity_' + orgId) || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrgActivity(orgId, list) {
+  localStorage.setItem('guildora_activity_' + orgId, JSON.stringify(list || []));
+  orgStorePut(orgId, 'activity', list || []);
+}
+function loadOrgHistory(orgId) {
+  try { return JSON.parse(localStorage.getItem('guildora_history_' + orgId) || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrgHistory(orgId, list) {
+  localStorage.setItem('guildora_history_' + orgId, JSON.stringify(list || []));
+  orgStorePut(orgId, 'history', list || []);
+}
+function loadOrgServers(orgId) {
+  try { return JSON.parse(localStorage.getItem('guildora_servers_' + orgId) || '[]'); }
+  catch (e) { return []; }
+}
+function saveOrgServers(orgId, list) {
+  localStorage.setItem('guildora_servers_' + orgId, JSON.stringify(list || []));
+  orgStorePut(orgId, 'servers', list || []);
+}
