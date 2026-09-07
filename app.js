@@ -42,14 +42,12 @@ async function apiSyncOrgsFromServer(username) {
   return null;
 }
 async function apiCreateOrg(org) {
-  if (!apiEnabled()) return org;
-  try {
-    const data = await api("/orgs", { method: "POST", body: JSON.stringify(org) });
-    return data.org || org;
-  } catch (e) {
-    console.warn("apiCreateOrg failed, using local", e);
-    return org;
+  if (!apiEnabled()) {
+    throw new Error('API is not connected. Set GUILDORA_API in app.js.');
   }
+  const data = await api("/orgs", { method: "POST", body: JSON.stringify(org) });
+  if (!data || !data.org) throw new Error(data && data.error ? data.error : 'Create failed');
+  return data.org;
 }
 async function apiSaveOrgs(all) {
   localStorage.setItem("guildora_all_orgs", JSON.stringify(all));
@@ -800,3 +798,19 @@ async function ensureOrgIcon(org) {
 }
 
 
+
+
+function paintUserChip() {
+  const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+  const u = (typeof getUser === 'function' ? getUser() : null) || p.username || '';
+  const nameEl = document.getElementById('user-name');
+  if (nameEl) {
+    const dn = p.displayName || u;
+    nameEl.innerHTML = '@' + u + (typeof userBadgeHtml === 'function' ? userBadgeHtml(u) : '');
+  }
+  if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar');
+  else {
+    const av = document.getElementById('user-avatar');
+    if (av && !av.querySelector('img')) av.textContent = (u || '?').slice(0, 2).toUpperCase();
+  }
+}
