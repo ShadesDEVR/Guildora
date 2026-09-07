@@ -253,19 +253,7 @@ async function fetchGroupIcon(groupId) {
     return tj && tj.data && tj.data[0] && tj.data[0].imageUrl;
   } catch (e) { return null; }
 }
-async function ensureOrgIcon(org) {
-  if (!org) return org;
-  if (org.iconUrl) return org;
-  if (!org.groupId) return org;
-  const url = await fetchGroupIcon(org.groupId);
-  if (url) {
-    org.iconUrl = url;
-    const all = loadPlatformOrgs();
-    const i = all.findIndex(o => String(o.id) === String(org.id));
-    if (i >= 0) { all[i].iconUrl = url; savePlatformOrgs(all); }
-  }
-  return org;
-}
+/* ensureOrgIcon replaced below */
 function orgIconHtml(org, size) {
   size = size || 40;
   if (org && org.iconUrl) {
@@ -782,3 +770,33 @@ function syncOwnedOrgsToAccountPlan(username) {
   });
   if (changed) savePlatformOrgs(all);
 }
+
+
+async function ensureOrgIcon(org) {
+  if (!org) return org;
+  if (org.iconUrl) return org;
+  const gid = String(org.groupId || '').replace(/\D/g, '');
+  if (!gid) return org;
+  try {
+    const info = await fetchGroupIcon(gid);
+    if (info && info.iconUrl) {
+      org.iconUrl = info.iconUrl;
+      if (info.name) org.groupName = info.name;
+      const all = loadPlatformOrgs();
+      const i = all.findIndex(function(o) { return String(o.id) === String(org.id); });
+      if (i >= 0) {
+        all[i].iconUrl = org.iconUrl;
+        if (org.groupName) all[i].groupName = org.groupName;
+        savePlatformOrgs(all);
+      }
+      try {
+        if (typeof apiPatchOrg === 'function') {
+          apiPatchOrg(org.id, { iconUrl: org.iconUrl, groupName: org.groupName });
+        }
+      } catch (e) {}
+    }
+  } catch (e) {}
+  return org;
+}
+
+
