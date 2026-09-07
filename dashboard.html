@@ -361,7 +361,7 @@
           draftName = document.getElementById('org-name').value.trim();
           draftGroup = document.getElementById('group-id').value.trim();
           if (!draftName) return guildoraAlert('Enter an organization name.', 'Create');
-          if (!String(draftGroup).replace(/\D/g, '')) return guildoraAlert('Enter a Roblox Group ID or group link.', 'Create');
+          var _gid = String(draftGroup).replace(/\D/g, ''); if (!_gid || _gid.length < 5) return guildoraAlert('Enter a real Roblox Group ID from the group URL.', 'Create');
           createStep = 1;
           renderCreate();
         };
@@ -393,60 +393,44 @@
         return;
       }
       const gid = String(draftGroup).replace(/\D/g, '');
-      if (!gid) {
-        guildoraAlert('Enter a valid Roblox Group ID.', 'Create');
+      if (!gid || gid.length < 5) {
+        guildoraAlert('Enter a real Roblox Group ID (from the group page URL).', 'Create');
         return;
       }
+      if (typeof apiEnabled !== 'function' || !apiEnabled()) {
+        guildoraAlert('Server is not connected. Set GUILDORA_API in app.js and deploy the Worker.', 'Create');
+        return;
+      }
+
       const meta = window.__draftGroupMeta || {};
-      let org = {
-        id: String(Date.now()),
-        name: draftName || ('Organization ' + gid),
-        groupId: gid,
-        ownerUsername: currentUser,
-        plan: plan,
-        members: [currentUser],
-        verified: false,
-        business: false,
-        banned: false,
-        iconUrl: meta.iconUrl || null,
-        groupName: meta.name || null,
-        createdAt: Date.now()
-      };
       try {
-        if (typeof apiEnabled === 'function' && apiEnabled() && typeof apiCreateOrg === 'function') {
-          const serverOrg = await apiCreateOrg({
-            name: org.name,
-            groupId: gid,
-            plan: plan,
-            iconUrl: org.iconUrl
-          });
-          if (serverOrg && serverOrg.id) {
-            org = Object.assign({}, org, serverOrg);
-          } else {
-            return guildoraAlert('Server did not create the organization. Try again.', 'Create');
+        const serverOrg = await apiCreateOrg({
+          name: draftName || ('Organization ' + gid),
+          groupId: gid,
+          plan: plan,
+          iconUrl: meta.iconUrl || null
+        });
+        if (!serverOrg || !serverOrg.id) {
+          guildoraAlert('Server did not create the organization.', 'Create');
+          return;
+        }
+        const all = loadPlatformOrgs();
+        const without = all.filter(function(o) { return String(o.id) !== String(serverOrg.id); });
+        without.unshift(serverOrg);
+        savePlatformOrgs(without);
+        try {
+          const acct = getAccountPlan(currentUser);
+          if (plan !== 'Free' && (!acct.plan || acct.plan === 'Free')) {
+            setAccountPlan(currentUser, { plan: plan, billing: 'demo', active: true });
+            syncOwnedOrgsToAccountPlan(currentUser);
           }
-        }
+        } catch (e) {}
+        closeCreate();
+        renderOrgs();
+        guildoraAlert('Organization created for group ' + gid + '.', 'Done');
       } catch (e) {
-        return guildoraAlert((e && e.message) ? e.message : 'Could not create organization.', 'Create');
+        guildoraAlert((e && e.message) ? e.message : 'Could not create organization.', 'Not allowed');
       }
-      const all = loadPlatformOrgs();
-      if (!all.some(function(o){ return String(o.id) === String(org.id); })) {
-        all.unshift(org);
-        savePlatformOrgs(all);
-      } else {
-        const ix = all.findIndex(function(o){ return String(o.id) === String(org.id); });
-        if (ix >= 0) { all[ix] = org; savePlatformOrgs(all); }
-      }
-      try {
-        const acct = getAccountPlan(currentUser);
-        if (plan !== 'Free' && (!acct.plan || acct.plan === 'Free')) {
-          setAccountPlan(currentUser, { plan: plan, billing: 'demo', active: true });
-          syncOwnedOrgsToAccountPlan(currentUser);
-        }
-      } catch (e) {}
-      closeCreate();
-      renderOrgs();
-      guildoraAlert('Organization created. Members of group ' + gid + ' will see it when they log in.', 'Done');
     }
 
     renderOrgs();
