@@ -80,7 +80,7 @@
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
-    if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar'); else document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip(); else if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     if (org.banned || org.removed) {
@@ -95,7 +95,7 @@
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
     })();
     
-    document.getElementById('avatar-fallback').textContent = user.slice(0,2).toUpperCase();
+    if (typeof paintAllUserAvatars === 'function') paintAllUserAvatars();
     document.getElementById('org-title').innerHTML = (org.name || 'community') + (typeof orgBadgeHtml === 'function' ? ' ' + orgBadgeHtml(org) : '');
     document.getElementById('greeting-line').innerHTML = timeGreeting() + ', ' + user + (typeof userBadgeHtml === 'function' ? ' ' + userBadgeHtml(user) : '');
     const standing = loadUserStanding(org.id, user);
@@ -105,10 +105,7 @@
     const aw = (standing.warns||[]).filter(w=>w.active!==false).length;
     const ab = (standing.bans||[]).filter(b=>b.active!==false).length;
     document.getElementById('stat-punish').textContent = aw+ab;
-    (async function(){
-      const url = await fetchRobloxAvatar(user).catch(function(){return null});
-      if (url) document.getElementById('profile-pic').innerHTML = '<img class="home-avatar" src="'+url+'" alt="">';
-    })();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintAllUserAvatars === 'function') paintAllUserAvatars();
 
   </script>
 </body>
