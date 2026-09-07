@@ -7,6 +7,49 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+<style>
+.mc-list { display: flex; flex-direction: column; }
+.mc-row {
+  display: flex; align-items: flex-start; gap: 0.85rem; width: 100%;
+  text-align: left; padding: 0.9rem 1rem; border: none; border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: transparent; color: inherit; font-family: inherit; cursor: pointer;
+}
+.mc-row:hover { background: rgba(255,255,255,0.03); }
+.mc-av {
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+  background: #1e293b;
+}
+.mc-av.fallback {
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #93c5fd; font-size: 0.85rem;
+}
+.mc-meta { flex: 1; min-width: 0; }
+.mc-top { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.mc-reason { margin-top: 0.25rem; font-size: 0.92rem; color: #e2e8f0; }
+.mc-sub { font-size: 0.75rem; margin-top: 0.25rem; }
+.mc-pill {
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem; border-radius: 999px;
+}
+.mc-pill.open { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.mc-pill.claimed { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.mc-pill.resolved { background: rgba(34,197,94,0.15); color: #4ade80; }
+.mc-toast {
+  position: fixed; top: 1rem; right: 1rem; z-index: 80;
+  background: #fbbf24; color: #111; font-weight: 800; padding: 0.65rem 1rem;
+  border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+}
+.mc-toast.hidden { display: none; }
+.mc-detail-head { display: flex; gap: 0.85rem; align-items: center; margin-bottom: 1rem; }
+.mc-detail-reason {
+  background: #0c0e16; border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 0.75rem 0.9rem; margin-bottom: 0.75rem;
+}
+.mc-detail-reason .label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
+.mc-detail-reason p { margin: 0; font-size: 0.95rem; }
+code { background: rgba(255,255,255,0.06); padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.85em; }
+</style>
 </head>
 <body>
   <div id="cursor-glow"></div>
@@ -46,34 +89,46 @@
         <span id="comm-icon"></span>
         <strong id="comm-name">Community</strong>
       </div>
-      
+
       <div class="page-header">
-        <h1>Mod Calls</h1>
+        <div>
+          <h1>Mod Calls</h1>
+          <p class="text-muted" style="font-size:0.88rem;margin:0.25rem 0 0">In-game: <code>!modcall reason here</code></p>
+        </div>
         <div class="flex gap-2">
           <button class="btn btn-ghost" type="button" id="btn-demo-mc">Simulate call</button>
           <button class="btn btn-primary" type="button" id="btn-refresh-mc">Refresh</button>
         </div>
       </div>
+
+      <div id="mc-toast" class="mc-toast hidden">New modcall</div>
+
       <div class="stats-grid">
         <div class="stat-card"><div class="label">Open</div><div class="value yellow" id="st-open">0</div></div>
         <div class="stat-card"><div class="label">Claimed</div><div class="value" id="st-claimed">0</div></div>
         <div class="stat-card"><div class="label">Resolved today</div><div class="value" id="st-done">0</div></div>
       </div>
-      <div class="mc-board">
-        <div>
-          <h3 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.55rem;text-transform:uppercase;letter-spacing:0.04em">Queue</h3>
-          <div id="mc-queue"></div>
-        </div>
-        <div>
-          <h3 style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.55rem;text-transform:uppercase;letter-spacing:0.04em">Active claim</h3>
-          <div id="mc-active" class="card"><p class="text-muted">Claim a call to work it here.</p></div>
-          <h3 style="font-size:0.85rem;color:var(--text-muted);margin:1rem 0 0.55rem;text-transform:uppercase;letter-spacing:0.04em">Recent log</h3>
-          <div id="mc-log" class="card"></div>
+
+      <div class="card" style="margin-top:1rem;padding:0">
+        <div style="padding:0.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.06);font-weight:600">Queue</div>
+        <div id="mc-list" class="mc-list"></div>
+      </div>
+    </main>
+
+    <div id="mc-detail" class="overlay">
+      <div class="modal" style="max-width:520px">
+        <h2>Mod call</h2>
+        <div id="mc-detail-body"></div>
+        <div class="modal-actions" style="flex-wrap:wrap;gap:0.5rem">
+          <button class="btn btn-ghost" type="button" id="mc-close">Close</button>
+          <button class="btn btn-yellow" type="button" id="mc-join">Join server</button>
+          <button class="btn btn-primary" type="button" id="mc-claim">Claim</button>
+          <button class="btn btn-ghost" type="button" id="mc-respond">Respond</button>
+          <button class="btn btn-yellow" type="button" id="mc-resolve">Resolve</button>
         </div>
       </div>
+    </div>
 
-    </main>
-  </div>
   <script src="app.js"></script>
   <script>
     if (!requireAuth()) {}
@@ -81,122 +136,221 @@
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
-    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    else if (typeof paintUserChip === 'function') paintUserChip();
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    if (typeof syncOrgBundle === 'function' && org) {
+      syncOrgBundle(org.id).then(function () { render(); });
+    }
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
     })();
-    
-    const settings = loadOrgSettings(org.id);
-    function loadMC(){ try{return JSON.parse(localStorage.getItem('guildora_modcalls_'+org.id)||'[]')}catch(e){return[]} }
-    function saveMC(a){ localStorage.setItem('guildora_modcalls_'+org.id, JSON.stringify(a)); }
-    function logMC(msg){
-      if (settings.modcallAutoLog === false) return;
-      try {
-        const key = 'guildora_mclog_'+org.id;
-        const log = JSON.parse(localStorage.getItem(key)||'[]');
-        log.unshift({ msg: msg, at: Date.now(), by: user });
-        localStorage.setItem(key, JSON.stringify(log.slice(0, 40)));
-      } catch(e) {}
+
+    let selectedId = null;
+    let lastSeenOpen = 0;
+
+    function loadMC() {
+      return typeof loadOrgModcalls === 'function'
+        ? loadOrgModcalls(org.id)
+        : JSON.parse(localStorage.getItem('guildora_modcalls_' + org.id) || '[]');
+    }
+    function saveMC(a) {
+      if (typeof saveOrgModcalls === 'function') saveOrgModcalls(org.id, a);
+      else localStorage.setItem('guildora_modcalls_' + org.id, JSON.stringify(a));
+    }
+
+    function avatarFor(c) {
+      if (c.avatarUrl) return c.avatarUrl;
+      if (c.byUserId) {
+        return 'https://www.roblox.com/headshot-thumbnail/image?userId=' + c.byUserId + '&width=150&height=150&format=png';
+      }
+      return '';
+    }
+    function faceHtml(c) {
+      const av = avatarFor(c);
+      if (av) return '<img class="mc-av" src="' + av + '" alt="" referrerpolicy="no-referrer">';
+      return '<div class="mc-av fallback">' + String(c.by || '?').slice(0, 2).toUpperCase() + '</div>';
+    }
+    function statusPill(st) {
+      const s = st || 'open';
+      const cls = s === 'open' ? 'open' : s === 'claimed' ? 'claimed' : 'resolved';
+      return '<span class="mc-pill ' + cls + '">' + s + '</span>';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('mc-toast');
+      el.textContent = msg || 'New modcall';
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () { el.classList.add('hidden'); }, 4000);
     }
 
     function render() {
-      const all = loadMC();
-      const open = all.filter(c => c.status === 'open');
-      const claimed = all.filter(c => c.status === 'claimed');
-      const mine = claimed.find(c => (c.claimedBy||'').toLowerCase() === user.toLowerCase());
-      const doneToday = all.filter(c => c.status === 'resolved' && (Date.now() - (c.resolvedAt||0)) < 86400000).length;
+      const all = loadMC().slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      const open = all.filter(function (c) { return c.status === 'open'; });
+      const claimed = all.filter(function (c) { return c.status === 'claimed'; });
+      const doneToday = all.filter(function (c) {
+        return c.status === 'resolved' && (Date.now() - (c.resolvedAt || 0)) < 86400000;
+      }).length;
       document.getElementById('st-open').textContent = open.length;
       document.getElementById('st-claimed').textContent = claimed.length;
       document.getElementById('st-done').textContent = doneToday;
 
-      document.getElementById('mc-queue').innerHTML = (open.concat(claimed.filter(c => c !== mine))).length
-        ? open.concat(claimed.filter(c => c !== mine)).map(c => {
-            const cls = c.status === 'claimed' ? 'claimed' : (c.urgent ? 'urgent' : '');
-            return '<div class="mc-card '+cls+'"><div class="mc-head"><div class="mc-av">'+(c.username||'?').slice(0,2).toUpperCase()+'</div>'+
-              '<div><strong>@'+c.username+'</strong><div class="text-muted" style="font-size:0.8rem">'+(c.displayName||'')+' · '+formatWhen(c.at)+'</div></div></div>'+
-              '<p style="font-size:0.9rem">'+(c.reason||'No reason')+'</p>'+
-              (c.place ? '<p class="text-muted" style="font-size:0.8rem">In: '+c.place+'</p>' : '')+
-              '<div class="mc-actions">'+
-              (c.status==='open' && settings.modcallClaimable !== false ? '<button class="btn btn-primary" type="button" data-claim="'+c.id+'">Claim</button>' : '')+
-              (c.status==='claimed' ? '<span class="text-muted" style="font-size:0.8rem">Claimed by @'+c.claimedBy+'</span>' : '')+
-              '</div></div>';
-          }).join('')
-        : '<div class="card"><p class="text-muted">Queue is clear.</p></div>';
+      if (open.length > lastSeenOpen && lastSeenOpen > 0) showToast('New modcall');
+      lastSeenOpen = open.length;
 
-      document.querySelectorAll('[data-claim]').forEach(b => {
-        b.onclick = function() {
-          const a = loadMC();
-          const c = a.find(x => String(x.id) === b.getAttribute('data-claim'));
-          if (!c || c.status !== 'open') return;
-          c.status = 'claimed'; c.claimedBy = user; c.claimedAt = Date.now();
-          saveMC(a); logMC('Claimed call from @'+c.username); render();
-        };
-      });
-
-      if (mine) {
-        document.getElementById('mc-active').innerHTML =
-          '<div class="mc-head"><div class="mc-av">'+(mine.username||'?').slice(0,2).toUpperCase()+'</div>'+
-          '<div><strong>@'+mine.username+'</strong><div class="text-muted" style="font-size:0.8rem">Claimed '+formatWhen(mine.claimedAt)+'</div></div></div>'+
-          '<p style="margin:0.5rem 0">'+(mine.reason||'')+'</p>'+
-          '<div class="detail-grid" style="margin-bottom:0.75rem">'+
-          '<div class="box"><div class="l">On call</div><div class="v">'+Math.max(0, Math.floor((Date.now()-(mine.claimedAt||Date.now()))/60000))+'m</div></div>'+
-          '<div class="box"><div class="l">Status</div><div class="v">Active</div></div></div>'+
-          '<div class="mc-actions">'+
-          '<button class="btn btn-primary" type="button" id="btn-respond">Respond</button>'+
-          '<button class="btn btn-ghost" type="button" id="btn-flag">Flag false report</button>'+
-          '<button class="btn btn-yellow" type="button" id="btn-resolve">Resolve & close</button></div>';
-        document.getElementById('btn-respond').onclick = function() {
-          guildoraAlert('Open the player server from Servers / Roblox job when backend is live. For now, mark resolved after helping.', 'Respond');
-        };
-        document.getElementById('btn-flag').onclick = function() {
-          guildoraConfirm('Flag as false report and close?', 'Flag').then(function(ok){
-            if (!ok) return;
-            const a = loadMC(); const c = a.find(x => String(x.id) === String(mine.id));
-            if (c) { c.status = 'resolved'; c.outcome = 'false'; c.resolvedAt = Date.now(); c.resolvedBy = user; saveMC(a); logMC('Flagged false @'+c.username); }
-            render();
-          });
-        };
-        document.getElementById('btn-resolve').onclick = function() {
-          let reason = '';
-          if (settings.requireReason !== false) {
-            reason = prompt('Resolve note / reason') || '';
-            if (!reason.trim()) return guildoraAlert('A reason is required.', 'Resolve');
-          }
-          const a = loadMC(); const c = a.find(x => String(x.id) === String(mine.id));
-          if (c) { c.status = 'resolved'; c.outcome = 'resolved'; c.note = reason; c.resolvedAt = Date.now(); c.resolvedBy = user; saveMC(a); logMC('Resolved @'+c.username); }
-          render();
-        };
-      } else {
-        document.getElementById('mc-active').innerHTML = '<p class="text-muted">Claim a call to work it here.</p>';
+      const list = document.getElementById('mc-list');
+      const active = all.filter(function (c) { return c.status === 'open' || c.status === 'claimed'; });
+      if (!active.length) {
+        list.innerHTML = '<p class="text-muted" style="padding:1rem">No open mod calls. Players can type <code>!modcall reason</code> in-game.</p>';
+        return;
       }
-
-      let log = [];
-      try { log = JSON.parse(localStorage.getItem('guildora_mclog_'+org.id)||'[]'); } catch(e) {}
-      document.getElementById('mc-log').innerHTML = log.length
-        ? log.slice(0,12).map(x => '<div style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.85rem">'+x.msg+' <span class="text-muted">'+formatWhen(x.at)+'</span></div>').join('')
-        : '<p class="text-muted">No log yet.</p>';
+      list.innerHTML = active.map(function (c) {
+        return '<button type="button" class="mc-row" data-id="' + c.id + '">' +
+          faceHtml(c) +
+          '<div class="mc-meta"><div class="mc-top"><strong>@' + (c.by || 'Unknown') + '</strong>' + statusPill(c.status) + '</div>' +
+          '<div class="mc-reason">' + (c.reason || 'No reason') + '</div>' +
+          '<div class="mc-sub text-muted">' + (c.claimedBy ? ('Claimed by @' + c.claimedBy + ' · ') : '') +
+          new Date(c.createdAt || Date.now()).toLocaleString() + '</div></div></button>';
+      }).join('');
+      list.querySelectorAll('[data-id]').forEach(function (btn) {
+        btn.onclick = function () { openDetail(btn.getAttribute('data-id')); };
+      });
     }
 
-    document.getElementById('btn-demo-mc').onclick = function() {
-      const a = loadMC();
-      a.unshift({
-        id: Date.now(),
-        username: 'Player' + Math.floor(Math.random()*900+100),
-        displayName: 'Player',
-        reason: ['Stuck in map', 'Rule break', 'Need rank help', 'Exploiter report'][Math.floor(Math.random()*4)],
-        status: 'open',
-        at: Date.now(),
-        place: 'Main game',
-        urgent: Math.random() > 0.7
-      });
-      saveMC(a); render();
-    };
-    document.getElementById('btn-refresh-mc').onclick = render;
-    render();
+    function getCall(id) {
+      return loadMC().find(function (c) { return String(c.id) === String(id); });
+    }
 
+    function openDetail(id) {
+      selectedId = id;
+      const c = getCall(id);
+      if (!c) return;
+      const body = document.getElementById('mc-detail-body');
+      body.innerHTML =
+        '<div class="mc-detail-head">' + faceHtml(c) +
+        '<div><strong>@' + (c.by || 'Unknown') + '</strong>' + statusPill(c.status) +
+        '<div class="text-muted" style="font-size:0.82rem;margin-top:0.25rem">' +
+        new Date(c.createdAt || Date.now()).toLocaleString() + '</div></div></div>' +
+        '<div class="mc-detail-reason"><div class="label">Reason</div><p>' + (c.reason || '—') + '</p></div>' +
+        (c.response ? '<div class="mc-detail-reason"><div class="label">Response</div><p>' + c.response + '</p></div>' : '') +
+        (c.claimedBy ? '<p class="text-muted" style="font-size:0.85rem">Claimed by @' + c.claimedBy + '</p>' : '') +
+        (c.placeId ? '<p class="text-muted" style="font-size:0.85rem">Place ' + c.placeId + (c.jobId ? ' · Job ' + c.jobId : '') + '</p>' : '');
+      document.getElementById('mc-detail').classList.add('active');
+      document.getElementById('mc-claim').style.display = c.status === 'open' ? '' : 'none';
+      document.getElementById('mc-resolve').style.display = c.status !== 'resolved' ? '' : 'none';
+      document.getElementById('mc-respond').style.display = c.status !== 'resolved' ? '' : 'none';
+      document.getElementById('mc-join').style.display = c.placeId ? '' : 'none';
+    }
+
+    function patchCall(id, fn) {
+      const all = loadMC();
+      const i = all.findIndex(function (c) { return String(c.id) === String(id); });
+      if (i < 0) return;
+      fn(all[i]);
+      saveMC(all);
+      render();
+      if (selectedId) openDetail(selectedId);
+    }
+
+    document.getElementById('mc-close').onclick = function () {
+      document.getElementById('mc-detail').classList.remove('active');
+      selectedId = null;
+    };
+    document.getElementById('mc-claim').onclick = function () {
+      if (!selectedId) return;
+      patchCall(selectedId, function (c) {
+        c.status = 'claimed';
+        c.claimedBy = user;
+        c.claimedAt = Date.now();
+      });
+    };
+    document.getElementById('mc-respond').onclick = async function () {
+      if (!selectedId) return;
+      const text = window.prompt('Response to send / log for this modcall:');
+      if (text == null || !String(text).trim()) return;
+      patchCall(selectedId, function (c) {
+        c.response = String(text).trim();
+        if (c.status === 'open') {
+          c.status = 'claimed';
+          c.claimedBy = user;
+        }
+      });
+    };
+    document.getElementById('mc-resolve').onclick = async function () {
+      if (!selectedId) return;
+      const ok = await guildoraConfirm('Mark this modcall as resolved?', 'Resolve');
+      if (!ok) return;
+      patchCall(selectedId, function (c) {
+        c.status = 'resolved';
+        c.resolvedAt = Date.now();
+        c.resolvedBy = user;
+      });
+      document.getElementById('mc-detail').classList.remove('active');
+      selectedId = null;
+    };
+    document.getElementById('mc-join').onclick = function () {
+      const c = getCall(selectedId);
+      if (!c || !c.placeId) {
+        guildoraAlert('No place/job on this call. The game script must send placeId.', 'Join');
+        return;
+      }
+      let deep = 'roblox://experiences/start?placeId=' + encodeURIComponent(c.placeId);
+      if (c.jobId) deep += '&gameInstanceId=' + encodeURIComponent(c.jobId);
+      window.location.href = deep;
+      window.open(
+        'https://www.roblox.com/games/start?placeId=' + encodeURIComponent(c.placeId) +
+        (c.jobId ? '&gameInstanceId=' + encodeURIComponent(c.jobId) : ''),
+        '_blank',
+        'noopener'
+      );
+    };
+
+    document.getElementById('btn-refresh-mc').onclick = async function () {
+      if (typeof syncOrgBundle === 'function') await syncOrgBundle(org.id);
+      else if (typeof apiEnabled === 'function' && apiEnabled()) {
+        try {
+          const data = await api('/orgs/' + encodeURIComponent(org.id) + '/modcalls');
+          if (data && Array.isArray(data.modcalls)) saveMC(data.modcalls);
+        } catch (e) {}
+      }
+      render();
+    };
+    document.getElementById('btn-demo-mc').onclick = function () {
+      const all = loadMC();
+      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+      all.unshift({
+        id: String(Date.now()),
+        status: 'open',
+        reason: 'Admin abuser (demo)',
+        by: user,
+        byUserId: p.userId || null,
+        avatarUrl: p.avatarUrl || '',
+        placeId: null,
+        jobId: null,
+        createdAt: Date.now(),
+      });
+      saveMC(all);
+      showToast('New modcall');
+      render();
+    };
+
+    // live poll
+    setInterval(async function () {
+      try {
+        if (typeof apiEnabled === 'function' && apiEnabled()) {
+          const data = await api('/orgs/' + encodeURIComponent(org.id) + '/modcalls');
+          if (data && Array.isArray(data.modcalls)) {
+            saveMC(data.modcalls);
+            render();
+          }
+        }
+      } catch (e) {}
+    }, 4000);
+
+    render();
   </script>
 </body>
 </html>
