@@ -43,10 +43,13 @@ async function apiSyncOrgsFromServer(username) {
 }
 async function apiCreateOrg(org) {
   if (!apiEnabled()) {
-    throw new Error('API is not connected. Set GUILDORA_API in app.js.');
+    throw new Error("API is not connected. Set GUILDORA_API in app.js.");
   }
   const data = await api("/orgs", { method: "POST", body: JSON.stringify(org) });
-  if (!data || !data.org) throw new Error(data && data.error ? data.error : 'Create failed');
+  if (!data || data.ok === false) {
+    throw new Error((data && data.error) || "Create failed");
+  }
+  if (!data.org || !data.org.id) throw new Error("Create failed — no org returned");
   return data.org;
 }
 async function apiSaveOrgs(all) {
