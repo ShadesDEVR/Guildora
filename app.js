@@ -107,25 +107,64 @@ function applyUserAvatar(imgOrEl) {
   const p = getUserProfile();
   const el = typeof imgOrEl === 'string' ? document.getElementById(imgOrEl) : imgOrEl;
   if (!el) return;
+  const u = (p.username || (typeof getUser === 'function' ? getUser() : '') || '?');
   if (p.avatarUrl) {
     if (el.tagName === 'IMG') {
       el.src = p.avatarUrl;
+      el.alt = u;
       el.style.display = 'block';
     } else {
       el.innerHTML = '';
+      el.classList.add('has-roblox-av');
       const img = document.createElement('img');
       img.src = p.avatarUrl;
-      img.alt = '';
+      img.alt = u;
+      img.referrerPolicy = 'no-referrer';
       img.style.width = '100%';
       img.style.height = '100%';
       img.style.objectFit = 'cover';
       img.style.borderRadius = '50%';
+      img.style.display = 'block';
       el.appendChild(img);
     }
   } else {
-    const u = getUser() || '?';
-    if (el.tagName !== 'IMG') el.textContent = u.slice(0, 2).toUpperCase();
+    if (el.tagName !== 'IMG') {
+      el.classList.remove('has-roblox-av');
+      el.textContent = String(u).slice(0, 2).toUpperCase();
+    }
   }
+}
+function paintUserChip() {
+  const p = getUserProfile();
+  const u = (typeof getUser === 'function' ? getUser() : null) || p.username || '';
+  const nameEl = document.getElementById('user-name');
+  if (nameEl && u) {
+    nameEl.innerHTML = '@' + u + (typeof userBadgeHtml === 'function' ? userBadgeHtml(u) : '');
+  }
+  applyUserAvatar('user-avatar');
+  // any other account avatars
+  document.querySelectorAll('[data-user-avatar], .js-user-avatar').forEach(function (node) {
+    applyUserAvatar(node);
+  });
+}
+async function refreshUserAvatarFromServer() {
+  const u = typeof getUser === 'function' ? getUser() : null;
+  if (!u || !apiEnabled()) {
+    paintUserChip();
+    return;
+  }
+  try {
+    const data = await api('/profile/' + encodeURIComponent(u));
+    if (data && data.profile) {
+      const cur = getUserProfile();
+      const next = Object.assign({}, cur, data.profile, {
+        username: data.profile.username || u,
+        avatarUrl: data.profile.avatarUrl || cur.avatarUrl,
+      });
+      setUserProfile(next);
+    }
+  } catch (e) {}
+  paintUserChip();
 }
 
 function clearSession() {
@@ -829,17 +868,21 @@ async function ensureOrgIcon(org) {
 
 
 
-function paintUserChip() {
-  const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-  const u = (typeof getUser === 'function' ? getUser() : null) || p.username || '';
-  const nameEl = document.getElementById('user-name');
-  if (nameEl) {
-    const dn = p.displayName || u;
-    nameEl.innerHTML = '@' + u + (typeof userBadgeHtml === 'function' ? userBadgeHtml(u) : '');
+
+
+
+(function initUserAvatarGlobal() {
+  function run() {
+    try {
+      if (typeof getUser === 'function' && getUser()) {
+        if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+        else if (typeof paintUserChip === 'function') paintUserChip();
+      }
+    } catch (e) {}
   }
-  if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar');
-  else {
-    const av = document.getElementById('user-avatar');
-    if (av && !av.querySelector('img')) av.textContent = (u || '?').slice(0, 2).toUpperCase();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
   }
-}
+})();
