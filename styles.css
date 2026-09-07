@@ -1,925 +1,503 @@
-/* Guildora styles */
-:root {
-  --bg: #07080d;
-  --bg-elevated: #0e1018;
-  --bg-card: #12141c;
-  --border: rgba(255,255,255,0.08);
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --blue: #3b82f6;
-  --blue-dim: rgba(59,130,246,0.15);
-  --yellow: #fbbf24;
-  --danger: #ef4444;
-  --radius: 12px;
-  --font: 'Inter', system-ui, sans-serif;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { min-height: 100%; }
-body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
-}
-a { color: var(--blue); }
-#cursor-glow {
-  pointer-events: none;
-  position: fixed;
-  width: 420px; height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(59,130,246,0.12), transparent 70%);
-  transform: translate(-50%, -50%);
-  z-index: 0;
-  left: -999px; top: -999px;
-}
-.nav {
-  position: relative; z-index: 2;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
-}
-.logo {
-  display: flex; align-items: center; gap: 0.5rem;
-  cursor: pointer; font-weight: 800; font-size: 1.15rem;
-}
-.logo-img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
-.logo-img.sm { width: 28px; height: 28px; }
-.logo .g { color: var(--blue); }
-.logo .o { color: var(--yellow); }
-.nav-actions { display: flex; gap: 0.5rem; align-items: center; }
+/**
+ * Guildora API — Cloudflare Worker + KV
+ * Auth: Roblox bio code verification + avatars
+ * Game: /api/heartbeat (also /heartbeat)
+ */
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Guildora-User",
+  "Access-Control-Max-Age": "86400",
+};
 
-.btn {
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text);
-  padding: 0.55rem 1rem;
-  border-radius: 9px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  font-family: inherit;
-  transition: border-color .15s, background .15s, transform .1s;
-}
-.btn:hover { border-color: rgba(255,255,255,0.18); }
-.btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--blue); border-color: transparent; color: #fff; }
-.btn-primary:hover { filter: brightness(1.08); }
-.btn-yellow { background: var(--yellow); border-color: transparent; color: #111; }
-.btn-yellow:hover { filter: brightness(1.05); }
-.btn-ghost { background: transparent; }
-.btn-danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+const ADMINS = ["gsdobie", "bixqen"];
 
-.hero {
-  position: relative; z-index: 1;
-  max-width: 820px; margin: 0 auto;
-  padding: 4.5rem 1.5rem 2rem;
-  text-align: center;
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...CORS },
+  });
 }
-.hero h1 {
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: 0.85rem;
+function err(message, status = 400) {
+  return json({ ok: false, error: message }, status);
 }
-.hero .sub { color: var(--text-muted); margin-bottom: 1.5rem; }
-.features {
-  position: relative; z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+async function readJson(request) {
+  try { return await request.json(); } catch { return null; }
 }
-.feature-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  transition: border-color .2s, transform .2s, box-shadow .2s;
+function userFrom(request) {
+  return (
+    request.headers.get("X-Guildora-User") ||
+    request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ||
+    ""
+  ).trim();
 }
-.feature-card:hover {
-  border-color: rgba(251,191,36,0.45);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+function isAdmin(user) {
+  return ADMINS.includes(String(user || "").toLowerCase());
 }
-.feature-card h3 { font-size: 1rem; margin: 0.65rem 0 0.35rem; }
-.feature-card p { font-size: 0.88rem; color: var(--text-muted); }
-.icon-wrap {
-  width: 40px; height: 40px; border-radius: 10px;
-  background: var(--blue-dim);
-  display: flex; align-items: center; justify-content: center;
+async function kvGet(env, key, fallback) {
+  const raw = await env.GUILDORA.get(key);
+  if (raw == null) return fallback;
+  try { return JSON.parse(raw); } catch { return fallback; }
 }
-.icon-wrap svg { width: 20px; height: 20px; stroke: var(--blue); fill: none; stroke-width: 2; }
-.footer {
-  position: relative; z-index: 1;
-  text-align: center;
-  padding: 2rem 1.5rem 3rem;
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 0.88rem;
+async function kvPut(env, key, value) {
+  await env.GUILDORA.put(key, JSON.stringify(value));
 }
-.footer-tagline { margin-bottom: 0.75rem; }
-.integrations { display: flex; gap: 1rem; justify-content: center; align-items: center; margin-bottom: 1rem; }
-.integrations img { height: 28px; width: auto; }
-.footer-copy { font-size: 0.8rem; }
-
-/* Dashboard shell */
-.dashboard {
-  position: relative; z-index: 1;
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  min-height: 100vh;
-}
-@media (max-width: 800px) {
-  .dashboard { grid-template-columns: 1fr; }
-  .sidebar { position: sticky; top: 0; z-index: 5; }
-}
-.sidebar {
-  background: var(--bg-elevated);
-  border-right: 1px solid var(--border);
-  padding: 1rem 0.85rem;
-  display: flex; flex-direction: column;
-  gap: 1rem;
-}
-.side-nav { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
-.side-item {
-  display: flex; align-items: center; gap: 0.65rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 9px;
-  color: var(--text-muted);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-.side-item:hover { background: var(--bg-card); color: var(--text); }
-.side-item.active {
-  background: var(--blue-dim);
-  color: var(--text);
-  border-color: rgba(59,130,246,0.25);
-}
-.nav-icon { display: flex; width: 18px; height: 18px; }
-.nav-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
-.user-area { border-top: 1px solid var(--border); padding-top: 0.85rem; }
-.user-chip { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.65rem; }
-.avatar {
-  width: 34px; height: 34px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue), #7c3aed);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 0.75rem;
-}
-.user-actions { display: flex; gap: 0.35rem; }
-.user-actions .btn { flex: 1; font-size: 0.78rem; padding: 0.4rem 0.5rem; }
-.main { padding: 1.35rem 1.5rem 2.5rem; position: relative; z-index: 1; }
-.page-header {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
-}
-.page-header h1 { font-size: 1.45rem; font-weight: 800; }
-.text-muted { color: var(--text-muted); }
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.15rem;
-  margin-bottom: 1rem;
-}
-.card h3 { font-size: 1rem; margin-bottom: 0.5rem; }
-.org-card {
-  display: flex; align-items: center; gap: 0.85rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.95rem 1rem;
-  margin-bottom: 0.65rem;
-  cursor: pointer;
-  transition: border-color .15s;
-}
-.org-card:hover { border-color: rgba(59,130,246,0.4); }
-.empty-state {
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--text-muted);
-}
-.empty-state h3 { color: var(--text); margin-bottom: 0.4rem; }
-.empty-state p { margin-bottom: 1rem; }
-
-.overlay {
-  display: none;
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.65);
-  z-index: 100;
-  align-items: center; justify-content: center;
-  padding: 1rem;
-}
-.overlay.active { display: flex; }
-.modal {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.35rem;
-  width: 100%;
-  max-width: 420px;
-}
-.modal h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
-.modal label { display: block; font-size: 0.82rem; color: var(--text-muted); margin: 0.65rem 0 0.3rem; }
-.modal input, .modal select, .search-row input,
-input[type=text], input[type=time], input[type=number], select, textarea {
-  width: 100%;
-  padding: 0.65rem 0.85rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.92rem;
-}
-.modal-actions {
-  display: flex; gap: 0.5rem; justify-content: flex-end;
-  margin-top: 1.15rem;
-}
-.search-row {
-  display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;
-}
-.search-row input { flex: 1; min-width: 140px; }
-.flex { display: flex; }
-.gap-2 { gap: 0.5rem; }
-.mt-1 { margin-top: 0.5rem; }
-.mt-2 { margin-top: 0.75rem; }
-.hidden { display: none !important; }
-
-.comm-header {
-  display: flex; align-items: center; gap: 0.65rem;
-  margin-bottom: 1.15rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--border);
-}
-.comm-header .back {
-  background: transparent; border: 1px solid var(--border);
-  color: var(--text-muted); padding: 0.35rem 0.65rem;
-  border-radius: 8px; cursor: pointer; font-family: inherit;
-}
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.65rem;
-  margin-bottom: 1rem;
-}
-.stat-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.85rem;
-}
-.stat-card .label { font-size: 0.75rem; color: var(--text-muted); }
-.stat-card .value { font-size: 1.25rem; font-weight: 800; margin-top: 0.15rem; }
-.stat-card .value.yellow { color: var(--yellow); }
-
-.home-hero {
-  display: flex; align-items: center; gap: 1rem;
-  margin-bottom: 1.25rem; flex-wrap: wrap;
-}
-.home-avatar, .home-avatar-fallback {
-  width: 72px; height: 72px; border-radius: 50%;
-  object-fit: cover;
-}
-.home-avatar-fallback {
-  background: linear-gradient(135deg, var(--blue), #7c3aed);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 1.2rem;
-}
-.standing-pill {
-  display: inline-block;
-  margin-top: 0.4rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.standing-good { background: rgba(34,197,94,0.15); color: #4ade80; }
-.standing-warn { background: rgba(251,191,36,0.15); color: var(--yellow); }
-.standing-bad { background: rgba(239,68,68,0.15); color: #f87171; }
-
-.server-card {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 0.75rem; flex-wrap: wrap;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--border);
-}
-.server-meta h4 { font-size: 0.95rem; }
-.server-meta p { font-size: 0.82rem; color: var(--text-muted); }
-.server-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-
-.verified-badge, .warn-badge, .lock-badge {
-  font-size: 0.68rem; font-weight: 700;
-  padding: 0.12rem 0.45rem; border-radius: 999px;
-}
-.verified-badge {
-  background: rgba(59,130,246,0.2); color: #60a5fa;
-  border: 1px solid rgba(59,130,246,0.35);
-}
-.warn-badge {
-  background: rgba(251,191,36,0.15); color: var(--yellow);
-  border: 1px solid rgba(251,191,36,0.35);
-}
-.lock-badge {
-  background: rgba(239,68,68,0.15); color: #f87171;
-  border: 1px solid rgba(239,68,68,0.35);
+function pathParts(url) {
+  return url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
 }
 
-.login-wrap {
-  position: relative; z-index: 1;
-  max-width: 420px; margin: 4rem auto;
-  padding: 0 1.25rem;
-}
-.login-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.75rem;
-}
-.login-card h1 { font-size: 1.35rem; margin-bottom: 0.35rem; }
-.login-card .hint { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
-.emoji-box {
-  font-size: 1.6rem;
-  letter-spacing: 0.15em;
-  text-align: center;
-  padding: 0.85rem;
-  background: var(--bg);
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-  margin: 0.75rem 0 1rem;
-  user-select: all;
-}
-.host-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
-  margin-bottom: 0.85rem;
-}
-@media (max-width: 500px) { .host-grid { grid-template-columns: 1fr; } }
-.detail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.55rem;
-}
-.detail-grid .box {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 0.65rem;
-}
-.detail-grid .l { font-size: 0.72rem; color: var(--text-muted); }
-.detail-grid .v { font-weight: 700; margin-top: 0.15rem; }
-.mod-list { list-style: none; }
-.mod-list li { padding: 0.4rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-.tag {
-  display: inline-block;
-  font-size: 0.7rem; font-weight: 700;
-  padding: 0.1rem 0.4rem; border-radius: 6px;
-  margin-right: 0.35rem;
-}
-.tag-warn { background: rgba(251,191,36,0.15); color: var(--yellow); }
-.tag-ban { background: rgba(239,68,68,0.15); color: #f87171; }
-.mini-btn {
-  background: transparent; border: 1px solid var(--border);
-  color: var(--text-muted); border-radius: 6px;
-  padding: 0.15rem 0.4rem; font-size: 0.75rem;
-  cursor: pointer; font-family: inherit;
-}
-.board-nav { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
-.legal {
-  max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 3rem;
-  position: relative; z-index: 1;
-}
-.legal h1 { margin-bottom: 1rem; }
-.legal h2 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; }
-.legal p, .legal li { color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.92rem; }
-.legal ul { padding-left: 1.2rem; }
-
-
-/* Sessions board */
-.bc-top { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem; }
-.bc-top h1 { font-size:1.5rem; font-weight:800; margin-bottom:0.2rem; }
-.bc-cal {
-  display:grid; grid-template-columns:repeat(7,minmax(110px,1fr));
-  gap:0.5rem; overflow-x:auto; margin-bottom:1rem;
-}
-.bc-day {
-  background:#12141c; border:1px solid var(--border); border-radius:12px;
-  min-height:190px; padding:0.6rem;
-}
-.bc-day.today { border-color:rgba(99,102,241,0.5); }
-.bc-day-h { font-size:0.7rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; margin-bottom:0.35rem; }
-.bc-day-h span { display:block; font-size:1.15rem; color:var(--text); font-weight:800; text-transform:none; }
-.bc-chip {
-  display:block; width:100%; text-align:left; border:none; border-radius:8px;
-  padding:0.4rem 0.45rem; margin-bottom:0.3rem; font-size:0.72rem; font-weight:600;
-  cursor:pointer; font-family:inherit; color:#e2e8f0;
-}
-.bc-chip.ended { background:#1e222d; color:#94a3b8; }
-.bc-chip.live { background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.35); }
-.bc-chip.upcoming { background:rgba(59,130,246,0.18); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); }
-.bc-chip.open { background:transparent; border:1px dashed #334155; color:#94a3b8; font-weight:500; }
-.bc-chip.open:hover { border-color:var(--blue); color:var(--text); }
-.bc-live-bar {
-  display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;
-  margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border);
-}
-.bc-live-bar h2 { font-size:1.2rem; font-weight:800; }
-.bc-pill { font-size:0.72rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:999px; }
-.bc-pill.live { background:rgba(16,185,129,0.2); color:#34d399; }
-.bc-pill.wait { background:rgba(251,191,36,0.2); color:var(--yellow); }
-.bc-layout { display:grid; grid-template-columns:1fr 260px; gap:1rem; }
-@media (max-width:900px){ .bc-layout{ grid-template-columns:1fr; } }
-.bc-phases { display:grid; grid-template-columns:repeat(4,1fr); gap:0.45rem; margin-bottom:1rem; }
-@media (max-width:700px){ .bc-phases{ grid-template-columns:1fr 1fr; } }
-.bc-phase {
-  background:#12141c; border:1px solid var(--border); border-radius:10px;
-  padding:0.7rem; min-height:70px;
-}
-.bc-phase h4 { font-size:0.88rem; font-weight:700; margin-bottom:0.2rem; }
-.bc-phase p { font-size:0.72rem; color:var(--text-muted); }
-.bc-phase.active { border-color:rgba(16,185,129,0.45); }
-.bc-phase.locked { opacity:0.55; }
-.bc-admin {
-  background:#12141c; border:1px solid var(--border); border-radius:12px; padding:0.85rem;
-}
-.bc-admin h3 { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.55rem; }
-.bc-admin-row { display:flex; align-items:center; gap:0.45rem; margin-bottom:0.45rem; font-size:0.85rem; }
-.bc-admin-row .role { font-size:0.7rem; color:var(--text-muted); }
-.bc-att-table { width:100%; border-collapse:collapse; }
-.bc-att-table th {
-  text-align:left; font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;
-  padding:0.45rem 0.3rem; border-bottom:1px solid var(--border);
-}
-.bc-att-table td { padding:0.5rem 0.3rem; border-bottom:1px solid var(--border); font-size:0.88rem; }
-.bc-att-table input[type=checkbox] { width:15px; height:15px; accent-color:#6366f1; }
-.rank-row {
-  display:flex; align-items:center; gap:0.75rem; padding:0.8rem 0.85rem;
-  background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px;
-  margin-bottom:0.5rem; flex-wrap:wrap;
-}
-.rank-av {
-  width:44px; height:44px; border-radius:50%; object-fit:cover;
-  background:linear-gradient(135deg,var(--blue),#7c3aed);
-  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; flex-shrink:0;
-}
-.rank-meta { flex:1; min-width:110px; }
-.rank-meta .dn { font-weight:700; }
-.rank-meta .un { color:var(--text-muted); font-size:0.8rem; }
-.rank-dd {
-  padding:0.4rem 0.55rem; background:var(--bg); border:1px solid var(--border);
-  border-radius:8px; color:var(--blue); font-weight:700; font-family:inherit; min-width:120px;
-}
-.star-row button {
-  background:none; border:none; cursor:pointer; font-size:1.1rem; color:#475569; padding:0;
-}
-.star-row button.on { color:var(--yellow); }
-
-
-/* Org themes (Guild+) */
-body.theme-gradient {
-  background: linear-gradient(160deg, #07080d 0%, #0f172a 40%, #1e1b4b 100%);
-}
-body.theme-gradient .sidebar { background: rgba(15,23,42,0.85); }
-body.theme-gradient .card, body.theme-gradient .org-card, body.theme-gradient .bc-day, body.theme-gradient .bc-admin {
-  background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
-  border-color: rgba(99,102,241,0.25);
-}
-body.theme-glass {
-  background: #05060a;
-}
-body.theme-glass .sidebar,
-body.theme-glass .card,
-body.theme-glass .org-card,
-body.theme-glass .bc-day,
-body.theme-glass .bc-admin,
-body.theme-glass .modal {
-  background: rgba(18,20,28,0.55);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-color: rgba(255,255,255,0.12);
-}
-body.theme-wave {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(59,130,246,0.18), transparent),
-    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(124,58,237,0.15), transparent),
-    #07080d;
-}
-body.theme-aura {
-  background: radial-gradient(circle at 30% 20%, rgba(251,191,36,0.08), transparent 40%),
-              radial-gradient(circle at 80% 70%, rgba(59,130,246,0.12), transparent 45%),
-              #06070c;
-}
-body.theme-aura .btn-primary {
-  background: linear-gradient(135deg, #3b82f6, #7c3aed);
-  box-shadow: 0 0 20px rgba(59,130,246,0.35);
-  border: none;
-}
-body.theme-aura .btn-yellow {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  box-shadow: 0 0 18px rgba(251,191,36,0.3);
-  border: none;
-}
-body.theme-aura .side-item.active {
-  background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(124,58,237,0.2));
-  border-color: rgba(251,191,36,0.25);
+const EMOJIS = ["🔥","⚡","🌟","💫","🎯","🚀","💎","🎮","🛡️","⚔️","🌈","🍀","🎵","❄️","🌊","🌙","☀️","🍀","🎪","🎭"];
+function genCode() {
+  let s = "";
+  for (let i = 0; i < 5; i++) s += EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  return s;
 }
 
-.settings-tabs {
-  display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 1rem;
-}
-.settings-tab {
-  background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
-  padding: 0.5rem 0.9rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem;
-  cursor: pointer; font-family: inherit;
-}
-.settings-tab.active {
-  color: var(--text); border-color: rgba(59,130,246,0.45); background: var(--blue-dim);
-}
-.settings-panel { display: none; }
-.settings-panel.active { display: block; }
-
-.theme-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.65rem;
-}
-.theme-card {
-  border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; cursor: pointer;
-  background: var(--bg); text-align: left; font-family: inherit; color: var(--text);
-}
-.theme-card.active { border-color: var(--yellow); box-shadow: 0 0 0 1px rgba(251,191,36,0.35); }
-.theme-swatch {
-  height: 48px; border-radius: 8px; margin-bottom: 0.5rem;
-}
-.theme-swatch.default { background: #12141c; }
-.theme-swatch.gradient { background: linear-gradient(135deg, #1e1b4b, #3b82f6); }
-.theme-swatch.glass { background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.15); }
-.theme-swatch.wave { background: radial-gradient(circle at 30% 30%, #3b82f6, #0f172a 70%); }
-.theme-swatch.aura { background: radial-gradient(circle at 40% 30%, #fbbf24, #3b82f6 55%, #0b0d14); }
-
-.code-block {
-  background: #0a0c12; border: 1px solid var(--border); border-radius: 10px;
-  padding: 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem; line-height: 1.45; color: #cbd5e1; overflow-x: auto;
-  white-space: pre; max-height: 360px;
-}
-.mc-board { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem; }
-@media (max-width: 900px) { .mc-board { grid-template-columns: 1fr; } }
-.mc-card {
-  background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
-  padding: 1rem; margin-bottom: 0.65rem;
-}
-.mc-card.claimed { border-color: rgba(251,191,36,0.4); }
-.mc-card.urgent { border-color: rgba(239,68,68,0.45); }
-.mc-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.55rem; }
-.mc-av {
-  width: 42px; height: 42px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue), #7c3aed);
-  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem;
-}
-.mc-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.65rem; }
-.perm-matrix { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-.perm-matrix th, .perm-matrix td { padding: 0.45rem 0.35rem; border-bottom: 1px solid var(--border); text-align: left; }
-.perm-matrix th { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
-.perm-matrix input { width: 15px; height: 15px; accent-color: #6366f1; }
-.chip-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
-.chip {
-  background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
-  padding: 0.25rem 0.65rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.35rem;
-}
-.chip button {
-  background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 0;
+async function robloxUserByUsername(username) {
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "User-Agent": "Guildora/1.0 (Cloudflare Worker; community-tools)",
+  };
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const res = await fetch("https://users.roblox.com/v1/usernames/users", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const rows = data.data || [];
+        const row =
+          rows.find((r) => r.name && r.name.toLowerCase() === String(username).toLowerCase()) ||
+          rows[0];
+        if (row && row.id) {
+          return { id: row.id, name: row.name, displayName: row.displayName };
+        }
+      } else {
+        lastErr = new Error("Roblox lookup HTTP " + res.status);
+      }
+    } catch (e) {
+      lastErr = e;
+    }
+    // fallback search
+    try {
+      const res2 = await fetch(
+        "https://users.roblox.com/v1/users/search?keyword=" +
+          encodeURIComponent(username) +
+          "&limit=10",
+        { headers: { Accept: "application/json", "User-Agent": headers["User-Agent"] } }
+      );
+      if (res2.ok) {
+        const data2 = await res2.json();
+        const rows2 = data2.data || [];
+        const row2 =
+          rows2.find((r) => r.name && r.name.toLowerCase() === String(username).toLowerCase()) ||
+          null;
+        if (row2 && row2.id) {
+          return { id: row2.id, name: row2.name, displayName: row2.displayName };
+        }
+      }
+    } catch (e2) {
+      lastErr = e2;
+    }
+  }
+  throw lastErr || new Error("Roblox username lookup failed");
 }
 
-
-/* Settings custom windows */
-.set-window {
-  background: linear-gradient(165deg, #12151f 0%, #0c0e16 100%);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 16px;
-  padding: 0;
-  margin-bottom: 1rem;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-}
-.set-window-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0.85rem 1.1rem;
-  background: rgba(0,0,0,0.35);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.set-window-head h3 {
-  font-size: 0.95rem; font-weight: 700; margin: 0;
-  display: flex; align-items: center; gap: 0.45rem;
-}
-.set-window-head .dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #fbbf24);
-  box-shadow: 0 0 8px rgba(59,130,246,0.6);
-}
-.set-window-body { padding: 1.1rem 1.15rem 1.25rem; }
-.set-window .field {
-  margin-bottom: 0.85rem;
-}
-.set-window .field label {
-  display: block; font-size: 0.78rem; color: #94a3b8;
-  margin-bottom: 0.3rem; font-weight: 600; letter-spacing: 0.02em;
-}
-.set-window input[type=text],
-.set-window input[type=number],
-.set-window select {
-  background: #080a10 !important;
-  border: 1px solid rgba(255,255,255,0.1) !important;
-  color: #f1f5f9 !important;
-  border-radius: 10px !important;
-}
-.set-window input:focus {
-  outline: none;
-  border-color: rgba(59,130,246,0.55) !important;
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+async function robloxUserDetails(userId) {
+  const res = await fetch("https://users.roblox.com/v1/users/" + userId, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error("Roblox user fetch failed");
+  return await res.json();
 }
 
-.settings-tabs {
-  display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.1rem;
-  padding: 0.35rem;
-  background: #0a0c12;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 14px;
-}
-.settings-tab {
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  color: #94a3b8 !important;
-  padding: 0.55rem 1rem !important;
-  border-radius: 10px !important;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.15s;
-}
-.settings-tab:hover { color: #e2e8f0 !important; background: rgba(255,255,255,0.04) !important; }
-.settings-tab.active {
-  color: #fff !important;
-  background: linear-gradient(135deg, rgba(59,130,246,0.35), rgba(124,58,237,0.25)) !important;
-  border-color: rgba(59,130,246,0.4) !important;
-  box-shadow: 0 4px 16px rgba(59,130,246,0.2);
+async function robloxAvatarUrl(userId) {
+  const res = await fetch(
+    "https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" +
+      userId +
+      "&size=150x150&format=Png&isCircular=false",
+    { headers: { Accept: "application/json" } }
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  const row = (data.data || [])[0];
+  return row && row.imageUrl ? row.imageUrl : null;
 }
 
-.hint-bar {
-  font-size: 0.82rem; color: #94a3b8;
-  padding: 0.65rem 0.85rem;
-  background: rgba(59,130,246,0.08);
-  border: 1px solid rgba(59,130,246,0.2);
-  border-radius: 10px;
-  margin-bottom: 0.9rem;
-}
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS });
+    }
+    if (!env.GUILDORA) return err("KV binding GUILDORA missing", 500);
 
-/* kill any accidental white surfaces */
-.card, .modal, .org-card, .mc-card, .set-window, .bc-day, .bc-admin {
-  background-color: #12141c;
-  color: #f1f5f9;
-}
-input, select, textarea {
-  background: #080a10;
-  color: #f1f5f9;
-  border: 1px solid rgba(255,255,255,0.1);
-}
+    const url = new URL(request.url);
+    const parts = pathParts(url);
+    const method = request.method;
+    const user = userFrom(request);
 
+    // Strip leading "api" so /api/heartbeat and /heartbeat both work
+    if (parts[0] === "api") parts.shift();
 
-/* Improved themes */
-body.theme-dark {
-  background: #03040a;
-}
-body.theme-dark .sidebar { background: #06080f; border-color: rgba(255,255,255,0.06); }
-body.theme-dark .card, body.theme-dark .set-window, body.theme-dark .org-card, body.theme-dark .bc-day, body.theme-dark .bc-admin, body.theme-dark .mc-card {
-  background: #0a0c14;
-  border-color: rgba(255,255,255,0.07);
-}
+    try {
+      if ((parts[0] === "health" || parts.length === 0) && method === "GET") {
+        return json({ ok: true, service: "guildora-api", time: Date.now() });
+      }
 
-body.theme-white {
-  background: #e8eaf0;
-  color: #0f172a;
-}
-body.theme-white .sidebar {
-  background: #f8fafc;
-  border-color: #dbe0ea;
-  color: #0f172a;
-}
-body.theme-white .side-item { color: #64748b; }
-body.theme-white .side-item.active {
-  background: rgba(59,130,246,0.12);
-  color: #0f172a;
-  border-color: rgba(59,130,246,0.25);
-}
-body.theme-white .main, body.theme-white .text-muted { color: #475569; }
-body.theme-white .page-header h1, body.theme-white .logo, body.theme-white strong, body.theme-white h1, body.theme-white h2, body.theme-white h3 { color: #0f172a; }
-body.theme-white .card, body.theme-white .set-window, body.theme-white .org-card, body.theme-white .bc-day, body.theme-white .bc-admin, body.theme-white .mc-card, body.theme-white .modal {
-  background: #ffffff;
-  border-color: #dbe0ea;
-  color: #0f172a;
-  box-shadow: 0 8px 24px rgba(15,23,42,0.06);
-}
-body.theme-white .set-window-head { background: #f1f5f9; border-color: #e2e8f0; }
-body.theme-white input, body.theme-white select, body.theme-white textarea {
-  background: #f8fafc !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-body.theme-white .btn-ghost { color: #334155; border-color: #cbd5e1; }
-body.theme-white .settings-tabs { background: #f1f5f9; border-color: #e2e8f0; }
-body.theme-white .settings-tab { color: #64748b !important; }
-body.theme-white .settings-tab.active { color: #0f172a !important; background: #fff !important; border-color: #cbd5e1 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-body.theme-white .hint-bar { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); color: #334155; }
-body.theme-white .user-area { border-color: #e2e8f0; }
-body.theme-white .avatar { color: #fff; }
-body.theme-white #cursor-glow { opacity: 0.35; }
+      // ---- Heartbeat (Roblox game servers) ----
+      if (parts[0] === "heartbeat" && method === "POST") {
+        const body = await readJson(request);
+        const jobId = String(body?.jobId || body?.job_id || "").trim();
+        const orgId = String(body?.orgId || body?.org_id || body?.token || "").trim();
+        const players = Number(body?.players || body?.playerCount || 0);
+        const placeId = String(body?.placeId || body?.place_id || "");
+        if (!jobId) return err("jobId required");
+        const key = orgId ? "servers:" + orgId : "servers:global";
+        const list = await kvGet(env, key, []);
+        const now = Date.now();
+        const idx = list.findIndex((s) => String(s.jobId) === jobId);
+        const row = {
+          jobId,
+          orgId: orgId || null,
+          players,
+          placeId,
+          lastSeen: now,
+          note: body?.note || "",
+        };
+        if (idx >= 0) list[idx] = Object.assign({}, list[idx], row);
+        else list.unshift(row);
+        const pruned = list.filter((s) => now - (s.lastSeen || 0) < 15 * 60 * 1000).slice(0, 100);
+        await kvPut(env, key, pruned);
+        return json({ ok: true, received: true, jobId, servers: pruned.length });
+      }
+      if (parts[0] === "heartbeat" && method === "GET") {
+        return json({
+          ok: true,
+          message: "POST jobId, orgId, players from your game server",
+        });
+      }
 
-body.theme-glass {
-  background:
-    radial-gradient(ellipse 100% 80% at 10% 0%, rgba(99,102,241,0.22), transparent 50%),
-    radial-gradient(ellipse 80% 60% at 100% 100%, rgba(56,189,248,0.12), transparent 45%),
-    #070910;
-}
-body.theme-glass .sidebar {
-  background: rgba(12,16,28,0.45);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  border-right: 1px solid rgba(255,255,255,0.12);
-}
-body.theme-glass .card,
-body.theme-glass .set-window,
-body.theme-glass .org-card,
-body.theme-glass .bc-day,
-body.theme-glass .bc-admin,
-body.theme-glass .mc-card,
-body.theme-glass .modal,
-body.theme-glass .settings-tabs {
-  background: rgba(255,255,255,0.06);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  border: 1px solid rgba(255,255,255,0.14);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08);
-}
-body.theme-glass .set-window-head {
-  background: rgba(255,255,255,0.04);
-  border-bottom-color: rgba(255,255,255,0.1);
-}
-body.theme-glass input, body.theme-glass select {
-  background: rgba(0,0,0,0.35) !important;
-  border-color: rgba(255,255,255,0.12) !important;
-}
-body.theme-glass .side-item.active {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.18);
-}
+      // ---- Auth: start (issue code) ----
+      if (parts[0] === "auth" && parts[1] === "start" && method === "POST") {
+        const body = await readJson(request);
+        const username = String(body?.username || "").trim().replace(/^@/, "");
+        if (!username) return err("username required");
+        let roblox;
+        try {
+          roblox = await robloxUserByUsername(username);
+        } catch (e) {
+          return err("Could not reach Roblox. Try again.", 502);
+        }
+        if (!roblox) return err("Roblox user not found. Check the username spelling.", 404);
+        const code = genCode();
+        await kvPut(env, "auth_pending:" + String(roblox.id), {
+          code,
+          username: roblox.name,
+          userId: roblox.id,
+          displayName: roblox.displayName,
+          createdAt: Date.now(),
+        });
+        return json({
+          ok: true,
+          userId: roblox.id,
+          username: roblox.name,
+          displayName: roblox.displayName,
+          code,
+        });
+      }
 
-body.theme-wave {
-  background:
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(59,130,246,0.28), transparent 55%),
-    radial-gradient(ellipse 60% 45% at 85% 90%, rgba(168,85,247,0.2), transparent 50%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(34,211,238,0.08), transparent 60%),
-    #06080f;
-}
-body.theme-wave .card, body.theme-wave .set-window, body.theme-wave .org-card, body.theme-wave .bc-day, body.theme-wave .bc-admin, body.theme-wave .mc-card {
-  background: rgba(15,20,35,0.72);
-  border-color: rgba(99,102,241,0.22);
-  box-shadow: 0 0 40px rgba(59,130,246,0.06);
-}
+      // ---- Auth: verify bio contains code ----
+      if (parts[0] === "auth" && parts[1] === "verify" && method === "POST") {
+        const body = await readJson(request);
+        const username = String(body?.username || "").trim().replace(/^@/, "");
+        const code = String(body?.code || "").trim();
+        if (!username || !code) return err("username and code required");
 
-body.theme-gradient {
-  background: linear-gradient(155deg, #0a0c18 0%, #12122a 35%, #1a1540 70%, #0f172a 100%);
-}
-body.theme-gradient .sidebar {
-  background: linear-gradient(180deg, rgba(30,27,75,0.9), rgba(15,23,42,0.95));
-}
-body.theme-gradient .card, body.theme-gradient .set-window, body.theme-gradient .org-card {
-  background: linear-gradient(145deg, rgba(49,46,129,0.35), rgba(15,23,42,0.9));
-  border-color: rgba(129,140,248,0.25);
-}
+        let roblox;
+        try {
+          roblox = await robloxUserByUsername(username);
+        } catch (e) {
+          return err("Could not reach Roblox. Try again.", 502);
+        }
+        if (!roblox) return err("Roblox user not found", 404);
 
-/* Custom Guild+ image/gradient overlay */
-body.theme-custom {
-  background-color: #07080d;
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
-body.theme-custom .sidebar,
-body.theme-custom .card,
-body.theme-custom .set-window,
-body.theme-custom .org-card,
-body.theme-custom .bc-day,
-body.theme-custom .bc-admin,
-body.theme-custom .mc-card,
-body.theme-custom .modal {
-  background: rgba(10,12,20,0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-color: rgba(255,255,255,0.12);
-}
+        const pending = await kvGet(env, "auth_pending:" + String(roblox.id), null);
+        const expected = (pending && pending.code) || code;
+        if (pending && pending.code && pending.code !== code) {
+          return err("Code mismatch. Use the code shown on the page.", 400);
+        }
+        if (Date.now() - (pending?.createdAt || 0) > 30 * 60 * 1000) {
+          // allow verify with provided code even if pending expired, still check bio
+        }
 
-.theme-swatch.dark { background: #03040a; border: 1px solid #222; }
-.theme-swatch.white { background: linear-gradient(135deg, #f8fafc, #e2e8f0); border: 1px solid #cbd5e1; }
-.theme-swatch.custom {
-  background: conic-gradient(from 180deg, #3b82f6, #a855f7, #fbbf24, #3b82f6);
-}
-.custom-builder {
-  display: grid; gap: 0.85rem;
-  margin-top: 1rem; padding-top: 1rem;
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-.custom-builder .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
-.custom-builder label { font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 0.25rem; font-weight: 600; }
-.custom-builder input[type=color] {
-  width: 52px; height: 40px; border: none; border-radius: 8px; padding: 0;
-  background: transparent; cursor: pointer;
-}
-.preview-strip {
-  height: 56px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.12);
-}
+        let details;
+        try {
+          details = await robloxUserDetails(roblox.id);
+        } catch (e) {
+          return err("Could not load Roblox profile. Try again.", 502);
+        }
+        const bio = String(details.description || "");
+        // Roblox may strip some chars; check inclusion of full code or each emoji
+        const ok =
+          bio.includes(expected) ||
+          [...expected].every((ch) => bio.includes(ch));
+        if (!ok) {
+          return err(
+            "Code not found in your Roblox bio. Paste the code into your About/bio, save, wait a few seconds, then try again.",
+            400
+          );
+        }
 
-.badge-verified {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; border-radius: 50%;
-  background: #3b82f6; color: #fff; font-size: 0.7rem; font-weight: 800;
-  margin-left: 0.25rem; vertical-align: middle;
-}
-.badge-business {
-  display: inline-flex; align-items: center; justify-content: center;
-  margin-left: 0.25rem; font-size: 0.85rem; vertical-align: middle;
-}
-.badge-banned {
-  font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem;
-  border-radius: 999px; background: rgba(239,68,68,0.2); color: #f87171;
-  margin-left: 0.3rem; vertical-align: middle;
-}
-.pa-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.65rem;
-  margin-bottom: 1.25rem;
-}
-.pa-tile {
-  background: #12151f; border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 14px; padding: 1rem; cursor: pointer; text-align: left;
-  font-family: inherit; color: #f1f5f9; transition: border-color .15s, transform .1s;
-}
-.pa-tile:hover { border-color: rgba(59,130,246,0.45); transform: translateY(-2px); }
-.pa-tile h3 { font-size: 0.92rem; margin-bottom: 0.25rem; }
-.pa-tile p { font-size: 0.78rem; color: #94a3b8; margin: 0; }
-.pa-section { display: none; }
-.pa-section.active { display: block; }
+        let avatarUrl = null;
+        try {
+          avatarUrl = await robloxAvatarUrl(roblox.id);
+        } catch (e) {}
 
-.ubadge, .obadge {
-  display: inline-flex; align-items: center; justify-content: center;
-  margin-left: 0.2rem; vertical-align: middle;
-}
-.ub-verified {
-  width: 16px; height: 16px; border-radius: 50%; background: #3b82f6; color: #fff;
-  font-size: 0.65rem; font-weight: 800;
-}
-.ub-owner { color: #fbbf24; }
-.ub-alliance { color: #34d399; }
-.ub-icon { color: #a78bfa; }
-.ub-hammer { color: #f97316; }
-.ob-verified, .ob-business { display: inline-flex; vertical-align: middle; margin-left: 0.25rem; }
-.ob-business img { display: block; opacity: 0.95; filter: brightness(1.2); }
-.notice-modal .notice-icon {
-  font-size: 2rem; color: var(--yellow);
-  text-shadow: 0 0 20px rgba(251,191,36,0.5);
-}
-.confetti-piece {
-  position: fixed; top: -12px; width: 8px; height: 12px; z-index: 9999;
-  pointer-events: none; border-radius: 2px;
-  animation: confetti-fall 2.4s ease-out forwards;
-}
-@keyframes confetti-fall {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-}
-.mail-btn {
-  position: relative; border: 1px solid var(--border); background: var(--bg-card);
-  color: var(--text); border-radius: 9px; padding: 0.4rem 0.65rem; cursor: pointer;
-  font-family: inherit;
-}
-.mail-btn .dot {
-  position: absolute; top: -3px; right: -3px; width: 9px; height: 9px;
-  background: #ef4444; border-radius: 50%; border: 2px solid var(--bg);
-}
-.mail-item {
-  padding: 0.75rem 0; border-bottom: 1px solid var(--border); cursor: pointer;
-}
-.mail-item.unread { background: rgba(59,130,246,0.06); border-radius: 8px; padding: 0.75rem; }
+        const profile = {
+          userId: roblox.id,
+          username: roblox.name,
+          displayName: details.displayName || roblox.displayName || roblox.name,
+          avatarUrl,
+          verifiedAt: Date.now(),
+        };
+        await kvPut(env, "user:" + String(roblox.name).toLowerCase(), profile);
+        await env.GUILDORA.delete("auth_pending:" + String(roblox.id));
 
-.ob-business {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; border-radius: 5px;
-  background: rgba(148,163,184,0.15);
-  border: 1px solid rgba(148,163,184,0.35);
-  margin-left: 0.3rem; vertical-align: middle;
-}
-.ob-business svg { display: block; }
-.ob-verified { margin-left: 0.3rem; vertical-align: middle; }
+        return json({
+          ok: true,
+          user: profile.username,
+          displayName: profile.displayName,
+          userId: profile.userId,
+          avatarUrl: profile.avatarUrl,
+          token: "rbx_" + profile.userId,
+          isAdmin: isAdmin(profile.username),
+        });
+      }
+
+      // legacy simple login (no longer trusts alone)
+      if (parts[0] === "auth" && parts[1] === "login" && method === "POST") {
+        return err("Use /auth/start and /auth/verify with bio code", 400);
+      }
+
+      // profile
+      if (parts[0] === "profile" && parts[1] && method === "GET") {
+        const p = await kvGet(env, "user:" + String(parts[1]).toLowerCase(), null);
+        if (!p) return err("not found", 404);
+        // refresh avatar optionally
+        if (p.userId) {
+          try {
+            const av = await robloxAvatarUrl(p.userId);
+            if (av) p.avatarUrl = av;
+          } catch (e) {}
+        }
+        return json({ ok: true, profile: p });
+      }
+
+      // ---- Orgs (same as before) ----
+      if (parts[0] === "orgs" && parts.length === 1 && method === "GET") {
+        const all = await kvGet(env, "orgs", []);
+        const q = (url.searchParams.get("user") || "").toLowerCase();
+        if (!q) return json({ ok: true, orgs: all });
+        const mine = all.filter((o) => {
+          const owner = (o.ownerUsername || "").toLowerCase();
+          const members = (o.members || []).map((m) => String(m).toLowerCase());
+          return owner === q || members.includes(q);
+        });
+        return json({ ok: true, orgs: mine });
+      }
+
+      if (parts[0] === "orgs" && parts.length === 1 && method === "POST") {
+        if (!user) return err("X-Guildora-User required", 401);
+        const body = await readJson(request);
+        if (!body?.name) return err("name required");
+        const all = await kvGet(env, "orgs", []);
+        const org = {
+          id: String(Date.now()),
+          name: String(body.name).trim(),
+          groupId: String(body.groupId || "").replace(/\D/g, "") || String(Date.now()).slice(-8),
+          ownerUsername: user,
+          plan: body.plan || "Free",
+          members: [user],
+          verified: false,
+          business: false,
+          banned: false,
+          removed: false,
+          createdAt: Date.now(),
+        };
+        all.unshift(org);
+        await kvPut(env, "orgs", all);
+        return json({ ok: true, org });
+      }
+
+      if (parts[0] === "orgs" && parts[1] && parts.length === 2 && method === "PATCH") {
+        if (!user) return err("auth required", 401);
+        const body = (await readJson(request)) || {};
+        const all = await kvGet(env, "orgs", []);
+        const i = all.findIndex((o) => String(o.id) === String(parts[1]));
+        if (i < 0) return err("org not found", 404);
+        const org = all[i];
+        const owner = (org.ownerUsername || "").toLowerCase() === user.toLowerCase();
+        if (!owner && !isAdmin(user)) return err("forbidden", 403);
+        const allowed = isAdmin(user)
+          ? body
+          : { name: body.name, groupId: body.groupId, plan: body.plan, iconUrl: body.iconUrl, members: body.members };
+        Object.keys(allowed).forEach((k) => {
+          if (allowed[k] !== undefined) org[k] = allowed[k];
+        });
+        all[i] = org;
+        await kvPut(env, "orgs", all);
+        return json({ ok: true, org });
+      }
+
+      if (parts[0] === "orgs" && parts[1] && parts.length === 2 && method === "DELETE") {
+        if (!user) return err("auth required", 401);
+        const all = await kvGet(env, "orgs", []);
+        const org = all.find((o) => String(o.id) === String(parts[1]));
+        if (!org) return err("org not found", 404);
+        const owner = (org.ownerUsername || "").toLowerCase() === user.toLowerCase();
+        if (!owner && !isAdmin(user)) return err("forbidden", 403);
+        await kvPut(env, "orgs", all.filter((o) => String(o.id) !== String(parts[1])));
+        return json({ ok: true });
+      }
+
+      // servers list for org
+      if (parts[0] === "orgs" && parts[1] && parts[2] === "servers" && method === "GET") {
+        const list = await kvGet(env, "servers:" + parts[1], []);
+        return json({ ok: true, servers: list });
+      }
+
+      if (parts[0] === "orgs" && parts[2] === "sessions" && parts.length === 3) {
+        const key = "sessions:" + parts[1];
+        if (method === "GET") return json({ ok: true, sessions: await kvGet(env, key, []) });
+        if (method === "PUT") {
+          if (!user) return err("auth required", 401);
+          const body = await readJson(request);
+          const sessions = Array.isArray(body?.sessions) ? body.sessions : Array.isArray(body) ? body : [];
+          await kvPut(env, key, sessions);
+          return json({ ok: true });
+        }
+      }
+
+      if (parts[0] === "orgs" && parts[2] === "modcalls" && parts.length === 3) {
+        const key = "modcalls:" + parts[1];
+        if (method === "GET") return json({ ok: true, modcalls: await kvGet(env, key, []) });
+        if (method === "PUT") {
+          if (!user) return err("auth required", 401);
+          const body = await readJson(request);
+          const modcalls = Array.isArray(body?.modcalls) ? body.modcalls : Array.isArray(body) ? body : [];
+          await kvPut(env, key, modcalls);
+          return json({ ok: true });
+        }
+      }
+
+      if (parts[0] === "meta" && parts.length === 1) {
+        if (method === "GET") {
+          return json({
+            ok: true,
+            meta: await kvGet(env, "meta", { bannedOrgs: {}, verifiedUsers: {}, userBadges: {} }),
+          });
+        }
+        if (method === "PUT") {
+          if (!isAdmin(user)) return err("admin only", 403);
+          const body = await readJson(request);
+          await kvPut(env, "meta", body?.meta || body || {});
+          return json({ ok: true });
+        }
+      }
+
+      if (parts[0] === "status" && parts.length === 1) {
+        if (method === "GET") {
+          return json({ ok: true, status: await kvGet(env, "status", { online: true, message: "" }) });
+        }
+        if (method === "PUT") {
+          if (!isAdmin(user)) return err("admin only", 403);
+          const body = await readJson(request);
+          const status = { online: body?.online !== false, message: body?.message || "", at: Date.now() };
+          await kvPut(env, "status", status);
+          return json({ ok: true, status });
+        }
+      }
+
+      if (parts[0] === "appeals") {
+        if (parts.length === 1 && method === "GET") {
+          if (!isAdmin(user)) return err("admin only", 403);
+          return json({ ok: true, appeals: await kvGet(env, "appeals", []) });
+        }
+        if (parts.length === 1 && method === "POST") {
+          if (!user) return err("auth required", 401);
+          const body = await readJson(request);
+          const appeals = await kvGet(env, "appeals", []);
+          const row = {
+            id: Date.now(),
+            orgId: body?.orgId,
+            orgName: body?.orgName,
+            reason: body?.reason || "",
+            message: body?.message || "",
+            by: user,
+            status: "open",
+            at: Date.now(),
+          };
+          appeals.unshift(row);
+          await kvPut(env, "appeals", appeals);
+          return json({ ok: true, appeal: row });
+        }
+        if (parts.length === 2 && method === "PATCH") {
+          if (!isAdmin(user)) return err("admin only", 403);
+          const body = (await readJson(request)) || {};
+          const appeals = await kvGet(env, "appeals", []);
+          const i = appeals.findIndex((a) => String(a.id) === String(parts[1]));
+          if (i < 0) return err("not found", 404);
+          Object.assign(appeals[i], body, { reviewedBy: user, reviewedAt: Date.now() });
+          await kvPut(env, "appeals", appeals);
+          return json({ ok: true, appeal: appeals[i] });
+        }
+      }
+
+      if (parts[0] === "mail" && parts[1] && parts.length === 2) {
+        const key = "mail:" + String(parts[1]).toLowerCase();
+        if (method === "GET") {
+          if (user.toLowerCase() !== String(parts[1]).toLowerCase() && !isAdmin(user)) {
+            return err("forbidden", 403);
+          }
+          return json({ ok: true, mail: await kvGet(env, key, []) });
+        }
+        if (method === "PUT") {
+          if (!user) return err("auth required", 401);
+          const body = await readJson(request);
+          const mail = Array.isArray(body?.mail) ? body.mail : Array.isArray(body) ? body : [];
+          await kvPut(env, key, mail);
+          return json({ ok: true });
+        }
+      }
+
+      if (parts[0] === "account" && parts[1] && parts.length === 2) {
+        const key = "account:" + String(parts[1]).toLowerCase();
+        if (method === "GET") {
+          return json({
+            ok: true,
+            account: await kvGet(env, key, { plan: "Free", billing: "none", active: true }),
+          });
+        }
+        if (method === "PUT") {
+          if (!user) return err("auth required", 401);
+          if (user.toLowerCase() !== String(parts[1]).toLowerCase() && !isAdmin(user)) {
+            return err("forbidden", 403);
+          }
+          const body = (await readJson(request)) || {};
+          const cur = await kvGet(env, key, { plan: "Free", billing: "none", active: true });
+          const next = Object.assign({}, cur, body, { updatedAt: Date.now() });
+          await kvPut(env, "account:" + String(parts[1]).toLowerCase(), next);
+          return json({ ok: true, account: next });
+        }
+      }
+
+      return err("not found", 404);
+    } catch (e) {
+      return err(String(e?.message || e), 500);
+    }
+  },
+};
