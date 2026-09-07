@@ -113,7 +113,7 @@
     const currentUser = getUser();
     document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
     if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar');
-    else document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
+    else if (typeof paintUserChip === 'function') paintUserChip(); else if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar'); else document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
     try { syncOwnedOrgsToAccountPlan(currentUser); } catch (e) {}
     try {
       if (typeof apiSyncOrgsFromServer === 'function') {
@@ -314,7 +314,7 @@
       if (createStep === 0) {
         m.innerHTML =
           '<h2>Create organization</h2>' +
-          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Link a Roblox group. Anyone in that group can see this org on Guildora.</p>' +
+          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Link a Roblox group you <strong>own</strong> or hold the <strong>highest rank</strong> in. Group members can still view the org after it is created.</p>' +
           '<label>Organization name</label>' +
           '<input type="text" id="org-name" placeholder="My community" value="' + (draftName || '') + '">' +
           '<label>Roblox Group ID or link</label>' +
@@ -420,10 +420,14 @@
             plan: plan,
             iconUrl: org.iconUrl
           });
-          if (serverOrg && serverOrg.id) org = Object.assign({}, org, serverOrg);
+          if (serverOrg && serverOrg.id) {
+            org = Object.assign({}, org, serverOrg);
+          } else {
+            return guildoraAlert('Server did not create the organization. Try again.', 'Create');
+          }
         }
       } catch (e) {
-        console.warn(e);
+        return guildoraAlert((e && e.message) ? e.message : 'Could not create organization.', 'Create');
       }
       const all = loadPlatformOrgs();
       if (!all.some(function(o){ return String(o.id) === String(org.id); })) {
