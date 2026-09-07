@@ -324,17 +324,39 @@
       if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
     }
     
+    function sessionStaffNames(s) {
+      s = s || getS(liveId) || {};
+      const staff = s.staff || {};
+      const names = [];
+      const host = s.host || staff.host || '';
+      if (host) names.push(String(host));
+      if (staff.coHost) names.push(String(staff.coHost));
+      if (staff.supervisor) names.push(String(staff.supervisor));
+      [].concat(staff.helpers || []).forEach(function(n){ if (n) names.push(String(n)); });
+      [].concat(staff.rankers || staff.ranker || []).forEach(function(n){ if (n) names.push(String(n)); });
+      return names;
+    }
+    function isSessionStaff(s, username) {
+      const u = String(username || '').toLowerCase();
+      return sessionStaffNames(s).some(function(n){ return String(n).toLowerCase() === u; });
+    }
+    function sessionAttendeesOnly(s) {
+      s = s || getS(liveId) || {};
+      return (s.attendees || []).filter(function(n) {
+        return n && !isSessionStaff(s, n);
+      });
+    }
     function sessionPeople(s) {
       s = s || getS(liveId) || {};
       const set = {};
-      const host = s.host || (s.staff && s.staff.host) || '';
-      if (host) set[host] = true;
+      sessionStaffNames(s).forEach(function(n){ set[n] = true; });
       (s.attendees || []).forEach(function(n){ if (n) set[n] = true; });
-      const staff = s.staff || {};
-      if (staff.coHost) set[staff.coHost] = true;
-      if (staff.supervisor) set[staff.supervisor] = true;
-      [].concat(staff.helpers || []).forEach(function(n){ if (n) set[n] = true; });
       return Object.keys(set);
+    }
+    function stripStaffFromAttendees(s) {
+      if (!s) return s;
+      s.attendees = sessionAttendeesOnly(s);
+      return s;
     }
     function markIsOn(m, key) {
       if (!m || m[key] == null || m[key] === false) return false;
@@ -494,7 +516,8 @@
           if (s && (s.status === 'live' || s.status === 'Live') && s.live !== false) {
             // re-render marks only
             try {
-              const att = sessionPeople(s);
+              stripStaffFromAttendees(s);
+              const att = sessionAttendeesOnly(s);
               document.getElementById('att-count').textContent = '· ' + att.length;
               const marks = s.marks || {};
               const body = document.getElementById('att-body');
@@ -677,6 +700,15 @@
     const LADDER = typeof defaultRankLadder === 'function' ? defaultRankLadder() : ['Cadet','Private','Corporal','Sergeant','Lieutenant','Captain','Major','Commander'];
 
     function saveS(s) {
+      try { stripStaffFromAttendees(s); } catch (e) {}
+      try {
+        if (s && (s.status === 'live' || s.live) && !s.hostAvatar) {
+          const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+          if (p.avatarUrl && String(s.host || '').toLowerCase() === String(user).toLowerCase()) {
+            s.hostAvatar = p.avatarUrl;
+          }
+        }
+      } catch (e) {}
       const list = loadOrgSessions(org.id);
       const i = list.findIndex(x => String(x.id) === String(s.id));
       if (i >= 0) list[i] = s; else list.unshift(s);
@@ -812,9 +844,7 @@
       s.startedAt = Date.now();
       s.host = s.host || (s.staff && s.staff.host) || user;
       s.attendees = s.attendees || [];
-      if (s.host && s.attendees.map(function(x){ return String(x).toLowerCase(); }).indexOf(String(s.host).toLowerCase()) < 0) {
-        s.attendees.unshift(s.host);
-      }
+      stripStaffFromAttendees(s);
       const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
       if (!s.hostAvatar && p.avatarUrl) s.hostAvatar = p.avatarUrl;
       saveS(s); showLive();
@@ -894,7 +924,8 @@
         });
       });
 
-      const att = sessionPeople(s);
+      stripStaffFromAttendees(s);
+      const att = sessionAttendeesOnly(s);
       document.getElementById('att-count').textContent = '· ' + att.length;
       const marks = s.marks || {};
       document.getElementById('att-body').innerHTML = att.length ? att.map(n => {
@@ -980,7 +1011,9 @@
     document.getElementById('add-search').oninput = renderAddList;
     document.getElementById('add-commit').onclick = function () {
       const s = getS(liveId); if (!s) return;
-      s.attendees = Array.from(new Set([...(s.attendees || []), ...pendingAdd]));
+      s.attendees = Array.from(new Set([...(s.attendees || []), ...pendingAdd])).filter(function(n) {
+          return n && !isSessionStaff(s, n);
+        });
       saveS(s);
       document.getElementById('add-overlay').classList.remove('active');
       showLive();
@@ -988,7 +1021,7 @@
 
     function passedUsers(s) {
       const marks = s.marks || {};
-      const people = typeof sessionPeople === 'function' ? sessionPeople(s) : (s.attendees || []);
+      const people = typeof sessionAttendeesOnly === 'function' ? sessionAttendeesOnly(s) : (s.attendees || []);
       return people.filter(function(n) {
         const m = marks[n] || {};
         return markIsOn(m, 'passed') || markIsOn(m, 'exceptional');
