@@ -67,6 +67,16 @@
           <span class="text-muted" id="week-label" style="margin-left:0.4rem;font-size:0.9rem"></span>
         </div>
         <div class="bc-cal" id="bc-cal"></div>
+
+        <div class="live-sessions-panel" id="live-sessions-panel" style="margin-top:1.25rem">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem">
+            <span class="live-dot" aria-hidden="true"></span>
+            <h2 style="font-size:1.05rem;margin:0">Live sessions</h2>
+          </div>
+          <div id="live-sessions-list" class="live-sessions-list">
+            <p class="text-muted" style="font-size:0.88rem">No live sessions right now.</p>
+          </div>
+        </div>
       </div>
 
       <!-- READY -->
@@ -75,7 +85,7 @@
           <button class="btn btn-ghost" type="button" id="ready-back">Back</button>
           <h2 id="ready-title">Training</h2>
           <span class="bc-pill wait">Awaiting start</span>
-          <div style="margin-left:auto"><button class="btn btn-primary" type="button" id="btn-start-live">Start</button></div>
+          <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap"><button class="btn btn-yellow" type="button" id="btn-join-ready">Join Session</button><button class="btn btn-primary" type="button" id="btn-start-live">Start</button></div>
         </div>
         <div class="card" style="text-align:center;padding:2.75rem 1.25rem">
           <h3 style="margin-bottom:0.35rem">Ready to start</h3>
@@ -91,7 +101,8 @@
           <span class="bc-pill live">Live</span>
           <span class="text-muted" id="live-meta" style="font-size:0.85rem"></span>
           <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap">
-            <button class="btn btn-yellow" type="button" id="btn-ranking">Ranking</button>
+            <button class="btn btn-yellow" type="button" id="btn-join-session">Join Session</button>
+            <button class="btn btn-primary" type="button" id="btn-ranking">Ranking</button>
             <button class="btn btn-ghost" type="button" id="btn-end-live">End</button>
           </div>
         </div>
@@ -169,6 +180,8 @@
         <div><label>Co-host</label><input type="text" id="h-co" placeholder="Username"></div>
         <div><label>Supervisor</label><input type="text" id="h-sup" placeholder="Username"></div>
         <div><label>Helpers (comma)</label><input type="text" id="h-help" placeholder="user1, user2"></div>
+        <div><label>Roblox Place ID</label><input type="text" id="h-place" placeholder="For Join Session"></div>
+        <div><label>Job / Instance ID</label><input type="text" id="h-job" placeholder="Optional"></div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" id="h-cancel">Cancel</button>
@@ -198,9 +211,12 @@
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
-    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    if (typeof syncOrgSessionsFromServer === 'function') {
+      syncOrgSessionsFromServer(org.id).then(function(){ try { renderCal(); renderLiveSessionsList(); } catch(e){} });
+    }
 
     function fillTypes() {
       const types = (typeof loadOrgSettings === 'function' && loadOrgSettings(org.id).sessionTypes) || ['Training','Shift','Tryout','CTF'];
@@ -211,6 +227,132 @@
     fillTypes();
     let weekAnchor = startOfWeek(new Date());
     let liveId = null;
+
+    function getSessionJoinTarget(session) {
+      session = session || getS(liveId) || {};
+      let placeId = String(session.placeId || session.place_id || '').replace(/\D/g, '');
+      let jobId = String(session.jobId || session.job_id || session.serverJobId || '').trim();
+      try {
+        const st = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+        if (!placeId) placeId = String(st.placeId || st.robloxPlaceId || '').replace(/\D/g, '');
+        if (!jobId) jobId = String(st.defaultJobId || '').trim();
+      } catch (e) {}
+      return { placeId: placeId, jobId: jobId };
+    }
+    async function joinSessionServer(session) {
+      session = session || getS(liveId);
+      const target = getSessionJoinTarget(session);
+      const ok = await guildoraConfirm(
+        'Join this session server in Roblox? Your computer will be asked to open Roblox.',
+        'Join Session'
+      );
+      if (!ok) return;
+      if (!target.placeId) {
+        guildoraAlert(
+          'No Place ID is set for this session. Host should set a Place ID when hosting, or add one in Organization Settings.',
+          'Join Session'
+        );
+        return;
+      }
+      // Roblox deep link — OS will prompt to open Roblox
+      let deep = 'roblox://experiences/start?placeId=' + encodeURIComponent(target.placeId);
+      if (target.jobId) deep += '&gameInstanceId=' + encodeURIComponent(target.jobId);
+      try {
+        window.location.href = deep;
+      } catch (e) {}
+      // Browser fallback tab
+      try {
+        const web = 'https://www.roblox.com/games/start?placeId=' + encodeURIComponent(target.placeId) +
+          (target.jobId ? '&gameInstanceId=' + encodeURIComponent(target.jobId) : '');
+        setTimeout(function () {
+          guildoraAlert(
+            'If Roblox did not open, use this Place ID: ' + target.placeId +
+            (target.jobId ? (' · Job: ' + target.jobId) : '') +
+            '. You can also open the experience from Roblox manually.',
+            'Join Session'
+          );
+        }, 1200);
+        // attempt web start in new tab as secondary
+        window.open(web, '_blank', 'noopener');
+      } catch (e) {}
+    }
+
+
+    function staffRoleFor(session, username) {
+      const u = String(username || '').toLowerCase();
+      if (!session) return null;
+      const staff = session.staff || {};
+      if (String(session.host || staff.host || '').toLowerCase() === u) return 'Host';
+      const co = String(staff.coHost || staff.cohost || '').toLowerCase();
+      if (co && co === u) return 'Co-Host';
+      const sup = String(staff.supervisor || '').toLowerCase();
+      if (sup && sup === u) return 'Supervisor';
+      const helpers = [].concat(staff.helpers || staff.helper || []);
+      if (helpers.map(function(x){ return String(x).toLowerCase(); }).indexOf(u) >= 0) return 'Helper';
+      const rankers = [].concat(staff.rankers || staff.ranker || []);
+      if (rankers.map(function(x){ return String(x).toLowerCase(); }).indexOf(u) >= 0) return 'Ranker';
+      try {
+        const st = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+        const map = st.staffRoles || {};
+        if (map[u]) return map[u];
+      } catch (e) {}
+      return null;
+    }
+    function hostAvatarHtml(session) {
+      const host = session.host || session.hostUsername || 'Host';
+      const av = session.hostAvatar || session.hostAvatarUrl || '';
+      if (av) return '<img class="host-av" src="' + av + '" alt="">';
+      return '<div class="host-av fallback">' + String(host).slice(0, 2).toUpperCase() + '</div>';
+    }
+    function renderLiveSessionsList() {
+      const box = document.getElementById('live-sessions-list');
+      if (!box) return;
+      const all = loadOrgSessions(org.id) || [];
+      const live = all.filter(function(s) {
+        return s && (s.status === 'live' || s.status === 'Live' || s.live === true);
+      });
+      if (!live.length) {
+        box.innerHTML = '<p class="text-muted" style="font-size:0.88rem">No live sessions right now.</p>';
+        return;
+      }
+      box.innerHTML = live.map(function(s) {
+        const type = s.type || s.sessionType || 'Session';
+        const host = s.host || s.hostUsername || 'Unknown';
+        const role = staffRoleFor(s, user);
+        const roleHtml = role
+          ? '<span class="role-tag">' + role + '</span>'
+          : '<span class="role-tag" style="opacity:0.7">Viewer</span>';
+        return '<div class="live-sess-card" data-live="' + s.id + '" style="cursor:default">' +
+          '<span class="live-dot"></span>' +
+          hostAvatarHtml(s) +
+          '<div class="meta" style="cursor:pointer" data-open="' + s.id + '"><div class="stype">' + type + '</div>' +
+          '<div class="hostline">Host @' + host + '</div></div>' +
+          roleHtml +
+          '<button type="button" class="btn btn-yellow" style="padding:0.4rem 0.75rem;font-size:0.8rem;flex-shrink:0" data-join="' + s.id + '">Join Session</button>' +
+          '</div>';
+      }).join('');
+      box.querySelectorAll('[data-open]').forEach(function(el) {
+        el.onclick = function() {
+          const id = el.getAttribute('data-open');
+          liveId = id;
+          const s = getS(id);
+          if (!s) return;
+          if (typeof show === 'function') show('view-live');
+          else if (typeof showView === 'function') showView('live');
+          if (typeof showLive === 'function') showLive();
+          else if (typeof renderLive === 'function') renderLive();
+        };
+      });
+      box.querySelectorAll('[data-join]').forEach(function(btn) {
+        btn.onclick = function(e) {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-join');
+          liveId = id;
+          joinSessionServer(getS(id));
+        };
+      });
+    }
+
     let reserveDay = null, reserveHour = 15;
     let pendingAdd = new Set();
     const DEMO_NEAR = [
@@ -276,6 +418,8 @@
       document.querySelectorAll('[data-res]').forEach(b => {
         b.onclick = function () { openReserve(+b.getAttribute('data-res'), +b.getAttribute('data-hour')); };
       });
+    
+      try { renderLiveSessionsList(); } catch (e) {}
     }
 
     function openReserve(ts, hour) {
@@ -311,8 +455,15 @@
     document.getElementById('h-go').onclick = function () {
       const type = document.getElementById('h-type').value;
       const help = document.getElementById('h-help').value.split(',').map(x => x.trim()).filter(Boolean);
+      const placeEl = document.getElementById('h-place');
+      const jobEl = document.getElementById('h-job');
+      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
       const s = {
         id: Date.now(), title: type, type, status: 'ready', startsAt: Date.now(), createdAt: Date.now(),
+        host: user,
+        hostAvatar: p.avatarUrl || '',
+        placeId: placeEl ? String(placeEl.value || '').replace(/\D/g, '') : '',
+        jobId: jobEl ? String(jobEl.value || '').trim() : '',
         staff: {
           host: user,
           coHost: document.getElementById('h-co').value.trim(),
@@ -493,6 +644,11 @@
       return (s.attendees || []).filter(n => marks[n] && (marks[n].passed || marks[n].exceptional));
     }
 
+    document.getElementById('btn-join-session').onclick = function () {
+      joinSessionServer(getS(liveId));
+    };
+    const joinReady = document.getElementById('btn-join-ready');
+    if (joinReady) joinReady.onclick = function () { joinSessionServer(getS(liveId)); };
     document.getElementById('btn-ranking').onclick = async function () {
       const s = getS(liveId); if (!s) return;
       const passed = passedUsers(s);
