@@ -26,15 +26,27 @@ async function apiSyncOrgsFromServer(username) {
   if (!apiEnabled()) return null;
   try {
     const data = await api("/orgs?user=" + encodeURIComponent(username || ""));
+    if (Array.isArray(data.groupIds)) {
+      setMyGroupIds(data.groupIds);
+    }
     if (Array.isArray(data.orgs)) {
-      // merge: keep full platform list if admin fetch; for members store visible set into local cache
       const all = JSON.parse(localStorage.getItem("guildora_all_orgs") || "[]");
       const byId = {};
-      all.forEach(o => { byId[String(o.id)] = o; });
-      data.orgs.forEach(o => { byId[String(o.id)] = Object.assign({}, byId[String(o.id)] || {}, o); });
+      all.forEach(function (o) { byId[String(o.id)] = o; });
+      data.orgs.forEach(function (o) {
+        byId[String(o.id)] = Object.assign({}, byId[String(o.id)] || {}, o);
+        const gid = String(o.groupId || "").replace(/\D/g, "");
+        if (gid) {
+          const cur = getMyGroupIds();
+          if (cur.indexOf(gid) < 0) {
+            cur.push(gid);
+            setMyGroupIds(cur);
+          }
+        }
+      });
       const merged = Object.values(byId);
       localStorage.setItem("guildora_all_orgs", JSON.stringify(merged));
-      return merged;
+      return data.orgs;
     }
   } catch (e) {
     console.warn("Guildora API orgs sync failed", e);
@@ -159,12 +171,26 @@ function canCreateOrg(username, plan) {
     return ownedOrgCount(username) < 3;
   }
 }
+function getMyGroupIds() {
+  try {
+    return JSON.parse(localStorage.getItem('guildora_my_group_ids') || '[]').map(String);
+  } catch (e) {
+    return [];
+  }
+}
+function setMyGroupIds(ids) {
+  localStorage.setItem('guildora_my_group_ids', JSON.stringify((ids || []).map(String)));
+}
 function orgsForUser(username) {
   const u = (username || '').toLowerCase();
-  return loadPlatformOrgs().filter(org => {
+  const groupSet = new Set(getMyGroupIds());
+  return loadPlatformOrgs().filter(function (org) {
+    if (!org || org.removed) return false;
     const owner = (org.ownerUsername || '').toLowerCase();
-    const members = (org.members || []).map(m => String(m).toLowerCase());
-    return owner === u || members.includes(u);
+    const members = (org.members || []).map(function (m) { return String(m).toLowerCase(); });
+    const gid = String(org.groupId || '').replace(/\D/g, '');
+    const inGroup = gid && groupSet.has(gid);
+    return owner === u || members.includes(u) || inGroup;
   });
 }
 function setCurrentOrgId(id) {
