@@ -108,63 +108,100 @@ function applyUserAvatar(imgOrEl) {
   const el = typeof imgOrEl === 'string' ? document.getElementById(imgOrEl) : imgOrEl;
   if (!el) return;
   const u = (p.username || (typeof getUser === 'function' ? getUser() : '') || '?');
-  if (p.avatarUrl) {
+  const url = p.avatarUrl || '';
+  if (url) {
     if (el.tagName === 'IMG') {
-      el.src = p.avatarUrl;
+      el.src = url;
       el.alt = u;
       el.style.display = 'block';
-    } else {
-      el.innerHTML = '';
-      el.classList.add('has-roblox-av');
-      const img = document.createElement('img');
-      img.src = p.avatarUrl;
-      img.alt = u;
-      img.referrerPolicy = 'no-referrer';
-      img.style.width = '100%';
-      img.style.height = '100%';
-      img.style.objectFit = 'cover';
-      img.style.borderRadius = '50%';
-      img.style.display = 'block';
-      el.appendChild(img);
+      return;
     }
+    // container: profile-pic, user-avatar, etc.
+    el.classList.add('has-roblox-av');
+    el.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = u;
+    img.referrerPolicy = 'no-referrer';
+    img.className = el.id === 'profile-pic' ? 'home-avatar' : '';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '50%';
+    img.style.display = 'block';
+    el.appendChild(img);
   } else {
-    if (el.tagName !== 'IMG') {
-      el.classList.remove('has-roblox-av');
-      el.textContent = String(u).slice(0, 2).toUpperCase();
-    }
+    el.classList.remove('has-roblox-av');
+    if (el.tagName === 'IMG') return;
+    // keep initials on fallback children or self
+    const fb = el.querySelector && el.querySelector('.home-avatar-fallback, #avatar-fallback');
+    const initials = String(u).slice(0, 2).toUpperCase();
+    if (fb) fb.textContent = initials;
+    else if (!el.querySelector('img')) el.textContent = initials;
   }
 }
-function paintUserChip() {
-  const p = getUserProfile();
-  const u = (typeof getUser === 'function' ? getUser() : null) || p.username || '';
-  const nameEl = document.getElementById('user-name');
-  if (nameEl && u) {
-    nameEl.innerHTML = '@' + u + (typeof userBadgeHtml === 'function' ? userBadgeHtml(u) : '');
-  }
-  applyUserAvatar('user-avatar');
-  // any other account avatars
+function paintAllUserAvatars() {
+  const ids = ['user-avatar', 'profile-pic', 'avatar-fallback'];
+  ids.forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'avatar-fallback') {
+      const p = getUserProfile();
+      if (p.avatarUrl) {
+        // parent profile-pic will handle image
+        const parent = document.getElementById('profile-pic');
+        if (parent) applyUserAvatar(parent);
+      } else {
+        const u = p.username || (typeof getUser === 'function' ? getUser() : '?');
+        el.textContent = String(u).slice(0, 2).toUpperCase();
+      }
+      return;
+    }
+    applyUserAvatar(el);
+  });
   document.querySelectorAll('[data-user-avatar], .js-user-avatar').forEach(function (node) {
     applyUserAvatar(node);
   });
+  const nameEl = document.getElementById('user-name');
+  const u = (typeof getUser === 'function' ? getUser() : null) || getUserProfile().username || '';
+  if (nameEl && u) {
+    nameEl.innerHTML = '@' + u + (typeof userBadgeHtml === 'function' ? userBadgeHtml(u) : '');
+  }
+}
+function paintUserChip() {
+  paintAllUserAvatars();
 }
 async function refreshUserAvatarFromServer() {
   const u = typeof getUser === 'function' ? getUser() : null;
-  if (!u || !apiEnabled()) {
-    paintUserChip();
-    return;
+  if (!u) return;
+  // 1) server profile (has avatar from bio login)
+  if (typeof apiEnabled === 'function' && apiEnabled()) {
+    try {
+      const data = await api('/profile/' + encodeURIComponent(u));
+      if (data && data.profile) {
+        const cur = getUserProfile();
+        setUserProfile(Object.assign({}, cur, data.profile, {
+          username: data.profile.username || u,
+          avatarUrl: data.profile.avatarUrl || cur.avatarUrl || '',
+        }));
+      }
+    } catch (e) {}
+    // 2) dedicated avatar endpoint fallback
+    try {
+      const p = getUserProfile();
+      if (!p.avatarUrl) {
+        const data2 = await api('/avatar/' + encodeURIComponent(u));
+        if (data2 && data2.avatarUrl) {
+          setUserProfile(Object.assign({}, getUserProfile(), {
+            username: u,
+            avatarUrl: data2.avatarUrl,
+            userId: data2.userId || p.userId,
+          }));
+        }
+      }
+    } catch (e) {}
   }
-  try {
-    const data = await api('/profile/' + encodeURIComponent(u));
-    if (data && data.profile) {
-      const cur = getUserProfile();
-      const next = Object.assign({}, cur, data.profile, {
-        username: data.profile.username || u,
-        avatarUrl: data.profile.avatarUrl || cur.avatarUrl,
-      });
-      setUserProfile(next);
-    }
-  } catch (e) {}
-  paintUserChip();
+  paintAllUserAvatars();
 }
 
 function clearSession() {
