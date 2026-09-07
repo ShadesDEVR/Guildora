@@ -451,6 +451,26 @@
       });
     }
 
+    
+    function endSessionNow(reason) {
+      const s = getS(liveId);
+      if (!s) {
+        try { stopLivePoll(); } catch (e) {}
+        backCal();
+        return;
+      }
+      s.status = 'ended';
+      s.live = false;
+      s.endedAt = Date.now();
+      if (reason) s.endReason = reason;
+      saveS(s);
+      try { stopLivePoll(); } catch (e) {}
+      liveId = null;
+      try { renderCal(); } catch (e) {}
+      try { renderLiveSessionsList(); } catch (e) {}
+      backCal();
+    }
+
     function startLivePoll() {
       stopLivePoll();
       if (!liveId) return;
@@ -464,7 +484,14 @@
           }
           // soft refresh without restarting poll
           const s = getS(liveId);
-          if (s && (s.status === 'live' || s.live)) {
+          if (s && s.status === 'ended') {
+            try { stopLivePoll(); } catch (e) {}
+            liveId = null;
+            try { renderLiveSessionsList(); } catch (e) {}
+            backCal();
+            return;
+          }
+          if (s && (s.status === 'live' || s.status === 'Live') && s.live !== false) {
             // re-render marks only
             try {
               const att = sessionPeople(s);
@@ -592,7 +619,9 @@
       if (!box) return;
       const all = loadOrgSessions(org.id) || [];
       const live = all.filter(function(s) {
-        return s && (s.status === 'live' || s.status === 'Live' || s.live === true);
+        if (!s) return false;
+        if (s.status === 'ended' || s.status === 'Ended' || s.endedAt) return false;
+        return s.status === 'live' || s.status === 'Live' || s.live === true;
       });
       if (!live.length) {
         box.innerHTML = '<p class="text-muted" style="font-size:0.88rem">No live sessions right now.</p>';
@@ -914,10 +943,10 @@
 
     document.getElementById('live-back').onclick = backCal;
     document.getElementById('btn-end-live').onclick = function () {
-      guildoraConfirm('End session without ranking?', 'End').then(function (ok) {
+      guildoraConfirm('End this live session? It will leave the Live sessions list.', 'End session').then(function (ok) {
         if (!ok) return;
-        const s = getS(liveId); if (!s) return;
-        s.status = 'ended'; saveS(s); backCal();
+        endSessionNow('ended_by_staff');
+        guildoraAlert('Session ended.', 'Sessions');
       });
     };
 
@@ -1057,9 +1086,8 @@
 
     document.getElementById('rank-back').onclick = function () { showLive(); };
     document.getElementById('btn-rank-done').onclick = function () {
-      const s = getS(liveId); if (!s) return;
-      s.status = 'ended'; saveS(s); backCal();
-      guildoraAlert('Session closed.', 'Sessions');
+      endSessionNow('ranked');
+      guildoraAlert('Session closed and removed from Live sessions.', 'Sessions');
     };
 
     document.getElementById('wk-prev').onclick = function () { shiftWeek(-1); };
