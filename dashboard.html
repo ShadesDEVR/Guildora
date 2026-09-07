@@ -117,7 +117,8 @@
     try { syncOwnedOrgsToAccountPlan(currentUser); } catch (e) {}
     try {
       if (typeof apiSyncOrgsFromServer === 'function') {
-        apiSyncOrgsFromServer(currentUser).then(function(){ try { renderOrgs(); } catch(e){} });
+        apiSyncOrgsFromServer(currentUser).then(function(){ try { renderOrgs(); } catch(e){} })
+          .catch(function(){ try { renderOrgs(); } catch(e){} });
       }
     } catch (e) {}
 
