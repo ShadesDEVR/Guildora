@@ -7,6 +7,89 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+<style>
+.mark-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid rgba(148,163,184,0.35);
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  cursor: pointer; position: relative; padding: 0; overflow: visible;
+  vertical-align: middle;
+}
+.mark-chip.on {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74,222,128,0.28);
+  background: #1e293b;
+}
+.mark-chip img {
+  width: 28px; height: 28px; object-fit: cover; border-radius: 50%;
+  display: block; background: #475569;
+}
+.mark-chip .initials {
+  font-size: 0.7rem; font-weight: 800; color: #fff;
+}
+.mark-chip .tick {
+  position: absolute; right: -3px; bottom: -3px;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #22c55e; color: #052e16; font-size: 9px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #0b1220; line-height: 1; z-index: 2;
+}
+.mark-chip:not(.on) .tick { display: none; }
+.live-subtabs { display: flex; gap: 0.4rem; margin: 0.75rem 0 0.5rem; flex-wrap: wrap; }
+.live-subtabs button {
+  background: #12151f; border: 1px solid rgba(255,255,255,0.1);
+  color: #cbd5e1; border-radius: 999px; padding: 0.35rem 0.8rem;
+  font-size: 0.8rem; cursor: pointer; font-family: inherit;
+}
+.live-subtabs button.active {
+  border-color: rgba(251,191,36,0.5); color: #fbbf24;
+  background: rgba(251,191,36,0.08);
+}
+.peer-grade-row {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem;
+  justify-content: space-between;
+}
+.peer-grade-row select, .metrics-table input {
+  background: #0c0e16; border: 1px solid rgba(255,255,255,0.12);
+  color: #e2e8f0; border-radius: 8px; padding: 0.3rem 0.45rem;
+  font-family: inherit; font-size: 0.82rem;
+}
+.metrics-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.metrics-table th, .metrics-table td {
+  text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.live-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34,197,94,0.6);
+  animation: livepulse 1.6s ease-out infinite; display: inline-block;
+}
+@keyframes livepulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+.live-sessions-list { display: flex; flex-direction: column; gap: 0.55rem; }
+.live-sess-card {
+  display: flex; align-items: center; gap: 0.85rem;
+  padding: 0.85rem 1rem; border-radius: 14px;
+  background: #12151f; border: 1px solid rgba(34,197,94,0.25);
+  width: 100%; font-family: inherit; color: inherit;
+}
+.live-sess-card .host-av {
+  width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #1e293b; flex-shrink: 0;
+}
+.live-sess-card .host-av.fallback {
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.8rem; color: #93c5fd;
+}
+.live-sess-card .role-tag {
+  font-size: 0.72rem; font-weight: 600; color: #94a3b8;
+  background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.25);
+  padding: 0.2rem 0.5rem; border-radius: 999px; white-space: nowrap;
+}
+</style>
 </head>
 <body>
   <div id="cursor-glow"></div>
@@ -271,10 +354,17 @@
       const av = (meta && meta.avatar) || '';
       const by = (meta && meta.by) || '';
       const title = on ? ('Marked by @' + (by || 'staff')) : 'Click to mark';
-      const inner = on
-        ? ((av ? '<img src="' + av + '" alt="">' : '<span style="font-size:0.65rem;font-weight:700">' + String(by || '?').slice(0,2).toUpperCase() + '</span>') + '<span class="tick">✓</span>')
-        : '<span style="opacity:0.35;font-size:0.75rem">○</span>';
-      return '<button type="button" class="mark-chip' + (on ? ' on' : '') + '" title="' + title + '" data-user="' + person + '" data-mark="' + key + '">' + inner + '</button>';
+      let face;
+      if (on && av) {
+        face = '<img src="' + av + '" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+          '<span class="initials" style="display:none">' + String(by || person || '?').slice(0, 2).toUpperCase() + '</span>';
+      } else if (on) {
+        face = '<span class="initials">' + String(by || person || '?').slice(0, 2).toUpperCase() + '</span>';
+      } else {
+        face = '<span class="initials" style="opacity:0.9">+</span>';
+      }
+      return '<button type="button" class="mark-chip' + (on ? ' on' : '') + '" title="' + title + '" data-user="' + person + '" data-mark="' + key + '">' +
+        face + '<span class="tick">✓</span></button>';
     }
     function myPeerGrades(s) {
       s = s || {};
@@ -401,10 +491,13 @@
                     const on = !(cur && (cur === true || cur.on));
                     if (on) {
                       const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-                      s2.marks[person][key] = { on: true, by: user, avatar: p.avatarUrl || '', at: Date.now() };
+                      let av = p.avatarUrl || '';
+                      if (!av && p.userId) av = 'https://www.roblox.com/headshot-thumbnail/image?userId=' + p.userId + '&width=150&height=150&format=png';
+                      s2.marks[person][key] = { on: true, by: user, avatar: av, at: Date.now() };
                     } else {
-                      s2.marks[person][key] = { on: false };
+                      delete s2.marks[person][key];
                     }
+                    showLive();
                     saveS(s2);
                   };
                 });
@@ -794,14 +887,19 @@
           const on = !(cur && (cur === true || cur.on));
           if (on) {
             const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+            let av = p.avatarUrl || '';
+            // Roblox thumbnail fallback by userId if present
+            if (!av && p.userId) {
+              av = 'https://www.roblox.com/headshot-thumbnail/image?userId=' + p.userId + '&width=150&height=150&format=png';
+            }
             s2.marks[person][key] = {
               on: true,
               by: user,
-              avatar: p.avatarUrl || '',
+              avatar: av,
               at: Date.now()
             };
           } else {
-            s2.marks[person][key] = { on: false };
+            delete s2.marks[person][key];
           }
           saveS(s2);
           showLive();
