@@ -60,6 +60,7 @@
         <button type="button" class="settings-tab" data-tab="sessions">Sessions</button>
         <button type="button" class="settings-tab" data-tab="modcalls">Mod Calls</button>
         <button type="button" class="settings-tab" data-tab="theme">Theme</button>
+        <button type="button" class="settings-tab" data-tab="rankbot">Rank bot</button>
         <button type="button" class="settings-tab" data-tab="setup">Setup</button>
       </div>
 
@@ -187,6 +188,40 @@
       </div>
 
       <!-- SETUP WINDOW -->
+      
+      <div class="settings-panel" id="panel-rankbot" style="display:none">
+        <h2 style="margin-bottom:0.35rem">Rank bot</h2>
+        <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">Pro and Guild+ only. Uses <strong>Roblox Open Cloud</strong> — ranks run on Guildora’s server. Your PC does not need to stay on.</p>
+        <div id="rankbot-locked" class="card" style="padding:1rem;display:none">
+          <strong>Pro required</strong>
+          <p class="text-muted" style="margin:0.35rem 0 0.75rem;font-size:0.88rem">Upgrade this organization to Pro or Guild+ to use the rank bot.</p>
+          <a class="btn btn-yellow" href="pricing.html" style="text-decoration:none;display:inline-block">View pricing</a>
+        </div>
+        <div id="rankbot-open">
+          <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
+            <input type="checkbox" id="rb-enabled" style="width:auto">
+            <span>Enable rank bot</span>
+          </label>
+          <label>Roblox Group ID</label>
+          <input type="text" id="rb-group" placeholder="Group id">
+          <label style="margin-top:0.75rem">Roblox Open Cloud API key</label>
+          <input type="password" id="rb-apikey" placeholder="Paste API key (group:read + group:write)" autocomplete="off">
+          <p class="text-muted" style="font-size:0.78rem;margin:0.35rem 0 0">Create at create.roblox.com → Credentials → API Keys. Access to your group with rank permission. Guildora Worker ranks for you — your PC can stay off.</p>
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
+            <input type="checkbox" id="rb-auto" style="width:auto" checked>
+            <span>Auto-queue from session Ranking</span>
+          </label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
+            <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
+            <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
+          </div>
+          <p class="text-muted" style="font-size:0.78rem;margin-top:0.5rem">Test rank: promotes <em>your</em> account to a role name you type (must match a Roblox group role name).</p>
+          <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Pending queue</h3>
+          <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted">Loading…</p></div>
+          <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh queue</button>
+        </div>
+      </div>
+
       <div class="settings-panel" id="panel-setup">
         <div class="set-window">
           <div class="set-window-head"><h3><span class="dot"></span> Game connector</h3><span class="text-muted" style="font-size:0.75rem">ServerScriptService</span></div>
@@ -213,7 +248,65 @@
       </div>
     </main>
   </div>
-  <script src="app.js"></script>
+  <script src="app.js">(function initRankBot() {
+      const isPro = typeof orgHasPro === 'function' ? orgHasPro(org) : ((org.plan || '') === 'Pro' || (org.plan || '') === 'Guild+');
+      const locked = document.getElementById('rankbot-locked');
+      const open = document.getElementById('rankbot-open');
+      if (!locked || !open) return;
+      if (!isPro) { locked.style.display = 'block'; open.style.display = 'none'; return; }
+      locked.style.display = 'none'; open.style.display = 'block';
+      const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+      document.getElementById('rb-enabled').checked = !!bot.enabled;
+      document.getElementById('rb-group').value = bot.groupId || org.groupId || '';
+      const keyEl = document.getElementById('rb-apikey');
+      if (keyEl) keyEl.value = bot.apiKey || bot.openCloudKey || '';
+      document.getElementById('rb-auto').checked = bot.autoFromSessions !== false;
+      async function refreshQ() {
+        const box = document.getElementById('rb-queue');
+        const q = typeof fetchRankQueue === 'function' ? await fetchRankQueue(org.id) : [];
+        if (!q.length) { box.innerHTML = '<p class="text-muted" style="margin:0">No pending ranks.</p>'; return; }
+        box.innerHTML = q.slice(0, 30).map(function(item) {
+          return '<div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.85rem">' +
+            '<strong>@' + (item.username || '') + '</strong> → ' + (item.toRank || '?') +
+            ' <span class="text-muted">(' + (item.status || 'pending') + ')</span></div>';
+        }).join('');
+      }
+      document.getElementById('rb-save').onclick = function() {
+        if (!isPro) return guildoraAlert('Pro or Guild+ required for rank bot.', 'Rank bot');
+        saveRankBotSettings(org.id, {
+          enabled: document.getElementById('rb-enabled').checked,
+          groupId: document.getElementById('rb-group').value.trim().replace(/\D/g, ''),
+          autoFromSessions: document.getElementById('rb-auto').checked,
+          apiKey: (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value.trim()) || '',
+          provider: 'opencloud'
+        });
+        guildoraAlert('Rank bot settings saved.', 'Rank bot');
+      };
+      document.getElementById('rb-refresh-q').onclick = refreshQ;
+      const testBtn = document.getElementById('rb-test');
+      if (testBtn) {
+        testBtn.onclick = async function () {
+          if (!isPro) return guildoraAlert('Pro or Guild+ required.', 'Rank bot');
+          const role = window.prompt('Roblox role name to set on YOUR account (must match group role exactly):', 'Member');
+          if (!role) return;
+          try {
+            guildoraAlert('Sending rank request…', 'Rank bot');
+            const res = await executeOrgRank(org.id, {
+              username: user,
+              toRank: role,
+              reason: 'Test rank from settings'
+            });
+            guildoraAlert('Success. Roblox should show your new rank. roleId=' + (res && res.roleId ? res.roleId : '?'), 'Rank bot');
+            refreshQ();
+          } catch (e) {
+            guildoraAlert('Rank failed: ' + (e && e.message ? e.message : e), 'Rank bot');
+          }
+        };
+      }
+      refreshQ();
+    })();
+
+  </script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
