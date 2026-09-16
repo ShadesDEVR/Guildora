@@ -191,46 +191,38 @@
       
       <div class="settings-panel" id="panel-rankbot">
         <h2 style="margin-bottom:0.35rem">Rank bot</h2>
-        <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">
-          <strong>Free:</strong> ranking is manual in Roblox.<br>
-          <strong>Pro / Guild+:</strong> one-time setup, then promotes in Sessions can auto-rank on Roblox.
-        </p>
-        <div id="rankbot-locked" class="card" style="padding:1rem;display:none">
-          <strong>This org is on Free</strong>
-          <p class="text-muted" style="margin:0.35rem 0 0.75rem;font-size:0.88rem">Upgrade to Pro or Guild+ to enable auto rank bot. Your plan shows on the General tab.</p>
-          <a class="btn btn-yellow" href="pricing.html" style="text-decoration:none;display:inline-block">View pricing</a>
+        <div id="rankbot-plan-banner" class="card" style="padding:0.85rem;margin-bottom:1rem"></div>
+
+        <div class="card" style="padding:1rem;margin-bottom:1rem">
+          <h3 style="margin:0 0 0.5rem;font-size:1rem">Setup</h3>
+          <ol style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:#cbd5e1;line-height:1.55">
+            <li>Create API key: create.roblox.com → Credentials → API Keys</li>
+            <li>Groups access: enable <strong>read</strong> and <strong>write</strong></li>
+            <li>Paste the key below, turn the bot ON, Save</li>
+            <li>Press <strong>Test rank</strong> (role name must match Roblox exactly)</li>
+          </ol>
         </div>
-        <div id="rankbot-open" style="display:none">
-          <div class="card" style="padding:1rem;margin-bottom:1rem">
-            <h3 style="margin:0 0 0.5rem;font-size:1rem">Add Rank Bot (easy setup)</h3>
-            <ol style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:#cbd5e1;line-height:1.5">
-              <li>Create an API key at <strong>create.roblox.com → Credentials → API Keys</strong></li>
-              <li>Under groups, add <strong>read</strong> and <strong>write</strong></li>
-              <li>Paste the key below and turn the bot on</li>
-              <li>Press <strong>Save</strong>, then <strong>Test rank</strong></li>
-            </ol>
-            <p class="text-muted" style="font-size:0.78rem;margin:0.6rem 0 0">The key is tied to a Roblox account that can rank people in your group (like a controlled rank bot account). No need to leave your PC on.</p>
-          </div>
-          <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
-            <input type="checkbox" id="rb-enabled" style="width:auto">
-            <span>Rank bot is ON</span>
-          </label>
-          <label>Roblox Group ID</label>
-          <input type="text" id="rb-group" placeholder="Group id">
-          <label style="margin-top:0.75rem">Open Cloud API key (from the rank bot account)</label>
-          <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
-          <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
-            <input type="checkbox" id="rb-auto" style="width:auto" checked>
-            <span>Auto-rank when staff promote in Sessions</span>
-          </label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
-            <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
-            <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
-          </div>
-          <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
-          <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted">Loading…</p></div>
-          <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh</button>
+
+        <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
+          <input type="checkbox" id="rb-enabled" style="width:auto">
+          <span>Rank bot is ON</span>
+        </label>
+        <label>Roblox Group ID</label>
+        <input type="text" id="rb-group" placeholder="Your group id">
+        <label style="margin-top:0.75rem">Open Cloud API key</label>
+        <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
+        <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
+          <input type="checkbox" id="rb-auto" style="width:auto" checked>
+          <span>Auto-rank when staff promote in Sessions</span>
+        </label>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
+          <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
+          <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
         </div>
+
+        <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
+        <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted" style="margin:0">No jobs yet.</p></div>
+        <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh</button>
       </div>
 
       <div class="settings-panel" id="panel-setup">
@@ -259,65 +251,118 @@
       </div>
     </main>
   </div>
-  <script src="app.js">(function initRankBot() {
-      const planNow = typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (org.plan || 'Free');
+  <script src="app.js">
+    function refreshRankBotUI() {
+      const planNow = (typeof effectiveOrgPlan === 'function')
+        ? effectiveOrgPlan(org, user)
+        : ((org && org.plan) || 'Free');
       org.plan = planNow;
       const isPro = planNow === 'Pro' || planNow === 'Guild+' || planNow === 'Plus';
-      const locked = document.getElementById('rankbot-locked');
-      const open = document.getElementById('rankbot-open');
-      if (!locked || !open) return;
-      if (!isPro) { locked.style.display = 'block'; open.style.display = 'none'; return; }
-      locked.style.display = 'none'; open.style.display = 'block';
+      const banner = document.getElementById('rankbot-plan-banner');
+      if (banner) {
+        if (isPro) {
+          banner.innerHTML = '<strong style="color:#4ade80">Plan: ' + planNow + '</strong> — auto-rank is available. Turn the bot ON and save your API key.';
+        } else {
+          banner.innerHTML = '<strong style="color:#fbbf24">Plan: Free</strong> — you can still save settings for later. Auto-rank only runs when this org is Pro or Guild+.' +
+            ( (org.ownerUsername || '').toLowerCase() === String(user).toLowerCase()
+              ? ' <button type="button" class="btn btn-ghost" id="rb-force-guild" style="margin-left:0.35rem;font-size:0.78rem">Set this org to Guild+ (owner)</button>'
+              : '');
+        }
+      }
+      const forceBtn = document.getElementById('rb-force-guild');
+      if (forceBtn) {
+        forceBtn.onclick = function () {
+          org.plan = 'Guild+';
+          try {
+            if (typeof setAccountPlan === 'function') {
+              setAccountPlan(user, Object.assign(typeof getAccountPlan === 'function' ? getAccountPlan(user) : {}, { plan: 'Guild+', active: true }));
+            }
+            if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(user);
+            const all = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
+            const i = all.findIndex(function (o) { return String(o.id) === String(org.id); });
+            if (i >= 0) { all[i].plan = 'Guild+'; if (typeof savePlatformOrgs === 'function') savePlatformOrgs(all); }
+            if (typeof apiEnabled === 'function' && apiEnabled()) {
+              api('/orgs/' + encodeURIComponent(org.id), { method: 'PATCH', body: JSON.stringify({ plan: 'Guild+' }) }).catch(function () {});
+            }
+            if (typeof setCurrentOrg === 'function') setCurrentOrg(org);
+            document.getElementById('set-plan').textContent = 'Guild+';
+            guildoraAlert('This org is now Guild+ for ranking features.', 'Plan');
+            refreshRankBotUI();
+          } catch (e) {
+            guildoraAlert('Could not update plan: ' + e, 'Plan');
+          }
+        };
+      }
+
       const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
-      document.getElementById('rb-enabled').checked = !!bot.enabled;
-      document.getElementById('rb-group').value = bot.groupId || org.groupId || '';
+      const en = document.getElementById('rb-enabled');
+      const gi = document.getElementById('rb-group');
       const keyEl = document.getElementById('rb-apikey');
-      if (keyEl) keyEl.value = bot.apiKey || bot.openCloudKey || '';
-      document.getElementById('rb-auto').checked = bot.autoFromSessions !== false;
+      const au = document.getElementById('rb-auto');
+      if (en) en.checked = !!bot.enabled;
+      if (gi) gi.value = bot.groupId || org.groupId || '';
+      if (keyEl && !keyEl.dataset.dirty) keyEl.value = bot.apiKey || bot.openCloudKey || '';
+      if (au) au.checked = bot.autoFromSessions !== false;
+
       async function refreshQ() {
         const box = document.getElementById('rb-queue');
+        if (!box) return;
         const q = typeof fetchRankQueue === 'function' ? await fetchRankQueue(org.id) : [];
-        if (!q.length) { box.innerHTML = '<p class="text-muted" style="margin:0">No pending ranks.</p>'; return; }
-        box.innerHTML = q.slice(0, 30).map(function(item) {
+        if (!q.length) {
+          box.innerHTML = '<p class="text-muted" style="margin:0">No jobs yet.</p>';
+          return;
+        }
+        box.innerHTML = q.slice(0, 30).map(function (item) {
           return '<div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.85rem">' +
             '<strong>@' + (item.username || '') + '</strong> → ' + (item.toRank || '?') +
-            ' <span class="text-muted">(' + (item.status || 'pending') + ')</span></div>';
+            ' <span class="text-muted">(' + (item.status || 'pending') + ')</span>' +
+            (item.error ? '<div class="text-muted" style="font-size:0.75rem">' + item.error + '</div>' : '') +
+            '</div>';
         }).join('');
       }
-      document.getElementById('rb-save').onclick = function() {
-        if (!isPro) return guildoraAlert('Pro or Guild+ required for rank bot.', 'Rank bot');
-        saveRankBotSettings(org.id, {
-          enabled: document.getElementById('rb-enabled').checked,
-          groupId: document.getElementById('rb-group').value.trim().replace(/\D/g, ''),
-          autoFromSessions: document.getElementById('rb-auto').checked,
-          apiKey: (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value.trim()) || '',
-          provider: 'opencloud'
-        });
-        guildoraAlert('Rank bot settings saved.', 'Rank bot');
-      };
-      document.getElementById('rb-refresh-q').onclick = refreshQ;
+
+      const saveBtn = document.getElementById('rb-save');
+      if (saveBtn) {
+        saveBtn.onclick = function () {
+          const payload = {
+            enabled: !!(document.getElementById('rb-enabled') && document.getElementById('rb-enabled').checked),
+            groupId: (document.getElementById('rb-group') && document.getElementById('rb-group').value || '').trim().replace(/\D/g, ''),
+            autoFromSessions: !!(document.getElementById('rb-auto') && document.getElementById('rb-auto').checked),
+            apiKey: (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value || '').trim(),
+            provider: 'opencloud'
+          };
+          if (typeof saveRankBotSettings === 'function') saveRankBotSettings(org.id, payload);
+          guildoraAlert('Rank bot settings saved.' + (isPro ? '' : ' (Auto-rank still needs Pro/Guild+ on the server.)'), 'Rank bot');
+          refreshQ();
+        };
+      }
       const testBtn = document.getElementById('rb-test');
       if (testBtn) {
         testBtn.onclick = async function () {
-          if (!isPro) return guildoraAlert('Pro or Guild+ required.', 'Rank bot');
-          const role = window.prompt('Roblox role name to set on YOUR account (must match group role exactly):', 'Member');
+          if (!isPro) {
+            return guildoraAlert('Test rank needs Pro or Guild+. Use “Set this org to Guild+” if you own it.', 'Rank bot');
+          }
+          const role = window.prompt('Roblox role name to set on YOUR account (exact name):', 'Member');
           if (!role) return;
           try {
-            guildoraAlert('Sending rank request…', 'Rank bot');
-            const res = await executeOrgRank(org.id, {
-              username: user,
-              toRank: role,
-              reason: 'Test rank from settings'
-            });
-            guildoraAlert('Success. Roblox should show your new rank. roleId=' + (res && res.roleId ? res.roleId : '?'), 'Rank bot');
+            if (typeof executeOrgRank !== 'function') throw new Error('executeOrgRank missing — update app.js');
+            const res = await executeOrgRank(org.id, { username: user, toRank: role, reason: 'Test rank' });
+            guildoraAlert('Rank request sent. roleId=' + (res && res.roleId ? res.roleId : '?'), 'Rank bot');
             refreshQ();
           } catch (e) {
             guildoraAlert('Rank failed: ' + (e && e.message ? e.message : e), 'Rank bot');
           }
         };
       }
+      const refBtn = document.getElementById('rb-refresh-q');
+      if (refBtn) refBtn.onclick = refreshQ;
+      if (keyEl) {
+        keyEl.oninput = function () { keyEl.dataset.dirty = '1'; };
+      }
       refreshQ();
-    })();
+    }
+    refreshRankBotUI();
+
 
   </script>
   <script>
@@ -387,6 +432,7 @@
         panel.classList.add('active');
         panel.style.display = 'block';
       }
+      if (t.dataset.tab === 'rankbot' && typeof refreshRankBotUI === 'function') refreshRankBotUI();
     });
     // show default panel
     (function(){
