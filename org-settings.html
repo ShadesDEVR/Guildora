@@ -504,7 +504,7 @@
     };
 
     
-    const isPro = org.plan === 'Pro' || isPlus;
+    // isPro / isPlus already set from effectiveOrgPlan above
     document.getElementById('theme-hint').textContent = isPlus
       ? 'Org Guild+: presets + Custom. This affects every member of this organization.'
       : (isPro ? 'Org Pro: Dark, White, Gradient, Glass, Wave for all members. Guild+ for Custom & Aura.' : 'Org Free: Default for everyone. Upgrade the organization plan — Premium user does not unlock org themes.');
