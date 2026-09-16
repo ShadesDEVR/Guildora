@@ -273,6 +273,7 @@
       if (forceBtn) {
         forceBtn.onclick = function () {
           org.plan = 'Guild+';
+            try { const b = typeof loadRankBotSettings==='function'?loadRankBotSettings(org.id):{}; b.forcePro='Guild+'; if(typeof saveRankBotSettings==='function') saveRankBotSettings(org.id, b); } catch(e){}
           try {
             if (typeof setAccountPlan === 'function') {
               setAccountPlan(user, Object.assign(typeof getAccountPlan === 'function' ? getAccountPlan(user) : {}, { plan: 'Guild+', active: true }));
@@ -323,16 +324,27 @@
 
       const saveBtn = document.getElementById('rb-save');
       if (saveBtn) {
-        saveBtn.onclick = function () {
+        saveBtn.onclick = async function () {
+          const planNow = (typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, user) : (org.plan || 'Free');
+          const isProNow = planNow === 'Pro' || planNow === 'Guild+' || planNow === 'Plus';
           const payload = {
             enabled: !!(document.getElementById('rb-enabled') && document.getElementById('rb-enabled').checked),
             groupId: (document.getElementById('rb-group') && document.getElementById('rb-group').value || '').trim().replace(/\D/g, ''),
             autoFromSessions: !!(document.getElementById('rb-auto') && document.getElementById('rb-auto').checked),
             apiKey: (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value || '').trim(),
-            provider: 'opencloud'
+            provider: 'opencloud',
+            forcePro: isProNow ? planNow : null
           };
-          if (typeof saveRankBotSettings === 'function') saveRankBotSettings(org.id, payload);
-          guildoraAlert('Rank bot settings saved.' + (isPro ? '' : ' (Auto-rank still needs Pro/Guild+ on the server.)'), 'Rank bot');
+          try {
+            if (typeof saveRankBotSettings === 'function') await saveRankBotSettings(org.id, payload);
+            // Keep server org plan in sync when owner is Pro/Guild+
+            if (isProNow && typeof apiEnabled === 'function' && apiEnabled()) {
+              await api('/orgs/' + encodeURIComponent(org.id), { method: 'PATCH', body: JSON.stringify({ plan: planNow === 'Plus' ? 'Guild+' : planNow }) }).catch(function(){});
+            }
+            guildoraAlert('Rank bot settings saved to server.', 'Rank bot');
+          } catch (e) {
+            guildoraAlert('Save issue: ' + (e && e.message ? e.message : e), 'Rank bot');
+          }
           refreshQ();
         };
       }
