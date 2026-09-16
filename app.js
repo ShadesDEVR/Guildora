@@ -157,6 +157,17 @@ async function apiDeleteOrg(id) {
 /* Guildora core — static frontend, backend later */
 const ADMINS = ['GSDobie', 'bixqen', 'gsdobie', 'Bixqen'];
 const CREATE_LIMITS = { Free: 3, Pro: 5, 'Guild+': 15, Plus: 15 };
+function getEffectiveOrgPlan(org) {
+  if (!org) return 'Free';
+  const p = org.plan || 'Free';
+  if (p === 'Plus') return 'Guild+';
+  return p;
+}
+function orgHasPro(org) {
+  const p = getEffectiveOrgPlan(org);
+  return p === 'Pro' || p === 'Guild+';
+}
+
 
 const EMOJI_POOL = ['🌟','✨','🔥','💎','🚀','⚡','🎯','🛡️','🎮','🏆','🌈','💫','🔮','❄️','🌙','☀️','🍀','🎵','🔑','👑','🌊','🪐','☄️','🔔','💜','💙','💛','💚','❤️','🧡'];
 
@@ -1059,4 +1070,57 @@ function loadOrgServers(orgId) {
 function saveOrgServers(orgId, list) {
   localStorage.setItem('guildora_servers_' + orgId, JSON.stringify(list || []));
   orgStorePut(orgId, 'servers', list || []);
+}
+
+
+function loadRankBotSettings(orgId) {
+  const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
+  return Object.assign({
+    enabled: false,
+    groupId: '',
+    autoFromSessions: true,
+  }, (s && s.rankBot) || {});
+}
+function saveRankBotSettings(orgId, bot) {
+  const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
+  s.rankBot = bot;
+  if (typeof saveOrgSettings === 'function') saveOrgSettings(orgId, s);
+}
+async function enqueueRankAction(orgId, action) {
+  action = Object.assign({
+    id: String(Date.now()),
+    status: 'pending',
+    createdAt: Date.now(),
+  }, action || {});
+  if (!apiEnabled()) {
+    const key = 'guildora_rank_queue_' + orgId;
+    const q = JSON.parse(localStorage.getItem(key) || '[]');
+    q.unshift(action);
+    localStorage.setItem(key, JSON.stringify(q.slice(0, 100)));
+    return action;
+  }
+  const data = await api('/orgs/' + encodeURIComponent(orgId) + '/rank-queue', {
+    method: 'POST',
+    body: JSON.stringify(action),
+  });
+  return (data && data.item) || action;
+}
+async function fetchRankQueue(orgId) {
+  if (!apiEnabled()) {
+    try { return JSON.parse(localStorage.getItem('guildora_rank_queue_' + orgId) || '[]'); }
+    catch (e) { return []; }
+  }
+  try {
+    const data = await api('/orgs/' + encodeURIComponent(orgId) + '/rank-queue');
+    return (data && data.queue) || [];
+  } catch (e) { return []; }
+}
+
+
+async function executeOrgRank(orgId, payload) {
+  if (!apiEnabled()) throw new Error('API offline');
+  return api('/orgs/' + encodeURIComponent(orgId) + '/rank', {
+    method: 'POST',
+    body: JSON.stringify(payload || {}),
+  });
 }
