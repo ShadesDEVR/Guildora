@@ -157,15 +157,22 @@ async function apiDeleteOrg(id) {
 /* Guildora core — static frontend, backend later */
 const ADMINS = ['GSDobie', 'bixqen', 'gsdobie', 'Bixqen'];
 const CREATE_LIMITS = { Free: 3, Pro: 5, 'Guild+': 15, Plus: 15 };
-function getEffectiveOrgPlan(org) {
+function getEffectiveOrgPlan(org, username) {
   if (!org) return 'Free';
+  // Prefer account-level subscription for the owner
+  if (typeof effectiveOrgPlan === 'function') {
+    try {
+      const p = effectiveOrgPlan(org, username || (typeof getUser === 'function' ? getUser() : null) || org.ownerUsername);
+      if (p) return p === 'Plus' ? 'Guild+' : p;
+    } catch (e) {}
+  }
   const p = org.plan || 'Free';
   if (p === 'Plus') return 'Guild+';
   return p;
 }
-function orgHasPro(org) {
-  const p = getEffectiveOrgPlan(org);
-  return p === 'Pro' || p === 'Guild+';
+function orgHasPro(org, username) {
+  const p = getEffectiveOrgPlan(org, username);
+  return p === 'Pro' || p === 'Guild+' || p === 'Plus';
 }
 
 
