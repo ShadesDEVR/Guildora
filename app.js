@@ -79,14 +79,16 @@ async function apiPatchOrg(id, fields) {
 }
 
 async function orgStorePut(orgId, key, value) {
-  if (!apiEnabled()) return;
+  if (!apiEnabled()) return false;
   try {
     await api('/orgs/' + encodeURIComponent(orgId) + '/store/' + encodeURIComponent(key), {
       method: 'PUT',
       body: JSON.stringify({ value: value }),
     });
+    return true;
   } catch (e) {
     console.warn('orgStorePut', key, e);
+    return false;
   }
 }
 async function orgStoreGet(orgId, key) {
@@ -1088,10 +1090,16 @@ function loadRankBotSettings(orgId) {
     autoFromSessions: true,
   }, (s && s.rankBot) || {});
 }
-function saveRankBotSettings(orgId, bot) {
+async function saveRankBotSettings(orgId, bot) {
   const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
   s.rankBot = bot;
-  if (typeof saveOrgSettings === 'function') saveOrgSettings(orgId, s);
+  localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
+  if (typeof orgStorePut === 'function') {
+    const ok = await orgStorePut(orgId, 'settings', s);
+    if (!ok) console.warn('rank bot settings may not have reached server');
+    return ok;
+  }
+  return false;
 }
 async function enqueueRankAction(orgId, action) {
   action = Object.assign({
