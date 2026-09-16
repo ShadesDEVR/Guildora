@@ -104,6 +104,7 @@
         <a class="side-item active" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
         <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
         <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
+        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
         <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
@@ -690,6 +691,7 @@
 
     let reserveDay = null, reserveHour = 15;
     let pendingAdd = new Set();
+    let LIVE_NEAR = [];
     const DEMO_NEAR = [
       { n: 'winneristome', r: 'Cadet', dn: 'Winner' },
       { n: 'CoolGuy72', r: 'Cadet', dn: 'CoolGuy72' },
@@ -984,7 +986,17 @@
     document.getElementById('btn-add-att').onclick = function () {
       pendingAdd = new Set();
       renderAddList();
-      document.getElementById('add-overlay').classList.add('active');
+      (async function(){
+        try {
+          if (typeof fetchLivePlayers === 'function') {
+            const live = await fetchLivePlayers(org.id);
+            LIVE_NEAR = (live || []).map(function(p){
+              return { n: p.name || p.username || '', r: 'In game', dn: p.name || '' };
+            }).filter(function(p){ return p.n; });
+          }
+        } catch(e) { LIVE_NEAR = []; }
+        document.getElementById('add-overlay').classList.add('active');
+      })();
     };
     document.getElementById('add-close').onclick = function () {
       document.getElementById('add-overlay').classList.remove('active');
@@ -994,10 +1006,12 @@
       const s = getS(liveId);
       const have = new Set((s && s.attendees) || []);
       const manual = document.getElementById('add-search').value.trim().replace(/^@/, '');
-      let rows = DEMO_NEAR.filter(p => p.n.toLowerCase().includes(q));
+      const pool = (LIVE_NEAR && LIVE_NEAR.length) ? LIVE_NEAR : DEMO_NEAR;
+      let rows = pool.filter(p => p.n.toLowerCase().includes(q));
       document.getElementById('add-list').innerHTML = rows.map(p => {
         const on = pendingAdd.has(p.n) || have.has(p.n);
-        return '<div class="server-card" style="cursor:pointer" data-pick="' + p.n + '"><div class="server-meta"><h4>@' + p.n + '</h4><p>' + p.r + '</p></div><span class="text-muted" style="font-size:0.8rem">' + (have.has(p.n) ? 'In' : on ? 'Selected' : 'Near') + '</span></div>';
+        const tag = (LIVE_NEAR && LIVE_NEAR.some(x => x.n === p.n)) ? 'In game' : (have.has(p.n) ? 'In' : on ? 'Selected' : 'Near');
+        return '<div class="server-card" style="cursor:pointer" data-pick="' + p.n + '"><div class="server-meta"><h4>@' + p.n + '</h4><p>' + (p.r || 'Player') + '</p></div><span class="text-muted" style="font-size:0.8rem">' + (have.has(p.n) ? 'In session' : on ? 'Selected' : tag) + '</span></div>';
       }).join('') + (manual && !rows.some(r => r.n.toLowerCase() === manual.toLowerCase())
         ? '<div class="server-card" style="cursor:pointer" data-pick="' + manual + '"><div class="server-meta"><h4>@' + manual + '</h4><p>Manual</p></div><span class="text-muted">Add</span></div>' : '');
       document.querySelectorAll('[data-pick]').forEach(el => {
