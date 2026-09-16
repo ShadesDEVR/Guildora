@@ -232,7 +232,7 @@
           <h2>Rank management</h2>
           <div style="margin-left:auto"><button class="btn btn-primary" type="button" id="btn-rank-done">Done</button></div>
         </div>
-        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Passed attendees only. Promote with the dropdown. Cooldown applies after promote.</p>
+        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Passed attendees only. Promote with the dropdown. Free: log only (rank in Roblox by hand). Pro/Guild+: auto-rank if Rank bot is enabled.</p>
         <div id="rank-list"></div>
       </div>
     </main>
@@ -1081,7 +1081,36 @@
               a.unshift({ id: Date.now(), type: 'promote', target: un, reason: from + ' → ' + to + ' (session)', by: user, at: Date.now() });
               localStorage.setItem(key, JSON.stringify(a));
             } catch (e) {}
-            guildoraAlert('@' + un + ' promoted to ' + to + '. Cooldown: ' + (settings.hours || 2) + 'h.', 'Promoted').then(function () {
+            // Rank bot: Open Cloud via Worker (Pro+ only)
+            var rankNote = '';
+            try {
+              const isPro = typeof orgHasPro === 'function' ? orgHasPro(org) : ((org.plan || '') === 'Pro' || (org.plan || '') === 'Guild+');
+              const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+              if (!isPro) {
+                rankNote = ' Free plan: rank them manually in Roblox.';
+              } else if (!bot.enabled) {
+                rankNote = ' Rank bot is off — enable it in Settings.';
+              } else if (bot.autoFromSessions === false) {
+                rankNote = ' Auto rank from sessions is off.';
+              } else if (typeof executeOrgRank === 'function') {
+                executeOrgRank(org.id, {
+                  username: un,
+                  fromRank: from,
+                  toRank: to,
+                  reason: 'Session promotion',
+                  sessionId: liveId
+                }).then(function () {
+                  guildoraAlert('@' + un + ' promoted to ' + to + ' in Roblox (auto). Cooldown: ' + (settings.hours || 2) + 'h.', 'Promoted');
+                }).catch(function (err) {
+                  console.warn('rank failed', err);
+                  guildoraAlert('@' + un + ' saved in Guildora, but Roblox rank failed: ' + (err && err.message ? err.message : err), 'Promoted');
+                });
+                rankNote = null; // alert async
+              }
+            } catch (e) {}
+            if (rankNote !== null) {
+              guildoraAlert('@' + un + ' promoted to ' + to + '. Cooldown: ' + (settings.hours || 2) + 'h.' + rankNote, 'Promoted');
+            }.then(function () {
               document.getElementById('btn-ranking').click();
             });
           };
