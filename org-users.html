@@ -46,6 +46,7 @@
         <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
         <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
         <a class="side-item active" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
+        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
         <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
@@ -124,7 +125,7 @@
         var avEl = document.getElementById('user-avatar');
         var commEl = document.getElementById('comm-name');
         if (nameEl) nameEl.textContent = '@' + user;
-        if (avEl) avEl.textContent = user.slice(0, 2).toUpperCase();
+        if (typeof paintUserChip === 'function') paintUserChip(); else if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip(); else if (avEl) avEl.textContent = user.slice(0, 2).toUpperCase();
         if (commEl) commEl.textContent = org.name || 'Community';
 
         if (typeof applyOrgTheme === 'function') {
@@ -195,11 +196,30 @@
             }
             if (type === 'ban') {
               cur.bans = cur.bans || [];
-              cur.bans.push({ reason: reason, active: true, date: new Date().toLocaleDateString() });
+              const lasting = window.prompt('Ban length: permanent, 1 day, 3 days, 7 days, 30 days', 'permanent') || 'permanent';
+              let expiresAt = null;
+              const low = lasting.toLowerCase();
+              const dayMatch = low.match(/(\d+)\s*day/);
+              if (dayMatch) expiresAt = Date.now() + Number(dayMatch[1]) * 86400000;
+              cur.bans.push({
+                id: String(Date.now()),
+                reason: reason,
+                active: true,
+                duration: expiresAt ? lasting : 'Permanent',
+                expiresAt: expiresAt,
+                by: user,
+                date: new Date().toLocaleDateString()
+              });
               cur.standing = 'Banned';
             }
             all[u.toLowerCase()] = cur;
             localStorage.setItem(key, JSON.stringify(all));
+            // Server standing for game ban-check
+            try {
+              if (typeof orgStorePut === 'function') {
+                orgStorePut(org.id, 'standing', { users: all });
+              }
+            } catch (e) {}
           } catch (e) {}
 
           if (rEl) rEl.value = '';
