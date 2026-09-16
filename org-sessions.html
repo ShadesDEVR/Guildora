@@ -1109,10 +1109,14 @@
               }
             } catch (e) {}
             if (rankNote !== null) {
-              guildoraAlert('@' + un + ' promoted to ' + to + '. Cooldown: ' + (settings.hours || 2) + 'h.' + rankNote, 'Promoted');
-            }.then(function () {
-              document.getElementById('btn-ranking').click();
-            });
+              guildoraAlert('@' + un + ' promoted to ' + to + '. Cooldown: ' + (settings.hours || 2) + 'h.' + rankNote, 'Promoted').then(function () {
+                document.getElementById('btn-ranking').click();
+              });
+            } else {
+              setTimeout(function () {
+                try { document.getElementById('btn-ranking').click(); } catch (e) {}
+              }, 600);
+            }
           };
           if (cd && settings.bypassable === false) {
             guildoraAlert('On cooldown and bypass is disabled.', 'Cooldown');
