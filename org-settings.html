@@ -189,36 +189,47 @@
 
       <!-- SETUP WINDOW -->
       
-      <div class="settings-panel" id="panel-rankbot" style="display:none">
+      <div class="settings-panel" id="panel-rankbot">
         <h2 style="margin-bottom:0.35rem">Rank bot</h2>
-        <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">Pro and Guild+ only. Uses <strong>Roblox Open Cloud</strong> — ranks run on Guildora’s server. Your PC does not need to stay on.</p>
+        <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">
+          <strong>Free:</strong> ranking is manual in Roblox.<br>
+          <strong>Pro / Guild+:</strong> one-time setup, then promotes in Sessions can auto-rank on Roblox.
+        </p>
         <div id="rankbot-locked" class="card" style="padding:1rem;display:none">
-          <strong>Pro required</strong>
-          <p class="text-muted" style="margin:0.35rem 0 0.75rem;font-size:0.88rem">Upgrade this organization to Pro or Guild+ to use the rank bot.</p>
+          <strong>This org is on Free</strong>
+          <p class="text-muted" style="margin:0.35rem 0 0.75rem;font-size:0.88rem">Upgrade to Pro or Guild+ to enable auto rank bot. Your plan shows on the General tab.</p>
           <a class="btn btn-yellow" href="pricing.html" style="text-decoration:none;display:inline-block">View pricing</a>
         </div>
-        <div id="rankbot-open">
+        <div id="rankbot-open" style="display:none">
+          <div class="card" style="padding:1rem;margin-bottom:1rem">
+            <h3 style="margin:0 0 0.5rem;font-size:1rem">Add Rank Bot (easy setup)</h3>
+            <ol style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:#cbd5e1;line-height:1.5">
+              <li>Create an API key at <strong>create.roblox.com → Credentials → API Keys</strong></li>
+              <li>Under groups, add <strong>read</strong> and <strong>write</strong></li>
+              <li>Paste the key below and turn the bot on</li>
+              <li>Press <strong>Save</strong>, then <strong>Test rank</strong></li>
+            </ol>
+            <p class="text-muted" style="font-size:0.78rem;margin:0.6rem 0 0">The key is tied to a Roblox account that can rank people in your group (like a controlled rank bot account). No need to leave your PC on.</p>
+          </div>
           <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
             <input type="checkbox" id="rb-enabled" style="width:auto">
-            <span>Enable rank bot</span>
+            <span>Rank bot is ON</span>
           </label>
           <label>Roblox Group ID</label>
           <input type="text" id="rb-group" placeholder="Group id">
-          <label style="margin-top:0.75rem">Roblox Open Cloud API key</label>
-          <input type="password" id="rb-apikey" placeholder="Paste API key (group:read + group:write)" autocomplete="off">
-          <p class="text-muted" style="font-size:0.78rem;margin:0.35rem 0 0">Create at create.roblox.com → Credentials → API Keys. Access to your group with rank permission. Guildora Worker ranks for you — your PC can stay off.</p>
+          <label style="margin-top:0.75rem">Open Cloud API key (from the rank bot account)</label>
+          <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
           <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
             <input type="checkbox" id="rb-auto" style="width:auto" checked>
-            <span>Auto-queue from session Ranking</span>
+            <span>Auto-rank when staff promote in Sessions</span>
           </label>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
             <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
             <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
           </div>
-          <p class="text-muted" style="font-size:0.78rem;margin-top:0.5rem">Test rank: promotes <em>your</em> account to a role name you type (must match a Roblox group role name).</p>
-          <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Pending queue</h3>
+          <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
           <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted">Loading…</p></div>
-          <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh queue</button>
+          <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh</button>
         </div>
       </div>
 
@@ -249,7 +260,9 @@
     </main>
   </div>
   <script src="app.js">(function initRankBot() {
-      const isPro = typeof orgHasPro === 'function' ? orgHasPro(org) : ((org.plan || '') === 'Pro' || (org.plan || '') === 'Guild+');
+      const planNow = typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (org.plan || 'Free');
+      org.plan = planNow;
+      const isPro = planNow === 'Pro' || planNow === 'Guild+' || planNow === 'Plus';
       const locked = document.getElementById('rankbot-locked');
       const open = document.getElementById('rankbot-open');
       if (!locked || !open) return;
@@ -365,13 +378,35 @@
       if (!t) return;
       document.querySelectorAll('.settings-tab').forEach(x => x.classList.remove('active'));
       t.classList.add('active');
-      document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+      document.querySelectorAll('.settings-panel').forEach(function(p) {
+        p.classList.remove('active');
+        p.style.display = 'none';
+      });
+      const panel = document.getElementById('panel-' + t.dataset.tab);
+      if (panel) {
+        panel.classList.add('active');
+        panel.style.display = 'block';
+      }
     });
+    // show default panel
+    (function(){
+      document.querySelectorAll('.settings-panel').forEach(function(p){ p.style.display = 'none'; p.classList.remove('active'); });
+      const first = document.getElementById('panel-general') || document.querySelector('.settings-panel');
+      if (first) { first.style.display = 'block'; first.classList.add('active'); }
+    })();
 
     document.getElementById('set-name').value = org.name || '';
     document.getElementById('set-gid').value = org.groupId || '';
-    document.getElementById('set-plan').textContent = org.plan || 'Free';
+    (function(){
+      try { if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(user); } catch(e){}
+      try {
+        const fresh = (typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : []).find(function(o){ return String(o.id) === String(org.id); });
+        if (fresh) org = Object.assign(org, fresh);
+      } catch(e){}
+      const planNow = typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org, user) : (org.plan || 'Free'));
+      org.plan = planNow;
+      document.getElementById('set-plan').textContent = planNow;
+    })();
     document.getElementById('set-owner').textContent = '@' + (org.ownerUsername || '—');
     document.getElementById('set-id').textContent = org.id;
 
