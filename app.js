@@ -1139,3 +1139,31 @@ async function executeOrgRank(orgId, payload) {
     body: JSON.stringify(payload || {}),
   });
 }
+
+
+async function fetchLivePlayers(orgId) {
+  if (!apiEnabled()) return [];
+  try {
+    const data = await api('/orgs/' + encodeURIComponent(orgId) + '/live-players');
+    return (data && data.players) || [];
+  } catch (e) { return []; }
+}
+async function fetchOrgAppeals(orgId) {
+  if (!apiEnabled()) return [];
+  try {
+    const data = await api('/orgs/' + encodeURIComponent(orgId) + '/appeals');
+    return (data && data.appeals) || [];
+  } catch (e) { return []; }
+}
+async function createOrgAppeal(orgId, payload) {
+  return api('/orgs/' + encodeURIComponent(orgId) + '/appeals', {
+    method: 'POST',
+    body: JSON.stringify(payload || {}),
+  });
+}
+async function updateOrgAppeal(orgId, payload) {
+  return api('/orgs/' + encodeURIComponent(orgId) + '/appeals', {
+    method: 'PUT',
+    body: JSON.stringify(payload || {}),
+  });
+}
