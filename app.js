@@ -940,6 +940,51 @@ function setUserVerified(username, on) {
 }
 
 
+
+async function syncAccountPlanFromServer(username) {
+  if (!apiEnabled()) return null;
+  const u = username || getUser();
+  if (!u) return null;
+  try {
+    const data = await api('/billing/plan?user=' + encodeURIComponent(u));
+    if (data && data.plan) {
+      const p = data.plan;
+      // Don't overwrite admin local override incorrectly
+      if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) {
+        setAccountPlan(u, Object.assign({}, p, { plan: 'Guild+', source: 'admin', active: true }));
+      } else {
+        setAccountPlan(u, p);
+      }
+      if (typeof syncOwnedOrgsToAccountPlan === 'function' && p.plan && p.plan !== 'Free' && accountPlanIsPaidOrGranted(p)) {
+        syncOwnedOrgsToAccountPlan(u);
+      }
+      return p;
+    }
+  } catch (e) {
+    console.warn('syncAccountPlanFromServer', e);
+  }
+  return null;
+}
+
+async function startCheckout(plan, billing) {
+  if (!apiEnabled()) throw new Error('API offline');
+  const origin = location.origin;
+  const data = await api('/billing/checkout', {
+    method: 'POST',
+    body: JSON.stringify({ plan: plan, billing: billing, origin: origin }),
+  });
+  if (!data || !data.url) throw new Error('No checkout URL');
+  return data.url;
+}
+
+async function confirmCheckoutSession(sessionId) {
+  if (!apiEnabled()) throw new Error('API offline');
+  return api('/billing/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ sessionId: sessionId }),
+  });
+}
+
 function getAccountPlan(username) {
   const key = 'guildora_account_plan_' + String(username || getUser() || '').toLowerCase();
   const u = String(username || getUser() || '').toLowerCase();
