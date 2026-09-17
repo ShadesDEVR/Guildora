@@ -111,6 +111,23 @@
           <div class="stat-card"><div class="label">Open appeals</div><div class="value" id="st-appeals">0</div></div>
         </div>
       </div>
+    
+      <div class="set-window" style="margin-top:1.5rem">
+        <div class="set-window-head"><h3><span class="dot"></span> Grant plan</h3></div>
+        <div class="set-window-body">
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Gift Pro or Guild+ to a user (no payment). Only platform admins.</p>
+          <div class="search-row">
+            <input type="text" id="grant-user" placeholder="Roblox username">
+            <select id="grant-plan" style="min-width:120px">
+              <option value="Pro">Pro</option>
+              <option value="Guild+">Guild+</option>
+              <option value="Free">Free (revoke)</option>
+            </select>
+            <button class="btn btn-primary" type="button" id="btn-grant-plan">Grant</button>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
   <script src="app.js"></script>
@@ -121,7 +138,7 @@
       location.href = 'dashboard.html';
     }
     document.getElementById('user-name').textContent = '@' + user;
-    document.getElementById('user-avatar').textContent = user.slice(0, 2).toUpperCase();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
 
     document.querySelectorAll('.pa-tile').forEach(function(t) {
       t.onclick = function() {
