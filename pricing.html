@@ -186,6 +186,40 @@
     }
     document.getElementById('tog-month').onclick = function(){ annual = false; paint(); };
     document.getElementById('tog-year').onclick = function(){ annual = true; paint(); };
+    paint();
+
+    // Until Stripe is connected: logged-in owners can apply plan to account (preview)
+    (function () {
+      const u = typeof getUser === 'function' ? getUser() : null;
+      if (!u) return;
+      function applyPlan(plan) {
+        if (typeof setAccountPlan !== 'function') {
+          guildoraAlert('Update app.js to enable plans.', 'Pricing');
+          return;
+        }
+        setAccountPlan(u, {
+          plan: plan,
+          billing: annual ? 'annual' : 'monthly',
+          active: true,
+          foreverOrgId: null
+        });
+        if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
+        guildoraAlert(plan + ' is active on your account. Owned orgs will use this plan. (Payments/Stripe come later.)', 'Pricing');
+        location.href = 'dashboard.html';
+      }
+      const pro = document.getElementById('cta-pro');
+      const guild = document.getElementById('cta-guild');
+      if (pro) {
+        pro.removeAttribute('href');
+        pro.style.cursor = 'pointer';
+        pro.onclick = function (e) { e.preventDefault(); applyPlan('Pro'); };
+      }
+      if (guild) {
+        guild.removeAttribute('href');
+        guild.style.cursor = 'pointer';
+        guild.onclick = function (e) { e.preventDefault(); applyPlan('Guild+'); };
+      }
+    })();
   </script>
 </body>
 </html>
