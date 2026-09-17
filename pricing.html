@@ -146,10 +146,10 @@
 
     <div class="forever-box">
       <h3>Permanent — one organization</h3>
-      <p class="text-muted" style="font-size:0.9rem">One-time payment locks that single group on Pro or Guild+ forever. Billing setup comes later.</p>
+      <p class="text-muted" style="font-size:0.9rem">One-time unlock for every organization you own. Pro $25 · Guild+ $40. Stripe checkout comes later.</p>
       <div class="forever-row">
-        <a class="btn btn-ghost" href="login.html?plan=Pro&amp;forever=1" style="text-decoration:none">Pro forever · $25</a>
-        <a class="btn btn-yellow" href="login.html?plan=Guild%2B&amp;forever=1" style="text-decoration:none">Guild+ forever · $40</a>
+        <a class="btn btn-ghost" href="#" id="cta-forever-pro" style="text-decoration:none">Pro forever · $25</a>
+        <a class="btn btn-yellow" href="#" id="cta-forever-guild" style="text-decoration:none">Guild+ forever · $40</a>
       </div>
     </div>
 
@@ -169,10 +169,10 @@
       document.getElementById('tog-month').classList.toggle('active', !annual);
       document.getElementById('tog-year').classList.toggle('active', annual);
       if (annual) {
-        document.getElementById('price-pro').innerHTML = '$3.75<span>/mo</span>';
-        document.getElementById('note-pro').textContent = '$45 billed annually';
-        document.getElementById('price-guild').innerHTML = '$5.83<span>/mo</span>';
-        document.getElementById('note-guild').textContent = '$70 billed annually';
+        document.getElementById('price-pro').innerHTML = '$4.58<span>/mo</span>';
+        document.getElementById('note-pro').textContent = '$55 billed annually (less than $60)';
+        document.getElementById('price-guild').innerHTML = '$9.17<span>/mo</span>';
+        document.getElementById('note-guild').textContent = '$110 billed annually (less than $120)';
         document.getElementById('cta-pro').href = 'login.html?plan=Pro&billing=annual';
         document.getElementById('cta-guild').href = 'login.html?plan=Guild%2B&billing=annual';
       } else {
