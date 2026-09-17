@@ -191,42 +191,37 @@
       <!-- SETUP WINDOW -->
       
       <div class="settings-panel" id="panel-rankbot">
-        <h2 style="margin-bottom:0.35rem">Rank bot</h2>
-        <div id="rankbot-plan-banner" class="card" style="padding:0.85rem;margin-bottom:1rem"></div>
+        <h2 style="margin-bottom:0.5rem">Rank bot</h2>
+        <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">
+          Free: manual ranking in Roblox only.<br>
+          Pro / Guild+: auto-rank via Roblox Open Cloud (no PC left on).
+        </p>
+        <div id="rankbot-plan-banner" class="card" style="padding:0.85rem 1rem;margin-bottom:1rem"></div>
 
-        <div class="card" style="padding:1rem;margin-bottom:1rem">
-          <h3 style="margin:0 0 0.5rem;font-size:1rem">Setup</h3>
-          <ol style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:#cbd5e1;line-height:1.55">
-            <li>Create API key: create.roblox.com → Credentials → API Keys</li>
-            <li>Groups access: enable <strong>read</strong> and <strong>write</strong></li>
-            <li>Paste the key below, turn the bot ON, Save</li>
-            <li>Press <strong>Test rank</strong> (role name must match Roblox exactly)</li>
-          </ol>
+        <div id="rankbot-form">
+          <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
+            <input type="checkbox" id="rb-enabled" style="width:auto">
+            <span>Rank bot is ON</span>
+          </label>
+          <label>Roblox Group ID</label>
+          <input type="text" id="rb-group" placeholder="Your group id">
+          <label style="margin-top:0.75rem">Open Cloud API key</label>
+          <input type="password" id="rb-apikey" placeholder="Paste API key (group read + write)" autocomplete="off">
+          <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
+            <input type="checkbox" id="rb-auto" style="width:auto" checked>
+            <span>Auto-rank when staff promote in Sessions</span>
+          </label>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
+            <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
+            <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
+          </div>
+          <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
+          <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted" style="margin:0">No jobs yet.</p></div>
+          <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh queue</button>
         </div>
-
-        <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
-          <input type="checkbox" id="rb-enabled" style="width:auto">
-          <span>Rank bot is ON</span>
-        </label>
-        <label>Roblox Group ID</label>
-        <input type="text" id="rb-group" placeholder="Your group id">
-        <label style="margin-top:0.75rem">Open Cloud API key</label>
-        <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
-        <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
-          <input type="checkbox" id="rb-auto" style="width:auto" checked>
-          <span>Auto-rank when staff promote in Sessions</span>
-        </label>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
-          <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
-          <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
-        </div>
-
-        <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
-        <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted" style="margin:0">No jobs yet.</p></div>
-        <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh</button>
       </div>
 
-      <div class="settings-panel" id="panel-setup">
+<div class="settings-panel" id="panel-setup">
         <div class="set-window">
           <div class="set-window-head"><h3><span class="dot"></span> Game connector</h3><span class="text-muted" style="font-size:0.75rem">ServerScriptService</span></div>
           <div class="set-window-body">
