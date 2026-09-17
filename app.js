@@ -942,16 +942,58 @@ function setUserVerified(username, on) {
 
 function getAccountPlan(username) {
   const key = 'guildora_account_plan_' + String(username || getUser() || '').toLowerCase();
+  const u = String(username || getUser() || '').toLowerCase();
+  // Platform admins always have Guild+
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(key) || '{}');
+      return Object.assign({
+        plan: 'Guild+',
+        billing: 'admin',
+        source: 'admin',
+        foreverOrgId: null,
+        active: true
+      }, stored, { plan: 'Guild+', source: 'admin', active: true, billing: 'admin' });
+    } catch (e) {
+      return { plan: 'Guild+', billing: 'admin', source: 'admin', foreverOrgId: null, active: true };
+    }
+  }
   try {
     return Object.assign({
       plan: 'Free',
       billing: 'none',
+      source: 'free',
       foreverOrgId: null,
       active: true
     }, JSON.parse(localStorage.getItem(key) || '{}'));
   } catch (e) {
-    return { plan: 'Free', billing: 'none', foreverOrgId: null, active: true };
+    return { plan: 'Free', billing: 'none', source: 'free', foreverOrgId: null, active: true };
   }
+}
+function accountPlanIsPaidOrGranted(acct) {
+  if (!acct) return false;
+  if (acct.source === 'paid' || acct.source === 'gifted' || acct.source === 'admin') return true;
+  // legacy: active paid-looking billing
+  if (acct.billing === 'admin' || acct.billing === 'gifted') return true;
+  return false;
+}
+function grantAccountPlan(targetUsername, plan, opts) {
+  opts = opts || {};
+  const actor = opts.by || (typeof getUser === 'function' ? getUser() : '');
+  if (!isPlatformAdmin(actor)) {
+    throw new Error('Only platform admins can grant plans');
+  }
+  setAccountPlan(targetUsername, {
+    plan: plan || 'Pro',
+    billing: opts.billing || 'gifted',
+    source: 'gifted',
+    active: true,
+    foreverOrgId: opts.foreverOrgId || null,
+    grantedBy: actor,
+    grantedAt: Date.now()
+  });
+  if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(targetUsername);
+  return getAccountPlan(targetUsername);
 }
 function setAccountPlan(username, data) {
   const key = 'guildora_account_plan_' + String(username || getUser() || '').toLowerCase();
@@ -960,15 +1002,25 @@ function setAccountPlan(username, data) {
 }
 function effectiveOrgPlan(org, username) {
   if (!org) return 'Free';
-  const acct = getAccountPlan(username || org.ownerUsername);
-  if (acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && acct.plan && acct.plan !== 'Free') {
-    return acct.plan;
+  const who = username || org.ownerUsername;
+  const acct = getAccountPlan(who);
+  // Platform admin owner always Guild+
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(who)) {
+    return 'Guild+';
   }
-  if (acct.active && acct.plan && acct.plan !== 'Free' &&
-      (org.ownerUsername || '').toLowerCase() === String(username || org.ownerUsername || '').toLowerCase()) {
-    return acct.plan;
+  // Only paid / gifted / admin source upgrades apply
+  const allowed = typeof accountPlanIsPaidOrGranted === 'function' ? accountPlanIsPaidOrGranted(acct) : false;
+  if (allowed && acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && acct.plan && acct.plan !== 'Free') {
+    return acct.plan === 'Plus' ? 'Guild+' : acct.plan;
   }
-  return org.plan || 'Free';
+  if (allowed && acct.active && acct.plan && acct.plan !== 'Free' &&
+      (org.ownerUsername || '').toLowerCase() === String(who || '').toLowerCase()) {
+    return acct.plan === 'Plus' ? 'Guild+' : acct.plan;
+  }
+  // Org record may still say Pro if previously set — trust only if source was granted server-side later
+  const p = org.plan || 'Free';
+  if (p === 'Plus') return 'Guild+';
+  return p;
 }
 function syncOwnedOrgsToAccountPlan(username) {
   const acct = getAccountPlan(username);
