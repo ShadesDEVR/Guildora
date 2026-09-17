@@ -109,11 +109,14 @@
 
   <script src="app.js"></script>
   <script>
+    if (typeof getUser === 'function' && getUser() && typeof syncAccountPlanFromServer === 'function') {
+      syncAccountPlanFromServer(getUser()).catch(function(){});
+    }
     if (!requireAuth()) {}
     const currentUser = getUser();
     document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
-    if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar');
-    else if (typeof paintUserChip === 'function') paintUserChip(); else if (typeof applyUserAvatar === 'function') applyUserAvatar('user-avatar'); else document.getElementById('user-avatar').textContent = currentUser.slice(0, 2).toUpperCase();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
+    else if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
     try { syncOwnedOrgsToAccountPlan(currentUser); } catch (e) {}
     try {
       if (typeof apiSyncOrgsFromServer === 'function') {
