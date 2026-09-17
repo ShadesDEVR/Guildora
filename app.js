@@ -1167,3 +1167,10 @@ async function updateOrgAppeal(orgId, payload) {
     body: JSON.stringify(payload || {}),
   });
 }
+
+function logOrgActivity(orgId, entry) {
+  const list = typeof loadOrgActivity === 'function' ? loadOrgActivity(orgId) : [];
+  list.unshift(Object.assign({ at: Date.now() }, entry || {}));
+  if (typeof saveOrgActivity === 'function') saveOrgActivity(orgId, list.slice(0, 200));
+  else localStorage.setItem('guildora_activity_' + orgId, JSON.stringify(list.slice(0, 200)));
+}
