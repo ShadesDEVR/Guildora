@@ -1093,6 +1093,7 @@
               const key = 'guildora_actions_' + org.id;
               const a = JSON.parse(localStorage.getItem(key) || '[]');
               a.unshift({ id: Date.now(), type: 'promote', target: un, reason: from + ' → ' + to + ' (session)', by: user, at: Date.now() });
+            if (typeof logOrgActivity === 'function') logOrgActivity(org.id, { user: un, type: 'Promoted', detail: from + ' → ' + to, by: user });
               localStorage.setItem(key, JSON.stringify(a));
             } catch (e) {}
             // Rank bot: Open Cloud via Worker (Pro+ only)
