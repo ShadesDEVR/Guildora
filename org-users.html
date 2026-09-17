@@ -223,6 +223,9 @@
           } catch (e) {}
 
           if (rEl) rEl.value = '';
+          if (typeof logOrgActivity === 'function') {
+            logOrgActivity(org.id, { user: u, type: type, detail: reason, by: user });
+          }
           renderLog();
           alertBox(type + ' recorded for @' + u, 'Done');
         }
