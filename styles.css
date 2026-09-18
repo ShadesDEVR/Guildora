@@ -1209,3 +1209,42 @@ body.theme-glass .us-card {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+
+/* Personal themes — highest priority */
+html body.theme-white {
+  background: #e8eef6 !important;
+  background-color: #e8eef6 !important;
+  color: #0f172a !important;
+}
+html body.theme-dark {
+  background: #05060a !important;
+  background-color: #05060a !important;
+  color: #e2e8f0 !important;
+}
+html body.theme-gradient {
+  background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 50%, #312e81 100%) !important;
+  background-attachment: fixed !important;
+  color: #e2e8f0 !important;
+}
+html body.theme-glass {
+  background: #070a12 !important;
+  color: #e2e8f0 !important;
+}
+html body.theme-wave {
+  background: radial-gradient(ellipse at 20% 30%, rgba(59,130,246,0.35), transparent 50%),
+              radial-gradient(ellipse at 80% 70%, rgba(99,102,241,0.3), transparent 45%), #06080f !important;
+  color: #e2e8f0 !important;
+}
+html body.theme-aura {
+  background: radial-gradient(circle at 30% 20%, rgba(251,191,36,0.22), transparent 42%),
+              radial-gradient(circle at 75% 75%, rgba(59,130,246,0.25), transparent 45%), #060810 !important;
+  color: #e2e8f0 !important;
+}
+html body.theme-white .us-card,
+html body.theme-white .nav {
+  background: #fff !important;
+  color: #0f172a !important;
+}
+html body.theme-white .text-muted { color: #64748b !important; }
+html body.theme-white h1, html body.theme-white h3 { color: #0f172a !important; }
