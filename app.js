@@ -255,9 +255,214 @@ function paintAllUserAvatars() {
     nameEl.innerHTML = '@' + u + (typeof userBadgeHtml === 'function' ? userBadgeHtml(u) : '');
   }
 }
+
+function getUserPrefs() {
+  try {
+    return Object.assign({
+      theme: 'default',
+      showBadges: true,
+    }, JSON.parse(localStorage.getItem('guildora_user_prefs_' + String(getUser() || '').toLowerCase()) || '{}'));
+  } catch (e) {
+    return { theme: 'default', showBadges: true };
+  }
+}
+function setUserPrefs(data) {
+  const u = String(getUser() || '').toLowerCase();
+  if (!u) return;
+  const cur = getUserPrefs();
+  localStorage.setItem('guildora_user_prefs_' + u, JSON.stringify(Object.assign({}, cur, data || {}, { updatedAt: Date.now() })));
+}
+function userPlanLabel(username) {
+  const u = username || getUser();
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'Guild+';
+  const acct = typeof getAccountPlan === 'function' ? getAccountPlan(u) : { plan: 'Free' };
+  if (typeof accountPlanIsPaidOrGranted === 'function' && !accountPlanIsPaidOrGranted(acct) && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) {
+    return 'Free';
+  }
+  const p = acct.plan || 'Free';
+  if (p === 'Plus') return 'Guild+';
+  return p;
+}
+function planBadgeHtml(plan, show) {
+  if (!show || !plan || plan === 'Free') return '';
+  if (plan === 'Guild+' || plan === 'Plus') {
+    return '<span class="plan-badge guild" title="Guild+"><span class="g-icon">★</span> Guild+</span>';
+  }
+  if (plan === 'Pro') {
+    return '<span class="plan-badge pro" title="Pro">Pro</span>';
+  }
+  return '';
+}
+function applyUserTheme() {
+  const prefs = getUserPrefs();
+  const plan = userPlanLabel();
+  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+  let theme = prefs.theme || 'default';
+  // Lock pro themes
+  const proThemes = ['dark', 'white', 'gradient', 'glass', 'wave', 'aura', 'custom'];
+  if (!isPro && proThemes.indexOf(theme) >= 0 && theme !== 'dark' && theme !== 'white') {
+    // free: default only; allow dark/white as basic personal themes
+  }
+  if (!isPro && ['gradient', 'glass', 'wave', 'aura', 'custom'].indexOf(theme) >= 0) {
+    theme = 'default';
+  }
+  document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom');
+  document.body.style.backgroundImage = '';
+  if (theme === 'dark') document.body.classList.add('theme-dark');
+  else if (theme === 'white') document.body.classList.add('theme-white');
+  else if (theme === 'gradient' && isPro) document.body.classList.add('theme-gradient');
+  else if (theme === 'glass' && isPro) document.body.classList.add('theme-glass');
+  else if (theme === 'wave' && isPro) document.body.classList.add('theme-wave');
+  else if (theme === 'aura' && (plan === 'Guild+' || plan === 'Plus')) document.body.classList.add('theme-aura');
+}
+
+function ensureUserSettingsUI() {
+  const area = document.querySelector('.user-area');
+  if (!area || document.getElementById('btn-user-settings')) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn-user-settings';
+  btn.id = 'btn-user-settings';
+  btn.title = 'Settings';
+  btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+
+  const panel = document.createElement('div');
+  panel.className = 'user-settings-panel';
+  panel.id = 'user-settings-panel';
+  panel.innerHTML = ''
+    + '<div class="usp-head">'
+    + '  <div class="avatar" id="usp-avatar">?</div>'
+    + '  <div class="meta">'
+    + '    <div class="name" id="usp-display">User</div>'
+    + '    <div class="user" id="usp-username">@user</div>'
+    + '    <div id="usp-badge-row"></div>'
+    + '  </div>'
+    + '</div>'
+    + '<div class="usp-section">'
+    + '  <h4>Your theme</h4>'
+    + '  <div class="usp-themes" id="usp-themes"></div>'
+    + '  <p class="text-muted" style="font-size:0.72rem;margin-top:0.4rem">Dark & White for everyone. Gradient / Glass / Wave need Pro. Aura needs Guild+.</p>'
+    + '</div>'
+    + '<div class="usp-section">'
+    + '  <h4>Badges</h4>'
+    + '  <label class="usp-row"><span>Show plan badge next to my name</span><input type="checkbox" id="usp-show-badges"></label>'
+    + '  <p class="text-muted" style="font-size:0.72rem;margin:0">Only works if you have Pro or Guild+ (paid, gifted, or admin).</p>'
+    + '</div>'
+    + '<div class="usp-section" style="display:flex;gap:0.4rem;flex-wrap:wrap">'
+    + '  <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none;font-size:0.8rem">Pricing</a>'
+    + '  <button type="button" class="btn btn-ghost" id="usp-logout" style="font-size:0.8rem">Log out</button>'
+    + '</div>';
+
+  area.style.position = 'relative';
+  area.appendChild(btn);
+  area.appendChild(panel);
+
+  btn.onclick = function (e) {
+    e.stopPropagation();
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) paintUserSettingsPanel();
+  };
+  document.addEventListener('click', function (e) {
+    if (!panel.contains(e.target) && e.target !== btn) panel.classList.remove('open');
+  });
+}
+
+function paintUserSettingsPanel() {
+  const u = getUser() || 'User';
+  const profile = typeof getUserProfile === 'function' ? getUserProfile() : {};
+  const display = profile.displayName || profile.username || u;
+  const plan = userPlanLabel(u);
+  const prefs = getUserPrefs();
+  const av = document.getElementById('usp-avatar');
+  const chipAv = document.getElementById('user-avatar');
+  if (av) {
+    if (chipAv && chipAv.style.backgroundImage) av.style.backgroundImage = chipAv.style.backgroundImage;
+    else if (profile.avatarUrl) av.style.backgroundImage = 'url(' + profile.avatarUrl + ')';
+    av.textContent = av.style.backgroundImage ? '' : (u[0] || '?').toUpperCase();
+  }
+  const dn = document.getElementById('usp-display');
+  const un = document.getElementById('usp-username');
+  if (dn) dn.textContent = display;
+  if (un) un.textContent = '@' + u;
+  const badgeRow = document.getElementById('usp-badge-row');
+  if (badgeRow) badgeRow.innerHTML = planBadgeHtml(plan, true);
+
+  const themes = [
+    { id: 'default', label: 'Default', need: 'free' },
+    { id: 'dark', label: 'Dark', need: 'free' },
+    { id: 'white', label: 'White', need: 'free' },
+    { id: 'gradient', label: 'Gradient', need: 'pro' },
+    { id: 'glass', label: 'Glass', need: 'pro' },
+    { id: 'wave', label: 'Wave', need: 'pro' },
+    { id: 'aura', label: 'Aura', need: 'guild' },
+  ];
+  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+  const isGuild = plan === 'Guild+' || plan === 'Plus';
+  const box = document.getElementById('usp-themes');
+  if (box) {
+    box.innerHTML = themes.map(function (t) {
+      let locked = false;
+      if (t.need === 'pro' && !isPro) locked = true;
+      if (t.need === 'guild' && !isGuild) locked = true;
+      return '<button type="button" class="usp-theme' + (prefs.theme === t.id ? ' active' : '') + '" data-theme="' + t.id + '"' + (locked ? ' disabled' : '') + '>' + t.label + '</button>';
+    }).join('');
+    box.querySelectorAll('.usp-theme').forEach(function (b) {
+      b.onclick = function () {
+        setUserPrefs({ theme: b.getAttribute('data-theme') });
+        applyUserTheme();
+        paintUserSettingsPanel();
+        paintUserChipBadges();
+      };
+    });
+  }
+  const showBadges = document.getElementById('usp-show-badges');
+  if (showBadges) {
+    showBadges.checked = prefs.showBadges !== false;
+    showBadges.disabled = plan === 'Free';
+    showBadges.onchange = function () {
+      setUserPrefs({ showBadges: !!showBadges.checked });
+      paintUserChipBadges();
+    };
+  }
+  const lo = document.getElementById('usp-logout');
+  if (lo) {
+    lo.onclick = function () {
+      if (typeof logout === 'function') logout();
+      else { localStorage.removeItem('guildora_user'); location.href = 'login.html'; }
+    };
+  }
+}
+
+function paintUserChipBadges() {
+  const nameEl = document.getElementById('user-name');
+  const chip = document.querySelector('.user-chip');
+  if (!nameEl) return;
+  const u = getUser() || '';
+  const profile = typeof getUserProfile === 'function' ? getUserProfile() : {};
+  const display = profile.displayName || u;
+  const plan = userPlanLabel(u);
+  const prefs = getUserPrefs();
+  const show = prefs.showBadges !== false && plan !== 'Free';
+
+  if (chip) {
+    chip.classList.remove('nameplate-pro-wrap', 'nameplate-guild-wrap');
+    if (show && (plan === 'Guild+' || plan === 'Plus')) chip.classList.add('nameplate-guild-wrap');
+    else if (show && plan === 'Pro') chip.classList.add('nameplate-pro-wrap');
+  }
+
+  const nameClass = show && (plan === 'Guild+' || plan === 'Plus') ? 'nameplate-guild' : (show && plan === 'Pro' ? 'nameplate-pro' : '');
+  nameEl.innerHTML = '<span class="' + nameClass + '">' + (display || u) + '</span>' + planBadgeHtml(plan, show);
+}
+
+
 function paintUserChip() {
   paintAllUserAvatars();
+  ensureUserSettingsUI();
+  paintUserChipBadges();
+  applyUserTheme();
 }
+
 async function refreshUserAvatarFromServer() {
   const u = typeof getUser === 'function' ? getUser() : null;
   if (!u) return;
@@ -1287,3 +1492,13 @@ function logOrgActivity(orgId, entry) {
   if (typeof saveOrgActivity === 'function') saveOrgActivity(orgId, list.slice(0, 200));
   else localStorage.setItem('guildora_activity_' + orgId, JSON.stringify(list.slice(0, 200)));
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    if (typeof getUser === 'function' && getUser()) {
+      ensureUserSettingsUI();
+      paintUserChipBadges();
+      applyUserTheme();
+    }
+  } catch (e) {}
+});
