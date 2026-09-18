@@ -128,9 +128,53 @@
         </div>
       </div>
 
+    
+      <div class="set-window" style="margin-top:1.5rem">
+        <div class="set-window-head"><h3><span class="dot"></span> Payment mode</h3></div>
+        <div class="set-window-body">
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">
+            <strong>Free mode ON</strong> = anyone who clicks Pro/Guild+ gets it with no Stripe charge.<br>
+            <strong>Free mode OFF</strong> = normal users must pay. Platform admins still apply free (use Pricing “Test Stripe” to force payment).
+          </p>
+          <p id="free-mode-status" class="text-muted" style="margin-bottom:0.75rem">Loading…</p>
+          <button class="btn btn-primary" type="button" id="btn-free-mode">Toggle free mode</button>
+        </div>
+      </div>
+
     </main>
   </div>
-  <script src="app.js"></script>
+  <script src="app.js">
+    (async function () {
+      const statusEl = document.getElementById('free-mode-status');
+      const btn = document.getElementById('btn-free-mode');
+      if (!btn) return;
+      let freeMode = false;
+      async function refresh() {
+        try {
+          const s = await fetchBillingSettings();
+          freeMode = !!(s && s.freeMode);
+          if (statusEl) {
+            statusEl.innerHTML = freeMode
+              ? '<strong style="color:#4ade80">Free mode: ON</strong> — users get plans without paying.'
+              : '<strong>Free mode: OFF</strong> — users must pay via Stripe.';
+          }
+          btn.textContent = freeMode ? 'Turn free mode OFF (require payment)' : 'Turn free mode ON (everyone free)';
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'Could not load billing settings (deploy worker?).';
+        }
+      }
+      btn.onclick = async function () {
+        try {
+          await setBillingSettings({ freeMode: !freeMode });
+          await refresh();
+          guildoraAlert(freeMode ? 'Free mode is ON' : 'Free mode is OFF — payments required', 'Payment mode');
+        } catch (e) {
+          guildoraAlert(String(e && e.message ? e.message : e), 'Payment mode');
+        }
+      };
+      refresh();
+    })();
+  </script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -321,6 +365,37 @@
 
     renderOrgs();
     renderStats();
+  
+    (async function () {
+      const statusEl = document.getElementById('free-mode-status');
+      const btn = document.getElementById('btn-free-mode');
+      if (!btn) return;
+      let freeMode = false;
+      async function refresh() {
+        try {
+          const s = await fetchBillingSettings();
+          freeMode = !!(s && s.freeMode);
+          if (statusEl) {
+            statusEl.innerHTML = freeMode
+              ? '<strong style="color:#4ade80">Free mode: ON</strong> — users get plans without paying.'
+              : '<strong>Free mode: OFF</strong> — users must pay via Stripe.';
+          }
+          btn.textContent = freeMode ? 'Turn free mode OFF (require payment)' : 'Turn free mode ON (everyone free)';
+        } catch (e) {
+          if (statusEl) statusEl.textContent = 'Could not load billing settings (deploy worker?).';
+        }
+      }
+      btn.onclick = async function () {
+        try {
+          await setBillingSettings({ freeMode: !freeMode });
+          await refresh();
+          guildoraAlert(freeMode ? 'Free mode is ON' : 'Free mode is OFF — payments required', 'Payment mode');
+        } catch (e) {
+          guildoraAlert(String(e && e.message ? e.message : e), 'Payment mode');
+        }
+      };
+      refresh();
+    })();
   </script>
 </body>
 </html>
