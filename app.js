@@ -317,69 +317,21 @@ function applyUserTheme() {
 }
 
 function ensureUserSettingsUI() {
-  const area = document.querySelector('.user-area');
-  if (!area || document.getElementById('btn-user-settings')) return;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'btn-user-settings';
-  btn.id = 'btn-user-settings';
-  btn.title = 'Settings';
-  btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
-
-  const panel = document.createElement('div');
-  panel.className = 'user-settings-panel';
-  panel.id = 'user-settings-panel';
-  panel.innerHTML = ''
-    + '<div class="usp-head">'
-    + '  <div class="avatar" id="usp-avatar">?</div>'
-    + '  <div class="meta">'
-    + '    <div class="name" id="usp-display">User</div>'
-    + '    <div class="user" id="usp-username">@user</div>'
-    + '    <div id="usp-badge-row"></div>'
-    + '  </div>'
-    + '</div>'
-    + '<div class="usp-section">'
-    + '  <h4>Your theme</h4>'
-    + '  <div class="usp-themes" id="usp-themes"></div>'
-    + '  <p class="text-muted" style="font-size:0.72rem;margin-top:0.4rem">Dark & White for everyone. Gradient / Glass / Wave need Pro. Aura needs Guild+.</p>'
-    + '</div>'
-    + '<div class="usp-section">'
-    + '  <h4>Badges</h4>'
-    + '  <label class="usp-row"><span>Show plan badge next to my name</span><input type="checkbox" id="usp-show-badges"></label>'
-    + '  <p class="text-muted" style="font-size:0.72rem;margin:0">Only works if you have Pro or Guild+ (paid, gifted, or admin).</p>'
-    + '</div>'
-    + '<div class="usp-section" style="display:flex;gap:0.4rem;flex-wrap:wrap">'
-    + '  <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none;font-size:0.8rem">Pricing</a>'
-    + '  <button type="button" class="btn btn-ghost" id="usp-logout" style="font-size:0.8rem">Log out</button>'
-    + '</div>';
-
-  area.style.position = 'relative';
-
-  // Put gear next to profile chip (top), not under Home/Logout
-  const chip = area.querySelector('.user-chip');
-  if (chip) {
-    let row = area.querySelector('.user-chip-row');
-    if (!row) {
-      row = document.createElement('div');
-      row.className = 'user-chip-row';
-      chip.parentNode.insertBefore(row, chip);
-      row.appendChild(chip);
-    }
-    row.appendChild(btn);
-  } else {
-    area.insertBefore(btn, area.firstChild);
+  // Fixed top-right gear → full settings page (reliable)
+  if (!document.getElementById('fixed-settings-btn')) {
+    const a = document.createElement('a');
+    a.href = 'user-settings.html';
+    a.className = 'fixed-settings-btn';
+    a.id = 'fixed-settings-btn';
+    a.title = 'Settings';
+    a.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+    document.body.appendChild(a);
   }
-  area.appendChild(panel);
-
-  btn.onclick = function (e) {
-    e.stopPropagation();
-    panel.classList.toggle('open');
-    if (panel.classList.contains('open')) paintUserSettingsPanel();
-  };
-  document.addEventListener('click', function (e) {
-    if (!panel.contains(e.target) && e.target !== btn) panel.classList.remove('open');
-  });
+  // Hide old sidebar gear if present
+  const oldBtn = document.getElementById('btn-user-settings');
+  if (oldBtn) oldBtn.style.display = 'none';
+  const oldPanel = document.getElementById('user-settings-panel');
+  if (oldPanel) oldPanel.style.display = 'none';
 }
 
 function paintUserSettingsPanel() {
