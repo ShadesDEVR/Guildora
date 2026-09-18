@@ -35,16 +35,14 @@
 <body>
   <div id="cursor-glow"></div>
 
-  <!-- Fixed top-right gear (always visible) -->
-  <a href="user-settings.html" class="fixed-settings-btn" title="Settings" id="fixed-settings-btn">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-  </a>
-
   <nav class="nav">
     <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
     <div class="nav-actions">
       <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none">Dashboard</a>
       <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
+      <a href="user-settings.html" class="fixed-settings-btn" title="Account settings" id="fixed-settings-btn" aria-label="Account settings">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </a>
     </div>
   </nav>
 
@@ -125,9 +123,12 @@
       }).join('');
       box.querySelectorAll('.us-theme').forEach(function (b) {
         b.onclick = function () {
-          setUserPrefs({ theme: b.getAttribute('data-theme') });
+          if (b.disabled) return;
+          const id = b.getAttribute('data-theme');
+          setUserPrefs({ theme: id });
           if (typeof applyUserTheme === 'function') applyUserTheme();
           paint();
+          if (typeof guildoraAlert === 'function') guildoraAlert('Theme set to ' + id + '.', 'Settings');
         };
       });
 
@@ -135,8 +136,12 @@
       cb.checked = prefs.showBadges !== false;
       cb.disabled = plan === 'Free';
       cb.onchange = function () {
+        if (cb.disabled) return;
         setUserPrefs({ showBadges: !!cb.checked });
         if (typeof paintUserChipBadges === 'function') paintUserChipBadges();
+        if (typeof guildoraAlert === 'function') {
+          guildoraAlert(cb.checked ? 'Badge will show next to your name.' : 'Badge hidden.', 'Settings');
+        }
       };
 
       if (typeof applyUserTheme === 'function') applyUserTheme();
