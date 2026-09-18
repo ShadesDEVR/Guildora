@@ -966,6 +966,22 @@ async function syncAccountPlanFromServer(username) {
   return null;
 }
 
+async function fetchBillingSettings() {
+  if (!apiEnabled()) return { freeMode: false };
+  try {
+    const data = await api('/billing/settings');
+    return (data && data.settings) || { freeMode: false };
+  } catch (e) { return { freeMode: false }; }
+}
+async function setBillingSettings(settings) {
+  return api('/billing/settings', { method: 'PUT', body: JSON.stringify(settings || {}) });
+}
+async function claimFreePlan(plan, billing) {
+  return api('/billing/claim-free', {
+    method: 'POST',
+    body: JSON.stringify({ plan: plan, billing: billing || 'monthly' }),
+  });
+}
 async function startCheckout(plan, billing) {
   if (!apiEnabled()) throw new Error('API offline');
   const origin = location.origin;
