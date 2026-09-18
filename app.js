@@ -298,17 +298,33 @@ function applyUserTheme() {
   const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
   const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
   const isGuild = plan === 'Guild+' || plan === 'Plus';
-  let theme = prefs.theme || 'default';
+  let theme = (prefs && prefs.theme) || 'default';
   if (!isPro && ['gradient', 'glass', 'wave'].indexOf(theme) >= 0) theme = 'default';
   if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
   document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom');
+  document.body.style.background = '';
   document.body.style.backgroundImage = '';
-  if (theme === 'dark') document.body.classList.add('theme-dark');
-  else if (theme === 'white') document.body.classList.add('theme-white');
-  else if (theme === 'gradient') document.body.classList.add('theme-gradient');
-  else if (theme === 'glass') document.body.classList.add('theme-glass');
-  else if (theme === 'wave') document.body.classList.add('theme-wave');
-  else if (theme === 'aura') document.body.classList.add('theme-aura');
+  document.body.style.backgroundColor = '';
+  document.body.setAttribute('data-user-theme', theme);
+  if (theme === 'dark') {
+    document.body.classList.add('theme-dark');
+    document.body.style.backgroundColor = '#05060a';
+  } else if (theme === 'white') {
+    document.body.classList.add('theme-white');
+    document.body.style.backgroundColor = '#eef2f7';
+  } else if (theme === 'gradient') {
+    document.body.classList.add('theme-gradient');
+    document.body.style.background = 'linear-gradient(155deg, #0f172a 0%, #1e3a8a 45%, #312e81 100%)';
+  } else if (theme === 'glass') {
+    document.body.classList.add('theme-glass');
+    document.body.style.backgroundColor = '#070a12';
+  } else if (theme === 'wave') {
+    document.body.classList.add('theme-wave');
+    document.body.style.background = 'radial-gradient(ellipse 80% 50% at 20% 40%, rgba(59,130,246,0.28), transparent), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(99,102,241,0.22), transparent), #06080f';
+  } else if (theme === 'aura') {
+    document.body.classList.add('theme-aura');
+    document.body.style.background = 'radial-gradient(circle at 30% 20%, rgba(251,191,36,0.18), transparent 40%), radial-gradient(circle at 70% 80%, rgba(59,130,246,0.22), transparent 45%), #060810';
+  }
 }
 
 function ensureUserSettingsUI() {
@@ -1211,8 +1227,9 @@ function getAccountPlan(username) {
 function accountPlanIsPaidOrGranted(acct) {
   if (!acct) return false;
   if (acct.source === 'paid' || acct.source === 'gifted' || acct.source === 'admin') return true;
-  // legacy: active paid-looking billing
-  if (acct.billing === 'admin' || acct.billing === 'gifted') return true;
+  if (acct.billing === 'admin' || acct.billing === 'gifted' || acct.billing === 'forever') return true;
+  // Active non-free plan (paid/gifted before source field existed)
+  if (acct.active !== false && acct.plan && acct.plan !== 'Free') return true;
   return false;
 }
 function grantAccountPlan(targetUsername, plan, opts) {
