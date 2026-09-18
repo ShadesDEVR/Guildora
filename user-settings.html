@@ -71,7 +71,10 @@
       <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Badges</h3>
       <label class="us-row">
         <span>Show plan badge next to my name</span>
-        <input type="checkbox" id="us-show-badges">
+        <span class="badge-toggle">
+          <input type="checkbox" id="us-show-badges">
+          <span class="slider"></span>
+        </span>
       </label>
       <p class="text-muted" style="font-size:0.78rem;margin:0">Pro = silver nameplate. Guild+ = gold nameplate. Does nothing if you have no plan.</p>
     </div>
@@ -133,16 +136,31 @@
       });
 
       const cb = document.getElementById('us-show-badges');
-      cb.checked = prefs.showBadges !== false;
-      cb.disabled = plan === 'Free';
+      const hasPlan = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+      cb.disabled = !hasPlan;
+      cb.checked = hasPlan && prefs.showBadges !== false;
       cb.onchange = function () {
-        if (cb.disabled) return;
+        if (!hasPlan) {
+          cb.checked = false;
+          if (typeof guildoraAlert === 'function') guildoraAlert('You need Pro or Guild+ to use badges.', 'Settings');
+          return;
+        }
         setUserPrefs({ showBadges: !!cb.checked });
         if (typeof paintUserChipBadges === 'function') paintUserChipBadges();
         if (typeof guildoraAlert === 'function') {
-          guildoraAlert(cb.checked ? 'Badge will show next to your name.' : 'Badge hidden.', 'Settings');
+          guildoraAlert(cb.checked ? 'Badge on.' : 'Badge off.', 'Settings');
         }
       };
+      // Click slider toggles checkbox
+      const slider = cb.parentElement && cb.parentElement.querySelector('.slider');
+      if (slider) {
+        slider.onclick = function (e) {
+          e.preventDefault();
+          if (cb.disabled) return;
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change'));
+        };
+      }
 
       if (typeof applyUserTheme === 'function') applyUserTheme();
       if (typeof refreshUserAvatarFromServer === 'function') {
@@ -162,6 +180,7 @@
     };
 
     paint();
+    if (typeof applyUserTheme === "function") applyUserTheme();
   </script>
 </body>
 </html>
