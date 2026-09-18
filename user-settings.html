@@ -86,27 +86,36 @@
     </div>
   </div>
 
+  
   <script src="app.js"></script>
   <script>
-    if (!requireAuth()) {}
-    const user = getUser();
+    if (typeof requireAuth === 'function' && !requireAuth()) {}
+    const user = typeof getUser === 'function' ? getUser() : localStorage.getItem('guildora_user');
+
+    function currentPlan() {
+      if (typeof userPlanLabel === 'function') return userPlanLabel(user);
+      return 'Free';
+    }
 
     function paint() {
       const profile = typeof getUserProfile === 'function' ? getUserProfile() : {};
-      const display = profile.displayName || profile.username || user;
-      const plan = typeof userPlanLabel === 'function' ? userPlanLabel(user) : 'Free';
+      const display = profile.displayName || profile.username || user || 'User';
+      const plan = currentPlan();
       const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default', showBadges: true };
 
       const av = document.getElementById('us-avatar');
-      if (profile.avatarUrl) {
-        av.style.backgroundImage = 'url(' + profile.avatarUrl + ')';
-        av.textContent = '';
-      } else {
-        av.textContent = (user[0] || '?').toUpperCase();
+      if (av) {
+        if (profile.avatarUrl) {
+          av.style.backgroundImage = 'url(' + profile.avatarUrl + ')';
+          av.textContent = '';
+        } else {
+          av.textContent = String(user || '?').charAt(0).toUpperCase();
+        }
       }
       document.getElementById('us-display').textContent = display;
-      document.getElementById('us-username').textContent = '@' + user;
-      document.getElementById('us-badge').innerHTML = typeof planBadgeHtml === 'function' ? planBadgeHtml(plan, true) : '';
+      document.getElementById('us-username').textContent = '@' + (user || '');
+      document.getElementById('us-badge').innerHTML =
+        typeof planBadgeHtml === 'function' ? planBadgeHtml(plan, true) : '';
 
       const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
       const isGuild = plan === 'Guild+' || plan === 'Plus';
@@ -121,37 +130,41 @@
       ];
       const box = document.getElementById('us-themes');
       box.innerHTML = themes.map(function (t) {
-        let locked = (t.need === 'pro' && !isPro) || (t.need === 'guild' && !isGuild);
-        return '<button type="button" class="us-theme' + (prefs.theme === t.id ? ' active' : '') + '" data-theme="' + t.id + '"' + (locked ? ' disabled' : '') + '>' + t.label + '</button>';
+        const locked = (t.need === 'pro' && !isPro) || (t.need === 'guild' && !isGuild);
+        const active = (prefs.theme || 'default') === t.id;
+        return '<button type="button" class="us-theme' + (active ? ' active' : '') + '" data-theme="' + t.id + '"' +
+          (locked ? ' disabled' : '') + '>' + t.label + '</button>';
       }).join('');
-      box.querySelectorAll('.us-theme').forEach(function (b) {
-        b.onclick = function () {
+
+      box.querySelectorAll('button.us-theme').forEach(function (b) {
+        b.addEventListener('click', function () {
           if (b.disabled) return;
           const id = b.getAttribute('data-theme');
-          setUserPrefs({ theme: id });
+          if (typeof setUserPrefs === 'function') setUserPrefs({ theme: id });
+          else {
+            const key = 'guildora_user_prefs_' + String(user || '').toLowerCase();
+            let cur = {};
+            try { cur = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+            cur.theme = id;
+            localStorage.setItem(key, JSON.stringify(cur));
+          }
           if (typeof applyUserTheme === 'function') applyUserTheme();
+          // Force visible change even if helper missing
+          document.body.className = document.body.className.replace(/theme-\w+/g, '').trim();
+          document.body.classList.add('theme-' + id);
           paint();
-          if (typeof guildoraAlert === 'function') guildoraAlert('Theme set to ' + id + '.', 'Settings');
-        };
+        });
       });
 
       const cb = document.getElementById('us-show-badges');
-      const hasPlan = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+      const hasPlan = isPro;
       cb.disabled = !hasPlan;
       cb.checked = hasPlan && prefs.showBadges !== false;
       cb.onchange = function () {
-        if (!hasPlan) {
-          cb.checked = false;
-          if (typeof guildoraAlert === 'function') guildoraAlert('You need Pro or Guild+ to use badges.', 'Settings');
-          return;
-        }
-        setUserPrefs({ showBadges: !!cb.checked });
+        if (!hasPlan) { cb.checked = false; return; }
+        if (typeof setUserPrefs === 'function') setUserPrefs({ showBadges: !!cb.checked });
         if (typeof paintUserChipBadges === 'function') paintUserChipBadges();
-        if (typeof guildoraAlert === 'function') {
-          guildoraAlert(cb.checked ? 'Badge on.' : 'Badge off.', 'Settings');
-        }
       };
-      // Click slider toggles checkbox
       const slider = cb.parentElement && cb.parentElement.querySelector('.slider');
       if (slider) {
         slider.onclick = function (e) {
@@ -163,15 +176,6 @@
       }
 
       if (typeof applyUserTheme === 'function') applyUserTheme();
-      if (typeof refreshUserAvatarFromServer === 'function') {
-        refreshUserAvatarFromServer().then(function () {
-          const p2 = getUserProfile();
-          if (p2 && p2.avatarUrl) {
-            av.style.backgroundImage = 'url(' + p2.avatarUrl + ')';
-            av.textContent = '';
-          }
-        }).catch(function () {});
-      }
     }
 
     document.getElementById('us-logout').onclick = function () {
@@ -179,8 +183,15 @@
       else { localStorage.removeItem('guildora_user'); location.href = 'login.html'; }
     };
 
-    paint();
-    if (typeof applyUserTheme === "function") applyUserTheme();
+    if (typeof refreshUserAvatarFromServer === 'function') {
+      refreshUserAvatarFromServer().then(paint).catch(paint);
+    } else {
+      paint();
+    }
+    // Apply theme on every load
+    setTimeout(function () {
+      if (typeof applyUserTheme === 'function') applyUserTheme();
+    }, 50);
   </script>
 </body>
 </html>
