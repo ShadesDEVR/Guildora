@@ -87,6 +87,7 @@
 
   <div class="pricing-wrap">
     <h1>Simple pricing for communities</h1>
+    <div id="free-mode-banner" class="card" style="display:none;padding:0.75rem 1rem;margin-bottom:1rem;text-align:center;border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">Free mode is ON</strong> — upgrades are free until a platform admin turns it off.</div>
     <p class="pricing-sub">Pay once for your account — every organization you own gets that plan until you cancel.</p>
 
     <div class="billing-toggle">
@@ -163,9 +164,11 @@
     <p class="footer-copy">&copy; 2026 Guildora · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Home</a></p>
   </footer>
   
+  
   <script src="app.js"></script>
   <script>
     let annual = false;
+    let freeMode = false;
     function paint() {
       document.getElementById('tog-month').classList.toggle('active', !annual);
       document.getElementById('tog-year').classList.toggle('active', annual);
@@ -180,80 +183,96 @@
         document.getElementById('price-guild').innerHTML = '$10<span>/mo</span>';
         document.getElementById('note-guild').textContent = 'Billed monthly · or $110/year';
       }
+      const banner = document.getElementById('free-mode-banner');
+      if (banner) banner.style.display = freeMode ? 'block' : 'none';
     }
     document.getElementById('tog-month').onclick = function () { annual = false; paint(); };
     document.getElementById('tog-year').onclick = function () { annual = true; paint(); };
-    paint();
 
     (async function () {
       const params = new URLSearchParams(location.search);
       const u = typeof getUser === 'function' ? getUser() : null;
+      const isAdmin = typeof isPlatformAdmin === 'function' && u && isPlatformAdmin(u);
+      try {
+        const s = await fetchBillingSettings();
+        freeMode = !!(s && s.freeMode);
+      } catch (e) { freeMode = false; }
+      paint();
 
-      // Return from Stripe
       if (params.get('paid') === '1' && params.get('session_id') && u) {
         try {
-          if (typeof guildoraAlert === 'function') guildoraAlert('Confirming payment…', 'Billing');
+          guildoraAlert('Confirming payment…', 'Billing');
           const res = await confirmCheckoutSession(params.get('session_id'));
           if (res && res.plan) {
             setAccountPlan(u, Object.assign({}, res.plan, { source: 'paid', active: true }));
             if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
           }
           await syncAccountPlanFromServer(u);
-          guildoraAlert('Payment successful. Your plan is active on all orgs you own.', 'Billing');
+          guildoraAlert('Payment successful. Your plan is active.', 'Billing');
           history.replaceState({}, '', 'pricing.html');
         } catch (e) {
-          guildoraAlert('Could not confirm payment: ' + (e && e.message ? e.message : e), 'Billing');
+          guildoraAlert('Could not confirm: ' + (e && e.message ? e.message : e), 'Billing');
         }
       }
       if (params.get('canceled') === '1') {
-        if (typeof guildoraAlert === 'function') guildoraAlert('Checkout canceled. No charge was made.', 'Billing');
+        guildoraAlert('Checkout canceled. No charge.', 'Billing');
         history.replaceState({}, '', 'pricing.html');
       }
-
       if (u && typeof syncAccountPlanFromServer === 'function') {
         try { await syncAccountPlanFromServer(u); } catch (e) {}
       }
 
-      async function pay(plan, billing) {
+      async function pay(plan, billing, forceStripe) {
         billing = billing || (annual ? 'annual' : 'monthly');
         if (!u) {
           location.href = 'login.html?plan=' + encodeURIComponent(plan);
           return;
         }
-        if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) {
-          setAccountPlan(u, { plan: plan, billing: billing, source: 'admin', active: true });
-          if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
-          guildoraAlert(plan + ' applied (platform admin — no charge).', 'Pricing');
-          setTimeout(function () { location.href = 'dashboard.html'; }, 600);
+        if ((freeMode || (isAdmin && !forceStripe))) {
+          try {
+            const res = await claimFreePlan(plan, billing);
+            if (res && res.plan) setAccountPlan(u, res.plan);
+            if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
+            const why = freeMode ? 'Free mode is ON (platform admin control).' : 'Platform admin — no charge.';
+            guildoraAlert(plan + ' applied. ' + why, 'Pricing');
+            setTimeout(function () { location.href = 'dashboard.html'; }, 700);
+          } catch (e) {
+            guildoraAlert(String(e && e.message ? e.message : e), 'Pricing');
+          }
           return;
         }
         try {
-          guildoraAlert('Redirecting to secure checkout…', 'Billing');
+          guildoraAlert('Redirecting to Stripe…', 'Billing');
           const url = await startCheckout(plan, billing);
           location.href = url;
         } catch (e) {
-          guildoraAlert('Checkout failed: ' + (e && e.message ? e.message : e) +
-            ' — Ask an admin if Stripe is not set up yet.', 'Billing');
+          guildoraAlert('Checkout failed: ' + (e && e.message ? e.message : e), 'Billing');
         }
       }
 
       const pro = document.getElementById('cta-pro');
       const guild = document.getElementById('cta-guild');
-      if (pro) {
-        pro.href = '#';
-        pro.onclick = function (e) { e.preventDefault(); pay('Pro'); };
-      }
-      if (guild) {
-        guild.href = '#';
-        guild.onclick = function (e) { e.preventDefault(); pay('Guild+'); };
-      }
+      if (pro) { pro.href = '#'; pro.onclick = function (e) { e.preventDefault(); pay('Pro'); }; }
+      if (guild) { guild.href = '#'; guild.onclick = function (e) { e.preventDefault(); pay('Guild+'); }; }
       const foreverPro = document.getElementById('cta-forever-pro');
       const foreverGuild = document.getElementById('cta-forever-guild');
-      if (foreverPro) {
-        foreverPro.onclick = function (e) { e.preventDefault(); pay('Pro', 'forever'); };
-      }
-      if (foreverGuild) {
-        foreverGuild.onclick = function (e) { e.preventDefault(); pay('Guild+', 'forever'); };
+      if (foreverPro) foreverPro.onclick = function (e) { e.preventDefault(); pay('Pro', 'forever'); };
+      if (foreverGuild) foreverGuild.onclick = function (e) { e.preventDefault(); pay('Guild+', 'forever'); };
+
+      if (isAdmin) {
+        const wrap = document.querySelector('.pricing-wrap');
+        if (wrap && !document.getElementById('admin-stripe-test')) {
+          const div = document.createElement('div');
+          div.id = 'admin-stripe-test';
+          div.className = 'card';
+          div.style.cssText = 'margin-top:1.25rem;padding:1rem;text-align:center';
+          div.innerHTML = '<p class="text-muted" style="font-size:0.88rem;margin-bottom:0.5rem">You are a platform admin (free apply). To test real Stripe:</p>' +
+            '<button type="button" class="btn btn-yellow" id="btn-test-stripe-pro">Test Stripe checkout (Pro)</button>';
+          wrap.appendChild(div);
+          document.getElementById('btn-test-stripe-pro').onclick = function () {
+            pay('Pro', annual ? 'annual' : 'monthly', true);
+          };
+        }
       }
     })();
   </script>
