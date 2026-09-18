@@ -1048,3 +1048,33 @@ body.theme-custom .modal {
   border-radius: 12px; padding: 0.25rem 0.45rem;
   box-shadow: 0 0 20px rgba(251,191,36,0.15);
 }
+
+
+/* Always top-right settings */
+.fixed-settings-btn {
+  position: fixed !important;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(12,14,22,0.92);
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  backdrop-filter: blur(8px);
+}
+.fixed-settings-btn:hover {
+  border-color: rgba(59,130,246,0.55);
+  background: rgba(59,130,246,0.18);
+  color: #fff;
+}
+.fixed-settings-btn svg {
+  width: 18px; height: 18px;
+  stroke: currentColor; fill: none; stroke-width: 2;
+}
