@@ -177,7 +177,6 @@ function orgHasPro(org, username) {
   return p === 'Pro' || p === 'Guild+' || p === 'Plus';
 }
 
-
 const EMOJI_POOL = ['🌟','✨','🔥','💎','🚀','⚡','🎯','🛡️','🎮','🏆','🌈','💫','🔮','❄️','🌙','☀️','🍀','🎵','🔑','👑','🌊','🪐','☄️','🔔','💜','💙','💛','💚','❤️','🧡'];
 
 function getUser() { return localStorage.getItem('guildora_user'); }
@@ -272,6 +271,60 @@ function setUserPrefs(data) {
   const cur = getUserPrefs();
   localStorage.setItem('guildora_user_prefs_' + u, JSON.stringify(Object.assign({}, cur, data || {}, { updatedAt: Date.now() })));
 }
+
+function applyUserTheme() {
+  try {
+    const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default' };
+    const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
+    const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+    const isGuild = plan === 'Guild+' || plan === 'Plus';
+    let theme = (prefs && prefs.theme) || 'default';
+    if (!isPro && (theme === 'gradient' || theme === 'glass' || theme === 'wave')) theme = 'default';
+    if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
+
+    const body = document.body;
+    ['theme-default','theme-dark','theme-white','theme-gradient','theme-glass','theme-wave','theme-aura','theme-custom'].forEach(function (c) {
+      body.classList.remove(c);
+    });
+    body.classList.add('theme-' + theme);
+    body.setAttribute('data-user-theme', theme);
+
+    if (theme === 'white') {
+      body.style.setProperty('background', '#e8eef6', 'important');
+      body.style.setProperty('background-color', '#e8eef6', 'important');
+      body.style.setProperty('color', '#0f172a', 'important');
+    } else if (theme === 'dark') {
+      body.style.setProperty('background', '#05060a', 'important');
+      body.style.setProperty('background-color', '#05060a', 'important');
+      body.style.setProperty('color', '#e2e8f0', 'important');
+    } else if (theme === 'gradient') {
+      body.style.setProperty('background', 'linear-gradient(155deg, #0f172a 0%, #1e3a8a 50%, #312e81 100%)', 'important');
+      body.style.setProperty('background-attachment', 'fixed', 'important');
+      body.style.setProperty('color', '#e2e8f0', 'important');
+    } else if (theme === 'glass') {
+      body.style.setProperty('background', '#070a12', 'important');
+      body.style.setProperty('color', '#e2e8f0', 'important');
+    } else if (theme === 'wave') {
+      body.style.setProperty('background', 'radial-gradient(ellipse at 20% 30%, rgba(59,130,246,0.35), transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(99,102,241,0.3), transparent 45%), #06080f', 'important');
+      body.style.setProperty('color', '#e2e8f0', 'important');
+    } else if (theme === 'aura') {
+      body.style.setProperty('background', 'radial-gradient(circle at 30% 20%, rgba(251,191,36,0.22), transparent 42%), radial-gradient(circle at 75% 75%, rgba(59,130,246,0.25), transparent 45%), #060810', 'important');
+      body.style.setProperty('color', '#e2e8f0', 'important');
+    } else {
+      body.style.removeProperty('background');
+      body.style.removeProperty('background-color');
+      body.style.removeProperty('background-attachment');
+      body.style.removeProperty('color');
+    }
+  } catch (e) {
+    console.warn('applyUserTheme', e);
+  }
+}
+
+
+
+
+
 function userPlanLabel(username) {
   const u = username || getUser();
   if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'Guild+';
@@ -292,39 +345,6 @@ function planBadgeHtml(plan, show) {
     return '<span class="plan-badge pro" title="Pro">Pro</span>';
   }
   return '';
-}
-function applyUserTheme() {
-  const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default' };
-  const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
-  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
-  const isGuild = plan === 'Guild+' || plan === 'Plus';
-  let theme = (prefs && prefs.theme) || 'default';
-  if (!isPro && ['gradient', 'glass', 'wave'].indexOf(theme) >= 0) theme = 'default';
-  if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
-  document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom');
-  document.body.style.background = '';
-  document.body.style.backgroundImage = '';
-  document.body.style.backgroundColor = '';
-  document.body.setAttribute('data-user-theme', theme);
-  if (theme === 'dark') {
-    document.body.classList.add('theme-dark');
-    document.body.style.backgroundColor = '#05060a';
-  } else if (theme === 'white') {
-    document.body.classList.add('theme-white');
-    document.body.style.backgroundColor = '#eef2f7';
-  } else if (theme === 'gradient') {
-    document.body.classList.add('theme-gradient');
-    document.body.style.background = 'linear-gradient(155deg, #0f172a 0%, #1e3a8a 45%, #312e81 100%)';
-  } else if (theme === 'glass') {
-    document.body.classList.add('theme-glass');
-    document.body.style.backgroundColor = '#070a12';
-  } else if (theme === 'wave') {
-    document.body.classList.add('theme-wave');
-    document.body.style.background = 'radial-gradient(ellipse 80% 50% at 20% 40%, rgba(59,130,246,0.28), transparent), radial-gradient(ellipse 60% 40% at 80% 60%, rgba(99,102,241,0.22), transparent), #06080f';
-  } else if (theme === 'aura') {
-    document.body.classList.add('theme-aura');
-    document.body.style.background = 'radial-gradient(circle at 30% 20%, rgba(251,191,36,0.18), transparent 40%), radial-gradient(circle at 70% 80%, rgba(59,130,246,0.22), transparent 45%), #060810';
-  }
 }
 
 function ensureUserSettingsUI() {
@@ -442,7 +462,6 @@ function paintUserChipBadges() {
   const nameClass = show && (plan === 'Guild+' || plan === 'Plus') ? 'nameplate-guild' : (show && plan === 'Pro' ? 'nameplate-pro' : '');
   nameEl.innerHTML = '<span class="' + nameClass + '">' + (display || u) + '</span>' + planBadgeHtml(plan, show);
 }
-
 
 function paintUserChip() {
   paintAllUserAvatars();
@@ -797,7 +816,6 @@ function toggleSessionPhase(orgId, sessionId, phaseName) {
   return true;
 }
 
-
 function loadOrgSettings(orgId) {
   try {
     return Object.assign({
@@ -824,7 +842,6 @@ function updateOrgFields(orgId, fields) {
   savePlatformOrgs(all);
   return all[i];
 }
-
 
 function loadUserSettings(username) {
   const key = 'guildora_user_settings_' + String(username || getUser() || 'guest').toLowerCase();
@@ -893,14 +910,6 @@ function applyOrgTheme(org) {
   });
 }
 /** Personal theme: Premium user perk only. Affects only this user (dashboard + override). */
-function applyUserTheme(username) {
-  if (!isPremiumUser(username)) {
-    clearThemeClasses();
-    return;
-  }
-  const s = loadUserSettings(username);
-  paintThemeName(s.theme || 'default', s);
-}
 
 
 function isPlatformAdmin(username) {
@@ -951,11 +960,6 @@ function removeOrgHard(orgId) {
     sessionStorage.removeItem('guildora_current_org');
   }
 }
-
-
-
-
-
 
 function getServerStatus() {
   try {
@@ -1132,8 +1136,6 @@ function setUserVerified(username, on) {
   else revokeUserBadge(username, 'verified');
 }
 
-
-
 async function syncAccountPlanFromServer(username) {
   if (!apiEnabled()) return null;
   const u = username || getUser();
@@ -1291,7 +1293,6 @@ function syncOwnedOrgsToAccountPlan(username) {
   if (changed) savePlatformOrgs(all);
 }
 
-
 async function ensureOrgIcon(org) {
   if (!org) return org;
   if (org.iconUrl) return org;
@@ -1319,12 +1320,6 @@ async function ensureOrgIcon(org) {
   return org;
 }
 
-
-
-
-
-
-
 (function initUserAvatarGlobal() {
   function run() {
     try {
@@ -1340,7 +1335,6 @@ async function ensureOrgIcon(org) {
     run();
   }
 })();
-
 
 function loadOrgModcalls(orgId) {
   try { return JSON.parse(localStorage.getItem('guildora_modcalls_' + orgId) || '[]'); }
@@ -1387,7 +1381,6 @@ function saveOrgServers(orgId, list) {
   localStorage.setItem('guildora_servers_' + orgId, JSON.stringify(list || []));
   orgStorePut(orgId, 'servers', list || []);
 }
-
 
 function loadRankBotSettings(orgId) {
   const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
@@ -1438,7 +1431,6 @@ async function fetchRankQueue(orgId) {
   } catch (e) { return []; }
 }
 
-
 async function executeOrgRank(orgId, payload) {
   if (!apiEnabled()) throw new Error('API offline');
   return api('/orgs/' + encodeURIComponent(orgId) + '/rank', {
@@ -1446,7 +1438,6 @@ async function executeOrgRank(orgId, payload) {
     body: JSON.stringify(payload || {}),
   });
 }
-
 
 async function fetchLivePlayers(orgId) {
   if (!apiEnabled()) return [];
