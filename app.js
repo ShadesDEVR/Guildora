@@ -294,40 +294,46 @@ function planBadgeHtml(plan, show) {
   return '';
 }
 function applyUserTheme() {
-  const prefs = getUserPrefs();
-  const plan = userPlanLabel();
+  const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default' };
+  const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
   const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+  const isGuild = plan === 'Guild+' || plan === 'Plus';
   let theme = prefs.theme || 'default';
-  // Lock pro themes
-  const proThemes = ['dark', 'white', 'gradient', 'glass', 'wave', 'aura', 'custom'];
-  if (!isPro && proThemes.indexOf(theme) >= 0 && theme !== 'dark' && theme !== 'white') {
-    // free: default only; allow dark/white as basic personal themes
-  }
-  if (!isPro && ['gradient', 'glass', 'wave', 'aura', 'custom'].indexOf(theme) >= 0) {
-    theme = 'default';
-  }
+  if (!isPro && ['gradient', 'glass', 'wave'].indexOf(theme) >= 0) theme = 'default';
+  if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
   document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom');
   document.body.style.backgroundImage = '';
   if (theme === 'dark') document.body.classList.add('theme-dark');
   else if (theme === 'white') document.body.classList.add('theme-white');
-  else if (theme === 'gradient' && isPro) document.body.classList.add('theme-gradient');
-  else if (theme === 'glass' && isPro) document.body.classList.add('theme-glass');
-  else if (theme === 'wave' && isPro) document.body.classList.add('theme-wave');
-  else if (theme === 'aura' && (plan === 'Guild+' || plan === 'Plus')) document.body.classList.add('theme-aura');
+  else if (theme === 'gradient') document.body.classList.add('theme-gradient');
+  else if (theme === 'glass') document.body.classList.add('theme-glass');
+  else if (theme === 'wave') document.body.classList.add('theme-wave');
+  else if (theme === 'aura') document.body.classList.add('theme-aura');
 }
 
 function ensureUserSettingsUI() {
-  // Fixed top-right gear → full settings page (reliable)
-  if (!document.getElementById('fixed-settings-btn')) {
-    const a = document.createElement('a');
-    a.href = 'user-settings.html';
-    a.className = 'fixed-settings-btn';
-    a.id = 'fixed-settings-btn';
-    a.title = 'Settings';
-    a.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+  if (document.getElementById('fixed-settings-btn')) return;
+  const a = document.createElement('a');
+  a.href = 'user-settings.html';
+  a.className = 'fixed-settings-btn';
+  a.id = 'fixed-settings-btn';
+  a.title = 'Account settings';
+  a.setAttribute('aria-label', 'Account settings');
+  a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+  // Prefer nav actions (no overlay). Else user-area. Else floating under nav.
+  const navActions = document.querySelector('.nav-actions');
+  const userActions = document.querySelector('.user-actions');
+  const userArea = document.querySelector('.user-area');
+  if (navActions) {
+    navActions.appendChild(a);
+  } else if (userActions) {
+    userActions.appendChild(a);
+  } else if (userArea) {
+    userArea.appendChild(a);
+  } else {
+    a.classList.add('floating-fallback');
     document.body.appendChild(a);
   }
-  // Hide old sidebar gear if present
   const oldBtn = document.getElementById('btn-user-settings');
   if (oldBtn) oldBtn.style.display = 'none';
   const oldPanel = document.getElementById('user-settings-panel');
