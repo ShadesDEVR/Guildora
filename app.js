@@ -355,7 +355,21 @@ function ensureUserSettingsUI() {
     + '</div>';
 
   area.style.position = 'relative';
-  area.appendChild(btn);
+
+  // Put gear next to profile chip (top), not under Home/Logout
+  const chip = area.querySelector('.user-chip');
+  if (chip) {
+    let row = area.querySelector('.user-chip-row');
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'user-chip-row';
+      chip.parentNode.insertBefore(row, chip);
+      row.appendChild(chip);
+    }
+    row.appendChild(btn);
+  } else {
+    area.insertBefore(btn, area.firstChild);
+  }
   area.appendChild(panel);
 
   btn.onclick = function (e) {
