@@ -1398,31 +1398,28 @@ function loadRankBotSettings(orgId) {
     autoFromSessions: true,
     apiKey: '',
   }, (s && s.rankBot) || {});
-  // Always prefer dedicated rankbot key if present in local mirror
   try {
     const raw = localStorage.getItem('guildora_rankbot_' + orgId);
     if (raw) bot = Object.assign(bot, JSON.parse(raw));
   } catch (e) {}
-  // Group ID always comes from the org (signup) when available
-  try {
-    const orgs = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
-    const o = (orgs || []).find(function (x) { return String(x.id) === String(orgId); });
-    if (o && o.groupId) bot.groupId = String(o.groupId).replace(/\D/g, '');
-  } catch (e) {}
+  // Fallback only if they never saved a group id
+  if (!bot.groupId) {
+    try {
+      const orgs = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
+      const o = (orgs || []).find(function (x) { return String(x.id) === String(orgId); });
+      if (o && o.groupId) bot.groupId = String(o.groupId).replace(/\D/g, '');
+    } catch (e) {}
+  }
   return bot;
 }
 async function saveRankBotSettings(orgId, bot) {
   bot = bot || {};
-  // Force group id from org
-  try {
-    const orgs = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
-    const o = (orgs || []).find(function (x) { return String(x.id) === String(orgId); });
-    if (o && o.groupId) bot.groupId = String(o.groupId).replace(/\D/g, '');
-  } catch (e) {}
+  const gid = String(bot.groupId || '').replace(/\D/g, '');
+  if (!gid) throw new Error('Group ID is required');
   const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
   s.rankBot = {
     enabled: !!bot.enabled,
-    groupId: bot.groupId || '',
+    groupId: gid,
     apiKey: bot.apiKey || bot.openCloudKey || '',
     openCloudKey: bot.apiKey || bot.openCloudKey || '',
     autoFromSessions: bot.autoFromSessions !== false,
@@ -1435,7 +1432,6 @@ async function saveRankBotSettings(orgId, bot) {
   let ok = true;
   if (typeof orgStorePut === 'function') {
     ok = await orgStorePut(orgId, 'settings', s);
-    // Dedicated key so it never gets wiped by partial settings writes
     await orgStorePut(orgId, 'rankbot', s.rankBot);
   }
   return ok;
