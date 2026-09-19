@@ -229,6 +229,13 @@
           <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
           <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted" style="margin:0">No jobs yet.</p></div>
           <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh queue</button>
+          <h3 style="margin:1.5rem 0 0.5rem;font-size:1rem">In-game RankBot script</h3>
+          <p class="text-muted" style="font-size:0.85rem;margin-bottom:0.5rem">
+            If website ranking fails, put this <strong>Script</strong> in ServerScriptService.
+            Enable HttpService. The game pulls pending ranks and applies them with your API key.
+          </p>
+          <button class="btn btn-yellow" type="button" id="rb-copy-script">Copy game RankBot script</button>
+          <textarea id="rb-game-script" readonly style="margin-top:0.65rem;min-height:160px;font-size:0.72rem;width:100%"></textarea>
         </div>
       </div>
 
@@ -412,7 +419,185 @@
     })();
 
     refreshRankBotUI();
-</script>
+
+    function buildRankBotGameScript() {
+      const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+      const gid = ((document.getElementById('rb-group') && document.getElementById('rb-group').value) || bot.groupId || org.groupId || '').replace(/\D/g, '');
+      let key = (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value) || bot.apiKey || bot.openCloudKey || 'PASTE_API_KEY';
+      key = String(key).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const orgId = String(org.id).replace(/"/g, '');
+      return [
+        '-- Guildora RankBot — put in ServerScriptService as a Script',
+        '-- Game Settings → Security → Allow HTTP Requests = ON',
+        'local HttpService = game:GetService("HttpService")',
+        'local Players = game:GetService("Players")',
+        '',
+        'local ORG_ID = "' + orgId + '"',
+        'local GROUP_ID = "' + gid + '"',
+        'local API_KEY = "' + key + '"',
+        'local BASE = "https://guildora-api.adamjcocolin.workers.dev"',
+        '',
+        'local function http(method, url, body, headers)',
+        '	local req = { Url = url, Method = method, Headers = headers or {} }',
+        '	if body ~= nil then',
+        '		req.Headers["Content-Type"] = "application/json"',
+        '		req.Body = HttpService:JSONEncode(body)',
+        '	end',
+        '	local ok, res = pcall(function() return HttpService:RequestAsync(req) end)',
+        '	if not ok then return nil, tostring(res) end',
+        '	local data = nil',
+        '	pcall(function() data = HttpService:JSONDecode(res.Body) end)',
+        '	return res, data',
+        'end',
+        '',
+        'local function openCloud(method, path, body)',
+        '	return http(method, "https://apis.roblox.com" .. path, body, { ["x-api-key"] = API_KEY })',
+        'end',
+        '',
+        'local function resolveRoleId(roleName)',
+        '	local res, data = openCloud("GET", "/cloud/v2/groups/" .. GROUP_ID .. "/roles?maxPageSize=100")',
+        '	if not res or res.StatusCode < 200 or res.StatusCode >= 300 then return nil, "list roles failed" end',
+        '	local roles = (data and (data.groupRoles or data.roles or data.data)) or {}',
+        '	local want = string.lower(tostring(roleName or ""))',
+        '	for _, r in ipairs(roles) do',
+        '		local name = string.lower(tostring(r.displayName or r.name or ""))',
+        '		local id = tostring(r.id or r.roleId or "")',
+        '		if name == want or id == want then return id end',
+        '	end',
+        '	for _, r in ipairs(roles) do',
+        '		local name = string.lower(tostring(r.displayName or r.name or ""))',
+        '		if want ~= "" and string.find(name, want, 1, true) then',
+        '			return tostring(r.id or r.roleId or "")',
+        '		end',
+        '	end',
+        '	return nil, "role not found"',
+        'end',
+        '',
+        'local function findMembership(userId)',
+        '	local res, data = openCloud("GET", "/cloud/v2/groups/" .. GROUP_ID .. "/memberships?maxPageSize=100")',
+        '	local list = (data and (data.groupMemberships or data.memberships or data.data)) or {}',
+        '	local uid = tostring(userId)',
+        '	for _, m in ipairs(list) do',
+        '		local path = tostring(m.user or m.userPath or m.path or "")',
+        '		if string.find(path, uid, 1, true) then',
+        '			local mid = m.id or m.membershipId',
+        '			if not mid and m.path then mid = string.match(tostring(m.path), "([^/]+)$") end',
+        '			return mid',
+        '		end',
+        '	end',
+        '	return nil',
+        'end',
+        '',
+        'local function setRank(userId, roleId)',
+        '	local membershipId = findMembership(userId)',
+        '	if not membershipId then return false, "membership not found (user must be in group)" end',
+        '	local res, data = openCloud("PATCH", "/cloud/v2/groups/" .. GROUP_ID .. "/memberships/" .. tostring(membershipId), {',
+        '		role = "groups/" .. GROUP_ID .. "/roles/" .. tostring(roleId)',
+        '	})',
+        '	if res and res.StatusCode >= 200 and res.StatusCode < 300 then return true end',
+        '	return false, tostring(data)',
+        'end',
+        '',
+        'local function lookupUserId(username)',
+        '	local plr = Players:FindFirstChild(username)',
+        '	if plr then return plr.UserId end',
+        '	local res, data = http("POST", "https://users.roblox.com/v1/usernames/users", {',
+        '		usernames = { username },',
+        '		excludeBannedUsers = true',
+        '	})',
+        '	if data and data.data and data.data[1] then return data.data[1].id end',
+        '	return nil',
+        'end',
+        '',
+        'local function processQueue()',
+        '	local res, data = http("GET", BASE .. "/rankbot/" .. ORG_ID .. "/pending")',
+        '	if not data or not data.pending then return end',
+        '	for _, job in ipairs(data.pending) do',
+        '		local userId = job.userId or lookupUserId(job.username)',
+        '		if not userId then',
+        '			http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = "user not found" })',
+        '		else',
+        '			local roleId = job.rankId',
+        '			local err',
+        '			if not roleId then roleId, err = resolveRoleId(job.toRank) end',
+        '			if not roleId then',
+        '				http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = err or "no role" })',
+        '			else',
+        '				local ok, err2 = setRank(userId, roleId)',
+        '				if ok then',
+        '					http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "done", result = tostring(roleId) })',
+        '					print("[Guildora RankBot] OK", job.username, "->", job.toRank)',
+        '				else',
+        '					http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = tostring(err2) })',
+        '					warn("[Guildora RankBot] FAIL", job.username, err2)',
+        '				end',
+        '			end',
+        '		end',
+        '	end',
+        'end',
+        '',
+        'task.spawn(function()',
+        '	print("[Guildora RankBot] started org", ORG_ID, "group", GROUP_ID)',
+        '	while true do',
+        '		pcall(processQueue)',
+        '		task.wait(8)',
+        '	end',
+        'end)',
+      ].join('\\n');
+    }
+
+    (function setupRankBotGameUI() {
+      const copyBtn = document.getElementById('rb-copy-script');
+      const ta = document.getElementById('rb-game-script');
+      function paintScript() {
+        if (ta) ta.value = buildRankBotGameScript();
+      }
+      if (copyBtn) {
+        copyBtn.onclick = function () {
+          paintScript();
+          if (!ta) return;
+          ta.select();
+          try {
+            navigator.clipboard.writeText(ta.value);
+            if (typeof alertRB === 'function') alertRB('Copied. Paste into ServerScriptService as a Script. HTTP must be ON.', 'Rank bot');
+            else alert('Copied RankBot script');
+          } catch (e) {
+            if (typeof alertRB === 'function') alertRB('Copy the text in the box (Ctrl+A, Ctrl+C).', 'Rank bot');
+          }
+        };
+      }
+      setTimeout(paintScript, 300);
+
+      const testBtn = document.getElementById('rb-test');
+      if (testBtn) {
+        testBtn.addEventListener('click', async function (e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const role = window.prompt('Exact role name for YOUR account:', 'Member');
+          if (!role) return;
+          try {
+            if (typeof api === 'function') {
+              await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
+                method: 'POST',
+                body: JSON.stringify({ username: user, toRank: role, reason: 'Test rank', by: user })
+              });
+            }
+            if (typeof alertRB === 'function') {
+              alertRB('Queued @' + user + ' → ' + role + '. Run the game with RankBot script (Copy button). Ranks in about 8 seconds.', 'Rank bot');
+            } else {
+              alert('Queued. Run game RankBot script.');
+            }
+            if (typeof refreshRankQueueBox === 'function') refreshRankQueueBox();
+          } catch (err) {
+            const msg = (err && err.message) ? err.message : String(err);
+            if (typeof alertRB === 'function') alertRB('Queue failed: ' + msg, 'Rank bot');
+            else alert('Queue failed: ' + msg);
+          }
+        }, true);
+      }
+    })();
+
+  </script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -797,6 +982,43 @@
         guildoraAlert('Org key copied.', 'Setup');
       });
     };
+  
+
+    // Override test rank: enqueue job for the game script (and try website too)
+    (function () {
+      const testBtn = document.getElementById('rb-test');
+      if (!testBtn) return;
+      testBtn.onclick = null;
+      testBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const role = window.prompt('Exact role name to rank YOUR account to:', 'Member');
+        if (!role) return;
+        try {
+          // Always enqueue for game script
+          if (typeof apiEnabled === 'function' && apiEnabled()) {
+            await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
+              method: 'POST',
+              body: JSON.stringify({ username: user, toRank: role, reason: 'Test rank', by: user })
+            });
+          }
+          alertRB('Queued: @' + user + ' → ' + role + '. Start the game with the RankBot script (Copy game RankBot script). It ranks within ~8s.', 'Rank bot');
+          if (typeof refreshRankQueueBox === 'function') refreshRankQueueBox();
+          // Also try website Open Cloud if Pro
+          try {
+            if (typeof executeOrgRank === 'function' && rankBotIsPro()) {
+              await executeOrgRank(org.id, { username: user, toRank: role, reason: 'Test rank' });
+              alertRB('Website Open Cloud also succeeded.', 'Rank bot');
+            }
+          } catch (e2) {
+            console.warn('website rank failed (game script can still do it)', e2);
+          }
+        } catch (err) {
+          alertRB('Queue failed: ' + (err && err.message ? err.message : err), 'Rank bot');
+        }
+      }, true);
+    })();
+
   </script>
 </body>
 </html>
