@@ -117,6 +117,14 @@ async function syncOrgBundle(orgId) {
     if (b.settings != null) {
       localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(b.settings));
     }
+    if (b.rankbot != null) {
+      localStorage.setItem('guildora_rankbot_' + orgId, JSON.stringify(b.rankbot));
+      try {
+        const st = JSON.parse(localStorage.getItem('guildora_org_settings_' + orgId) || '{}');
+        st.rankBot = b.rankbot;
+        localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(st));
+      } catch (e) {}
+    }
     if (b.ranks != null) {
       localStorage.setItem('guildora_ranks_' + orgId, JSON.stringify(b.ranks));
     }
@@ -1384,22 +1392,53 @@ function saveOrgServers(orgId, list) {
 
 function loadRankBotSettings(orgId) {
   const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
-  return Object.assign({
+  let bot = Object.assign({
     enabled: false,
     groupId: '',
     autoFromSessions: true,
+    apiKey: '',
   }, (s && s.rankBot) || {});
+  // Always prefer dedicated rankbot key if present in local mirror
+  try {
+    const raw = localStorage.getItem('guildora_rankbot_' + orgId);
+    if (raw) bot = Object.assign(bot, JSON.parse(raw));
+  } catch (e) {}
+  // Group ID always comes from the org (signup) when available
+  try {
+    const orgs = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
+    const o = (orgs || []).find(function (x) { return String(x.id) === String(orgId); });
+    if (o && o.groupId) bot.groupId = String(o.groupId).replace(/\D/g, '');
+  } catch (e) {}
+  return bot;
 }
 async function saveRankBotSettings(orgId, bot) {
+  bot = bot || {};
+  // Force group id from org
+  try {
+    const orgs = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
+    const o = (orgs || []).find(function (x) { return String(x.id) === String(orgId); });
+    if (o && o.groupId) bot.groupId = String(o.groupId).replace(/\D/g, '');
+  } catch (e) {}
   const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
-  s.rankBot = bot;
+  s.rankBot = {
+    enabled: !!bot.enabled,
+    groupId: bot.groupId || '',
+    apiKey: bot.apiKey || bot.openCloudKey || '',
+    openCloudKey: bot.apiKey || bot.openCloudKey || '',
+    autoFromSessions: bot.autoFromSessions !== false,
+    provider: bot.provider || 'opencloud',
+    forcePro: bot.forcePro || null,
+    updatedAt: Date.now(),
+  };
   localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
+  localStorage.setItem('guildora_rankbot_' + orgId, JSON.stringify(s.rankBot));
+  let ok = true;
   if (typeof orgStorePut === 'function') {
-    const ok = await orgStorePut(orgId, 'settings', s);
-    if (!ok) console.warn('rank bot settings may not have reached server');
-    return ok;
+    ok = await orgStorePut(orgId, 'settings', s);
+    // Dedicated key so it never gets wiped by partial settings writes
+    await orgStorePut(orgId, 'rankbot', s.rankBot);
   }
-  return false;
+  return ok;
 }
 async function enqueueRankAction(orgId, action) {
   action = Object.assign({
