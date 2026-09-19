@@ -188,6 +188,84 @@ function orgHasPro(org, username) {
 const EMOJI_POOL = ['🌟','✨','🔥','💎','🚀','⚡','🎯','🛡️','🎮','🏆','🌈','💫','🔮','❄️','🌙','☀️','🍀','🎵','🔑','👑','🌊','🪐','☄️','🔔','💜','💙','💛','💚','❤️','🧡'];
 
 function getUser() { return localStorage.getItem('guildora_user'); }
+
+/* ── Org roles & tab permissions (defaults) ──
+   owner  → everything
+   admin  → everything except Settings
+   member → view most tabs; no Modcalls, Settings, Ranking manage
+*/
+function getOrgMemberRole(org, username) {
+  const u = String(username || getUser() || '').toLowerCase();
+  if (!org || !u) return 'member';
+  if ((org.ownerUsername || '').toLowerCase() === u) return 'owner';
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
+  const staff = org.staff || org.admins || [];
+  if (Array.isArray(staff) && staff.some(function (s) {
+    const n = typeof s === 'string' ? s : (s && (s.username || s.name));
+    return String(n || '').toLowerCase() === u && (typeof s === 'string' || !s.role || s.role === 'admin');
+  })) return 'admin';
+  // ranks map optional
+  try {
+    const ranks = JSON.parse(localStorage.getItem('guildora_org_roles_' + org.id) || '{}');
+    if (ranks[u] === 'admin' || ranks[u] === 'owner') return ranks[u];
+  } catch (e) {}
+  return 'member';
+}
+function defaultTabAccess(role) {
+  const all = ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals','modcalls','ranks','settings'];
+  if (role === 'owner') return all.slice();
+  if (role === 'admin') return all.filter(function (t) { return t !== 'settings'; });
+  // member
+  return ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals'];
+}
+function canViewOrgTab(org, username, tab) {
+  const role = getOrgMemberRole(org, username);
+  const allowed = defaultTabAccess(role);
+  return allowed.indexOf(String(tab || '').toLowerCase()) >= 0;
+}
+function canManageRanks(org, username) {
+  const role = getOrgMemberRole(org, username);
+  return role === 'owner' || role === 'admin';
+}
+function enforceOrgTabAccess(org, tab) {
+  const u = getUser();
+  if (!org || !u) return;
+  if (!canViewOrgTab(org, u, tab)) {
+    if (typeof guildoraAlert === 'function') {
+      guildoraAlert('You do not have permission to view this tab. (Your role: ' + getOrgMemberRole(org, u) + ')', 'Access');
+    }
+    location.href = 'org-home.html';
+  }
+}
+function applySideNavPermissions(org) {
+  const u = getUser();
+  if (!org || !u) return;
+  const map = {
+    'org-home.html': 'home',
+    'org-activity.html': 'activity',
+    'org-leaderboard.html': 'leaderboard',
+    'org-servers.html': 'servers',
+    'org-sessions.html': 'sessions',
+    'org-users.html': 'users',
+    'org-history.html': 'history',
+    'org-rules.html': 'rules',
+    'org-appeals.html': 'appeals',
+    'org-modcalls.html': 'modcalls',
+    'org-ranks.html': 'ranks',
+    'org-settings.html': 'settings'
+  };
+  document.querySelectorAll('.side-nav a.side-item').forEach(function (a) {
+    const href = (a.getAttribute('href') || '').split('?')[0];
+    const tab = map[href];
+    if (!tab) return;
+    if (!canViewOrgTab(org, u, tab)) {
+      a.style.display = 'none';
+    } else {
+      a.style.display = '';
+    }
+  });
+}
+
 function setUser(name) { localStorage.setItem('guildora_user', name); }
 function setUserProfile(profile) {
   localStorage.setItem('guildora_profile', JSON.stringify(profile || {}));
