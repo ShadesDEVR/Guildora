@@ -193,10 +193,21 @@
       <div class="settings-panel" id="panel-rankbot">
         <h2 style="margin-bottom:0.5rem">Rank bot</h2>
         <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">
-          Free: manual ranking in Roblox only.<br>
-          Pro / Guild+: auto-rank via Roblox Open Cloud (no PC left on).
+          Auto-rank members in your <strong>Roblox group</strong> using Open Cloud.
+          <br><strong>Free:</strong> promote is logged only (rank them in Roblox yourself).
+          <br><strong>Pro / Guild+:</strong> website ranks them for you (no PC left on).
         </p>
         <div id="rankbot-plan-banner" class="card" style="padding:0.85rem 1rem;margin-bottom:1rem"></div>
+
+        <div class="card" style="padding:1rem;margin-bottom:1rem;border-color:rgba(59,130,246,0.25)">
+          <h3 style="font-size:0.95rem;margin-bottom:0.5rem">Setup (once)</h3>
+          <ol style="margin:0 0 0 1.1rem;font-size:0.85rem;color:#94a3b8;line-height:1.55">
+            <li>Go to <strong>create.roblox.com</strong> → your group → <strong>Open Cloud</strong> / API keys</li>
+            <li>Create a key with <strong>group:read</strong> and <strong>group:write</strong></li>
+            <li>Paste the key below, enter Group ID, turn the bot <strong>ON</strong>, Save</li>
+            <li>Use <strong>Test rank</strong> on yourself with an exact role name (e.g. Member)</li>
+          </ol>
+        </div>
 
         <div id="rankbot-form">
           <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
@@ -204,9 +215,9 @@
             <span>Rank bot is ON</span>
           </label>
           <label>Roblox Group ID</label>
-          <input type="text" id="rb-group" placeholder="Your group id">
+          <input type="text" id="rb-group" placeholder="Numbers only">
           <label style="margin-top:0.75rem">Open Cloud API key</label>
-          <input type="password" id="rb-apikey" placeholder="Paste API key (group read + write)" autocomplete="off">
+          <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
           <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
             <input type="checkbox" id="rb-auto" style="width:auto" checked>
             <span>Auto-rank when staff promote in Sessions</span>
