@@ -215,7 +215,8 @@
             <span>Rank bot is ON</span>
           </label>
           <label>Roblox Group ID</label>
-          <input type="text" id="rb-group" placeholder="Numbers only">
+          <input type="text" id="rb-group" placeholder="From your org" readonly style="opacity:0.85">
+          <p class="text-muted" style="font-size:0.78rem;margin:0.25rem 0 0.5rem">Taken from the group you linked when creating this organization — no need to enter it again.</p>
           <label style="margin-top:0.75rem">Open Cloud API key</label>
           <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
           <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
@@ -328,7 +329,7 @@
       const keyEl = document.getElementById('rb-apikey');
       const au = document.getElementById('rb-auto');
       if (en) en.checked = !!bot.enabled;
-      if (gi && !gi.dataset.touched) gi.value = bot.groupId || org.groupId || '';
+      if (gi) { gi.value = String(org.groupId || bot.groupId || '').replace(/\D/g, ''); gi.readOnly = true; }
       if (keyEl && !keyEl.dataset.dirty) keyEl.value = bot.apiKey || bot.openCloudKey || '';
       if (au) au.checked = bot.autoFromSessions !== false;
       if (gi) gi.oninput = function () { gi.dataset.touched = '1'; };
@@ -608,10 +609,9 @@
     document.getElementById('comm-name').textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     if (typeof syncOrgBundle === 'function' && org) {
-      syncOrgBundle(org.id).then(function(){
+      syncOrgBundle(org.id).then(function () {
+        try { if (typeof refreshRankBotUI === 'function') refreshRankBotUI(); } catch (e) {}
         try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
-        try { if (typeof renderCal === 'function') renderCal(); } catch(e){}
-        try { if (typeof renderLiveSessionsList === 'function') renderLiveSessionsList(); } catch(e){}
       });
     }
 
