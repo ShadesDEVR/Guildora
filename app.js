@@ -240,6 +240,31 @@ function enforceOrgTabAccess(org, tab) {
 function applySideNavPermissions(org) {
   const u = getUser();
   if (!org || !u) return;
+  const nav = document.querySelector('.side-nav');
+  if (nav) {
+    // Always ensure Ranking link exists (before Settings)
+    let ranking = nav.querySelector('a[href="org-ranks.html"]');
+    if (!ranking) {
+      ranking = document.createElement('a');
+      ranking.className = 'side-item';
+      ranking.href = 'org-ranks.html';
+      ranking.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Ranking</span>';
+      const settings = nav.querySelector('a[href="org-settings.html"]');
+      if (settings) nav.insertBefore(ranking, settings);
+      else nav.appendChild(ranking);
+    }
+    // Ensure Appeals exists
+    let appeals = nav.querySelector('a[href="org-appeals.html"]');
+    if (!appeals) {
+      appeals = document.createElement('a');
+      appeals.className = 'side-item';
+      appeals.href = 'org-appeals.html';
+      appeals.innerHTML = '<span>Appeals</span>';
+      const hist = nav.querySelector('a[href="org-history.html"]');
+      if (hist) nav.insertBefore(appeals, hist);
+      else nav.appendChild(appeals);
+    }
+  }
   const map = {
     'org-home.html': 'home',
     'org-activity.html': 'activity',
@@ -252,6 +277,7 @@ function applySideNavPermissions(org) {
     'org-appeals.html': 'appeals',
     'org-modcalls.html': 'modcalls',
     'org-ranks.html': 'ranks',
+    'org-admin.html': 'ranks',
     'org-settings.html': 'settings'
   };
   document.querySelectorAll('.side-nav a.side-item').forEach(function (a) {
@@ -265,6 +291,17 @@ function applySideNavPermissions(org) {
     }
   });
 }
+
+// Auto-run on every org page
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    if (typeof getCurrentOrg === 'function') {
+      const org = getCurrentOrg();
+      if (org && typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
+    }
+  } catch (e) {}
+});
+
 
 function setUser(name) { localStorage.setItem('guildora_user', name); }
 function setUserProfile(profile) {
