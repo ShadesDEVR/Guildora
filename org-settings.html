@@ -259,131 +259,160 @@
     </main>
   </div>
   <script src="app.js">
+    
+    function alertRB(msg, title) {
+      if (typeof guildoraAlert === 'function') guildoraAlert(msg, title || 'Rank bot');
+      else window.alert(msg);
+    }
+
+    function rankBotIsPro() {
+      try {
+        if (typeof effectiveOrgPlan === 'function') {
+          const p = effectiveOrgPlan(org, user);
+          if (p === 'Pro' || p === 'Guild+' || p === 'Plus') return true;
+        }
+        if (typeof userPlanLabel === 'function') {
+          const p = userPlanLabel(user);
+          if (p === 'Pro' || p === 'Guild+' || p === 'Plus') return true;
+        }
+        if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return true;
+        const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+        if (bot.forcePro === 'Guild+' || bot.forcePro === 'Pro') return true;
+      } catch (e) {}
+      return false;
+    }
+
+    async function refreshRankQueueBox() {
+      const box = document.getElementById('rb-queue');
+      if (!box) return;
+      try {
+        const q = typeof fetchRankQueue === 'function' ? await fetchRankQueue(org.id) : [];
+        if (!q || !q.length) {
+          box.innerHTML = '<p class="text-muted" style="margin:0">No pending ranks.</p>';
+          return;
+        }
+        box.innerHTML = q.slice(0, 30).map(function (item) {
+          return '<div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.85rem">' +
+            '<strong>@' + (item.username || '') + '</strong> → ' + (item.toRank || '?') +
+            ' <span class="text-muted">(' + (item.status || 'pending') + ')</span></div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<p class="text-muted">Could not load queue.</p>';
+      }
+    }
+
     function refreshRankBotUI() {
-      const planNow = (typeof effectiveOrgPlan === 'function')
-        ? effectiveOrgPlan(org, user)
-        : ((org && org.plan) || 'Free');
-      org.plan = planNow;
-      const isPro = planNow === 'Pro' || planNow === 'Guild+' || planNow === 'Plus';
+      const planNow = rankBotIsPro()
+        ? ((typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : null) ||
+           (typeof userPlanLabel === 'function' ? userPlanLabel(user) : 'Guild+') || 'Guild+')
+        : 'Free';
+      const isPro = rankBotIsPro();
       const banner = document.getElementById('rankbot-plan-banner');
       if (banner) {
         if (isPro) {
-          banner.innerHTML = '<strong style="color:#4ade80">Plan: ' + planNow + '</strong> — auto-rank is available. Turn the bot ON and save your API key.';
+          banner.innerHTML = '<strong style="color:#4ade80">Plan: ' + planNow + '</strong> — auto-rank available. Turn bot ON, paste API key, Save, then Test rank.';
         } else {
-          banner.innerHTML = '<strong style="color:#fbbf24">Plan: Free</strong> — you can still save settings for later. Auto-rank only runs when this org is Pro or Guild+.' +
-            ( (org.ownerUsername || '').toLowerCase() === String(user).toLowerCase()
-              ? ' <button type="button" class="btn btn-ghost" id="rb-force-guild" style="margin-left:0.35rem;font-size:0.78rem">Set this org to Guild+ (admin)</button>'
-              : '');
+          banner.innerHTML = '<strong style="color:#fbbf24">Plan: Free</strong> — save settings anytime. Test rank needs Pro/Guild+ on the account that owns this org.';
         }
       }
-      const forceBtn = document.getElementById('rb-force-guild');
-      if (forceBtn) {
-        forceBtn.onclick = function () {
-          org.plan = 'Guild+';
-            try { const b = typeof loadRankBotSettings==='function'?loadRankBotSettings(org.id):{}; b.forcePro='Guild+'; if(typeof saveRankBotSettings==='function') saveRankBotSettings(org.id, b); } catch(e){}
-          try {
-            if (typeof setAccountPlan === 'function') {
-              setAccountPlan(user, Object.assign(typeof getAccountPlan === 'function' ? getAccountPlan(user) : {}, { plan: 'Guild+', active: true }));
-            }
-            if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(user);
-            const all = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
-            const i = all.findIndex(function (o) { return String(o.id) === String(org.id); });
-            if (i >= 0) { all[i].plan = 'Guild+'; if (typeof savePlatformOrgs === 'function') savePlatformOrgs(all); }
-            if (typeof apiEnabled === 'function' && apiEnabled()) {
-              api('/orgs/' + encodeURIComponent(org.id), { method: 'PATCH', body: JSON.stringify({ plan: 'Guild+' }) }).catch(function () {});
-            }
-            if (typeof setCurrentOrg === 'function') setCurrentOrg(org);
-            document.getElementById('set-plan').textContent = 'Guild+';
-            guildoraAlert('This org is now Guild+ for ranking features.', 'Plan');
-            refreshRankBotUI();
-          } catch (e) {
-            guildoraAlert('Could not update plan: ' + e, 'Plan');
-          }
-        };
-      }
-
       const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
       const en = document.getElementById('rb-enabled');
       const gi = document.getElementById('rb-group');
       const keyEl = document.getElementById('rb-apikey');
       const au = document.getElementById('rb-auto');
       if (en) en.checked = !!bot.enabled;
-      if (gi) gi.value = bot.groupId || org.groupId || '';
+      if (gi && !gi.dataset.touched) gi.value = bot.groupId || org.groupId || '';
       if (keyEl && !keyEl.dataset.dirty) keyEl.value = bot.apiKey || bot.openCloudKey || '';
       if (au) au.checked = bot.autoFromSessions !== false;
+      if (gi) gi.oninput = function () { gi.dataset.touched = '1'; };
+      if (keyEl) keyEl.oninput = function () { keyEl.dataset.dirty = '1'; };
+      refreshRankQueueBox();
+    }
 
-      async function refreshQ() {
-        const box = document.getElementById('rb-queue');
-        if (!box) return;
-        const q = typeof fetchRankQueue === 'function' ? await fetchRankQueue(org.id) : [];
-        if (!q.length) {
-          box.innerHTML = '<p class="text-muted" style="margin:0">No jobs yet.</p>';
-          return;
-        }
-        box.innerHTML = q.slice(0, 30).map(function (item) {
-          return '<div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.85rem">' +
-            '<strong>@' + (item.username || '') + '</strong> → ' + (item.toRank || '?') +
-            ' <span class="text-muted">(' + (item.status || 'pending') + ')</span>' +
-            (item.error ? '<div class="text-muted" style="font-size:0.75rem">' + item.error + '</div>' : '') +
-            '</div>';
-        }).join('');
-      }
-
+    // Bind Save / Test once (always works)
+    (function bindRankBotButtons() {
       const saveBtn = document.getElementById('rb-save');
-      if (saveBtn) {
-        saveBtn.onclick = async function () {
-          const planNow = (typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, user) : (org.plan || 'Free');
-          const isProNow = planNow === 'Pro' || planNow === 'Guild+' || planNow === 'Plus';
+      const testBtn = document.getElementById('rb-test');
+      const refBtn = document.getElementById('rb-refresh-q');
+
+      if (saveBtn && !saveBtn.dataset.bound) {
+        saveBtn.dataset.bound = '1';
+        saveBtn.addEventListener('click', async function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           const payload = {
             enabled: !!(document.getElementById('rb-enabled') && document.getElementById('rb-enabled').checked),
-            groupId: (document.getElementById('rb-group') && document.getElementById('rb-group').value || '').trim().replace(/\D/g, ''),
+            groupId: (document.getElementById('rb-group') && document.getElementById('rb-group').value || '').trim().replace(/\\D/g, ''),
             autoFromSessions: !!(document.getElementById('rb-auto') && document.getElementById('rb-auto').checked),
             apiKey: (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value || '').trim(),
-            provider: 'opencloud',
-            forcePro: isProNow ? planNow : null
+            provider: 'opencloud'
           };
+          if (!payload.groupId) return alertRB('Enter your Roblox Group ID.', 'Rank bot');
+          if (payload.enabled && !payload.apiKey) return alertRB('Paste your Open Cloud API key, or turn the bot OFF.', 'Rank bot');
           try {
-            if (typeof saveRankBotSettings === 'function') await saveRankBotSettings(org.id, payload);
-            // Keep server org plan in sync when owner is Pro/Guild+
-            if (isProNow && typeof apiEnabled === 'function' && apiEnabled()) {
-              await api('/orgs/' + encodeURIComponent(org.id), { method: 'PATCH', body: JSON.stringify({ plan: planNow === 'Plus' ? 'Guild+' : planNow }) }).catch(function(){});
+            alertRB('Saving…', 'Rank bot');
+            if (typeof saveRankBotSettings === 'function') {
+              await saveRankBotSettings(org.id, payload);
+            } else {
+              const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+              s.rankBot = payload;
+              localStorage.setItem('guildora_org_settings_' + org.id, JSON.stringify(s));
             }
-            guildoraAlert('Rank bot settings saved to server.', 'Rank bot');
-          } catch (e) {
-            guildoraAlert('Save issue: ' + (e && e.message ? e.message : e), 'Rank bot');
+            alertRB('Saved. Bot ' + (payload.enabled ? 'ON' : 'OFF') + ' · Group ' + payload.groupId, 'Rank bot');
+            refreshRankBotUI();
+          } catch (err) {
+            alertRB('Save failed: ' + (err && err.message ? err.message : err), 'Rank bot');
           }
-          refreshQ();
-        };
+        });
       }
-      const testBtn = document.getElementById('rb-test');
-      if (testBtn) {
-        testBtn.onclick = async function () {
-          if (!isPro) {
-            return guildoraAlert('Test rank needs Pro or Guild+. Use “Set this org to Guild+” if you own it.', 'Rank bot');
-          }
-          const role = window.prompt('Roblox role name to set on YOUR account (exact name):', 'Member');
-          if (!role) return;
+
+      if (testBtn && !testBtn.dataset.bound) {
+        testBtn.dataset.bound = '1';
+        testBtn.addEventListener('click', async function (e) {
+          e.preventDefault();
+          e.stopPropagation();
           try {
-            if (typeof executeOrgRank !== 'function') throw new Error('executeOrgRank missing — update app.js');
-            const res = await executeOrgRank(org.id, { username: user, toRank: role, reason: 'Test rank' });
-            guildoraAlert('Rank request sent. roleId=' + (res && res.roleId ? res.roleId : '?'), 'Rank bot');
-            refreshQ();
-          } catch (e) {
-            guildoraAlert('Rank failed: ' + (e && e.message ? e.message : e), 'Rank bot');
+            if (!rankBotIsPro()) {
+              return alertRB('Test rank needs Pro or Guild+ on the org owner account. Platform admins always qualify. Or grant yourself a plan in Platform Admin.', 'Rank bot');
+            }
+            // Ensure settings exist
+            const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+            if (!bot.enabled) {
+              return alertRB('Turn Rank bot ON and press Save first.', 'Rank bot');
+            }
+            if (!(bot.apiKey || bot.openCloudKey)) {
+              return alertRB('Save an Open Cloud API key first.', 'Rank bot');
+            }
+            const role = window.prompt('Exact Roblox role name to set on YOUR account:', 'Member');
+            if (!role || !String(role).trim()) return;
+            alertRB('Sending rank request…', 'Rank bot');
+            if (typeof executeOrgRank !== 'function') {
+              return alertRB('executeOrgRank missing — upload the latest app.js', 'Rank bot');
+            }
+            const res = await executeOrgRank(org.id, {
+              username: user,
+              toRank: String(role).trim(),
+              reason: 'Test rank'
+            });
+            alertRB('Success. Role id: ' + (res && res.roleId ? res.roleId : 'ok'), 'Rank bot');
+            refreshRankQueueBox();
+          } catch (err) {
+            alertRB('Rank failed: ' + (err && err.message ? err.message : err), 'Rank bot');
           }
-        };
+        });
       }
-      const refBtn = document.getElementById('rb-refresh-q');
-      if (refBtn) refBtn.onclick = refreshQ;
-      if (keyEl) {
-        keyEl.oninput = function () { keyEl.dataset.dirty = '1'; };
+
+      if (refBtn && !refBtn.dataset.bound) {
+        refBtn.dataset.bound = '1';
+        refBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          refreshRankQueueBox();
+        });
       }
-      refreshQ();
-    }
+    })();
+
     refreshRankBotUI();
-
-
-  </script>
+</script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
