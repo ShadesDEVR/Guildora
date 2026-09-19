@@ -1432,11 +1432,13 @@ async function fetchRankQueue(orgId) {
 }
 
 async function executeOrgRank(orgId, payload) {
-  if (!apiEnabled()) throw new Error('API offline');
-  return api('/orgs/' + encodeURIComponent(orgId) + '/rank', {
+  if (!apiEnabled()) throw new Error('API offline — check Worker URL in app.js');
+  const data = await api('/orgs/' + encodeURIComponent(orgId) + '/rank', {
     method: 'POST',
     body: JSON.stringify(payload || {}),
   });
+  if (data && data.ok === false) throw new Error(data.error || 'Rank failed');
+  return data;
 }
 
 async function fetchLivePlayers(orgId) {
