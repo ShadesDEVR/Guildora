@@ -7,1021 +7,495 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .set-layout { display: grid; grid-template-columns: 220px 1fr; gap: 1.25rem; max-width: 1100px; }
+    @media (max-width: 900px) { .set-layout { grid-template-columns: 1fr; } }
+    .set-side {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 0.75rem;
+      height: fit-content;
+      position: sticky;
+      top: 1rem;
+    }
+    .set-side h4 {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #64748b; margin: 0.35rem 0.5rem 0.5rem;
+    }
+    .set-side a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 0.7rem; border-radius: 10px;
+      color: #94a3b8; text-decoration: none; font-size: 0.88rem; font-weight: 500;
+      border: none; background: transparent; width: 100%; text-align: left; cursor: pointer;
+      font-family: inherit;
+    }
+    .set-side a:hover { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+    .set-side a.active {
+      background: rgba(59,130,246,0.18);
+      color: #fff;
+      font-weight: 600;
+    }
+    .set-panel { display: none; }
+    .set-panel.active { display: block; }
+    .set-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+    .set-card h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+    .set-card .sub { color: #94a3b8; font-size: 0.88rem; margin-bottom: 1rem; }
+    .set-row { margin-bottom: 0.85rem; }
+    .set-row label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 0.3rem; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .pill {
+      display: inline-block; font-size: 0.68rem; font-weight: 700;
+      padding: 0.15rem 0.45rem; border-radius: 999px;
+      background: rgba(74,222,128,0.15); color: #4ade80;
+    }
+    .pill.off { background: rgba(148,163,184,0.15); color: #94a3b8; }
+    .log-item {
+      padding: 0.75rem 0.9rem; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; margin-bottom: 0.5rem; font-size: 0.88rem;
+    }
+  </style>
 </head>
 <body>
   <div id="cursor-glow"></div>
-  <div class="dashboard">
+  <div class="app-shell">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
-        <a class="side-item active" href="org-ranks.html"><span>Ranking</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+        <a class="side-item" href="org-home.html"><span>Home</span></a>
+        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
+        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
+        <a class="side-item" href="org-users.html"><span>Users</span></a>
+        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
+        <a class="side-item" href="org-history.html"><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
+        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
+        <a class="side-item active" href="org-settings.html"><span>Settings</span></a>
       </nav>
       <div class="user-area">
-        <div class="user-chip">
-          <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
-        </div>
-        <div class="user-actions">
-          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
-        </div>
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name">User</div></div></div>
       </div>
     </aside>
-    <main class="main">
-      <div class="comm-header">
-        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
+    <main class="main" style="padding:1.25rem">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
+        <a class="btn btn-ghost" href="org-home.html" style="text-decoration:none">Back</a>
+        <h1 style="margin:0;font-size:1.35rem">Settings</h1>
       </div>
+      <div class="set-layout">
+        <nav class="set-side" id="set-side">
+          <h4>Settings</h4>
+          <a href="#" class="active" data-panel="general">General</a>
+          <a href="#" data-panel="permissions">Permissions</a>
+          <a href="#" data-panel="billing">Billing</a>
+          <a href="#" data-panel="features">Features</a>
+          <a href="#" data-panel="roblox">Roblox Integration</a>
+          <a href="#" data-panel="api">API Integration</a>
+          <a href="#" data-panel="discord">Discord Bot</a>
+          <a href="#" data-panel="notifications">Notifications</a>
+          <a href="#" data-panel="audit">Audit Log</a>
+        </nav>
+        <div class="set-main">
 
-      <div class="page-header">
-        <div>
-          <h1>Settings</h1>
-          <p class="text-muted" style="font-size:0.88rem;margin-top:0.15rem">Each tab opens its own control window</p>
-        </div>
-      </div>
-
-      <div class="settings-tabs" id="set-tabs">
-        <button type="button" class="settings-tab active" data-tab="general">General</button>
-        <button type="button" class="settings-tab" data-tab="permissions">Permissions</button>
-        <button type="button" class="settings-tab" data-tab="sessions">Sessions</button>
-        <button type="button" class="settings-tab" data-tab="modcalls">Mod Calls</button>
-        <button type="button" class="settings-tab" data-tab="theme">Theme</button>
-        <button type="button" class="settings-tab" data-tab="rankbot">Rank bot</button>
-        <button type="button" class="settings-tab" data-tab="setup">Setup</button>
-      </div>
-
-      <!-- GENERAL WINDOW -->
-      <div class="settings-panel active" id="panel-general">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> General</h3><span class="text-muted" style="font-size:0.75rem">Org profile</span></div>
-          <div class="set-window-body">
-            <div class="hint-bar">Defaults are filled from your organization. Edit and save.</div>
-            <div class="field"><label>Organization name</label><input type="text" id="set-name"></div>
-            <div class="field"><label>Roblox group ID</label><input type="text" id="set-gid"></div>
-            <div class="detail-grid" style="margin-bottom:1rem">
-              <div class="box"><div class="l">Plan</div><div class="v" id="set-plan">Free</div></div>
-              <div class="box"><div class="l">Owner</div><div class="v" id="set-owner">—</div></div>
-              <div class="box"><div class="l">Org key</div><div class="v" id="set-id" style="font-size:0.8rem">—</div></div>
-            </div>
-            <button class="btn btn-yellow" type="button" id="btn-save-general">Save changes</button>
-          </div>
-        </div>
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot" style="background:#ef4444"></span> Danger zone</h3></div>
-          <div class="set-window-body">
-            <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Delete this organization permanently. Owner only.</p>
-            <button class="btn btn-danger" type="button" id="btn-del-org">Delete organization</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- PERMISSIONS WINDOW -->
-      <div class="settings-panel" id="panel-permissions">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Permissions matrix</h3><span class="text-muted" style="font-size:0.75rem">Auto ranks included</span></div>
-          <div class="set-window-body">
-            <div class="hint-bar">Owner always has full access. Default ranks are created automatically.</div>
-            <div style="overflow-x:auto"><table class="perm-matrix" id="perm-table"></table></div>
-            <button class="btn btn-yellow" type="button" id="btn-save-perms" style="margin-top:0.9rem">Save permissions</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SESSIONS WINDOW -->
-      <div class="settings-panel" id="panel-sessions">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Session types</h3></div>
-          <div class="set-window-body">
-            <div class="hint-bar">Training, Shift, Tryout, and CTF are ready by default. Add more for your community.</div>
-            <div class="search-row">
-              <input type="text" id="new-stype" placeholder="New type">
-              <button class="btn btn-primary" type="button" id="btn-add-stype">Add type</button>
-            </div>
-            <div class="chip-list" id="stype-list"></div>
-          </div>
-        </div>
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> How sessions work</h3></div>
-          <div class="set-window-body">
-            <p class="text-muted" style="font-size:0.9rem;line-height:1.55">
-              1. Reserve a calendar slot or press Host<br>
-              2. Fill staff → Ready → Start live<br>
-              3. Run phases (end locks that phase)<br>
-              4. Mark attendees Passed / Exceptional<br>
-              5. Ranking promotes with cooldown
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODCALLS WINDOW -->
-      <div class="settings-panel" id="panel-modcalls">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Mod call rules</h3></div>
-          <div class="set-window-body">
-            <div class="hint-bar">Defaults are on: claimable, auto-log, require resolve reason.</div>
-            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;font-size:0.9rem"><input type="checkbox" id="mc-claim" style="width:auto" checked> Staff can claim open calls</label>
-            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.6rem;font-size:0.9rem"><input type="checkbox" id="mc-log" style="width:auto" checked> Log claims and resolves</label>
-            <label style="display:flex;align-items:center;gap:0.55rem;margin-bottom:0.9rem;font-size:0.9rem"><input type="checkbox" id="mc-reason" style="width:auto" checked> Require reason on resolve</label>
-            <button class="btn btn-yellow" type="button" id="btn-save-mc">Save mod call settings</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- THEME WINDOW -->
-      
-      <div class="settings-panel" id="panel-theme">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Community theme</h3><span class="text-muted" style="font-size:0.75rem">Pro & Guild+</span></div>
-          <div class="set-window-body">
-            <div class="hint-bar" id="theme-hint">Organization themes only. Pro/Guild+ change what everyone in this org sees. Premium user themes are separate (My theme on dashboard).</div>
-            <div class="theme-grid" id="theme-grid">
-              <button type="button" class="theme-card" data-theme="default" data-tier="free"><div class="theme-swatch default"></div><strong>Default</strong><div class="text-muted" style="font-size:0.75rem">All plans</div></button>
-              <button type="button" class="theme-card" data-theme="dark" data-tier="pro"><div class="theme-swatch dark"></div><strong>Dark</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
-              <button type="button" class="theme-card" data-theme="white" data-tier="pro"><div class="theme-swatch white"></div><strong>White</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
-              <button type="button" class="theme-card" data-theme="gradient" data-tier="pro"><div class="theme-swatch gradient"></div><strong>Gradient</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
-              <button type="button" class="theme-card" data-theme="glass" data-tier="pro"><div class="theme-swatch glass"></div><strong>Glass</strong><div class="text-muted" style="font-size:0.75rem">Pro · frosted</div></button>
-              <button type="button" class="theme-card" data-theme="wave" data-tier="pro"><div class="theme-swatch wave"></div><strong>Wave</strong><div class="text-muted" style="font-size:0.75rem">Pro</div></button>
-              <button type="button" class="theme-card" data-theme="aura" data-tier="plus"><div class="theme-swatch aura"></div><strong>Aura</strong><div class="text-muted" style="font-size:0.75rem">Guild+</div></button>
-              <button type="button" class="theme-card" data-theme="custom" data-tier="plus"><div class="theme-swatch custom"></div><strong>Custom</strong><div class="text-muted" style="font-size:0.75rem">Guild+ builder</div></button>
-            </div>
-
-            <div class="custom-builder" id="custom-builder" style="display:none">
-              <p class="text-muted" style="font-size:0.88rem;margin:0">Build a custom theme with a gradient or background image.</p>
-              <div class="row">
-                <div>
-                  <label>From color</label>
-                  <input type="color" id="c-from" value="#1e1b4b">
-                </div>
-                <div>
-                  <label>To color</label>
-                  <input type="color" id="c-to" value="#3b82f6">
-                </div>
-                <button class="btn btn-ghost" type="button" id="btn-preview-grad">Preview gradient</button>
+          <!-- GENERAL -->
+          <div class="set-panel active" id="panel-general">
+            <div class="set-card">
+              <h2>General</h2>
+              <p class="sub">Organization name, group link, and ownership.</p>
+              <div class="set-row">
+                <label>Organization name</label>
+                <input type="text" id="set-name" placeholder="Name">
               </div>
-              <div class="preview-strip" id="grad-preview"></div>
-              <div>
-                <label>Or upload background image</label>
-                <input type="file" id="c-image" accept="image/*" style="margin-top:0.35rem">
-                <p class="text-muted" style="font-size:0.75rem;margin-top:0.35rem">Stored in this browser for the demo. Backend can host images later.</p>
+              <div class="set-row">
+                <label>Roblox group ID</label>
+                <input type="text" id="set-group" readonly>
+                <p class="text-muted" style="font-size:0.75rem;margin-top:0.25rem">Linked at create time. Contact support to move groups.</p>
               </div>
-              <div class="preview-strip" id="img-preview" style="display:none;background-size:cover;background-position:center"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem">
+                <div class="set-row"><label>Plan</label><input type="text" id="set-plan" readonly></div>
+                <div class="set-row"><label>Owner</label><input type="text" id="set-owner" readonly></div>
+                <div class="set-row"><label>Org key</label><input type="text" id="set-orgkey" readonly></div>
+              </div>
+              <button type="button" class="btn btn-yellow" id="btn-save-general">Save</button>
             </div>
-
-            <button class="btn btn-yellow" type="button" id="btn-save-theme" style="margin-top:0.9rem">Apply theme</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SETUP WINDOW -->
-      
-      <div class="settings-panel" id="panel-rankbot">
-        <h2 style="margin-bottom:0.5rem">Rank bot</h2>
-        <p class="text-muted" style="font-size:0.88rem;margin-bottom:1rem">
-          Auto-rank members in your <strong>Roblox group</strong> using Open Cloud.
-          <br><strong>Free:</strong> promote is logged only (rank them in Roblox yourself).
-          <br><strong>Pro / Guild+:</strong> website ranks them for you (no PC left on).
-        </p>
-        <div id="rankbot-plan-banner" class="card" style="padding:0.85rem 1rem;margin-bottom:1rem"></div>
-
-        <div class="card" style="padding:1rem;margin-bottom:1rem;border-color:rgba(59,130,246,0.25)">
-          <h3 style="font-size:0.95rem;margin-bottom:0.5rem">Setup (once)</h3>
-          <ol style="margin:0 0 0 1.1rem;font-size:0.85rem;color:#94a3b8;line-height:1.55">
-            <li>Go to <strong>create.roblox.com</strong> → your group → <strong>Open Cloud</strong> / API keys</li>
-            <li>Create a key with <strong>group:read</strong> and <strong>group:write</strong></li>
-            <li>Paste the key below, enter Group ID, turn the bot <strong>ON</strong>, Save</li>
-            <li>Use <strong>Test rank</strong> on yourself with an exact role name (e.g. Member)</li>
-          </ol>
-        </div>
-
-        <div id="rankbot-form">
-          <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.75rem">
-            <input type="checkbox" id="rb-enabled" style="width:auto">
-            <span>Rank bot is ON</span>
-          </label>
-          <label>Roblox Group ID <span style="color:#f87171">*</span></label>
-          <input type="text" id="rb-group" placeholder="Numbers only (required)" required>
-          <p class="text-muted" style="font-size:0.78rem;margin:0.25rem 0 0.5rem">Paste your Roblox group ID (from the group page URL). Required for ranking.</p>
-          <label style="margin-top:0.75rem">Open Cloud API key</label>
-          <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
-          <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
-            <input type="checkbox" id="rb-auto" style="width:auto" checked>
-            <span>Auto-rank when staff promote in Sessions</span>
-          </label>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem">
-            <button class="btn btn-primary" type="button" id="rb-save">Save rank bot</button>
-            <button class="btn btn-yellow" type="button" id="rb-test">Test rank</button>
-          </div>
-          <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem">Recent rank jobs</h3>
-          <div id="rb-queue" class="card" style="padding:0.75rem"><p class="text-muted" style="margin:0">No jobs yet.</p></div>
-          <button class="btn btn-ghost" type="button" id="rb-refresh-q" style="margin-top:0.5rem">Refresh queue</button>
-          <h3 style="margin:1.5rem 0 0.5rem;font-size:1rem">In-game RankBot script</h3>
-          <p class="text-muted" style="font-size:0.85rem;margin-bottom:0.5rem">
-            If website ranking fails, put this <strong>Script</strong> in ServerScriptService.
-            Enable HttpService. The game pulls pending ranks and applies them with your API key.
-          </p>
-          <button class="btn btn-yellow" type="button" id="rb-copy-script">Copy game RankBot script</button>
-          <textarea id="rb-game-script" readonly style="margin-top:0.65rem;min-height:160px;font-size:0.72rem;width:100%"></textarea>
-        </div>
-      </div>
-
-<div class="settings-panel" id="panel-setup">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Game connector</h3><span class="text-muted" style="font-size:0.75rem">ServerScriptService</span></div>
-          <div class="set-window-body">
-            <div class="hint-bar">Org key is already injected. Paste as a Script under ServerScriptService.</div>
-            <div class="code-block" id="setup-script"></div>
-            <div class="flex gap-2" style="margin-top:0.85rem;flex-wrap:wrap">
-              <button class="btn btn-primary" type="button" id="btn-copy-script">Copy script</button>
-              <button class="btn btn-ghost" type="button" id="btn-copy-key">Copy org key</button>
+            <div class="set-card" style="border-color:rgba(248,113,113,0.25)">
+              <h2 style="color:#f87171">Danger zone</h2>
+              <p class="sub">Delete this organization permanently. Owner only.</p>
+              <button type="button" class="btn btn-ghost" id="btn-delete-org" style="color:#f87171;border-color:rgba(248,113,113,0.35)">Delete organization</button>
             </div>
           </div>
-        </div>
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Checklist</h3></div>
-          <div class="set-window-body">
-            <p class="text-muted" style="font-size:0.9rem;line-height:1.6">
-              1. Open Studio → ServerScriptService → insert Script<br>
-              2. Paste the connector (already filled for this org)<br>
-              3. Publish the place<br>
-              4. Register live Job IDs under Servers when online
-            </p>
+
+          <!-- PERMISSIONS -->
+          <div class="set-panel" id="panel-permissions">
+            <div class="set-card">
+              <h2>Roles &amp; Permissions</h2>
+              <p class="sub">Default access. Owner can change everything. Admin cannot open Settings.</p>
+              <div class="log-item"><strong>Owner</strong> — all tabs including Settings &amp; Ranking manage</div>
+              <div class="log-item"><strong>Admin</strong> — all tabs except Settings; can manage Ranking</div>
+              <div class="log-item"><strong>Member</strong> — Home, Activity, Sessions, Users, History, Rules, Appeals, Ranking (view)</div>
+              <p class="text-muted" style="font-size:0.85rem;margin-top:0.75rem">Custom role matrix editor is coming next. Staff list is managed under Users.</p>
+            </div>
           </div>
+
+          <!-- BILLING -->
+          <div class="set-panel" id="panel-billing">
+            <div class="set-card">
+              <h2>Billing</h2>
+              <p class="sub">Plan for this organization follows the owner’s Guildora account plan.</p>
+              <p>Current plan: <strong id="bill-plan">Free</strong></p>
+              <a class="btn btn-primary" href="pricing.html" style="text-decoration:none;display:inline-block;margin-top:0.5rem">View pricing</a>
+            </div>
+          </div>
+
+          <!-- FEATURES -->
+          <div class="set-panel" id="panel-features">
+            <div class="set-card">
+              <h2>Features</h2>
+              <p class="sub">Enable modules for this organization.</p>
+              <div class="toggle-row">
+                <div><strong>Rank Changes</strong><br><span class="text-muted" style="font-size:0.8rem">Ranking page + Rank bot</span></div>
+                <label><input type="checkbox" id="feat-ranks" style="width:auto" checked> On</label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Sessions</strong><br><span class="text-muted" style="font-size:0.8rem">Live sessions &amp; grading</span></div>
+                <label><input type="checkbox" id="feat-sessions" style="width:auto" checked> On</label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Mod Calls</strong><br><span class="text-muted" style="font-size:0.8rem">In-game !modcall queue</span></div>
+                <label><input type="checkbox" id="feat-modcalls" style="width:auto" checked> On</label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Appeals</strong><br><span class="text-muted" style="font-size:0.8rem">Ban appeal workflow</span></div>
+                <label><input type="checkbox" id="feat-appeals" style="width:auto" checked> On</label>
+              </div>
+              <button type="button" class="btn btn-yellow" id="btn-save-features" style="margin-top:0.75rem">Save features</button>
+            </div>
+          </div>
+
+          <!-- ROBLOX -->
+          <div class="set-panel" id="panel-roblox">
+            <div class="set-card">
+              <h2>Roblox Integration</h2>
+              <p class="sub">Open Cloud API key so Guildora can rank members in your group.</p>
+              <div class="set-row">
+                <label>Roblox Group ID <span style="color:#f87171">*</span></label>
+                <input type="text" id="rb-group" placeholder="Numbers only">
+              </div>
+              <div class="set-row">
+                <label>Open Cloud API key</label>
+                <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
+              </div>
+              <div class="toggle-row">
+                <div><strong>Rank bot ON</strong><br><span class="text-muted" style="font-size:0.8rem">Required for auto ranking</span></div>
+                <label><input type="checkbox" id="rb-enabled" style="width:auto"> On</label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Auto-rank from Sessions</strong></div>
+                <label><input type="checkbox" id="rb-auto" style="width:auto" checked> On</label>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem">
+                <button type="button" class="btn btn-primary" id="rb-save">Save key</button>
+                <button type="button" class="btn btn-yellow" id="rb-test">Test rank</button>
+                <button type="button" class="btn btn-ghost" id="rb-copy-script">Copy game RankBot script</button>
+              </div>
+              <div id="rankbot-plan-banner" style="margin-top:0.75rem"></div>
+              <textarea id="rb-game-script" readonly style="margin-top:0.75rem;min-height:100px;width:100%;font-size:0.7rem"></textarea>
+              <h3 style="margin:1rem 0 0.5rem;font-size:0.95rem">Recent rank jobs</h3>
+              <div id="rb-queue" class="log-item text-muted">No jobs yet.</div>
+              <button type="button" class="btn btn-ghost" id="rb-refresh-q" style="margin-top:0.35rem">Refresh queue</button>
+            </div>
+          </div>
+
+          <!-- API -->
+          <div class="set-panel" id="panel-api">
+            <div class="set-card">
+              <h2>API Integration</h2>
+              <p class="sub">Game connector keys for heartbeat, modcalls, and bans.</p>
+              <div class="set-row">
+                <label>Org key (use in game scripts)</label>
+                <input type="text" id="api-orgkey" readonly>
+              </div>
+              <p class="text-muted" style="font-size:0.85rem">Paste the connector script from the old Setup tab into your game. Worker: <code>https://guildora-api.adamjcocolin.workers.dev</code></p>
+            </div>
+          </div>
+
+          <!-- DISCORD -->
+          <div class="set-panel" id="panel-discord">
+            <div class="set-card">
+              <h2>Discord Bot</h2>
+              <p class="sub">Link a Discord server for announcements and logs.</p>
+              <div class="set-row">
+                <label>Discord server ID</label>
+                <input type="text" id="discord-id" placeholder="Server snowflake ID">
+              </div>
+              <div class="set-row">
+                <label>Webhook URL (optional)</label>
+                <input type="text" id="discord-webhook" placeholder="https://discord.com/api/webhooks/...">
+              </div>
+              <button type="button" class="btn btn-yellow" id="btn-save-discord">Save Discord</button>
+              <p class="text-muted" style="font-size:0.8rem;margin-top:0.75rem">Full Discord bot invite flow comes later — webhook works for logs now.</p>
+            </div>
+          </div>
+
+          <!-- NOTIFICATIONS -->
+          <div class="set-panel" id="panel-notifications">
+            <div class="set-card">
+              <h2>Notifications</h2>
+              <p class="sub">Choose which events notify staff or members.</p>
+              <div class="toggle-row">
+                <div><strong>Punishment issued</strong><br><span class="text-muted" style="font-size:0.8rem">When a user is banned or warned</span></div>
+                <label><input type="checkbox" id="notif-punish" style="width:auto" checked> On</label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>New modcall</strong></div>
+                <label><input type="checkbox" id="notif-modcall" style="width:auto" checked> On</label>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Session started</strong></div>
+                <label><input type="checkbox" id="notif-session" style="width:auto"> On</label>
+              </div>
+              <button type="button" class="btn btn-yellow" id="btn-save-notif" style="margin-top:0.75rem">Save</button>
+            </div>
+          </div>
+
+          <!-- AUDIT -->
+          <div class="set-panel" id="panel-audit">
+            <div class="set-card">
+              <h2>Audit Log</h2>
+              <p class="sub">Recent organization actions.</p>
+              <div id="audit-list"><p class="text-muted">Loading…</p></div>
+            </div>
+          </div>
+
         </div>
       </div>
     </main>
   </div>
-  <script src="app.js">
-    
-    function alertRB(msg, title) {
-      if (typeof guildoraAlert === 'function') guildoraAlert(msg, title || 'Rank bot');
-      else window.alert(msg);
+  <script src="app.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    const org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'settings');
+    if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
+    if (typeof paintUserChip === 'function') paintUserChip();
+
+    const user = getUser();
+
+    // Side tabs
+    document.querySelectorAll('#set-side a').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('#set-side a').forEach(function (x) { x.classList.remove('active'); });
+        a.classList.add('active');
+        document.querySelectorAll('.set-panel').forEach(function (p) { p.classList.remove('active'); });
+        const panel = document.getElementById('panel-' + a.getAttribute('data-panel'));
+        if (panel) panel.classList.add('active');
+        if (a.getAttribute('data-panel') === 'roblox' && typeof refreshRankBotUI === 'function') refreshRankBotUI();
+        if (a.getAttribute('data-panel') === 'audit') paintAudit();
+      });
+    });
+
+    // General fill
+    document.getElementById('set-name').value = org.name || '';
+    document.getElementById('set-group').value = org.groupId || '';
+    document.getElementById('set-plan').value = (typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : org.plan) || 'Free';
+    document.getElementById('set-owner').value = '@' + (org.ownerUsername || '');
+    document.getElementById('set-orgkey').value = org.id || '';
+    document.getElementById('api-orgkey').value = org.id || '';
+    document.getElementById('bill-plan').textContent = document.getElementById('set-plan').value;
+
+    const settings = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+    if (settings.features) {
+      if (document.getElementById('feat-ranks')) document.getElementById('feat-ranks').checked = settings.features.ranks !== false;
+      if (document.getElementById('feat-sessions')) document.getElementById('feat-sessions').checked = settings.features.sessions !== false;
+      if (document.getElementById('feat-modcalls')) document.getElementById('feat-modcalls').checked = settings.features.modcalls !== false;
+      if (document.getElementById('feat-appeals')) document.getElementById('feat-appeals').checked = settings.features.appeals !== false;
+    }
+    if (settings.discord) {
+      document.getElementById('discord-id').value = settings.discord.serverId || '';
+      document.getElementById('discord-webhook').value = settings.discord.webhook || '';
+    }
+    if (settings.notifications) {
+      document.getElementById('notif-punish').checked = settings.notifications.punish !== false;
+      document.getElementById('notif-modcall').checked = settings.notifications.modcall !== false;
+      document.getElementById('notif-session').checked = !!settings.notifications.session;
     }
 
-    function rankBotIsPro() {
+    document.getElementById('btn-save-general').onclick = async function () {
+      org.name = document.getElementById('set-name').value.trim() || org.name;
       try {
-        if (typeof effectiveOrgPlan === 'function') {
-          const p = effectiveOrgPlan(org, user);
-          if (p === 'Pro' || p === 'Guild+' || p === 'Plus') return true;
+        const all = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
+        const i = all.findIndex(function (o) { return String(o.id) === String(org.id); });
+        if (i >= 0) { all[i].name = org.name; if (typeof savePlatformOrgs === 'function') savePlatformOrgs(all); }
+        if (typeof setCurrentOrg === 'function') setCurrentOrg(org);
+        if (typeof apiEnabled === 'function' && apiEnabled()) {
+          await api('/orgs/' + encodeURIComponent(org.id), { method: 'PATCH', body: JSON.stringify({ name: org.name }) }).catch(function () {});
         }
-        if (typeof userPlanLabel === 'function') {
-          const p = userPlanLabel(user);
-          if (p === 'Pro' || p === 'Guild+' || p === 'Plus') return true;
-        }
-        if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return true;
-        const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
-        if (bot.forcePro === 'Guild+' || bot.forcePro === 'Pro') return true;
-      } catch (e) {}
-      return false;
+        guildoraAlert('Saved organization name.', 'Settings');
+      } catch (e) {
+        guildoraAlert(String(e.message || e), 'Settings');
+      }
+    };
+
+    document.getElementById('btn-save-features').onclick = async function () {
+      const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+      s.features = {
+        ranks: document.getElementById('feat-ranks').checked,
+        sessions: document.getElementById('feat-sessions').checked,
+        modcalls: document.getElementById('feat-modcalls').checked,
+        appeals: document.getElementById('feat-appeals').checked
+      };
+      localStorage.setItem('guildora_org_settings_' + org.id, JSON.stringify(s));
+      if (typeof orgStorePut === 'function') await orgStorePut(org.id, 'settings', s);
+      guildoraAlert('Features saved.', 'Settings');
+    };
+
+    document.getElementById('btn-save-discord').onclick = async function () {
+      const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+      s.discord = {
+        serverId: document.getElementById('discord-id').value.trim(),
+        webhook: document.getElementById('discord-webhook').value.trim()
+      };
+      localStorage.setItem('guildora_org_settings_' + org.id, JSON.stringify(s));
+      if (typeof orgStorePut === 'function') await orgStorePut(org.id, 'settings', s);
+      guildoraAlert('Discord settings saved.', 'Settings');
+    };
+
+    document.getElementById('btn-save-notif').onclick = async function () {
+      const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
+      s.notifications = {
+        punish: document.getElementById('notif-punish').checked,
+        modcall: document.getElementById('notif-modcall').checked,
+        session: document.getElementById('notif-session').checked
+      };
+      localStorage.setItem('guildora_org_settings_' + org.id, JSON.stringify(s));
+      if (typeof orgStorePut === 'function') await orgStorePut(org.id, 'settings', s);
+      guildoraAlert('Notifications saved.', 'Settings');
+    };
+
+    document.getElementById('btn-delete-org').onclick = function () {
+      if ((org.ownerUsername || '').toLowerCase() !== String(user).toLowerCase()) {
+        return guildoraAlert('Only the owner can delete this organization.', 'Settings');
+      }
+      if (!confirm('Delete this organization forever?')) return;
+      try {
+        const all = loadPlatformOrgs().filter(function (o) { return String(o.id) !== String(org.id); });
+        savePlatformOrgs(all);
+        localStorage.removeItem('guildora_current_org');
+        location.href = 'dashboard.html';
+      } catch (e) {
+        guildoraAlert(String(e.message || e), 'Settings');
+      }
+    };
+
+    function paintAudit() {
+      const box = document.getElementById('audit-list');
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem('guildora_activity_' + org.id) || '[]'); } catch (e) {}
+      if (!logs.length) {
+        box.innerHTML = '<p class="text-muted">No audit entries yet. Actions like ranks and bans will appear here.</p>';
+        return;
+      }
+      box.innerHTML = logs.slice(0, 40).map(function (L) {
+        return '<div class="log-item"><strong>' + (L.type || L.action || 'Action') + '</strong> — ' +
+          (L.detail || L.reason || L.message || '') +
+          '<div class="text-muted" style="font-size:0.75rem;margin-top:0.2rem">' +
+          (L.by || L.username || '') + ' · ' + (L.at ? new Date(L.at).toLocaleString() : '') +
+          '</div></div>';
+      }).join('');
     }
 
+    // Reuse rank bot helpers from previous settings if present on window after partial load
+    // Minimal rank bot bind (same IDs as before)
+    function alertRB(msg) {
+      if (typeof guildoraAlert === 'function') guildoraAlert(msg, 'Rank bot');
+      else alert(msg);
+    }
     async function refreshRankQueueBox() {
       const box = document.getElementById('rb-queue');
       if (!box) return;
       try {
         const q = typeof fetchRankQueue === 'function' ? await fetchRankQueue(org.id) : [];
-        if (!q || !q.length) {
-          box.innerHTML = '<p class="text-muted" style="margin:0">No pending ranks.</p>';
-          return;
-        }
-        box.innerHTML = q.slice(0, 30).map(function (item) {
-          return '<div style="padding:0.45rem 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.85rem">' +
-            '<strong>@' + (item.username || '') + '</strong> → ' + (item.toRank || '?') +
-            ' <span class="text-muted">(' + (item.status || 'pending') + ')</span></div>';
+        if (!q.length) { box.innerHTML = 'No jobs yet.'; return; }
+        box.innerHTML = q.slice(0, 20).map(function (item) {
+          return '<div style="margin-bottom:0.35rem"><strong>@' + (item.username||'') + '</strong> → ' + (item.toRank||'?') + ' <span class="text-muted">(' + (item.status||'') + ')</span></div>';
         }).join('');
-      } catch (e) {
-        box.innerHTML = '<p class="text-muted">Could not load queue.</p>';
-      }
+      } catch (e) { box.textContent = 'Could not load queue'; }
     }
-
     function refreshRankBotUI() {
-      const planNow = rankBotIsPro()
-        ? ((typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : null) ||
-           (typeof userPlanLabel === 'function' ? userPlanLabel(user) : 'Guild+') || 'Guild+')
-        : 'Free';
-      const isPro = rankBotIsPro();
-      const banner = document.getElementById('rankbot-plan-banner');
-      if (banner) {
-        if (isPro) {
-          banner.innerHTML = '<strong style="color:#4ade80">Plan: ' + planNow + '</strong> — auto-rank available. Turn bot ON, paste API key, Save, then Test rank.';
-        } else {
-          banner.innerHTML = '<strong style="color:#fbbf24">Plan: Free</strong> — save settings anytime. Test rank needs Pro/Guild+ on the account that owns this org.';
-        }
-      }
       const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
       const en = document.getElementById('rb-enabled');
       const gi = document.getElementById('rb-group');
       const keyEl = document.getElementById('rb-apikey');
       const au = document.getElementById('rb-auto');
       if (en) en.checked = !!bot.enabled;
-      if (gi) { gi.readOnly = false; gi.value = String(bot.groupId || org.groupId || '').replace(/\D/g, ''); }
+      if (gi) gi.value = bot.groupId || org.groupId || '';
       if (keyEl && !keyEl.dataset.dirty) keyEl.value = bot.apiKey || bot.openCloudKey || '';
       if (au) au.checked = bot.autoFromSessions !== false;
-      if (gi) gi.oninput = function () { gi.dataset.touched = '1'; };
       if (keyEl) keyEl.oninput = function () { keyEl.dataset.dirty = '1'; };
+      const banner = document.getElementById('rankbot-plan-banner');
+      const plan = typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (org.plan || 'Free');
+      if (banner) banner.innerHTML = '<span class="text-muted">Plan: <strong>' + plan + '</strong></span>';
       refreshRankQueueBox();
     }
-
-    // Bind Save / Test once (always works)
-    (function bindRankBotButtons() {
-      const saveBtn = document.getElementById('rb-save');
-      const testBtn = document.getElementById('rb-test');
-      const refBtn = document.getElementById('rb-refresh-q');
-
-      if (saveBtn && !saveBtn.dataset.bound) {
-        saveBtn.dataset.bound = '1';
-        saveBtn.addEventListener('click', async function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          const payload = {
-            enabled: !!(document.getElementById('rb-enabled') && document.getElementById('rb-enabled').checked),
-            groupId: (document.getElementById('rb-group') && document.getElementById('rb-group').value || '').trim().replace(/\\D/g, ''),
-            autoFromSessions: !!(document.getElementById('rb-auto') && document.getElementById('rb-auto').checked),
-            apiKey: (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value || '').trim(),
-            provider: 'opencloud'
-          };
-          if (!payload.groupId) return alertRB('Enter your Roblox Group ID.', 'Rank bot');
-          if (payload.enabled && !payload.apiKey) return alertRB('Paste your Open Cloud API key, or turn the bot OFF.', 'Rank bot');
-          try {
-            alertRB('Saving…', 'Rank bot');
-            if (typeof saveRankBotSettings === 'function') {
-              await saveRankBotSettings(org.id, payload);
-            } else {
-              const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
-              s.rankBot = payload;
-              localStorage.setItem('guildora_org_settings_' + org.id, JSON.stringify(s));
-            }
-            alertRB('Saved. Bot ' + (payload.enabled ? 'ON' : 'OFF') + ' · Group ' + payload.groupId, 'Rank bot');
-            refreshRankBotUI();
-          } catch (err) {
-            alertRB('Save failed: ' + (err && err.message ? err.message : err), 'Rank bot');
-          }
-        });
-      }
-
-      if (testBtn && !testBtn.dataset.bound) {
-        testBtn.dataset.bound = '1';
-        testBtn.addEventListener('click', async function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          try {
-            if (!rankBotIsPro()) {
-              return alertRB('Test rank needs Pro or Guild+ on the org owner account. Platform admins always qualify. Or grant yourself a plan in Platform Admin.', 'Rank bot');
-            }
-            // Ensure settings exist
-            const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
-            if (!bot.enabled) {
-              return alertRB('Turn Rank bot ON and press Save first.', 'Rank bot');
-            }
-            if (!(bot.apiKey || bot.openCloudKey)) {
-              return alertRB('Save an Open Cloud API key first.', 'Rank bot');
-            }
-            const role = window.prompt('Exact Roblox role name to set on YOUR account:', 'Member');
-            if (!role || !String(role).trim()) return;
-            alertRB('Sending rank request…', 'Rank bot');
-            if (typeof executeOrgRank !== 'function') {
-              return alertRB('executeOrgRank missing — upload the latest app.js', 'Rank bot');
-            }
-            const res = await executeOrgRank(org.id, {
-              username: user,
-              toRank: String(role).trim(),
-              reason: 'Test rank'
-            });
-            alertRB('Success. Role id: ' + (res && res.roleId ? res.roleId : 'ok'), 'Rank bot');
-            refreshRankQueueBox();
-          } catch (err) {
-            alertRB('Rank failed: ' + (err && err.message ? err.message : err), 'Rank bot');
-          }
-        });
-      }
-
-      if (refBtn && !refBtn.dataset.bound) {
-        refBtn.dataset.bound = '1';
-        refBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          refreshRankQueueBox();
-        });
-      }
-    })();
-
-    refreshRankBotUI();
-
-    function buildRankBotGameScript() {
-      const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
-      const gid = ((document.getElementById('rb-group') && document.getElementById('rb-group').value) || bot.groupId || org.groupId || '').replace(/\D/g, '');
-      let key = (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value) || bot.apiKey || bot.openCloudKey || 'PASTE_API_KEY';
-      key = String(key).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-      const orgId = String(org.id).replace(/"/g, '');
-      return [
-        '-- Guildora RankBot — put in ServerScriptService as a Script',
-        '-- Game Settings → Security → Allow HTTP Requests = ON',
-        'local HttpService = game:GetService("HttpService")',
-        'local Players = game:GetService("Players")',
-        '',
-        'local ORG_ID = "' + orgId + '"',
-        'local GROUP_ID = "' + gid + '"',
-        'local API_KEY = "' + key + '"',
-        'local BASE = "https://guildora-api.adamjcocolin.workers.dev"',
-        '',
-        'local function http(method, url, body, headers)',
-        '	local req = { Url = url, Method = method, Headers = headers or {} }',
-        '	if body ~= nil then',
-        '		req.Headers["Content-Type"] = "application/json"',
-        '		req.Body = HttpService:JSONEncode(body)',
-        '	end',
-        '	local ok, res = pcall(function() return HttpService:RequestAsync(req) end)',
-        '	if not ok then return nil, tostring(res) end',
-        '	local data = nil',
-        '	pcall(function() data = HttpService:JSONDecode(res.Body) end)',
-        '	return res, data',
-        'end',
-        '',
-        'local function openCloud(method, path, body)',
-        '	return http(method, "https://apis.roblox.com" .. path, body, { ["x-api-key"] = API_KEY })',
-        'end',
-        '',
-        'local function resolveRoleId(roleName)',
-        '	local res, data = openCloud("GET", "/cloud/v2/groups/" .. GROUP_ID .. "/roles?maxPageSize=100")',
-        '	if not res or res.StatusCode < 200 or res.StatusCode >= 300 then return nil, "list roles failed" end',
-        '	local roles = (data and (data.groupRoles or data.roles or data.data)) or {}',
-        '	local want = string.lower(tostring(roleName or ""))',
-        '	for _, r in ipairs(roles) do',
-        '		local name = string.lower(tostring(r.displayName or r.name or ""))',
-        '		local id = tostring(r.id or r.roleId or "")',
-        '		if name == want or id == want then return id end',
-        '	end',
-        '	for _, r in ipairs(roles) do',
-        '		local name = string.lower(tostring(r.displayName or r.name or ""))',
-        '		if want ~= "" and string.find(name, want, 1, true) then',
-        '			return tostring(r.id or r.roleId or "")',
-        '		end',
-        '	end',
-        '	return nil, "role not found"',
-        'end',
-        '',
-        'local function findMembership(userId)',
-        '	local res, data = openCloud("GET", "/cloud/v2/groups/" .. GROUP_ID .. "/memberships?maxPageSize=100")',
-        '	local list = (data and (data.groupMemberships or data.memberships or data.data)) or {}',
-        '	local uid = tostring(userId)',
-        '	for _, m in ipairs(list) do',
-        '		local path = tostring(m.user or m.userPath or m.path or "")',
-        '		if string.find(path, uid, 1, true) then',
-        '			local mid = m.id or m.membershipId',
-        '			if not mid and m.path then mid = string.match(tostring(m.path), "([^/]+)$") end',
-        '			return mid',
-        '		end',
-        '	end',
-        '	return nil',
-        'end',
-        '',
-        'local function setRank(userId, roleId)',
-        '	local membershipId = findMembership(userId)',
-        '	if not membershipId then return false, "membership not found (user must be in group)" end',
-        '	local res, data = openCloud("PATCH", "/cloud/v2/groups/" .. GROUP_ID .. "/memberships/" .. tostring(membershipId), {',
-        '		role = "groups/" .. GROUP_ID .. "/roles/" .. tostring(roleId)',
-        '	})',
-        '	if res and res.StatusCode >= 200 and res.StatusCode < 300 then return true end',
-        '	return false, tostring(data)',
-        'end',
-        '',
-        'local function lookupUserId(username)',
-        '	local plr = Players:FindFirstChild(username)',
-        '	if plr then return plr.UserId end',
-        '	local res, data = http("POST", "https://users.roblox.com/v1/usernames/users", {',
-        '		usernames = { username },',
-        '		excludeBannedUsers = true',
-        '	})',
-        '	if data and data.data and data.data[1] then return data.data[1].id end',
-        '	return nil',
-        'end',
-        '',
-        'local function processQueue()',
-        '	local res, data = http("GET", BASE .. "/rankbot/" .. ORG_ID .. "/pending")',
-        '	if not data or not data.pending then return end',
-        '	for _, job in ipairs(data.pending) do',
-        '		local userId = job.userId or lookupUserId(job.username)',
-        '		if not userId then',
-        '			http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = "user not found" })',
-        '		else',
-        '			local roleId = job.rankId',
-        '			local err',
-        '			if not roleId then roleId, err = resolveRoleId(job.toRank) end',
-        '			if not roleId then',
-        '				http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = err or "no role" })',
-        '			else',
-        '				local ok, err2 = setRank(userId, roleId)',
-        '				if ok then',
-        '					http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "done", result = tostring(roleId) })',
-        '					print("[Guildora RankBot] OK", job.username, "->", job.toRank)',
-        '				else',
-        '					http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = tostring(err2) })',
-        '					warn("[Guildora RankBot] FAIL", job.username, err2)',
-        '				end',
-        '			end',
-        '		end',
-        '	end',
-        'end',
-        '',
-        'task.spawn(function()',
-        '	print("[Guildora RankBot] started org", ORG_ID, "group", GROUP_ID)',
-        '	while true do',
-        '		pcall(processQueue)',
-        '		task.wait(8)',
-        '	end',
-        'end)',
-      ].join('\\n');
-    }
-
-    (function setupRankBotGameUI() {
-      const copyBtn = document.getElementById('rb-copy-script');
-      const ta = document.getElementById('rb-game-script');
-      function paintScript() {
-        if (ta) ta.value = buildRankBotGameScript();
-      }
-      if (copyBtn) {
-        copyBtn.onclick = function () {
-          paintScript();
-          if (!ta) return;
-          ta.select();
-          try {
-            navigator.clipboard.writeText(ta.value);
-            if (typeof alertRB === 'function') alertRB('Copied. Paste into ServerScriptService as a Script. HTTP must be ON.', 'Rank bot');
-            else alert('Copied RankBot script');
-          } catch (e) {
-            if (typeof alertRB === 'function') alertRB('Copy the text in the box (Ctrl+A, Ctrl+C).', 'Rank bot');
-          }
-        };
-      }
-      setTimeout(paintScript, 300);
-
-      const testBtn = document.getElementById('rb-test');
-      if (testBtn) {
-        testBtn.addEventListener('click', async function (e) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          const role = window.prompt('Exact role name for YOUR account:', 'Member');
-          if (!role) return;
-          try {
-            if (typeof api === 'function') {
-              await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
-                method: 'POST',
-                body: JSON.stringify({ username: user, toRank: role, reason: 'Test rank', by: user })
-              });
-            }
-            if (typeof alertRB === 'function') {
-              alertRB('Queued @' + user + ' → ' + role + '. Run the game with RankBot script (Copy button). Ranks in about 8 seconds.', 'Rank bot');
-            } else {
-              alert('Queued. Run game RankBot script.');
-            }
-            if (typeof refreshRankQueueBox === 'function') refreshRankQueueBox();
-          } catch (err) {
-            const msg = (err && err.message) ? err.message : String(err);
-            if (typeof alertRB === 'function') alertRB('Queue failed: ' + msg, 'Rank bot');
-            else alert('Queue failed: ' + msg);
-          }
-        }, true);
-      }
-    })();
-
-  </script>
-  <script>
-    if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
-    if (!org) location.href = 'dashboard.html';
-    if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'settings');
-    if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
-    document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
-    document.getElementById('comm-name').textContent = org.name;
-    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    if (typeof syncOrgBundle === 'function' && org) {
-      syncOrgBundle(org.id).then(function () {
-        try { if (typeof refreshRankBotUI === 'function') refreshRankBotUI(); } catch (e) {}
-        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
-      });
-    }
-
-    (async function () {
-      org = await ensureOrgIcon(org);
-      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-    })();
-
-    const isOwner = (org.ownerUsername || '').toLowerCase() === user.toLowerCase();
-    const _plan = (typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (org.plan || 'Free'));
-    const isPlus = (_plan === 'Guild+' || _plan === 'Plus');
-    const isPro = _plan === 'Pro' || isPlus;
-
-    // Auto-seed defaults
-    let settings = loadOrgSettings(org.id);
-    if (!settings.sessionTypes || !settings.sessionTypes.length) {
-      settings.sessionTypes = ['Training', 'Shift', 'Tryout', 'CTF'];
-    }
-    if (settings.modcallClaimable == null) settings.modcallClaimable = true;
-    if (settings.modcallAutoLog == null) settings.modcallAutoLog = true;
-    if (settings.requireReason == null) settings.requireReason = true;
-    if (!settings.theme) settings.theme = 'default';
-    saveOrgSettings(org.id, settings);
-
-    // Auto ranks if missing
-    if (!localStorage.getItem('guildora_ranks_' + org.id)) {
-      saveOrgRanks(org.id, loadOrgRanks(org.id));
-    }
-    // Auto rules if missing
-    if (!localStorage.getItem('guildora_rules_' + org.id)) {
-      localStorage.setItem('guildora_rules_' + org.id, JSON.stringify([
-        { id: 1, name: 'General', items: ['Be respectful.', 'No exploiting.', 'Follow Roblox ToS.'] },
-        { id: 2, name: 'Sessions', items: ['Arrive on time.', 'Listen to hosts.'] },
-        { id: 3, name: 'Moderation', items: ['Do not abuse mod calls.', 'False reports may be punished.'] }
-      ]));
-    }
-
-    let selectedTheme = settings.theme || 'default';
-
-    document.getElementById('set-tabs').addEventListener('click', function (ev) {
-      const t = ev.target.closest('.settings-tab');
-      if (!t) return;
-      document.querySelectorAll('.settings-tab').forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
-      document.querySelectorAll('.settings-panel').forEach(function(p) {
-        p.classList.remove('active');
-        p.style.display = 'none';
-      });
-      const panel = document.getElementById('panel-' + t.dataset.tab);
-      if (panel) {
-        panel.classList.add('active');
-        panel.style.display = 'block';
-      }
-      if (t.dataset.tab === 'rankbot' && typeof refreshRankBotUI === 'function') refreshRankBotUI();
-    });
-    // show default panel
-    (function(){
-      document.querySelectorAll('.settings-panel').forEach(function(p){ p.style.display = 'none'; p.classList.remove('active'); });
-      const first = document.getElementById('panel-general') || document.querySelector('.settings-panel');
-      if (first) { first.style.display = 'block'; first.classList.add('active'); }
-    })();
-
-    document.getElementById('set-name').value = org.name || '';
-    document.getElementById('set-gid').value = org.groupId || '';
-    (function(){
-      try { if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(user); } catch(e){}
-      try {
-        const fresh = (typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : []).find(function(o){ return String(o.id) === String(org.id); });
-        if (fresh) org = Object.assign(org, fresh);
-      } catch(e){}
-      const planNow = typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : (typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org, user) : (org.plan || 'Free'));
-      org.plan = planNow;
-      document.getElementById('set-plan').textContent = planNow;
-    })();
-    document.getElementById('set-owner').textContent = '@' + (org.ownerUsername || '—');
-    document.getElementById('set-id').textContent = org.id;
-
-    document.getElementById('btn-save-general').onclick = function () {
-      if (!isOwner) return guildoraAlert('Only the owner can change organization details.', 'Settings');
-      const name = document.getElementById('set-name').value.trim();
-      const gid = document.getElementById('set-gid').value.trim().replace(/\D/g, '') || org.groupId;
-      if (!name) return guildoraAlert('Name is required.', 'Settings');
-      org = updateOrgFields(org.id, { name: name, groupId: gid }) || org;
-      document.getElementById('comm-name').textContent = org.name;
-      guildoraAlert('Saved.', 'Settings');
-    };
-    document.getElementById('btn-del-org').onclick = function () {
-      if (!isOwner) return guildoraAlert('Only the owner can delete this organization.', 'Settings');
-      guildoraConfirm('Delete this organization forever?', 'Delete').then(function (ok) {
-        if (!ok) return;
-        if (deleteOrg(org.id, user)) location.href = 'dashboard.html';
-      });
-    };
-
-    const PERMS = typeof PERMISSION_DEFS !== 'undefined' ? PERMISSION_DEFS : [
-      { id: 'view_sessions', label: 'Sessions' },
-      { id: 'host_sessions', label: 'Host sessions' },
-      { id: 'manage_modcalls', label: 'Mod calls' },
-      { id: 'user_management', label: 'Users' },
-      { id: 'view_activity', label: 'Activity' },
-      { id: 'manage_rules', label: 'Rules' },
-      { id: 'view_settings', label: 'Settings' },
-      { id: 'admin_panel', label: 'Ranks admin' },
-      { id: 'bypass_cooldown', label: 'Bypass cooldown' }
-    ];
-    function renderPerms() {
-      const ranks = loadOrgRanks(org.id);
-      let html = '<thead><tr><th>Permission</th>' + ranks.map(r => '<th>' + r.name + '</th>').join('') + '</tr></thead><tbody>';
-      PERMS.forEach(p => {
-        html += '<tr><td>' + p.label + '</td>';
-        ranks.forEach(r => {
-          const on = (r.permissions || []).includes('*') || (r.permissions || []).includes(p.id);
-          const locked = (r.permissions || []).includes('*');
-          html += '<td><input type="checkbox" data-rank="' + r.id + '" data-perm="' + p.id + '"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '></td>';
-        });
-        html += '</tr>';
-      });
-      document.getElementById('perm-table').innerHTML = html + '</tbody>';
-    }
-    renderPerms();
-    document.getElementById('btn-save-perms').onclick = function () {
-      if (!isOwner) return guildoraAlert('Only the owner can edit permissions.', 'Settings');
-      const ranks = loadOrgRanks(org.id);
-      ranks.forEach(r => {
-        if ((r.permissions || []).includes('*')) return;
-        r.permissions = [];
-        document.querySelectorAll('input[data-rank="' + r.id + '"]').forEach(cb => {
-          if (cb.checked) r.permissions.push(cb.getAttribute('data-perm'));
-        });
-      });
-      saveOrgRanks(org.id, ranks);
-      guildoraAlert('Permissions saved.', 'Settings');
-    };
-
-    function renderTypes() {
-      const types = settings.sessionTypes || ['Training', 'Shift', 'Tryout', 'CTF'];
-      document.getElementById('stype-list').innerHTML = types.map(t =>
-        '<span class="chip">' + t + ' <button type="button" data-rm="' + t + '">×</button></span>'
-      ).join('');
-      document.querySelectorAll('#stype-list [data-rm]').forEach(b => {
-        b.onclick = function () {
-          settings.sessionTypes = (settings.sessionTypes || []).filter(x => x !== b.getAttribute('data-rm'));
-          if (!settings.sessionTypes.length) settings.sessionTypes = ['Training'];
-          saveOrgSettings(org.id, settings);
-          renderTypes();
-        };
-      });
-    }
-    renderTypes();
-    document.getElementById('btn-add-stype').onclick = function () {
-      const t = document.getElementById('new-stype').value.trim();
-      if (!t) return;
-      settings.sessionTypes = settings.sessionTypes || [];
-      if (!settings.sessionTypes.includes(t)) settings.sessionTypes.push(t);
-      saveOrgSettings(org.id, settings);
-      document.getElementById('new-stype').value = '';
-      renderTypes();
-    };
-
-    document.getElementById('mc-claim').checked = settings.modcallClaimable !== false;
-    document.getElementById('mc-log').checked = settings.modcallAutoLog !== false;
-    document.getElementById('mc-reason').checked = settings.requireReason !== false;
-    document.getElementById('btn-save-mc').onclick = function () {
-      settings.modcallClaimable = document.getElementById('mc-claim').checked;
-      settings.modcallAutoLog = document.getElementById('mc-log').checked;
-      settings.requireReason = document.getElementById('mc-reason').checked;
-      saveOrgSettings(org.id, settings);
-      guildoraAlert('Mod call settings saved.', 'Settings');
-    };
-
-    
-    // isPro / isPlus already set from effectiveOrgPlan above
-    document.getElementById('theme-hint').textContent = isPlus
-      ? 'Org Guild+: presets + Custom. This affects every member of this organization.'
-      : (isPro ? 'Org Pro: Dark, White, Gradient, Glass, Wave for all members. Guild+ for Custom & Aura.' : 'Org Free: Default for everyone. Upgrade the organization plan — Premium user does not unlock org themes.');
-
-    let customImageData = settings.customImage || '';
-    document.getElementById('c-from').value = settings.customFrom || '#1e1b4b';
-    document.getElementById('c-to').value = settings.customTo || '#3b82f6';
-    function updateGradPreview() {
-      const a = document.getElementById('c-from').value;
-      const b = document.getElementById('c-to').value;
-      document.getElementById('grad-preview').style.background = 'linear-gradient(135deg, ' + a + ', ' + b + ')';
-    }
-    updateGradPreview();
-    document.getElementById('c-from').oninput = updateGradPreview;
-    document.getElementById('c-to').oninput = updateGradPreview;
-    document.getElementById('btn-preview-grad').onclick = function() {
-      selectedTheme = 'custom';
-      customImageData = '';
-      document.getElementById('img-preview').style.display = 'none';
-      paintThemes();
-      document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom');
-      document.body.classList.add('theme-custom');
-      document.body.style.backgroundImage = '';
-      document.body.style.background = 'linear-gradient(155deg, ' + document.getElementById('c-from').value + ', ' + document.getElementById('c-to').value + ')';
-    };
-    document.getElementById('c-image').onchange = function(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      if (file.size > 1800000) return guildoraAlert('Image too large for browser storage. Use under ~1.5MB.', 'Theme');
-      const reader = new FileReader();
-      reader.onload = function() {
-        customImageData = String(reader.result || '');
-        selectedTheme = 'custom';
-        const prev = document.getElementById('img-preview');
-        prev.style.display = 'block';
-        prev.style.backgroundImage = 'url(' + customImageData + ')';
-        paintThemes();
-        document.body.classList.remove('theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white');
-        document.body.classList.add('theme-custom');
-        document.body.style.backgroundImage = 'linear-gradient(rgba(6,8,14,0.55), rgba(6,8,14,0.75)), url(' + customImageData + ')';
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
+    document.getElementById('rb-save').onclick = async function () {
+      const payload = {
+        enabled: document.getElementById('rb-enabled').checked,
+        groupId: (document.getElementById('rb-group').value || '').replace(/\D/g, ''),
+        apiKey: (document.getElementById('rb-apikey').value || '').trim(),
+        autoFromSessions: document.getElementById('rb-auto').checked,
+        provider: 'opencloud'
       };
-      reader.readAsDataURL(file);
-    };
-
-    function paintThemes() {
-      document.getElementById('custom-builder').style.display = (selectedTheme === 'custom' && isPlus) ? 'grid' : 'none';
-      document.querySelectorAll('.theme-card').forEach(c => {
-        const tier = c.dataset.tier;
-        let locked = false;
-        if (tier === 'pro' && !isPro) locked = true;
-        if (tier === 'plus' && !isPlus) locked = true;
-        c.classList.toggle('active', c.dataset.theme === selectedTheme);
-        c.style.opacity = locked ? '0.4' : '1';
-        c.style.pointerEvents = locked ? 'none' : 'auto';
-      });
-    }
-    paintThemes();
-    document.querySelectorAll('.theme-card').forEach(c => {
-      c.onclick = function () {
-        const tier = c.dataset.tier;
-        if (tier === 'pro' && !isPro) return guildoraAlert('This theme needs Pro or Guild+.', 'Theme');
-        if (tier === 'plus' && !isPlus) return guildoraAlert('Custom and Aura need Guild+.', 'Theme');
-        selectedTheme = c.dataset.theme;
-        paintThemes();
-      };
-    });
-    document.getElementById('btn-save-theme').onclick = function () {
-      const tierNeed = document.querySelector('.theme-card[data-theme="' + selectedTheme + '"]');
-      const tier = tierNeed ? tierNeed.dataset.tier : 'free';
-      if (tier === 'pro' && !isPro) return guildoraAlert('Needs Pro or Guild+.', 'Theme');
-      if (tier === 'plus' && !isPlus) return guildoraAlert('Needs Guild+.', 'Theme');
-      settings.theme = selectedTheme;
-      settings.customFrom = document.getElementById('c-from').value;
-      settings.customTo = document.getElementById('c-to').value;
-      if (selectedTheme === 'custom') {
-        if (customImageData) settings.customImage = customImageData;
-        else settings.customImage = '';
-      }
+      if (!payload.groupId) return alertRB('Group ID is required');
       try {
-        saveOrgSettings(org.id, settings);
-      } catch (e) {
-        settings.customImage = '';
-        saveOrgSettings(org.id, settings);
-        return guildoraAlert('Image too large to save. Theme colors still work — try a smaller image.', 'Theme');
-      }
-      applyOrgTheme(org);
-      guildoraAlert('Theme applied.', 'Theme');
+        await saveRankBotSettings(org.id, payload);
+        alertRB('Saved rank bot settings');
+        refreshRankBotUI();
+      } catch (e) { alertRB(String(e.message || e)); }
     };
-
-    const connector = [
-      'local HttpService = game:GetService("HttpService")',
-      'local Players = game:GetService("Players")',
-      'local ORG_ID = "' + String(org.id).replace(/"/g, '') + '"',
-      'local API = "https://guildora-api.adamjcocolin.workers.dev"',
-      'local function post(url, body)',
-      '  return HttpService:RequestAsync({',
-      '    Url = url,',
-      '    Method = "POST",',
-      '    Headers = { ["Content-Type"] = "application/json" },',
-      '    Body = HttpService:JSONEncode(body)',
-      '  })',
-      'end',
-      'local function get(url)',
-      '  return HttpService:RequestAsync({ Url = url, Method = "GET" })',
-      'end',
-      'local function checkBan(player)',
-      '  local ok, res = pcall(function()',
-      '    local url = API .. "/orgs/" .. ORG_ID .. "/ban-check?username=" .. HttpService:UrlEncode(player.Name) .. "&userId=" .. tostring(player.UserId)',
-      '    return get(url)',
-      '  end)',
-      '  if not ok or not res or res.StatusCode < 200 or res.StatusCode >= 300 then return end',
-      '  local data = HttpService:JSONDecode(res.Body)',
-      '  if data and data.banned then',
-      '    local lasting = data.lasting or "Permanent"',
-      '    local msg = "You are banned from this game by Guildora! Your lasting ban is \\"" .. lasting .. "\\". You can appeal this ban on Guildora by going to the History tab and clicking Appeal on your ban."',
-      '    player:Kick(msg)',
-      '  end',
-      'end',
-      'local function sendHeartbeat()',
-      '  local list = {}',
-      '  for _, plr in ipairs(Players:GetPlayers()) do',
-      '    table.insert(list, { userId = plr.UserId, name = plr.Name })',
-      '  end',
-      '  pcall(function()',
-      '    post(API .. "/heartbeat", {',
-      '      orgId = ORG_ID,',
-      '      jobId = game.JobId,',
-      '      placeId = game.PlaceId,',
-      '      players = #list,',
-      '      playerList = list',
-      '    })',
-      '  end)',
-      'end',
-      'local function sendModcall(player, reason)',
-      '  local ok = pcall(function()',
-      '    post(API .. "/modcall", {',
-      '      orgId = ORG_ID,',
-      '      reason = reason,',
-      '      by = player.Name,',
-      '      userId = player.UserId,',
-      '      placeId = game.PlaceId,',
-      '      jobId = game.JobId',
-      '    })',
-      '  end)',
-      '  if not ok then',
-      '    warn("[Guildora] modcall failed")',
-      '  end',
-      'end',
-      'local function onChatted(player, message)',
-      '  local reason = string.match(message, "^!modcall%s+(.+)") or string.match(message, "^!mod%s+(.+)")',
-      '  if reason and #reason > 0 then',
-      '    sendModcall(player, reason)',
-      '    return',
-      '  end',
-      '  if string.match(message, "^!rejoin") then',
-      '    -- soft signal: heartbeat will keep them listed; optional teleport hooks can be added later',
-      '    pcall(function()',
-      '      post(API .. "/heartbeat", {',
-      '        orgId = ORG_ID, jobId = game.JobId, placeId = game.PlaceId,',
-      '        players = #Players:GetPlayers(),',
-      '        playerList = { { userId = player.UserId, name = player.Name } },',
-      '        note = "rejoin"',
-      '      })',
-      '    end)',
-      '  end',
-      'end',
-      'Players.PlayerAdded:Connect(function(player)',
-      '  task.spawn(function()',
-      '    task.wait(1)',
-      '    checkBan(player)',
-      '  end)',
-      '  player.Chatted:Connect(function(msg) onChatted(player, msg) end)',
-      'end)',
-      'for _, player in ipairs(Players:GetPlayers()) do',
-      '  task.spawn(function() checkBan(player) end)',
-      '  player.Chatted:Connect(function(msg) onChatted(player, msg) end)',
-      'end',
-      'task.spawn(function()',
-      '  while true do',
-      '    sendHeartbeat()',
-      '    task.wait(20)',
-      '  end',
-      'end)'
-    ].join('\n');
-    document.getElementById('setup-script').textContent = connector;
-    document.getElementById('btn-copy-script').onclick = function () {
-      navigator.clipboard.writeText(connector).then(function () {
-        guildoraAlert('Script copied.', 'Setup');
-      });
-    };
-    document.getElementById('btn-copy-key').onclick = function () {
-      navigator.clipboard.writeText(String(org.id)).then(function () {
-        guildoraAlert('Org key copied.', 'Setup');
-      });
-    };
-  
-
-    // Override test rank: enqueue job for the game script (and try website too)
-    (function () {
-      const testBtn = document.getElementById('rb-test');
-      if (!testBtn) return;
-      testBtn.onclick = null;
-      testBtn.addEventListener('click', async function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const role = window.prompt('Exact role name to rank YOUR account to:', 'Member');
-        if (!role) return;
-        try {
-          // Always enqueue for game script
-          if (typeof apiEnabled === 'function' && apiEnabled()) {
-            await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
-              method: 'POST',
-              body: JSON.stringify({ username: user, toRank: role, reason: 'Test rank', by: user })
-            });
-          }
-          alertRB('Queued: @' + user + ' → ' + role + '. Start the game with the RankBot script (Copy game RankBot script). It ranks within ~8s.', 'Rank bot');
-          if (typeof refreshRankQueueBox === 'function') refreshRankQueueBox();
-          // Also try website Open Cloud if Pro
-          try {
-            if (typeof executeOrgRank === 'function' && rankBotIsPro()) {
-              await executeOrgRank(org.id, { username: user, toRank: role, reason: 'Test rank' });
-              alertRB('Website Open Cloud also succeeded.', 'Rank bot');
-            }
-          } catch (e2) {
-            console.warn('website rank failed (game script can still do it)', e2);
-          }
-        } catch (err) {
-          alertRB('Queue failed: ' + (err && err.message ? err.message : err), 'Rank bot');
+    document.getElementById('rb-test').onclick = async function () {
+      const role = prompt('Exact role name for YOUR account:', 'Member');
+      if (!role) return;
+      try {
+        if (typeof api === 'function') {
+          await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
+            method: 'POST',
+            body: JSON.stringify({ username: user, toRank: role, reason: 'Test rank', by: user })
+          });
         }
-      }, true);
-    })();
+        alertRB('Queued. Use game RankBot script or Open Cloud to apply.');
+        refreshRankQueueBox();
+      } catch (e) { alertRB(String(e.message || e)); }
+    };
+    document.getElementById('rb-refresh-q').onclick = refreshRankQueueBox;
+    document.getElementById('rb-copy-script').onclick = function () {
+      if (typeof buildRankBotGameScript === 'function') {
+        const ta = document.getElementById('rb-game-script');
+        ta.value = buildRankBotGameScript();
+        ta.select();
+        try { navigator.clipboard.writeText(ta.value); alertRB('Script copied'); }
+        catch (e) { alertRB('Copy from the text box'); }
+      } else {
+        alertRB('Save rank bot first, then re-open this tab. Script builder loads with Rank bot.');
+      }
+    };
 
+    if (typeof syncOrgBundle === 'function') {
+      syncOrgBundle(org.id).then(function () { refreshRankBotUI(); }).catch(function () { refreshRankBotUI(); });
+    } else {
+      refreshRankBotUI();
+    }
   </script>
 </body>
 </html>
