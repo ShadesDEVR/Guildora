@@ -215,8 +215,8 @@ function defaultTabAccess(role) {
   const all = ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals','modcalls','ranks','settings'];
   if (role === 'owner') return all.slice();
   if (role === 'admin') return all.filter(function (t) { return t !== 'settings'; });
-  // member
-  return ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals'];
+  // member: view ranking, not modcalls/settings
+  return ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals','ranks'];
 }
 function canViewOrgTab(org, username, tab) {
   const role = getOrgMemberRole(org, username);
