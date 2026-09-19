@@ -214,9 +214,9 @@
             <input type="checkbox" id="rb-enabled" style="width:auto">
             <span>Rank bot is ON</span>
           </label>
-          <label>Roblox Group ID</label>
-          <input type="text" id="rb-group" placeholder="From your org" readonly style="opacity:0.85">
-          <p class="text-muted" style="font-size:0.78rem;margin:0.25rem 0 0.5rem">Taken from the group you linked when creating this organization — no need to enter it again.</p>
+          <label>Roblox Group ID <span style="color:#f87171">*</span></label>
+          <input type="text" id="rb-group" placeholder="Numbers only (required)" required>
+          <p class="text-muted" style="font-size:0.78rem;margin:0.25rem 0 0.5rem">Paste your Roblox group ID (from the group page URL). Required for ranking.</p>
           <label style="margin-top:0.75rem">Open Cloud API key</label>
           <input type="password" id="rb-apikey" placeholder="Paste API key" autocomplete="off">
           <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0">
@@ -329,7 +329,7 @@
       const keyEl = document.getElementById('rb-apikey');
       const au = document.getElementById('rb-auto');
       if (en) en.checked = !!bot.enabled;
-      if (gi) { gi.value = String(org.groupId || bot.groupId || '').replace(/\D/g, ''); gi.readOnly = true; }
+      if (gi) { gi.readOnly = false; gi.value = String(bot.groupId || org.groupId || '').replace(/\D/g, ''); }
       if (keyEl && !keyEl.dataset.dirty) keyEl.value = bot.apiKey || bot.openCloudKey || '';
       if (au) au.checked = bot.autoFromSessions !== false;
       if (gi) gi.oninput = function () { gi.dataset.touched = '1'; };
