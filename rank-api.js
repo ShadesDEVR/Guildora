@@ -59,25 +59,38 @@
   }
   async function promoteInRoblox(orgId, username, toRank, reason) {
     var payload = {
-      username: String(username || '').trim(),
+      username: String(username || '').trim().replace(/^@/, ''),
       toRank: String(toRank || '').trim(),
       reason: reason || 'Promotion',
     };
     if (!payload.username || !payload.toRank) throw new Error('username and rank required');
+    var queued = false;
     try {
       if (typeof apiEnabled === 'function' && apiEnabled()) {
         await api('/rankbot/' + encodeURIComponent(orgId) + '/enqueue', {
           method: 'POST',
           body: JSON.stringify(Object.assign({}, payload, { by: typeof getUser === 'function' ? getUser() : null })),
         });
+        queued = true;
       }
     } catch (e) {
       console.warn('enqueue rank', e);
     }
     try {
-      return await executeOrgRank(orgId, payload);
+      var res = await executeOrgRank(orgId, payload);
+      return Object.assign({ ok: true, ranked: true }, res || {});
     } catch (e2) {
-      return { ok: true, queued: true, error: String(e2.message || e2) };
+      var msg = String(e2.message || e2);
+      if (msg === 'not found' || msg.indexOf('404') >= 0) {
+        msg = 'Worker rank route missing — redeploy Worker (npx wrangler deploy). Job is still queued for the in-game RankBot script.';
+      }
+      if (msg.indexOf('user is not in the group') >= 0) {
+        msg = 'That user is not in the Roblox group. They must join the group first.';
+      }
+      if (msg.indexOf('rank bot disabled') >= 0) {
+        msg = 'Turn Rank bot ON in Settings → Roblox Integration and Save.';
+      }
+      return { ok: true, queued: queued, error: msg };
     }
   }
 
