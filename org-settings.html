@@ -99,6 +99,7 @@
           <a href="#" data-panel="permissions">Permissions</a>
           <a href="#" data-panel="billing">Billing</a>
           <a href="#" data-panel="features">Features</a>
+          <a href="#" data-panel="theme">Theme</a>
           <a href="#" data-panel="roblox">Roblox Integration</a>
           <a href="#" data-panel="api">API Integration</a>
           <a href="#" data-panel="discord">Discord Bot</a>
@@ -179,6 +180,25 @@
                 <label><input type="checkbox" id="feat-appeals" style="width:auto" checked> On</label>
               </div>
               <button type="button" class="btn btn-yellow" id="btn-save-features" style="margin-top:0.75rem">Save features</button>
+            </div>
+          </div>
+
+          
+          <div class="set-panel" id="panel-theme">
+            <div class="set-card">
+              <h2>Organization theme</h2>
+              <p class="sub">Applies to <strong>everyone</strong> in this org. Pro/Guild+ required for most themes. Saved on the server so it does not reset when you switch tabs.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem" id="theme-btns">
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="default">Default</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="dark">Dark</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="white">White</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="gradient">Gradient</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="glass">Glass</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="wave">Wave</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="aura">Aura</button>
+              </div>
+              <p class="text-muted" style="font-size:0.8rem">Current: <strong id="theme-current">default</strong></p>
+              <button type="button" class="btn btn-yellow" id="btn-save-theme">Save theme for everyone</button>
             </div>
           </div>
 
@@ -480,14 +500,39 @@
     };
     document.getElementById('rb-refresh-q').onclick = refreshRankQueueBox;
     document.getElementById('rb-copy-script').onclick = function () {
+      const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+      const gid = (document.getElementById('rb-group') && document.getElementById('rb-group').value) || bot.groupId || org.groupId || '';
+      const key = (document.getElementById('rb-apikey') && document.getElementById('rb-apikey').value) || bot.apiKey || bot.openCloudKey || 'PASTE_API_KEY';
+      const ta = document.getElementById('rb-game-script');
       if (typeof buildRankBotGameScript === 'function') {
-        const ta = document.getElementById('rb-game-script');
-        ta.value = buildRankBotGameScript();
-        ta.select();
-        try { navigator.clipboard.writeText(ta.value); alertRB('Script copied'); }
-        catch (e) { alertRB('Copy from the text box'); }
+        ta.value = buildRankBotGameScript(org.id, gid, key);
       } else {
-        alertRB('Save rank bot first, then re-open this tab. Script builder loads with Rank bot.');
+        ta.value = '-- buildRankBotGameScript missing — update app.js';
+      }
+      ta.select();
+      try { navigator.clipboard.writeText(ta.value); alertRB('RankBot script copied. Paste into ServerScriptService. Enable HTTP.'); }
+      catch (e) { alertRB('Select the text box and copy (Ctrl+C).'); }
+    };
+
+    
+    // Theme
+    let pendingTheme = (settings.theme || 'default');
+    document.getElementById('theme-current').textContent = pendingTheme;
+    document.querySelectorAll('.theme-pick').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pendingTheme = btn.getAttribute('data-theme');
+        document.getElementById('theme-current').textContent = pendingTheme;
+        if (typeof paintThemeName === 'function') paintThemeName(pendingTheme, settings);
+      });
+    });
+    document.getElementById('btn-save-theme').onclick = async function () {
+      try {
+        await saveOrgTheme(org.id, pendingTheme, settings);
+        settings.theme = pendingTheme;
+        if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+        guildoraAlert('Theme saved for everyone in this org. It stays when you switch tabs.', 'Theme');
+      } catch (e) {
+        guildoraAlert(String(e.message || e), 'Theme');
       }
     };
 
