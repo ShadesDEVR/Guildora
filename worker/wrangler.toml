@@ -1,0 +1,12 @@
+name = "guildora-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "GUILDORA"
+id = "8838541d3b69460fb4351de9d1b3f3c2"
+preview_id = "8838541d3b69460fb4351de9d1b3f3c2"
+
+[vars]
+APP_NAME = "Guildora"
+FRONTEND_URL = "https://guildora.app"
