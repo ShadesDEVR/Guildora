@@ -117,6 +117,9 @@ async function syncOrgBundle(orgId) {
     if (b.settings != null) {
       localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(b.settings));
     }
+    if (b.rankbinds != null) {
+      localStorage.setItem('guildora_rank_binds_' + orgId, JSON.stringify(b.rankbinds));
+    }
     if (b.rankbot != null) {
       localStorage.setItem('guildora_rankbot_' + orgId, JSON.stringify(b.rankbot));
       try {
@@ -1661,6 +1664,36 @@ function saveOrgServers(orgId, list) {
   orgStorePut(orgId, 'servers', list || []);
 }
 
+
+function rankBindLimit(plan) {
+  plan = plan || 'Free';
+  if (plan === 'Guild+' || plan === 'Plus') return 244;
+  if (plan === 'Pro') return 40;
+  return 15;
+}
+function loadRankBinds(orgId) {
+  try {
+    const raw = localStorage.getItem('guildora_rank_binds_' + orgId);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  try {
+    const s = loadOrgSettings(orgId);
+    if (s && Array.isArray(s.rankBinds)) return s.rankBinds;
+  } catch (e2) {}
+  return [];
+}
+async function saveRankBinds(orgId, binds) {
+  binds = Array.isArray(binds) ? binds : [];
+  localStorage.setItem('guildora_rank_binds_' + orgId, JSON.stringify(binds));
+  const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
+  s.rankBinds = binds;
+  localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
+  if (typeof orgStorePut === 'function') {
+    await orgStorePut(orgId, 'rankbinds', binds);
+    await orgStorePut(orgId, 'settings', s);
+  }
+  return true;
+}
 function loadRankBotSettings(orgId) {
   const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
   let bot = Object.assign({
