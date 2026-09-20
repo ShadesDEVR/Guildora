@@ -123,8 +123,18 @@
       const avStyle = avatar ? 'background-image:url(' + avatar + ')' : '';
       let actions = '';
       if (canManage) {
-        actions = '<div class="rank-actions">' +
-          '<input type="text" id="rank-to" placeholder="Exact role name (e.g. Member)">' +
+        var bindOpts = '';
+        try {
+          const binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
+          if (binds.length) {
+            bindOpts = '<select id="rank-to-select"><option value="">Choose bind…</option>' +
+              binds.map(function (b) {
+                return '<option value="' + (b.name || '').replace(/"/g, '') + '">#' + b.rank + ' ' + (b.name || '') + '</option>';
+              }).join('') + '</select>';
+          }
+        } catch (e) {}
+        actions = '<div class="rank-actions">' + bindOpts +
+          '<input type="text" id="rank-to" placeholder="Or type exact role name">' +
           '<button type="button" class="btn btn-primary" id="rank-go">Set rank</button>' +
           '</div>' +
           '<p class="text-muted" style="font-size:0.78rem;margin-top:0.5rem">Uses Rank bot (Open Cloud or in-game script). Role name must match Roblox exactly.</p>';
@@ -138,8 +148,10 @@
       const go = document.getElementById('rank-go');
       if (go) {
         go.onclick = async function () {
-          const role = (document.getElementById('rank-to') && document.getElementById('rank-to').value || '').trim();
-          if (!role) return guildoraAlert('Enter the exact Roblox role name.', 'Ranking');
+          let role = (document.getElementById('rank-to') && document.getElementById('rank-to').value || '').trim();
+          const sel = document.getElementById('rank-to-select');
+          if (!role && sel && sel.value) role = sel.value.trim();
+          if (!role) return guildoraAlert('Enter the exact Roblox role name or pick a bind.', 'Ranking');
           try {
             // Enqueue for game script + try website
             if (typeof api === 'function') {
