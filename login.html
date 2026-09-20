@@ -1,1 +1,160 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <nav class="nav">
+    <div class="logo" onclick="location.href='index.html'">
+      <img class="logo-img" src="logo.png" alt="">
+      <span class="g">Guild</span><span class="o">Ora</span>
+    </div>
+  </nav>
+  <div class="login-wrap">
+    <div class="login-card" id="step-agree">
+      <h1>Get Started</h1>
+      <p class="hint">By signing up you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin-bottom:1rem">
+        <input type="checkbox" id="agree" style="width:auto">
+        <span style="font-size:0.9rem">I agree to the Terms and Privacy Policy</span>
+      </label>
+      <button class="btn btn-yellow" type="button" style="width:100%" onclick="goSignIn()">Continue</button>
+    </div>
+    <div class="login-card hidden" id="step-user">
+      <h1>Let's sign you in!</h1>
+      <p class="hint">Enter your Roblox username. We will give you a code to put in your bio.</p>
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Roblox username" autocomplete="username">
+      <button class="btn btn-yellow" type="button" style="width:100%;margin-top:1rem" id="btn-confirm-user">Confirm</button>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backAgree()">Back</button>
+      <p id="user-error" class="text-muted" style="color:#f87171;font-size:0.85rem;margin-top:0.75rem"></p>
+    </div>
+    <div class="login-card hidden" id="step-verify">
+      <h1>Verify it is you</h1>
+      <p class="hint">Paste this code into your <strong>Roblox About / bio</strong>, click Save on Roblox, wait a few seconds, then press the button below.</p>
+      <div class="emoji-box" id="emoji-code"></div>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-bottom:0.5rem" id="btn-new-code">New code</button>
+      <button class="btn btn-yellow" type="button" style="width:100%" id="btn-verify">I've added it — Sign in</button>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backUser()">Back</button>
+      <p id="verify-status" class="text-muted" style="font-size:0.85rem;margin-top:0.85rem"></p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script>
+    if (getUser()) location.href = 'dashboard.html';
+    let pendingUser = '';
+    let pendingCode = '';
+    let pendingUserId = null;
+    function goSignIn() {
+      if (!document.getElementById('agree').checked) {
+        guildoraAlert('Please agree to the Terms and Privacy Policy.', 'Almost there');
+        return;
+      }
+      document.getElementById('step-agree').classList.add('hidden');
+      document.getElementById('step-user').classList.remove('hidden');
+    }
+    function backAgree() {
+      document.getElementById('step-user').classList.add('hidden');
+      document.getElementById('step-agree').classList.remove('hidden');
+    }
+    function backUser() {
+      document.getElementById('step-verify').classList.add('hidden');
+      document.getElementById('step-user').classList.remove('hidden');
+    }
+    document.getElementById('btn-confirm-user').onclick = async function () {
+      const u = document.getElementById('username').value.trim().replace(/^@/, '');
+      const errEl = document.getElementById('user-error');
+      errEl.textContent = '';
+      if (!u) { errEl.textContent = 'Enter your Roblox username.'; return; }
+      if (!apiEnabled()) {
+        errEl.textContent = 'API not configured. Set GUILDORA_API in app.js.';
+        return;
+      }
+      this.disabled = true;
+      this.textContent = 'Checking Roblox…';
+      try {
+        const data = await api('/api/auth/start', {
+          method: 'POST',
+          body: JSON.stringify({ username: u }),
+        });
+        pendingUser = data.username || u;
+        pendingCode = data.code;
+        pendingUserId = data.userId;
+        document.getElementById('emoji-code').textContent = pendingCode;
+        document.getElementById('step-user').classList.add('hidden');
+        document.getElementById('step-verify').classList.remove('hidden');
+        document.getElementById('verify-status').textContent = 'Signed as @' + pendingUser + ' · put the code in your bio.';
+      } catch (e) {
+        var msg = (e && e.message) ? e.message : 'Could not start login.';
+        if (msg === 'not found' || msg.indexOf('404') >= 0) {
+          msg = 'Auth API not found. Redeploy the Worker with the latest index.js, then hard-refresh.';
+        }
+        errEl.textContent = msg;
+      }
+      this.disabled = false;
+      this.textContent = 'Confirm';
+    };
+    document.getElementById('btn-new-code').onclick = async function () {
+      if (!pendingUser) return;
+      this.disabled = true;
+      try {
+        const data = await api('/api/auth/start', {
+          method: 'POST',
+          body: JSON.stringify({ username: pendingUser }),
+        });
+        pendingCode = data.code;
+        document.getElementById('emoji-code').textContent = pendingCode;
+        document.getElementById('verify-status').textContent = 'New code generated. Update your bio.';
+      } catch (e) {
+        document.getElementById('verify-status').textContent = e.message || 'Failed to get new code.';
+      }
+      this.disabled = false;
+    };
+    document.getElementById('btn-verify').onclick = async function () {
+      const st = document.getElementById('verify-status');
+      if (!pendingUser || !pendingCode) {
+        st.textContent = 'Start over and enter your username.';
+        return;
+      }
+      this.disabled = true;
+      this.textContent = 'Checking bio…';
+      st.textContent = 'Reading your Roblox profile…';
+      try {
+        const data = await api('/api/auth/verify', {
+          method: 'POST',
+          body: JSON.stringify({ username: pendingUser, code: pendingCode }),
+        });
+        setUser(data.user || pendingUser);
+        if (typeof setUserProfile === 'function') {
+          setUserProfile({
+            username: data.user || pendingUser,
+            displayName: data.displayName,
+            userId: data.userId,
+            avatarUrl: data.avatarUrl,
+          });
+        } else {
+          localStorage.setItem('guildora_profile', JSON.stringify({
+            username: data.user || pendingUser,
+            displayName: data.displayName,
+            userId: data.userId,
+            avatarUrl: data.avatarUrl,
+          }));
+        }
+        st.textContent = 'Verified! Redirecting…';
+        location.href = 'dashboard.html';
+      } catch (e) {
+        st.style.color = '#f87171';
+        st.textContent = e.message || 'Verification failed.';
+        this.disabled = false;
+        this.textContent = "I've added it — Sign in";
+      }
+    };
+  </script>
+</body>
+</html>
