@@ -83,6 +83,7 @@
     </main>
   </div>
   <script src="app.js"></script>
+  <script src="rank-api.js"></script>
   <script>
     if (!requireAuth()) {}
     const org = getCurrentOrg();
@@ -160,7 +161,7 @@
               if (res && res.error) guildoraAlert('@' + username + ' → ' + role + ' queued. Note: ' + res.error, 'Ranking');
               else guildoraAlert('Rank request sent for @' + username + ' → ' + role, 'Ranking');
             } else {
-              guildoraAlert('Update app.js (promoteInRoblox missing).', 'Ranking');
+              guildoraAlert('Rank helpers missing — hard refresh.', 'Ranking');
             }
           } catch (e) {
             guildoraAlert('Failed: ' + (e.message || e), 'Ranking');
