@@ -95,6 +95,7 @@
     if (!org) location.href = 'dashboard.html';
     enforceOrgTabAccess(org, 'ranks');
     applySideNavPermissions(org);
+    if (typeof fixActiveSideNav === 'function') fixActiveSideNav();
     paintUserChip();
 
     const canManage = canManageRanks(org, getUser());
