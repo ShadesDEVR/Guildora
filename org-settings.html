@@ -140,11 +140,61 @@
           <div class="set-panel" id="panel-permissions">
             <div class="set-card">
               <h2>Roles &amp; Permissions</h2>
-              <p class="sub">Default access. Owner can change everything. Admin cannot open Settings.</p>
-              <div class="log-item"><strong>Owner</strong> — all tabs including Settings &amp; Ranking manage</div>
-              <div class="log-item"><strong>Admin</strong> — all tabs except Settings; can manage Ranking</div>
-              <div class="log-item"><strong>Member</strong> — Home, Activity, Sessions, Users, History, Rules, Appeals, Ranking (view)</div>
-              <p class="text-muted" style="font-size:0.85rem;margin-top:0.75rem">Custom role matrix editor is coming next. Staff list is managed under Users.</p>
+              <p class="sub">Dashboard roles and Roblox rank binds.</p>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem" id="perm-subtabs">
+                <button type="button" class="btn btn-ghost perm-sub active" data-sub="defaults">General</button>
+                <button type="button" class="btn btn-primary perm-sub" data-sub="binds">Rank Binds</button>
+                <button type="button" class="btn btn-ghost perm-sub" data-sub="rankone">Rank someone</button>
+              </div>
+
+              <div id="perm-defaults">
+                <div class="log-item"><strong>Owner</strong> — all tabs including Settings &amp; Ranking manage</div>
+                <div class="log-item"><strong>Admin</strong> — all tabs except Settings; can manage Ranking</div>
+                <div class="log-item"><strong>Member / Everyone</strong> — Home, Activity, Sessions, Users, History, Rules, Appeals, Ranking (view)</div>
+              </div>
+
+              <div id="perm-binds" style="display:none">
+                <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">
+                  Map Roblox group ranks to dashboard access.
+                  Limits: <strong>Free 15</strong> · <strong>Pro 40</strong> · <strong>Guild+ 244</strong>
+                  · Your max: <strong id="bind-limit">15</strong>
+                </p>
+                <div id="bind-list"></div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;align-items:flex-end">
+                  <div style="flex:1;min-width:120px">
+                    <label style="font-size:0.78rem;color:#94a3b8">Roblox rank # (0–255)</label>
+                    <input type="number" id="bind-rank" min="0" max="255" placeholder="e.g. 50">
+                  </div>
+                  <div style="flex:1;min-width:140px">
+                    <label style="font-size:0.78rem;color:#94a3b8">Display name</label>
+                    <input type="text" id="bind-name" placeholder="e.g. Moderator">
+                  </div>
+                  <div style="flex:1;min-width:120px">
+                    <label style="font-size:0.78rem;color:#94a3b8">Dashboard role</label>
+                    <select id="bind-role">
+                      <option value="member">Member</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-yellow" id="bind-add">+ Add bind</button>
+                </div>
+                <button type="button" class="btn btn-primary" id="bind-save" style="margin-top:0.75rem">Save rank binds</button>
+              </div>
+
+              <div id="perm-rankone" style="display:none">
+                <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">
+                  Rank a member in the Roblox group right now (uses Rank bot / queue).
+                </p>
+                <div class="set-row">
+                  <label>Roblox username</label>
+                  <input type="text" id="rankone-user" placeholder="Username">
+                </div>
+                <div class="set-row">
+                  <label>Exact role name in the group</label>
+                  <input type="text" id="rankone-role" placeholder="e.g. Member">
+                </div>
+                <button type="button" class="btn btn-yellow" id="rankone-go">Rank in group</button>
+              </div>
             </div>
           </div>
 
@@ -535,6 +585,106 @@
         guildoraAlert(String(e.message || e), 'Theme');
       }
     };
+
+    
+    // Permissions subtabs + rank binds
+    (function () {
+      const plan = (typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, user) : org.plan) || 'Free';
+      const limit = typeof rankBindLimit === 'function' ? rankBindLimit(plan) : 15;
+      const limEl = document.getElementById('bind-limit');
+      if (limEl) limEl.textContent = String(limit);
+
+      let binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
+
+      function paintBinds() {
+        const box = document.getElementById('bind-list');
+        if (!box) return;
+        if (!binds.length) {
+          box.innerHTML = '<p class="text-muted">No rank binds yet. Add Roblox ranks below.</p>';
+          return;
+        }
+        box.innerHTML = binds.map(function (b, i) {
+          return '<div class="log-item" style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem">' +
+            '<div><strong>#' + b.rank + '</strong> ' + (b.name || '') +
+            ' → <span class="pill">' + (b.role || 'member') + '</span></div>' +
+            '<button type="button" class="btn btn-ghost bind-del" data-i="' + i + '" style="font-size:0.78rem">Remove</button></div>';
+        }).join('');
+        box.querySelectorAll('.bind-del').forEach(function (btn) {
+          btn.onclick = function () {
+            binds.splice(parseInt(btn.getAttribute('data-i'), 10), 1);
+            paintBinds();
+          };
+        });
+      }
+      paintBinds();
+
+      document.querySelectorAll('.perm-sub').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.perm-sub').forEach(function (b) {
+            b.classList.remove('active', 'btn-primary');
+            b.classList.add('btn-ghost');
+          });
+          btn.classList.add('active', 'btn-primary');
+          btn.classList.remove('btn-ghost');
+          const sub = btn.getAttribute('data-sub');
+          document.getElementById('perm-defaults').style.display = sub === 'defaults' ? 'block' : 'none';
+          document.getElementById('perm-binds').style.display = sub === 'binds' ? 'block' : 'none';
+          document.getElementById('perm-rankone').style.display = sub === 'rankone' ? 'block' : 'none';
+        });
+      });
+
+      const addBtn = document.getElementById('bind-add');
+      if (addBtn) addBtn.onclick = function () {
+        const rank = parseInt(document.getElementById('bind-rank').value, 10);
+        const name = (document.getElementById('bind-name').value || '').trim();
+        const role = document.getElementById('bind-role').value || 'member';
+        if (isNaN(rank) || rank < 0 || rank > 255) return guildoraAlert('Rank must be 0–255', 'Rank binds');
+        if (binds.length >= limit) return guildoraAlert('Plan limit reached (' + limit + '). Upgrade for more binds.', 'Rank binds');
+        if (binds.some(function (b) { return Number(b.rank) === rank; })) return guildoraAlert('That rank # is already bound.', 'Rank binds');
+        binds.push({ rank: rank, name: name || ('Rank ' + rank), role: role });
+        binds.sort(function (a, b) { return Number(b.rank) - Number(a.rank); });
+        document.getElementById('bind-rank').value = '';
+        document.getElementById('bind-name').value = '';
+        paintBinds();
+      };
+
+      const saveBtn = document.getElementById('bind-save');
+      if (saveBtn) saveBtn.onclick = async function () {
+        try {
+          await saveRankBinds(org.id, binds);
+          guildoraAlert('Rank binds saved (' + binds.length + '/' + limit + ').', 'Rank binds');
+        } catch (e) {
+          guildoraAlert(String(e.message || e), 'Rank binds');
+        }
+      };
+
+      const go = document.getElementById('rankone-go');
+      if (go) go.onclick = async function () {
+        const username = (document.getElementById('rankone-user').value || '').trim().replace(/^@/, '');
+        const role = (document.getElementById('rankone-role').value || '').trim();
+        if (!username || !role) return guildoraAlert('Enter username and exact role name.', 'Rank');
+        try {
+          if (typeof api === 'function') {
+            await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
+              method: 'POST',
+              body: JSON.stringify({ username: username, toRank: role, reason: 'Manual rank from settings', by: user })
+            });
+          }
+          try {
+            if (typeof executeOrgRank === 'function') {
+              await executeOrgRank(org.id, { username: username, toRank: role, reason: 'Manual rank' });
+              guildoraAlert('Ranked @' + username + ' → ' + role, 'Rank');
+            } else {
+              guildoraAlert('Queued @' + username + ' → ' + role + ' for RankBot.', 'Rank');
+            }
+          } catch (e2) {
+            guildoraAlert('Queued. Website rank: ' + (e2.message || e2), 'Rank');
+          }
+        } catch (e) {
+          guildoraAlert(String(e.message || e), 'Rank');
+        }
+      };
+    })();
 
     if (typeof syncOrgBundle === 'function') {
       syncOrgBundle(org.id).then(function () { refreshRankBotUI(); }).catch(function () { refreshRankBotUI(); });
