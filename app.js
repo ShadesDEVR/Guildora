@@ -297,10 +297,157 @@ document.addEventListener('DOMContentLoaded', function () {
   try {
     if (typeof getCurrentOrg === 'function') {
       const org = getCurrentOrg();
-      if (org && typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
+      if (org) {
+        if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+        if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
+        if (typeof fixActiveSideNav === 'function') fixActiveSideNav();
+      }
+    }
+    if (typeof applyUserTheme === 'function') {
+      try { applyUserTheme(); } catch (e2) {}
     }
   } catch (e) {}
 });
+
+function fixActiveSideNav() {
+  const path = (location.pathname || '').split('/').pop() || '';
+  const page = path.split('?')[0];
+  document.querySelectorAll('.side-nav a.side-item').forEach(function (a) {
+    const href = (a.getAttribute('href') || '').split('?')[0];
+    a.classList.toggle('active', href === page);
+  });
+}
+
+function saveOrgTheme(orgId, theme, extra) {
+  const s = typeof loadOrgSettings === 'function' ? loadOrgSettings(orgId) : {};
+  s.theme = theme || 'default';
+  if (extra) {
+    if (extra.customFrom) s.customFrom = extra.customFrom;
+    if (extra.customTo) s.customTo = extra.customTo;
+    if (extra.customImage) s.customImage = extra.customImage;
+  }
+  localStorage.setItem('guildora_org_settings_' + orgId, JSON.stringify(s));
+  if (typeof orgStorePut === 'function') {
+    return orgStorePut(orgId, 'settings', s);
+  }
+  return Promise.resolve(true);
+}
+
+function buildRankBotGameScript(orgId, groupId, apiKey) {
+  orgId = String(orgId || '').replace(/"/g, '');
+  groupId = String(groupId || '').replace(/\D/g, '');
+  apiKey = String(apiKey || 'PASTE_API_KEY').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return [
+    '-- Guildora RankBot — ServerScriptService Script',
+    '-- Game Settings → Security → Allow HTTP Requests = ON',
+    'local HttpService = game:GetService("HttpService")',
+    'local Players = game:GetService("Players")',
+    'local ORG_ID = "' + orgId + '"',
+    'local GROUP_ID = "' + groupId + '"',
+    'local API_KEY = "' + apiKey + '"',
+    'local BASE = "https://guildora-api.adamjcocolin.workers.dev"',
+    '',
+    'local function http(method, url, body, headers)',
+    '	local req = { Url = url, Method = method, Headers = headers or {} }',
+    '	if body ~= nil then',
+    '		req.Headers["Content-Type"] = "application/json"',
+    '		req.Body = HttpService:JSONEncode(body)',
+    '	end',
+    '	local ok, res = pcall(function() return HttpService:RequestAsync(req) end)',
+    '	if not ok then return nil, tostring(res) end',
+    '	local data = nil',
+    '	pcall(function() data = HttpService:JSONDecode(res.Body) end)',
+    '	return res, data',
+    'end',
+    '',
+    'local function openCloud(method, path, body)',
+    '	return http(method, "https://apis.roblox.com" .. path, body, { ["x-api-key"] = API_KEY })',
+    'end',
+    '',
+    'local function resolveRoleId(roleName)',
+    '	local res, data = openCloud("GET", "/cloud/v2/groups/" .. GROUP_ID .. "/roles?maxPageSize=100")',
+    '	if not res or res.StatusCode < 200 or res.StatusCode >= 300 then return nil, "list roles failed" end',
+    '	local roles = (data and (data.groupRoles or data.roles or data.data)) or {}',
+    '	local want = string.lower(tostring(roleName or ""))',
+    '	for _, r in ipairs(roles) do',
+    '		local name = string.lower(tostring(r.displayName or r.name or ""))',
+    '		local id = tostring(r.id or r.roleId or "")',
+    '		if name == want or id == want then return id end',
+    '	end',
+    '	return nil, "role not found"',
+    'end',
+    '',
+    'local function findMembership(userId)',
+    '	local res, data = openCloud("GET", "/cloud/v2/groups/" .. GROUP_ID .. "/memberships?maxPageSize=100")',
+    '	local list = (data and (data.groupMemberships or data.memberships or data.data)) or {}',
+    '	local uid = tostring(userId)',
+    '	for _, m in ipairs(list) do',
+    '		local path = tostring(m.user or m.userPath or m.path or "")',
+    '		if string.find(path, uid, 1, true) then',
+    '			local mid = m.id or m.membershipId',
+    '			if not mid and m.path then mid = string.match(tostring(m.path), "([^/]+)$") end',
+    '			return mid',
+    '		end',
+    '	end',
+    '	return nil',
+    'end',
+    '',
+    'local function setRank(userId, roleId)',
+    '	local membershipId = findMembership(userId)',
+    '	if not membershipId then return false, "membership not found" end',
+    '	local res = openCloud("PATCH", "/cloud/v2/groups/" .. GROUP_ID .. "/memberships/" .. tostring(membershipId), {',
+    '		role = "groups/" .. GROUP_ID .. "/roles/" .. tostring(roleId)',
+    '	})',
+    '	if res and res.StatusCode >= 200 and res.StatusCode < 300 then return true end',
+    '	return false, "patch failed"',
+    'end',
+    '',
+    'local function lookupUserId(username)',
+    '	local plr = Players:FindFirstChild(username)',
+    '	if plr then return plr.UserId end',
+    '	local res, data = http("POST", "https://users.roblox.com/v1/usernames/users", {',
+    '		usernames = { username }, excludeBannedUsers = true',
+    '	})',
+    '	if data and data.data and data.data[1] then return data.data[1].id end',
+    '	return nil',
+    'end',
+    '',
+    'local function processQueue()',
+    '	local res, data = http("GET", BASE .. "/rankbot/" .. ORG_ID .. "/pending")',
+    '	if not data or not data.pending then return end',
+    '	for _, job in ipairs(data.pending) do',
+    '		local userId = job.userId or lookupUserId(job.username)',
+    '		if not userId then',
+    '			http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = "user not found" })',
+    '		else',
+    '			local roleId = job.rankId',
+    '			local err',
+    '			if not roleId then roleId, err = resolveRoleId(job.toRank) end',
+    '			if not roleId then',
+    '				http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = err or "no role" })',
+    '			else',
+    '				local ok = setRank(userId, roleId)',
+    '				if ok then',
+    '					http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "done", result = tostring(roleId) })',
+    '					print("[Guildora RankBot] OK", job.username, "->", job.toRank)',
+    '				else',
+    '					http("POST", BASE .. "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "failed", error = "setRank failed" })',
+    '				end',
+    '			end',
+    '		end',
+    '	end',
+    'end',
+    '',
+    'task.spawn(function()',
+    '	print("[Guildora RankBot] started", ORG_ID, GROUP_ID)',
+    '	while true do',
+    '		pcall(processQueue)',
+    '		task.wait(8)',
+    '	end',
+    'end)',
+  ].join('\n');
+}
+
 
 
 function setUser(name) { localStorage.setItem('guildora_user', name); }
@@ -397,6 +544,15 @@ function setUserPrefs(data) {
 
 function applyUserTheme() {
   try {
+    // Org pages: org theme wins (everyone sees the same)
+    const path = (location.pathname || '') + (location.href || '');
+    if (/org-/.test(path) && typeof getCurrentOrg === 'function') {
+      const o = getCurrentOrg();
+      if (o && o.id) {
+        const st = typeof loadOrgSettings === 'function' ? loadOrgSettings(o.id) : {};
+        if (st.theme && st.theme !== 'default') return; // org theme already applied
+      }
+    }
     const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default' };
     const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
     const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
