@@ -27,7 +27,6 @@
       opacity: 0.5; width: 18px; height: 18px;
     }
     .rank-empty { text-align: center; padding: 3rem 1rem; color: #94a3b8; }
-    .rank-empty svg { width: 40px; height: 40px; margin: 0 auto 0.75rem; opacity: 0.5; stroke: currentColor; fill: none; stroke-width: 1.5; display: block; }
     .rank-card {
       background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px; padding: 1.15rem; margin-top: 1rem;
@@ -38,9 +37,7 @@
       display: flex; align-items: center; justify-content: center; font-weight: 800;
     }
     .rank-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
-    .rank-actions select, .rank-actions input {
-      flex: 1; min-width: 140px;
-    }
+    .rank-actions select, .rank-actions input { flex: 1; min-width: 140px; }
   </style>
 </head>
 <body>
@@ -51,14 +48,12 @@
       <nav class="side-nav" id="side-nav">
         <a class="side-item" href="org-home.html"><span>Home</span></a>
         <a class="side-item" href="org-activity.html"><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span>Servers</span></a>
         <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span>Modcalls</span></a>
         <a class="side-item" href="org-users.html"><span>Users</span></a>
+        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span>History</span></a>
         <a class="side-item" href="org-rules.html"><span>Rules</span></a>
-        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
-        <a class="side-item" href="org-modcalls.html"><span>Modcalls</span></a>
         <a class="side-item active" href="org-ranks.html"><span>Ranking</span></a>
         <a class="side-item" href="org-settings.html"><span>Settings</span></a>
       </nav>
@@ -80,9 +75,8 @@
           <input class="rank-search" id="rank-q" type="search" placeholder="Search by username..." autocomplete="off">
         </div>
         <div id="rank-empty" class="rank-empty">
-          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
           <strong style="color:#e2e8f0">Search for a member to begin</strong>
-          <p style="font-size:0.88rem;margin-top:0.35rem">Results show their profile. Admins and owners can promote or demote.</p>
+          <p style="font-size:0.88rem;margin-top:0.35rem">Admins and owners can promote or demote using Rank bot.</p>
         </div>
         <div id="rank-result" style="display:none"></div>
       </div>
@@ -93,24 +87,21 @@
     if (!requireAuth()) {}
     const org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
-    enforceOrgTabAccess(org, 'ranks');
-    applySideNavPermissions(org);
+    if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'ranks');
+    if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
     if (typeof fixActiveSideNav === 'function') fixActiveSideNav();
-    paintUserChip();
-
-    const canManage = canManageRanks(org, getUser());
+    if (typeof paintUserChip === 'function') paintUserChip();
+    const canManage = typeof canManageRanks === 'function' ? canManageRanks(org, getUser()) : true;
     const q = document.getElementById('rank-q');
     const empty = document.getElementById('rank-empty');
     const box = document.getElementById('rank-result');
-
     async function lookup(username) {
       username = String(username || '').trim().replace(/^@/, '');
       if (!username) return;
       empty.style.display = 'none';
       box.style.display = 'block';
       box.innerHTML = '<p class="text-muted">Looking up @' + username + '…</p>';
-      let avatar = '';
-      let display = username;
+      let avatar = '', display = username;
       try {
         if (typeof apiEnabled === 'function' && apiEnabled()) {
           const data = await api('/profile/' + encodeURIComponent(username));
@@ -123,28 +114,39 @@
       const avStyle = avatar ? 'background-image:url(' + avatar + ')' : '';
       let actions = '';
       if (canManage) {
-        var bindOpts = '';
-        try {
-          const binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
-          if (binds.length) {
-            bindOpts = '<select id="rank-to-select"><option value="">Choose bind…</option>' +
-              binds.map(function (b) {
-                return '<option value="' + (b.name || '').replace(/"/g, '') + '">#' + b.rank + ' ' + (b.name || '') + '</option>';
-              }).join('') + '</select>';
-          }
-        } catch (e) {}
-        actions = '<div class="rank-actions">' + bindOpts +
+        actions = '<div class="rank-actions">' +
+          '<select id="rank-to-select"><option value="">Choose role…</option></select>' +
           '<input type="text" id="rank-to" placeholder="Or type exact role name">' +
-          '<button type="button" class="btn btn-primary" id="rank-go">Set rank</button>' +
-          '</div>' +
-          '<p class="text-muted" style="font-size:0.78rem;margin-top:0.5rem">Uses Rank bot (Open Cloud or in-game script). Role name must match Roblox exactly.</p>';
+          '<button type="button" class="btn btn-primary" id="rank-go">Set rank</button></div>' +
+          '<p class="text-muted" style="font-size:0.78rem;margin-top:0.5rem">Uses Rank bot (Open Cloud or in-game script).</p>';
       } else {
-        actions = '<p class="text-muted" style="font-size:0.88rem">You can view members. Only admins and owners can change ranks.</p>';
+        actions = '<p class="text-muted">Only admins and owners can change ranks.</p>';
       }
       box.innerHTML = '<div class="rank-card"><div class="who">' +
         '<div class="avatar" style="' + avStyle + '">' + (avatar ? '' : username.charAt(0).toUpperCase()) + '</div>' +
         '<div><div style="font-weight:700">' + display + '</div><div class="text-muted">@' + username + '</div></div></div>' +
         actions + '</div>';
+      (async function fillRoles() {
+        const sel = document.getElementById('rank-to-select');
+        if (!sel) return;
+        let opts = '';
+        try {
+          const binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
+          binds.forEach(function (b) {
+            opts += '<option value="' + String(b.name || '').replace(/"/g, '') + '">Bind #' + b.rank + ' ' + (b.name || '') + '</option>';
+          });
+        } catch (e) {}
+        try {
+          if (typeof fetchGroupRoles === 'function') {
+            const roles = await fetchGroupRoles(org.id);
+            roles.forEach(function (r) {
+              const n = String(r.name || '').replace(/"/g, '');
+              if (n) opts += '<option value="' + n + '">' + n + (r.rank != null ? ' (#' + r.rank + ')' : '') + '</option>';
+            });
+          }
+        } catch (e2) {}
+        if (opts) sel.innerHTML = '<option value="">Choose role…</option>' + opts;
+      })();
       const go = document.getElementById('rank-go');
       if (go) {
         go.onclick = async function () {
@@ -153,22 +155,12 @@
           if (!role && sel && sel.value) role = sel.value.trim();
           if (!role) return guildoraAlert('Enter the exact Roblox role name or pick a bind.', 'Ranking');
           try {
-            // Enqueue for game script + try website
-            if (typeof api === 'function') {
-              await api('/rankbot/' + encodeURIComponent(org.id) + '/enqueue', {
-                method: 'POST',
-                body: JSON.stringify({ username: username, toRank: role, reason: 'Dashboard ranking', by: getUser() })
-              });
-            }
-            try {
-              if (typeof executeOrgRank === 'function') {
-                await executeOrgRank(org.id, { username: username, toRank: role, reason: 'Dashboard ranking' });
-                guildoraAlert('Rank applied for @' + username + ' → ' + role, 'Ranking');
-              } else {
-                guildoraAlert('Queued @' + username + ' → ' + role + '. Game RankBot script will process it.', 'Ranking');
-              }
-            } catch (e2) {
-              guildoraAlert('Queued for RankBot. Website rank error: ' + (e2.message || e2) + ' — game script can still process.', 'Ranking');
+            if (typeof promoteInRoblox === 'function') {
+              const res = await promoteInRoblox(org.id, username, role, 'Dashboard ranking');
+              if (res && res.error) guildoraAlert('@' + username + ' → ' + role + ' queued. Note: ' + res.error, 'Ranking');
+              else guildoraAlert('Rank request sent for @' + username + ' → ' + role, 'Ranking');
+            } else {
+              guildoraAlert('Update app.js (promoteInRoblox missing).', 'Ranking');
             }
           } catch (e) {
             guildoraAlert('Failed: ' + (e.message || e), 'Ranking');
@@ -176,7 +168,6 @@
         };
       }
     }
-
     let t;
     q.addEventListener('input', function () {
       clearTimeout(t);
