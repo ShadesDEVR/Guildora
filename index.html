@@ -5,63 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Guildora | Manage Your Roblox Community</title>
   <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div id="cursor-glow"></div>
   <nav class="nav">
-    <div class="logo" onclick="location.href='index.html'">
-      <img class="logo-img" src="logo.png" alt="Guildora">
-      <span class="g">Guild</span><span class="o">Ora</span>
-    </div>
+    <div class="logo" onclick="location.href='index.html'"><img class="logo-img" src="logo.png" alt="Guildora"><span class="g">Guild</span><span class="o">Ora</span></div>
     <div class="nav-actions">
-      <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
       <a class="btn btn-ghost" href="login.html" style="text-decoration:none">Log In</a>
       <a class="btn btn-primary" href="login.html" style="text-decoration:none">Get Started</a>
     </div>
   </nav>
   <section class="hero">
-    <h1>Built to manage your community!</h1>
-    <p class="sub">Managing platform for your community with many features</p>
+    <h1>Manage your community, connect Discord and Roblox, host sessions, track activity, and keep everything organized from one place.</h1>
+    <p class="sub">Managing platform for your community with many features.</p>
     <a class="btn btn-yellow" href="login.html" style="font-size:1.05rem;padding:0.85rem 2rem;text-decoration:none;display:inline-block">Get Started</a>
   </section>
   <div class="features">
     <div class="feature-card">
       <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <h3>Sessions</h3>
-      <p>Host trainings and shifts with phases, attendees, ranking and cooldowns.</p>
+      <h3>Sessions &amp; Staff</h3>
+      <p>Host trainings, grade attendees, promote ranks, and keep cooldowns fair across your community.</p>
     </div>
     <div class="feature-card">
       <div class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
       <h3>Moderation</h3>
-      <p>Mod calls, warns, bans, user history and full action logs.</p>
+      <p>Modcalls, bans, warns, appeals, and full user history in one dashboard.</p>
     </div>
     <div class="feature-card">
-      <div class="icon-wrap"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></div>
-      <h3>Activity</h3>
-      <p>Track playtime, leaderboards and community standing in one place.</p>
-    </div>
-    <div class="feature-card">
-      <div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></div>
-      <h3>Everything you need</h3>
-      <p>Rules, servers, ranks and settings — one website for your community.</p>
+      <div class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+      <h3>Community Settings</h3>
+      <p>Custom themes, ranks, rules, Discord and Roblox integration. Free, Pro and Guild+ plans.</p>
     </div>
   </div>
   <footer class="footer">
     <p class="footer-tagline">Everything you need in one website</p>
     <div class="integrations">
       <img src="https://cdn.simpleicons.org/discord/5865F2" alt="Discord">
-      <img src="logo.png" alt="Guildora" style="height:28px;border-radius:6px">
+      <img src="logo.png" alt="Guildora" style="height:28px;width:auto">
       <img src="https://cdn.simpleicons.org/roblox/E2231A" alt="Roblox">
     </div>
-    <p class="footer-copy">&copy; 2026 Guildora · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+    <p class="footer-copy">&copy; 2026 Guildora · Made by developers to help developers</p>
   </footer>
   <script src="app.js"></script>
-  <script>
-    if (getUser()) {
-      // already signed in
-    }
-  </script>
 </body>
 </html>
