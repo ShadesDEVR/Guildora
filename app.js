@@ -14,6 +14,8 @@ function apiHeaders() {
   return h;
 }
 async function api(path, opts) {
+
+
   if (!apiEnabled()) throw new Error("API disabled");
   const res = await fetch(String(GUILDORA_API).replace(/\/$/, "") + path, Object.assign({
     headers: apiHeaders(),
@@ -197,39 +199,170 @@ function getUser() { return localStorage.getItem('guildora_user'); }
    admin  → everything except Settings
    member → view most tabs; no Modcalls, Settings, Ranking manage
 */
-function getOrgMemberRole(org, username) {
-  const u = String(username || getUser() || '').toLowerCase();
+
+/* ===== Guildora Roles & Permissions (Hyra-style toggles + Bloxcord rank binds) ===== */
+var GUILDORA_PERM_KEYS = [
+  { id: 'view_home', label: 'View Home', group: 'Tabs' },
+  { id: 'view_activity', label: 'View Activity', group: 'Tabs' },
+  { id: 'view_leaderboard', label: 'View Leaderboard', group: 'Tabs' },
+  { id: 'view_servers', label: 'View Servers', group: 'Tabs' },
+  { id: 'view_sessions', label: 'View Sessions', group: 'Tabs' },
+  { id: 'view_modcalls', label: 'View Mod Calls', group: 'Tabs' },
+  { id: 'view_users', label: 'View Users', group: 'Tabs' },
+  { id: 'view_appeals', label: 'View Appeals', group: 'Tabs' },
+  { id: 'view_history', label: 'View History', group: 'Tabs' },
+  { id: 'view_rules', label: 'View Rules', group: 'Tabs' },
+  { id: 'view_ranks', label: 'View Ranking', group: 'Tabs' },
+  { id: 'view_settings', label: 'View Settings', group: 'Tabs' },
+  { id: 'action_rank', label: 'Rank members (promote/demote/set)', group: 'Actions' },
+  { id: 'action_ban', label: 'Ban / unban members', group: 'Actions' },
+  { id: 'action_warn', label: 'Warn members', group: 'Actions' },
+  { id: 'action_host_session', label: 'Host / manage sessions', group: 'Actions' },
+  { id: 'action_claim_modcall', label: 'Claim & resolve modcalls', group: 'Actions' },
+  { id: 'action_manage_appeals', label: 'Accept / deny appeals', group: 'Actions' },
+  { id: 'action_manage_binds', label: 'Edit rank binds & roles', group: 'Actions' },
+  { id: 'action_manage_settings', label: 'Edit org settings', group: 'Actions' },
+  { id: 'action_manage_rules', label: 'Edit rules', group: 'Actions' }
+];
+
+function defaultRolePresets() {
+  var all = GUILDORA_PERM_KEYS.map(function (p) { return p.id; });
+  return [
+    { id: 'owner', name: 'Owner', locked: true, color: '#fbbf24', perms: all.slice() },
+    { id: 'admin', name: 'Admin', locked: false, color: '#60a5fa', perms: all.filter(function (p) { return p !== 'action_manage_settings'; }) },
+    { id: 'moderator', name: 'Moderator', locked: false, color: '#a78bfa', perms: [
+      'view_home','view_activity','view_leaderboard','view_servers','view_sessions','view_modcalls','view_users','view_appeals','view_history','view_rules','view_ranks',
+      'action_rank','action_warn','action_host_session','action_claim_modcall','action_manage_appeals'
+    ]},
+    { id: 'staff', name: 'Staff', locked: false, color: '#34d399', perms: [
+      'view_home','view_activity','view_leaderboard','view_servers','view_sessions','view_modcalls','view_users','view_appeals','view_history','view_rules','view_ranks',
+      'action_claim_modcall','action_host_session'
+    ]},
+    { id: 'member', name: 'Member', locked: true, color: '#94a3b8', perms: [
+      'view_home','view_activity','view_leaderboard','view_servers','view_sessions','view_users','view_appeals','view_history','view_rules','view_ranks'
+    ]}
+  ];
+}
+
+function loadOrgRoles(orgId) {
+  try {
+    var raw = localStorage.getItem('guildora_org_roles_def_' + orgId);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch (e) {}
+  return defaultRolePresets();
+}
+
+function saveOrgRoles(orgId, roles) {
+  roles = Array.isArray(roles) ? roles : defaultRolePresets();
+  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify(roles));
+  if (typeof orgStorePut === 'function') {
+    try { orgStorePut(orgId, 'roles_def', roles); } catch (e) {}
+  }
+  return roles;
+}
+
+function roleById(orgId, roleId) {
+  var roles = loadOrgRoles(orgId);
+  for (var i = 0; i < roles.length; i++) {
+    if (String(roles[i].id) === String(roleId)) return roles[i];
+  }
+  return roles[roles.length - 1] || defaultRolePresets()[4];
+}
+
+function resolveMemberRoleId(org, username) {
+  var u = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
   if (!org || !u) return 'member';
   if ((org.ownerUsername || '').toLowerCase() === u) return 'owner';
   if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
-  const staff = org.staff || org.admins || [];
-  if (Array.isArray(staff) && staff.some(function (s) {
-    const n = typeof s === 'string' ? s : (s && (s.username || s.name));
-    return String(n || '').toLowerCase() === u && (typeof s === 'string' || !s.role || s.role === 'admin');
-  })) return 'admin';
-  // ranks map optional
+  // manual staff list
+  var staff = org.staff || org.admins || [];
+  if (Array.isArray(staff)) {
+    for (var i = 0; i < staff.length; i++) {
+      var s = staff[i];
+      var n = typeof s === 'string' ? s : (s && (s.username || s.name));
+      if (String(n || '').toLowerCase() === u) {
+        if (typeof s === 'object' && s.role) return s.role;
+        return 'admin';
+      }
+    }
+  }
+  // rank binds: highest matching roblox rank wins
   try {
-    const ranks = JSON.parse(localStorage.getItem('guildora_org_roles_' + org.id) || '{}');
-    if (ranks[u] === 'admin' || ranks[u] === 'owner') return ranks[u];
-  } catch (e) {}
+    var binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
+    var myRank = null;
+    try {
+      var rk = JSON.parse(localStorage.getItem('guildora_my_group_rank_' + org.id) || 'null');
+      if (rk != null) myRank = Number(rk);
+    } catch (e2) {}
+    if (myRank != null && Array.isArray(binds) && binds.length) {
+      var best = null;
+      binds.forEach(function (b) {
+        var br = Number(b.rank);
+        if (!isNaN(br) && myRank >= br) {
+          if (!best || br > Number(best.rank)) best = b;
+        }
+      });
+      if (best && best.role) return best.role;
+    }
+  } catch (e3) {}
+  try {
+    var map = JSON.parse(localStorage.getItem('guildora_org_roles_' + org.id) || '{}');
+    if (map[u]) return map[u];
+  } catch (e4) {}
   return 'member';
 }
+
+function hasPerm(org, username, permId) {
+  if (!org) return false;
+  var roleId = resolveMemberRoleId(org, username);
+  if (roleId === 'owner') return true;
+  var role = roleById(org.id, roleId);
+  if (!role || !Array.isArray(role.perms)) return false;
+  return role.perms.indexOf(permId) >= 0;
+}
+
+function getOrgMemberRole(org, username) {
+  return resolveMemberRoleId(org, username);
+}
+
 function defaultTabAccess(role) {
-  const all = ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals','modcalls','ranks','settings'];
-  if (role === 'owner') return all.slice();
-  if (role === 'admin') return all.filter(function (t) { return t !== 'settings'; });
-  // member: view ranking, not modcalls/settings
-  return ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals','ranks'];
+  // legacy helper — prefer hasPerm
+  var map = {
+    home: 'view_home', activity: 'view_activity', leaderboard: 'view_leaderboard',
+    servers: 'view_servers', sessions: 'view_sessions', users: 'view_users',
+    history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
+    modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings'
+  };
+  var tabs = [];
+  Object.keys(map).forEach(function (t) {
+    // without org context, fall back to old behavior
+    if (role === 'owner') tabs.push(t);
+    else if (role === 'admin' && t !== 'settings') tabs.push(t);
+    else if (role !== 'owner' && role !== 'admin' && ['home','activity','leaderboard','servers','sessions','users','history','rules','appeals','ranks'].indexOf(t) >= 0) tabs.push(t);
+  });
+  return tabs;
 }
+
 function canViewOrgTab(org, username, tab) {
-  const role = getOrgMemberRole(org, username);
-  const allowed = defaultTabAccess(role);
-  return allowed.indexOf(String(tab || '').toLowerCase()) >= 0;
+  var map = {
+    home: 'view_home', activity: 'view_activity', leaderboard: 'view_leaderboard',
+    servers: 'view_servers', sessions: 'view_sessions', users: 'view_users',
+    history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
+    modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings'
+  };
+  var perm = map[String(tab || '').toLowerCase()];
+  if (!perm) return true;
+  return hasPerm(org, username, perm);
 }
+
 function canManageRanks(org, username) {
-  const role = getOrgMemberRole(org, username);
-  return role === 'owner' || role === 'admin';
+  return hasPerm(org, username, 'action_rank') || hasPerm(org, username, 'action_manage_binds');
 }
+
+
 function enforceOrgTabAccess(org, tab) {
   const u = getUser();
   if (!org || !u) return;
@@ -349,6 +482,137 @@ function buildRankBotGameScript(orgId, groupId, apiKey) {
     'print("[Guildora RankBot] online")',
   ].join('\n');
 }
+
+
+function buildGameConnectorScript(orgId) {
+  orgId = String(orgId || '').replace(/"/g, '');
+  return [
+    'local HttpService = game:GetService("HttpService")',
+    'local Players = game:GetService("Players")',
+    'local TeleportService = game:GetService("TeleportService")',
+    'local ORG_ID = "' + orgId + '"',
+    'local BASE = "https://guildora-api.adamjcocolin.workers.dev"',
+    'local PLACE_ID = game.PlaceId',
+    '',
+    'local function http(method, path, body)',
+    '	local req = { Url = BASE .. path, Method = method, Headers = { ["Content-Type"] = "application/json" } }',
+    '	if body ~= nil then req.Body = HttpService:JSONEncode(body) end',
+    '	local ok, res = pcall(function() return HttpService:RequestAsync(req) end)',
+    '	if not ok then return nil, tostring(res) end',
+    '	local data = nil',
+    '	pcall(function() data = HttpService:JSONDecode(res.Body or "") end)',
+    '	return res, data',
+    'end',
+    '',
+    'local function playerPayload()',
+    '	local list = {}',
+    '	for _, p in ipairs(Players:GetPlayers()) do',
+    '		table.insert(list, { userId = p.UserId, username = p.Name, displayName = p.DisplayName })',
+    '	end',
+    '	return list',
+    'end',
+    '',
+    'local function heartbeat()',
+    '	http("POST", "/heartbeat", {',
+    '		jobId = game.JobId,',
+    '		orgId = ORG_ID,',
+    '		placeId = PLACE_ID,',
+    '		players = #Players:GetPlayers(),',
+    '		playerList = playerPayload()',
+    '	})',
+    'end',
+    '',
+    'local function banCheck(player)',
+    '	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/ban-check?userId=" .. tostring(player.UserId) .. "&username=" .. HttpService:UrlEncode(player.Name))',
+    '	if data and data.banned then',
+    '		local msg = data.message or ("You are banned from this game by Guildora! Lasting ban: " .. tostring(data.duration or "Permanent") .. ". Appeal on Guildora History.")',
+    '		player:Kick(msg)',
+    '	end',
+    'end',
+    '',
+    'local function postModcall(player, reason)',
+    '	http("POST", "/orgs/" .. ORG_ID .. "/modcalls", {',
+    '		username = player.Name,',
+    '		userId = player.UserId,',
+    '		displayName = player.DisplayName,',
+    '		reason = reason,',
+    '		jobId = game.JobId,',
+    '		placeId = PLACE_ID,',
+    '		status = "open"',
+    '	})',
+    'end',
+    '',
+    'local function handleChat(player, message)',
+    '	local text = tostring(message or "")',
+    '	local lower = string.lower(text)',
+    '	if string.sub(lower, 1, 8) == "!modcall" then',
+    '		local reason = string.gsub(text, "^%s*!modcall%s*", "")',
+    '		if reason == "" then reason = "No reason given" end',
+    '		postModcall(player, reason)',
+    '	end',
+    'end',
+    '',
+    'local function pollJoins()',
+    '	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/store/join-commands")',
+    '	local list = (data and data.value) or (data and data.commands) or {}',
+    '	if type(list) ~= "table" then return end',
+    '	for _, cmd in ipairs(list) do',
+    '		if cmd and cmd.status == "pending" then',
+    '			local targetName = tostring(cmd.username or "")',
+    '			local plr = Players:FindFirstChild(targetName)',
+    '			if plr then',
+    '				if cmd.action == "teleport" and cmd.placeId then',
+    '					pcall(function() TeleportService:Teleport(tonumber(cmd.placeId), plr) end)',
+    '				else',
+    '					pcall(function()',
+    '						plr:Kick("Guildora: rejoin to enter the session/modcall server. Job: " .. tostring(cmd.jobId or game.JobId))',
+    '					end)',
+    '				end',
+    '				cmd.status = "done"',
+    '			end',
+    '		end',
+    '	end',
+    '	if type(list) == "table" and #list > 0 then',
+    '		http("PUT", "/orgs/" .. ORG_ID .. "/store/join-commands", { value = list })',
+    '	end',
+    'end',
+    '',
+    'local function pollRankQueue()',
+    '	local res, data = http("GET", "/rankbot/" .. ORG_ID .. "/pending")',
+    '	local pending = (data and data.pending) or {}',
+    '	for _, job in ipairs(pending) do',
+    '		http("POST", "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "seen_by_game" })',
+    '	end',
+    'end',
+    '',
+    'Players.PlayerAdded:Connect(function(player)',
+    '	task.spawn(function()',
+    '		task.wait(1)',
+    '		banCheck(player)',
+    '	end)',
+    '	player.Chatted:Connect(function(msg)',
+    '		handleChat(player, msg)',
+    '	end)',
+    'end)',
+    '',
+    'for _, p in ipairs(Players:GetPlayers()) do',
+    '	p.Chatted:Connect(function(msg) handleChat(p, msg) end)',
+    '	task.spawn(function() banCheck(p) end)',
+    'end',
+    '',
+    'task.spawn(function()',
+    '	while true do',
+    '		pcall(heartbeat)',
+    '		pcall(pollJoins)',
+    '		pcall(pollRankQueue)',
+    '		task.wait(12)',
+    '	end',
+    'end)',
+    '',
+    'print("[Guildora] connector online for org " .. ORG_ID)',
+  ].join('\\n');
+}
+window.buildGameConnectorScript = buildGameConnectorScript;
 
 function setUser(name) { localStorage.setItem('guildora_user', name); }
 function setUserProfile(profile) {
