@@ -81,8 +81,6 @@
     </main>
   </div>
 
-  
-  
   <div id="mail-overlay" class="overlay">
     <div class="modal" style="max-width:440px">
       <h2>Mailbox</h2>
@@ -106,8 +104,8 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-
   <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
   <script>
     if (typeof getUser === 'function' && getUser() && typeof syncAccountPlanFromServer === 'function') {
       syncAccountPlanFromServer(getUser()).catch(function(){});
@@ -116,7 +114,6 @@
     const currentUser = getUser();
     document.getElementById('user-name').innerHTML = '@' + currentUser + (typeof userBadgeHtml === 'function' ? userBadgeHtml(currentUser) : '');
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
-    else if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
     try { syncOwnedOrgsToAccountPlan(currentUser); } catch (e) {}
     try {
       if (typeof apiSyncOrgsFromServer === 'function') {
@@ -125,7 +122,6 @@
       }
     } catch (e) {}
 
-    // Server status gate (client-sided mode)
     (function(){
       try {
         const st = getServerStatus();
@@ -174,7 +170,7 @@
           '<div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">' + (org.plan || 'Free') +
           ' · <span style="color:' + color + '">' + role + '</span></div></div>' + del + '</div>';
       }).join('');
-    
+
       window.__iconRefresh = window.__iconRefresh || {};
       orgs.forEach(function(org) {
         if (!org || org.iconUrl || window.__iconRefresh[org.id]) return;
@@ -184,7 +180,6 @@
           if (o && o.iconUrl) renderOrgs();
         });
       });
-
     }
 
     function removeOrg(id) {
@@ -192,8 +187,7 @@
         if (!ok) return;
         if (deleteOrg(id, currentUser)) {
           guildoraAlert('Organization deleted.', 'Done');
-          
-    renderOrgs();
+          renderOrgs();
         } else {
           guildoraAlert('Only the owner can delete this organization.', 'Error');
         }
@@ -210,13 +204,6 @@
         const state = o.removed ? 'Removed' : 'Banned';
         const reason = o.banReason || 'moderation action';
         if (isOwner) {
-          showGate(
-            'Your organization has unfortunately been taken down for: <strong>' + reason + '</strong>. You may appeal by pressing the button below.',
-            'Organization ' + state
-          ).then(function() {
-            openAppeal(o);
-          });
-          // also show appeal button path
           const ov = document.createElement('div');
           ov.className = 'overlay active';
           ov.innerHTML = '<div class="modal" style="max-width:420px"><h2>Organization ' + state + '</h2>' +
@@ -305,7 +292,7 @@
       draftGroup = '';
       draftName = '';
       var ov = document.getElementById('create-overlay');
-      if (!ov) { alert('Create dialog missing — re-upload dashboard.html'); return; }
+      if (!ov) { alert('Create dialog missing'); return; }
       ov.classList.add('active');
       renderCreate();
     }
@@ -318,7 +305,7 @@
       if (createStep === 0) {
         m.innerHTML =
           '<h2>Create organization</h2>' +
-          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">You must be the <strong>Roblox group owner</strong> to create this organization. The group logo will be used as the org icon. Members of the group can still see it after you create it.</p>' +
+          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">You must be the <strong>Roblox group owner</strong> to create this organization.</p>' +
           '<label>Organization name</label>' +
           '<input type="text" id="org-name" placeholder="My community" value="' + (draftName || '') + '">' +
           '<label>Roblox Group ID or link</label>' +
@@ -328,112 +315,37 @@
           '<button class="btn btn-ghost" type="button" id="c-cancel">Cancel</button>' +
           '<button class="btn btn-yellow" type="button" id="c-next">Continue</button></div>';
         document.getElementById('c-cancel').onclick = closeCreate;
-        const gidInput = document.getElementById('group-id');
-        let previewTimer = null;
-        function schedulePreview() {
-          clearTimeout(previewTimer);
-          previewTimer = setTimeout(previewGroup, 450);
-        }
-        gidInput.oninput = schedulePreview;
-        if (draftGroup) previewGroup();
-        async function previewGroup() {
-          const box = document.getElementById('group-preview-box');
-          if (!box) return;
-          const raw = document.getElementById('group-id').value.trim();
-          const gid = raw.replace(/\D/g, '');
-          if (gid.length < 4) { box.innerHTML = ''; return; }
-          box.innerHTML = '<p class="text-muted" style="font-size:0.82rem">Looking up group…</p>';
-          try {
-            let info = null;
-            if (typeof apiEnabled === 'function' && apiEnabled()) {
-              const data = await api('/roblox/group/' + encodeURIComponent(gid));
-              info = data.group;
-            } else if (typeof fetchGroupIcon === 'function') {
-              info = await fetchGroupIcon(gid);
-            }
-            if (!info) { box.innerHTML = '<p class="text-muted" style="font-size:0.82rem">Group not found yet.</p>'; return; }
-            box.innerHTML = '<div class="group-preview">' +
-              (info.iconUrl ? '<img src="' + info.iconUrl + '" alt="">' : '<div style="width:48px;height:48px;border-radius:10px;background:#1e293b"></div>') +
-              '<div><strong>' + (info.name || ('Group ' + gid)) + '</strong>' +
-              '<div class="text-muted" style="font-size:0.8rem">ID ' + gid + (info.memberCount ? ' · ' + info.memberCount + ' members' : '') + '</div></div></div>';
-            window.__draftGroupMeta = info;
-          } catch (e) {
-            box.innerHTML = '<p class="text-muted" style="font-size:0.82rem">Could not preview group.</p>';
-          }
-        }
         document.getElementById('c-next').onclick = function() {
           draftName = document.getElementById('org-name').value.trim();
           draftGroup = document.getElementById('group-id').value.trim();
           if (!draftName) return guildoraAlert('Enter an organization name.', 'Create');
-          var _gid = String(draftGroup).replace(/\D/g, ''); if (!_gid || _gid.length < 5) return guildoraAlert('Enter a real Roblox Group ID from the group URL.', 'Create');
+          var _gid = String(draftGroup).replace(/\D/g, ''); if (!_gid || _gid.length < 5) return guildoraAlert('Enter a real Roblox Group ID.', 'Create');
           createStep = 1;
           renderCreate();
         };
       } else {
         m.innerHTML =
           '<h2>Choose a plan</h2>' +
-          '<p class="text-muted" style="margin-bottom:0.85rem;font-size:0.88rem">Applies to organizations you own. Payments come later — pick the tier for limits and themes.</p>' +
           '<div class="plan-pick">' +
-          '<button type="button" class="plan-option" data-plan="Free"><h3>Free <span class="price">$0</span></h3><p>Up to 3 owned orgs · core tools · default theme</p></button>' +
-          '<button type="button" class="plan-option pro" data-plan="Pro"><h3>Pro <span class="price">$5/mo</span></h3><p>Up to 5 owned orgs · Pro themes · live servers</p></button>' +
-          '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+ <span class="price">$10/mo</span></h3><p>Up to 15 owned orgs · Aura and custom themes · full tools</p></button>' +
+          '<button type="button" class="plan-option" data-plan="Free"><h3>Free</h3><p>3 owned orgs</p></button>' +
+          '<button type="button" class="plan-option pro" data-plan="Pro"><h3>Pro</h3><p>5 owned orgs</p></button>' +
+          '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>15 owned orgs</p></button>' +
           '</div>' +
-          '<div class="modal-actions" style="margin-top:1rem">' +
+          '<div class="modal-actions">' +
           '<button class="btn btn-ghost" type="button" id="c-back">Back</button></div>';
-        document.getElementById('c-back').onclick = function() { createStep = 0; renderCreate(); };
+        document.getElementById('c-back').onclick = function(){ createStep = 0; renderCreate(); };
         m.querySelectorAll('[data-plan]').forEach(function(btn) {
-          btn.onclick = function() { finishCreate(btn.getAttribute('data-plan')); };
+          btn.onclick = async function() {
+            try {
+              await createOrganization({ name: draftName, groupId: draftGroup, plan: btn.getAttribute('data-plan') });
+              closeCreate();
+              renderOrgs();
+              guildoraAlert('Organization created.', 'Done');
+            } catch (e) {
+              guildoraAlert(e.message || String(e), 'Create failed');
+            }
+          };
         });
-      }
-    }
-
-    window.finishCreate = finishCreate;
-    async function finishCreate(plan) {
-      plan = plan || 'Free';
-      var allowed = true;
-      try { allowed = canCreateOrg(currentUser, plan); } catch (e) { allowed = true; }
-      if (!allowed) {
-        guildoraAlert('You already own the maximum for ' + plan + '. Delete an org to free a slot.', 'Limit reached');
-        return;
-      }
-      const gid = String(draftGroup).replace(/\D/g, '');
-      if (!gid || gid.length < 5) {
-        guildoraAlert('Enter a real Roblox Group ID (from the group page URL).', 'Create');
-        return;
-      }
-      if (typeof apiEnabled !== 'function' || !apiEnabled()) {
-        guildoraAlert('Server is not connected. Set GUILDORA_API in app.js and deploy the Worker.', 'Create');
-        return;
-      }
-
-      const meta = window.__draftGroupMeta || {};
-      try {
-        const serverOrg = await apiCreateOrg({
-          name: draftName || ('Organization ' + gid),
-          groupId: gid,
-          plan: plan,
-          iconUrl: meta.iconUrl || null
-        });
-        if (!serverOrg || !serverOrg.id) {
-          guildoraAlert('Server did not create the organization.', 'Create');
-          return;
-        }
-        const all = loadPlatformOrgs();
-        const without = all.filter(function(o) { return String(o.id) !== String(serverOrg.id); });
-        without.unshift(serverOrg);
-        savePlatformOrgs(without);
-        try {
-          const acct = getAccountPlan(currentUser);
-          if (plan !== 'Free' && (!acct.plan || acct.plan === 'Free')) {
-            setAccountPlan(currentUser, { plan: plan, billing: 'demo', active: true });
-            syncOwnedOrgsToAccountPlan(currentUser);
-          }
-        } catch (e) {}
-        closeCreate();
-        renderOrgs();
-        guildoraAlert('Organization created for group ' + gid + '.', 'Done');
-      } catch (e) {
-        guildoraAlert((e && e.message) ? e.message : 'Could not create organization.', 'Not allowed');
       }
     }
 
