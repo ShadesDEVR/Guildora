@@ -18,16 +18,17 @@
   </nav>
   <div class="login-wrap">
     <div class="login-card" id="step-agree">
-      <h1>Get Started</h1>
-      <p class="hint">By signing up you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <h1>Sign in</h1>
+      <p class="hint">Continuing means you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
       <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin-bottom:1rem">
         <input type="checkbox" id="agree" style="width:auto">
         <span style="font-size:0.9rem">I agree to the Terms and Privacy Policy</span>
       </label>
       <button class="btn btn-yellow" type="button" style="width:100%" onclick="goSignIn()">Continue</button>
     </div>
+
     <div class="login-card hidden" id="step-user">
-      <h1>Let's sign you in!</h1>
+      <h1>What's your Roblox username?</h1>
       <p class="hint">Enter your Roblox username. We will give you a code to put in your bio.</p>
       <label>Username</label>
       <input type="text" id="username" placeholder="Roblox username" autocomplete="username">
@@ -35,8 +36,9 @@
       <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backAgree()">Back</button>
       <p id="user-error" class="text-muted" style="color:#f87171;font-size:0.85rem;margin-top:0.75rem"></p>
     </div>
+
     <div class="login-card hidden" id="step-verify">
-      <h1>Verify it is you</h1>
+      <h1>One more step</h1>
       <p class="hint">Paste this code into your <strong>Roblox About / bio</strong>, click Save on Roblox, wait a few seconds, then press the button below.</p>
       <div class="emoji-box" id="emoji-code"></div>
       <button class="btn btn-ghost" type="button" style="width:100%;margin-bottom:0.5rem" id="btn-new-code">New code</button>
@@ -51,9 +53,10 @@
     let pendingUser = '';
     let pendingCode = '';
     let pendingUserId = null;
+
     function goSignIn() {
       if (!document.getElementById('agree').checked) {
-        guildoraAlert('Please agree to the Terms and Privacy Policy.', 'Almost there');
+        guildoraAlert('Check the box to continue.', 'Almost there');
         return;
       }
       document.getElementById('step-agree').classList.add('hidden');
@@ -67,6 +70,7 @@
       document.getElementById('step-verify').classList.add('hidden');
       document.getElementById('step-user').classList.remove('hidden');
     }
+
     document.getElementById('btn-confirm-user').onclick = async function () {
       const u = document.getElementById('username').value.trim().replace(/^@/, '');
       const errEl = document.getElementById('user-error');
@@ -93,13 +97,14 @@
       } catch (e) {
         var msg = (e && e.message) ? e.message : 'Could not start login.';
         if (msg === 'not found' || msg.indexOf('404') >= 0) {
-          msg = 'Auth API not found. Redeploy the Worker with the latest index.js, then hard-refresh.';
+          msg = 'Auth API not found. Redeploy the Worker, then hard-refresh.';
         }
         errEl.textContent = msg;
       }
       this.disabled = false;
       this.textContent = 'Confirm';
     };
+
     document.getElementById('btn-new-code').onclick = async function () {
       if (!pendingUser) return;
       this.disabled = true;
@@ -110,12 +115,13 @@
         });
         pendingCode = data.code;
         document.getElementById('emoji-code').textContent = pendingCode;
-        document.getElementById('verify-status').textContent = 'New code generated. Update your bio.';
+        document.getElementById('verify-status').textContent = 'New code ready. Update your bio.';
       } catch (e) {
         document.getElementById('verify-status').textContent = e.message || 'Failed to get new code.';
       }
       this.disabled = false;
     };
+
     document.getElementById('btn-verify').onclick = async function () {
       const st = document.getElementById('verify-status');
       if (!pendingUser || !pendingCode) {
@@ -146,7 +152,7 @@
             avatarUrl: data.avatarUrl,
           }));
         }
-        st.textContent = 'Verified! Redirecting…';
+        st.textContent = 'Verified — heading to your dashboard…';
         location.href = 'dashboard.html';
       } catch (e) {
         st.style.color = '#f87171';
