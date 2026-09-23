@@ -88,7 +88,7 @@
   <div class="pricing-wrap">
     <h1>Simple pricing for communities</h1>
     <div id="free-mode-banner" class="card" style="display:none;padding:0.75rem 1rem;margin-bottom:1rem;text-align:center;border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">Free mode is ON</strong> — upgrades are free until a platform admin turns it off.</div>
-    <p class="pricing-sub">Pay once for your account — every organization you own gets that plan until you cancel.</p>
+    <p class="pricing-sub">Your plan applies to every organization you own while it is active.</p>
 
     <div class="billing-toggle">
       <button type="button" class="active" id="tog-month">Monthly</button>
@@ -107,7 +107,7 @@
           <li>Sessions, mod calls, activity</li>
           <li>Ranks, rules, user history</li>
           <li>Default theme</li>
-          <li>Community tools for members</li>
+          <li>Tools for staff and members</li>
         </ul>
       </div>
 
@@ -116,7 +116,7 @@
         <p class="desc">More orgs, live servers, and pro themes for every community you own.</p>
         <div class="price" id="price-pro">$5<span>/mo</span></div>
         <div class="bill-note" id="note-pro">Billed monthly</div>
-        <a class="cta" href="login.html?plan=Pro" id="cta-pro">Choose Pro →</a>
+        <a class="cta" href="#" id="cta-pro">Choose Pro →</a>
         <ul>
           <li>Everything in Free</li>
           <li>Up to 5 owned organizations</li>
@@ -130,24 +130,24 @@
       <div class="plan-card popular">
         <span class="pop">POPULAR</span>
         <h2>Guild+</h2>
-        <p class="desc">Maximum orgs, Aura &amp; custom themes, full control.</p>
+        <p class="desc">Maximum orgs, Aura and custom themes, full control.</p>
         <div class="price" id="price-guild">$10<span>/mo</span></div>
         <div class="bill-note" id="note-guild">Billed monthly</div>
-        <a class="cta primary" href="login.html?plan=Guild%2B" id="cta-guild">Choose Guild+ →</a>
+        <a class="cta primary" href="#" id="cta-guild">Choose Guild+ →</a>
         <ul>
           <li>Everything in Pro</li>
           <li>Up to 15 owned organizations</li>
           <li>All owned orgs run on Guild+</li>
           <li>Aura + custom gradient/image themes</li>
-          <li>Advanced session &amp; mod tools</li>
+          <li>Advanced session and mod tools</li>
           <li>Best for large communities</li>
         </ul>
       </div>
     </div>
 
     <div class="forever-box">
-      <h3>Permanent — one organization</h3>
-      <p class="text-muted" style="font-size:0.9rem">One-time unlock for every organization you own. Pro $25 · Guild+ $40. Stripe checkout comes later.</p>
+      <h3>Permanent — one-time</h3>
+      <p class="text-muted" style="font-size:0.9rem">One-time unlock for every organization you own. Pro $25 · Guild+ $40. Paid once through Stripe.</p>
       <div class="forever-row">
         <a class="btn btn-ghost" href="#" id="cta-forever-pro" style="text-decoration:none">Pro forever · $25</a>
         <a class="btn btn-yellow" href="#" id="cta-forever-guild" style="text-decoration:none">Guild+ forever · $40</a>
@@ -155,16 +155,14 @@
     </div>
 
     <p class="text-muted" style="text-align:center;margin-top:2rem;font-size:0.82rem">
-      Pay securely with Stripe. After checkout, your plan applies to every organization you own.
-      <br>Account subscription applies to <strong>all organizations you own</strong> while active.
+      You pay on Stripe’s secure checkout. After payment, your plan applies to every org you own.
     </p>
   </div>
 
   <footer class="footer">
     <p class="footer-copy">&copy; 2026 Guildora · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Home</a></p>
   </footer>
-  
-  
+
   <script src="app.js"></script>
   <script>
     let annual = false;
@@ -174,9 +172,9 @@
       document.getElementById('tog-year').classList.toggle('active', annual);
       if (annual) {
         document.getElementById('price-pro').innerHTML = '$4.58<span>/mo</span>';
-        document.getElementById('note-pro').textContent = '$55 billed annually (less than $60)';
+        document.getElementById('note-pro').textContent = '$55 billed annually';
         document.getElementById('price-guild').innerHTML = '$9.17<span>/mo</span>';
-        document.getElementById('note-guild').textContent = '$110 billed annually (less than $120)';
+        document.getElementById('note-guild').textContent = '$110 billed annually';
       } else {
         document.getElementById('price-pro').innerHTML = '$5<span>/mo</span>';
         document.getElementById('note-pro').textContent = 'Billed monthly · or $55/year';
@@ -228,13 +226,13 @@
           location.href = 'login.html?plan=' + encodeURIComponent(plan);
           return;
         }
-        if ((freeMode || (isAdmin && !forceStripe))) {
+        // Real payments: only freeMode skips Stripe
+        if (freeMode) {
           try {
             const res = await claimFreePlan(plan, billing);
             if (res && res.plan) setAccountPlan(u, res.plan);
             if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
-            const why = freeMode ? 'Free mode is ON (platform admin control).' : 'Platform admin — no charge.';
-            guildoraAlert(plan + ' applied. ' + why, 'Pricing');
+            guildoraAlert(plan + ' applied. Free mode is ON in platform settings — no charge.', 'Pricing');
             setTimeout(function () { location.href = 'dashboard.html'; }, 700);
           } catch (e) {
             guildoraAlert(String(e && e.message ? e.message : e), 'Pricing');
@@ -258,22 +256,6 @@
       const foreverGuild = document.getElementById('cta-forever-guild');
       if (foreverPro) foreverPro.onclick = function (e) { e.preventDefault(); pay('Pro', 'forever'); };
       if (foreverGuild) foreverGuild.onclick = function (e) { e.preventDefault(); pay('Guild+', 'forever'); };
-
-      if (isAdmin) {
-        const wrap = document.querySelector('.pricing-wrap');
-        if (wrap && !document.getElementById('admin-stripe-test')) {
-          const div = document.createElement('div');
-          div.id = 'admin-stripe-test';
-          div.className = 'card';
-          div.style.cssText = 'margin-top:1.25rem;padding:1rem;text-align:center';
-          div.innerHTML = '<p class="text-muted" style="font-size:0.88rem;margin-bottom:0.5rem">You are a platform admin (free apply). To test real Stripe:</p>' +
-            '<button type="button" class="btn btn-yellow" id="btn-test-stripe-pro">Test Stripe checkout (Pro)</button>';
-          wrap.appendChild(div);
-          document.getElementById('btn-test-stripe-pro').onclick = function () {
-            pay('Pro', annual ? 'annual' : 'monthly', true);
-          };
-        }
-      }
     })();
   </script>
 </body>
