@@ -1,229 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Servers | Guildora</title>
-  <link rel="icon" href="logo.png" type="image/png">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Servers | Guildora</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="orbit-theme.css">
+<link rel="stylesheet" href="orbit-org.css?v=4">
 </head>
 <body>
-  <div id="cursor-glow"></div>
-  <div class="dashboard">
-    <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item active" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-
-      </nav>
-      <div class="user-area">
-        <div class="user-chip">
-          <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
-        </div>
-        <div class="user-actions">
-          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
-        </div>
-      </div>
-    </aside>
-    <main class="main">
-      <div class="comm-header">
-        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
-      </div>
-      
-      <div class="page-header">
-        <h1>Servers</h1>
-        <button class="btn btn-yellow" type="button" id="btn-add-srv">Register server</button>
-      </div>
-      <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Track live Roblox Job IDs for this community. Click a card to manage it.</p>
-      <div class="stats-grid">
-        <div class="stat-card"><div class="label">Registered</div><div class="value yellow" id="st-count">0</div></div>
-        <div class="stat-card"><div class="label">Marked live</div><div class="value" id="st-live">0</div></div>
-      </div>
-      <div class="set-window">
-        <div class="set-window-head"><h3><span class="dot"></span> Server list</h3></div>
-        <div class="set-window-body" id="srv-list"><p class="text-muted">No servers yet.</p></div>
-      </div>
-
-      <div id="srv-overlay" class="overlay">
-        <div class="modal" style="max-width:420px">
-          <h2 id="srv-modal-title">Register server</h2>
-          <label>Job ID</label>
-          <input type="text" id="srv-job" placeholder="Roblox JobId">
-          <label>Note / place name</label>
-          <input type="text" id="srv-note" placeholder="Main game / training place">
-          <label style="display:flex;align-items:center;gap:0.45rem;margin-top:0.75rem;font-size:0.9rem">
-            <input type="checkbox" id="srv-live" style="width:auto" checked> Mark as live
-          </label>
-          <div class="modal-actions">
-            <button class="btn btn-ghost" type="button" id="srv-cancel">Cancel</button>
-            <button class="btn btn-primary" type="button" id="srv-save">Save</button>
-          </div>
-        </div>
-      </div>
-
-    </main>
-  </div>
-  <script src="app.js"></script>
-  <script>
-    if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
-    if (!org) location.href = 'dashboard.html';
-    document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
-    document.getElementById('comm-name').textContent = org.name;
-    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    if (typeof syncOrgBundle === 'function' && org) {
-      syncOrgBundle(org.id).then(function(){
-        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
-        try { if (typeof renderCal === 'function') renderCal(); } catch(e){}
-        try { if (typeof renderLiveSessionsList === 'function') renderLiveSessionsList(); } catch(e){}
-      });
-    }
-
-    (async function () {
-      try { org = await ensureOrgIcon(org); } catch (e) {}
-      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-    })();
-    
-    function loadSrv(){ return typeof loadOrgServers==='function' ? loadOrgServers(org.id) : (JSON.parse(localStorage.getItem('guildora_servers_'+org.id)||'[]')); }
-    function saveSrv(a){ if (typeof saveOrgServers==='function') saveOrgServers(org.id, a); else localStorage.setItem('guildora_servers_'+org.id, JSON.stringify(a)); }
-    let editId = null;
-
-    async function refreshLiveServers() {
-      if (!apiEnabled || !apiEnabled()) return;
-      try {
-        const data = await api('/orgs/' + encodeURIComponent(org.id) + '/servers');
-        const remote = (data && data.servers) || [];
-        if (!remote.length) return;
-        const local = loadSrv();
-        const byJob = {};
-        local.forEach(function (s) { byJob[String(s.jobId)] = s; });
-        remote.forEach(function (s) {
-          const id = String(s.jobId);
-          if (byJob[id]) {
-            byJob[id].live = true;
-            byJob[id].players = s.players;
-            byJob[id].lastSeen = s.lastSeen;
-            byJob[id].at = s.lastSeen || byJob[id].at;
-          } else {
-            byJob[id] = {
-              id: id,
-              jobId: id,
-              note: 'From game connector',
-              live: true,
-              players: s.players,
-              at: s.lastSeen || Date.now(),
-            };
-          }
-        });
-        saveSrv(Object.values(byJob));
-      } catch (e) {}
-    }
-    function renderSrv(){
-      const a = loadSrv();
-      document.getElementById('st-count').textContent = a.length;
-      document.getElementById('st-live').textContent = a.filter(s => s.live !== false).length;
-      const box = document.getElementById('srv-list');
-      if (!a.length) {
-        box.innerHTML = '<p class="text-muted">No servers registered. Click Register server.</p>';
-        return;
-      }
-      box.innerHTML = a.map(s =>
-        '<div class="server-card" style="cursor:pointer" data-id="'+s.id+'">'+
-        '<div class="server-meta"><h4>'+s.jobId+'</h4><p>'+(s.note||'Server')+' · '+(s.live!==false?'<span style="color:#34d399">Live</span>':'Offline')+' · '+formatWhen(s.at)+'</p></div>'+
-        '<div class="server-actions">'+
-        '<button class="btn btn-ghost" type="button" style="font-size:0.75rem" data-copy="'+s.jobId+'">Copy</button>'+
-        '<button class="btn btn-danger" type="button" style="font-size:0.75rem" data-del="'+s.id+'">Remove</button>'+
-        '</div></div>'
-      ).join('');
-      box.querySelectorAll('[data-id]').forEach(row => {
-        row.onclick = function(ev){
-          if (ev.target.closest('[data-copy]') || ev.target.closest('[data-del]')) return;
-          openEdit(row.getAttribute('data-id'));
-        };
-      });
-      box.querySelectorAll('[data-copy]').forEach(b => {
-        b.onclick = function(ev){
-          ev.stopPropagation();
-          navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function(){
-            guildoraAlert('Job ID copied.', 'Servers');
-          });
-        };
-      });
-      box.querySelectorAll('[data-del]').forEach(b => {
-        b.onclick = function(ev){
-          ev.stopPropagation();
-          const id = b.getAttribute('data-del');
-          guildoraConfirm('Remove this server?', 'Servers').then(function(ok){
-            if (!ok) return;
-            saveSrv(loadSrv().filter(x => String(x.id) !== String(id)));
-            (async function(){ await refreshLiveServers(); renderSrv(); })();
-          });
-        };
-      });
-    }
-
-    function openCreate(){
-      editId = null;
-      document.getElementById('srv-modal-title').textContent = 'Register server';
-      document.getElementById('srv-job').value = '';
-      document.getElementById('srv-note').value = '';
-      document.getElementById('srv-live').checked = true;
-      document.getElementById('srv-overlay').classList.add('active');
-    }
-    function openEdit(id){
-      const s = loadSrv().find(x => String(x.id) === String(id));
-      if (!s) return;
-      editId = id;
-      document.getElementById('srv-modal-title').textContent = 'Edit server';
-      document.getElementById('srv-job').value = s.jobId || '';
-      document.getElementById('srv-note').value = s.note || '';
-      document.getElementById('srv-live').checked = s.live !== false;
-      document.getElementById('srv-overlay').classList.add('active');
-    }
-    document.getElementById('btn-add-srv').onclick = openCreate;
-    document.getElementById('srv-cancel').onclick = function(){
-      document.getElementById('srv-overlay').classList.remove('active');
-    };
-    document.getElementById('srv-save').onclick = function(){
-      const job = document.getElementById('srv-job').value.trim();
-      const note = document.getElementById('srv-note').value.trim();
-      const live = document.getElementById('srv-live').checked;
-      if (!job) return guildoraAlert('Enter a Job ID.', 'Servers');
-      let a = loadSrv();
-      if (editId) {
-        const i = a.findIndex(x => String(x.id) === String(editId));
-        if (i >= 0) { a[i].jobId = job; a[i].note = note; a[i].live = live; }
-      } else {
-        a.unshift({ id: Date.now(), jobId: job, note: note || 'Registered', live: live, at: Date.now() });
-      }
-      saveSrv(a);
-      document.getElementById('srv-overlay').classList.remove('active');
-      renderSrv();
-      guildoraAlert(editId ? 'Server updated.' : 'Server registered.', 'Servers');
-    };
-    renderSrv();
-
-  </script>
-</body>
-</html>
+<div id="cursor-glow"></div>
+<div class="dashboard org-workspace">
+<aside class="sidebar">
+<div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+<nav class="side-nav">
+<a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+<a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
+<a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
+<a class="side-item active" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
+<a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
+<a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+<a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
+<a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
+<a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
+<a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
+<a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
+<a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+</nav>
+<div class="user-area"><div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+<div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div></div>
+</aside>
+<main class="main">
+<p class="org-date-line" id="date-line"></p>
+<div class="org-page-head"><div><h1 class="org-page-title">Servers</h1><p class="org-page-sub">Registered game servers · <span id="comm-name"></span></p></div>
+<button class="btn btn-cyan" type="button" id="btn-add-server">+ Register server</button></div>
+<div id="server-list"></div>
+</main></div>
+<script src="app.js"></script><script src="nav-guard.js"></script><script src="orbit-ui.js?v=4"></script>
+<script>
+if (!requireAuth()) {}
+const user = getUser(); let org = getCurrentOrg();
+if (!org) location.href = 'dashboard.html';
+document.getElementById('user-name').textContent = '@' + user;
+if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+var cn = document.getElementById('comm-name'); if (cn) cn.textContent = org.name;
+if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function loadServers(){try{if(typeof loadOrgServers==='function')return loadOrgServers(org.id)||[];return JSON.parse(localStorage.getItem('guildora_servers_'+org.id)||'[]');}catch(e){return[];}}
+function renderServers(){var list=loadServers();var el=document.getElementById('server-list');
+if(!list.length){el.innerHTML='<div class="org-empty"><div class="empty-icon">S</div><h3>No servers yet</h3><p>Register a place so sessions and mod calls can join the right game.</p><button class="btn btn-cyan" type="button" id="btn-add-empty">+ Register server</button></div>';var be=document.getElementById('btn-add-empty');if(be)be.onclick=function(){document.getElementById('btn-add-server').click();};return;}
+el.innerHTML=list.map(function(s){return '<div class="sess-row" style="cursor:default"><h3>'+(s.name||s.placeId||'Server')+'</h3><p>Place '+(s.placeId||'-')+(s.jobId?' · Job '+s.jobId:'')+'</p></div>';}).join('');}
+document.getElementById('btn-add-server').onclick=function(){var place=prompt('Roblox Place ID');if(!place)return;var name=prompt('Label (optional)')||('Place '+place);var list=loadServers();list.push({placeId:place,name:name,at:Date.now()});try{if(typeof saveOrgServers==='function')saveOrgServers(org.id,list);else localStorage.setItem('guildora_servers_'+org.id,JSON.stringify(list));}catch(e){}renderServers();};
+renderServers();
+</script></body></html>

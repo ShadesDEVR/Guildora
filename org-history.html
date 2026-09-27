@@ -1,201 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>History | Guildora</title>
-  <link rel="icon" href="logo.png" type="image/png">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History | Guildora</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="orbit-theme.css">
+<link rel="stylesheet" href="orbit-org.css?v=4">
 </head>
 <body>
-  <div id="cursor-glow"></div>
-  <div class="dashboard">
-    <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item active" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-
-      </nav>
-      <div class="user-area">
-        <div class="user-chip">
-          <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
-        </div>
-        <div class="user-actions">
-          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
-        </div>
-      </div>
-    </aside>
-    <main class="main">
-      <div class="comm-header">
-        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
-      </div>
-
-      <div id="appeal-notice" class="card" style="display:none;padding:0.85rem 1rem;margin-bottom:1rem"></div>
-
-      <div class="page-header"><h1>User History</h1></div>
-      <div class="set-window">
-        <div class="set-window-head"><h3><span class="dot"></span> Look up</h3></div>
-        <div class="set-window-body">
-          <div class="search-row">
-            <input type="text" id="hist-user" placeholder="Username (blank = you)">
-            <button class="btn btn-primary" type="button" id="btn-hist">View</button>
-          </div>
-        </div>
-      </div>
-      <div class="set-window">
-        <div class="set-window-head"><h3><span class="dot"></span> Active</h3></div>
-        <div class="set-window-body" id="hist-active"><p class="text-muted">Nothing here.</p></div>
-      </div>
-      <div class="set-window">
-        <div class="set-window-head"><h3><span class="dot"></span> Appeal chat</h3></div>
-        <div class="set-window-body" id="hist-appeals"><p class="text-muted">No appeals.</p></div>
-      </div>
-      <div class="set-window">
-        <div class="set-window-head"><h3><span class="dot"></span> Past actions</h3></div>
-        <div class="set-window-body" id="hist-past"><p class="text-muted">Nothing here.</p></div>
-      </div>
-    </main>
-  </div>
-  <script src="app.js"></script>
-  <script>
-    if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
-    if (!org) location.href = 'dashboard.html';
-    document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    else if (typeof paintUserChip === 'function') paintUserChip();
-    document.getElementById('comm-name').textContent = org.name;
-    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    if (typeof syncOrgBundle === 'function' && org) syncOrgBundle(org.id);
-    (async function () {
-      try { org = await ensureOrgIcon(org); } catch (e) {}
-      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-    })();
-
-    async function renderHist() {
-      const u = (document.getElementById('hist-user').value.trim() || user).replace(/^@/, '');
-      const s = typeof loadUserStanding === 'function' ? loadUserStanding(org.id, u) : { warns: [], bans: [] };
-      const warns = (s.warns || []).filter(function (w) { return w.active !== false; });
-      const bans = (s.bans || []).filter(function (b) { return b.active !== false; });
-      let active = [];
-      bans.forEach(function (b) {
-        const lasting = b.duration || (b.expiresAt ? 'timed' : 'Permanent');
-        active.push(
-          '<div style="padding:0.55rem 0;border-bottom:1px solid var(--border)">' +
-          '<span class="tag tag-ban">Ban</span> ' + (b.reason || 'No reason') +
-          ' <span class="text-muted">(' + lasting + ')</span>' +
-          (u.toLowerCase() === String(user).toLowerCase()
-            ? ' <button type="button" class="btn btn-yellow" data-appeal-ban="' + (b.id || '') + '" style="margin-left:0.5rem;padding:0.25rem 0.55rem;font-size:0.78rem">Appeal</button>'
-            : '') +
-          '</div>'
-        );
-      });
-      warns.forEach(function (w) {
-        active.push('<div style="padding:0.45rem 0;border-bottom:1px solid var(--border)"><span class="tag tag-warn">Warn</span> ' + (w.reason || '') + '</div>');
-      });
-      document.getElementById('hist-active').innerHTML = active.length ? active.join('') : '<p class="text-muted">Nothing here.</p>';
-      document.querySelectorAll('[data-appeal-ban]').forEach(function (btn) {
-        btn.onclick = async function () {
-          const msg = window.prompt('Why should this ban be lifted?');
-          if (!msg || !String(msg).trim()) return;
-          try {
-            await createOrgAppeal(org.id, {
-              username: user,
-              banId: btn.getAttribute('data-appeal-ban') || null,
-              message: msg.trim(),
-            });
-            guildoraAlert('Appeal submitted. Staff will review it in Appeals.', 'Appeal');
-            renderAppeals(u);
-          } catch (e) {
-            guildoraAlert('Could not submit: ' + (e && e.message ? e.message : e), 'Appeal');
-          }
-        };
-      });
-
-      let actions = [];
-      try { actions = JSON.parse(localStorage.getItem('guildora_actions_' + org.id) || '[]'); } catch (e) {}
-      actions = actions.filter(function (a) { return (a.target || '').toLowerCase() === u.toLowerCase(); });
-      document.getElementById('hist-past').innerHTML = actions.length
-        ? actions.map(function (a) {
-            return '<div style="padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.88rem"><strong>' + a.type + '</strong> · ' + (a.reason || '') +
-              ' <span class="text-muted">' + (typeof formatWhen === 'function' ? formatWhen(a.at) : '') + '</span></div>';
-          }).join('')
-        : '<p class="text-muted">Nothing here.</p>';
-
-      await renderAppeals(u);
-    }
-
-    async function renderAppeals(u) {
-      const box = document.getElementById('hist-appeals');
-      const notice = document.getElementById('appeal-notice');
-      let list = [];
-      try { list = await fetchOrgAppeals(org.id); } catch (e) { list = []; }
-      const mine = list.filter(function (a) {
-        return String(a.username || '').toLowerCase() === String(u).toLowerCase();
-      });
-      // Notice for current user when viewing self
-      if (String(u).toLowerCase() === String(user).toLowerCase()) {
-        const latest = mine.find(function (a) {
-          return a.status === 'accepted' || a.status === 'denied' || a.status === 'more_info';
-        });
-        if (latest && latest.status === 'accepted') {
-          notice.style.display = 'block';
-          notice.style.border = '1px solid rgba(74,222,128,0.4)';
-          notice.innerHTML = '<span style="color:#4ade80;font-weight:800">✓ Appeal accepted</span> — your ban was reviewed and accepted.';
-        } else if (latest && latest.status === 'denied') {
-          notice.style.display = 'block';
-          notice.style.border = '1px solid rgba(248,113,113,0.4)';
-          notice.innerHTML = '<span style="color:#f87171;font-weight:800">✕ Appeal denied</span>' +
-            (latest.staffNote ? ' — ' + latest.staffNote : '');
-        } else if (latest && latest.status === 'more_info') {
-          notice.style.display = 'block';
-          notice.innerHTML = '<strong>Staff asked for more information</strong>' +
-            (latest.staffNote ? ': ' + latest.staffNote : '');
-        } else {
-          notice.style.display = 'none';
-        }
-      } else {
-        notice.style.display = 'none';
-      }
-
-      if (!mine.length) {
-        box.innerHTML = '<p class="text-muted">No appeals.</p>';
-        return;
-      }
-      box.innerHTML = mine.map(function (a) {
-        const msgs = (a.messages || []).map(function (m) {
-          return '<div style="font-size:0.82rem;margin:0.25rem 0"><strong>@' + (m.by || '') + '</strong> (' + (m.role || '') + '): ' + (m.text || '') + '</div>';
-        }).join('');
-        return '<div style="padding:0.65rem 0;border-bottom:1px solid var(--border)">' +
-          '<div><strong>Status:</strong> ' + (a.status || 'open') + '</div>' +
-          msgs +
-          (a.staffNote ? '<div class="text-muted" style="font-size:0.82rem">Staff: ' + a.staffNote + '</div>' : '') +
-          '</div>';
-      }).join('');
-    }
-
-    document.getElementById('btn-hist').onclick = function () { renderHist(); };
-    renderHist();
-  </script>
-</body>
-</html>
+<div id="cursor-glow"></div>
+<div class="dashboard org-workspace">
+<aside class="sidebar">
+<div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+<nav class="side-nav">
+<a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+<a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
+<a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
+<a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
+<a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
+<a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+<a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
+<a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
+<a class="side-item active" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
+<a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
+<a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
+<a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+</nav>
+<div class="user-area"><div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+<div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div></div>
+</aside>
+<main class="main">
+<p class="org-date-line" id="date-line"></p>
+<div class="org-page-head"><div><h1 class="org-page-title">History</h1><p class="org-page-sub">Actions and account history · <span id="comm-name"></span></p></div></div>
+<div class="panel-card"><h3 style="margin:0 0 0.75rem;font-size:1rem">Your record</h3><div id="hist-list"><p class="text-muted">Nothing here</p></div></div>
+</main></div>
+<script src="app.js"></script><script src="nav-guard.js"></script><script src="orbit-ui.js?v=4"></script>
+<script>
+if (!requireAuth()) {}
+const user = getUser(); let org = getCurrentOrg();
+if (!org) location.href = 'dashboard.html';
+document.getElementById('user-name').textContent = '@' + user;
+if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+var cn = document.getElementById('comm-name'); if (cn) cn.textContent = org.name;
+if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function renderHist(){var items=[];try{if(typeof loadUserStanding==='function'){var st=loadUserStanding(org.id,user)||{};(st.warns||[]).forEach(function(w){items.push({t:'Warn',d:w.reason||'',at:w.at});});(st.bans||[]).forEach(function(b){items.push({t:'Ban',d:b.reason||'',at:b.at});});(st.history||[]).forEach(function(h){items.push({t:h.type||'Action',d:h.reason||h.detail||'',at:h.at});});}}catch(e){}var el=document.getElementById('hist-list');
+if(!items.length){el.innerHTML='<div class="org-empty" style="margin:0.5rem auto"><div class="empty-icon">H</div><h3>Nothing here</h3><p>Warns, bans, promotions, and demotions will show up on this page.</p></div>';return;}
+el.innerHTML=items.map(function(x){return '<div class="sess-row" style="cursor:default"><h3>'+x.t+'</h3><p>'+(x.d||'-')+(x.at&&typeof formatWhen==='function'?' · '+formatWhen(x.at):'')+'</p></div>';}).join('');}
+renderHist();
+</script></body></html>
