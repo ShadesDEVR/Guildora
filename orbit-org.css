@@ -46,7 +46,7 @@ html, body { background: var(--o-bg) !important; color: var(--o-text) !important
 .org-workspace .main {
   background: var(--o-bg) !important;
   padding: 1.5rem 1.75rem 3rem !important;
-  max-width: 1080px !important;
+  max-width: 1200px !important;
 }
 .org-workspace .comm-header { display: none !important; }
 .org-page-head {
@@ -151,6 +151,27 @@ html, body { background: var(--o-bg) !important; color: var(--o-text) !important
 .sess-row:hover { border-color: rgba(56,189,248,0.45); }
 .sess-row h3 { margin: 0 0 0.15rem; font-size: 0.95rem; color: #fff; }
 .sess-row p { margin: 0; font-size: 0.8rem; color: var(--o-muted); }
+.sessions-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 340px);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .sessions-layout { grid-template-columns: 1fr; }
+  .sessions-side { position: static !important; }
+}
+.sessions-side {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.sessions-side .panel-card,
+.sessions-side .live-sessions-panel {
+  margin-top: 0 !important;
+}
 .org-workspace .user-area {
   border-top: 1px solid var(--o-border); padding-top: 0.75rem; margin-top: auto;
 }
