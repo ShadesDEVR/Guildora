@@ -1,4 +1,4 @@
-/* Guildora: Orbit theme + boot on every org page */
+/* Guildora polish loader */
 (function () {
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
@@ -34,12 +34,11 @@
   }
   function load() {
     if (!isOrgPage()) return;
-    injectScript('orbit-ui.js?v=7', 'orbit-ui-js');
-    injectScript('orbit-boot.js?v=7', 'orbit-boot-js');
+    injectScript('orbit-boot.js?v=8', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
   }
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=7', 'orbit-org-css');
+  inject('orbit-org.css?v=8', 'orbit-org-css');
   clean();
   load();
   if (document.readyState === 'loading') {
@@ -47,6 +46,4 @@
   }
   setTimeout(clean, 50);
   setTimeout(load, 100);
-  setTimeout(clean, 400);
-  setTimeout(load, 500);
 })();
