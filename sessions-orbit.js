@@ -1,8 +1,69 @@
-/* Orbit-style sessions calendar overlay */
+/* Orbit-style sessions calendar */
 (function () {
+  function injectCss() {
+    if (document.getElementById('orbit-org-link')) return;
+    var l = document.createElement('link');
+    l.id = 'orbit-org-link';
+    l.rel = 'stylesheet';
+    l.href = 'orbit-org.css';
+    document.head.appendChild(l);
+    document.body.classList.add('org-workspace');
+  }
+
+  function injectLayout() {
+    var view = document.getElementById('view-cal');
+    if (!view || document.getElementById('week-days')) return;
+
+    // Restyle header
+    var top = view.querySelector('.bc-top');
+    if (top) {
+      top.innerHTML =
+        '<div><p class="text-muted" id="sessions-date-line" style="font-size:0.82rem;margin:0 0 0.2rem"></p>' +
+        '<h1 class="org-page-title">Sessions</h1>' +
+        '<p class="org-page-sub" style="margin-bottom:0">Plan, schedule, and manage sessions for your staff</p></div>' +
+        '<button class="btn btn-cyan" type="button" id="btn-host-orbit">+ New session</button>';
+      var host = document.getElementById('btn-host');
+      var hostOrbit = document.getElementById('btn-host-orbit');
+      if (hostOrbit) {
+        hostOrbit.onclick = function () {
+          if (host) host.click();
+          else {
+            var ov = document.getElementById('host-overlay');
+            if (ov) ov.classList.add('active');
+          }
+        };
+      }
+    }
+
+    // Week strip before calendar
+    var board = view.querySelector('.board-nav');
+    var strip = document.createElement('div');
+    strip.className = 'week-strip';
+    strip.innerHTML =
+      '<div id="week-days" style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center"></div>';
+    if (board && board.parentNode) board.parentNode.insertBefore(strip, board);
+
+    // Empty state after bc-cal
+    var cal = document.getElementById('bc-cal');
+    if (cal && !document.getElementById('day-empty')) {
+      var empty = document.createElement('div');
+      empty.id = 'day-empty';
+      empty.className = 'org-empty';
+      empty.style.display = 'none';
+      empty.innerHTML =
+        '<div class="empty-icon">\uD83D\uDCC5</div>' +
+        '<h3>No sessions this day</h3>' +
+        '<p>There are no sessions scheduled for this date.</p>' +
+        '<button class="btn btn-cyan" type="button" id="btn-host-empty">+ New session</button>';
+      cal.parentNode.insertBefore(empty, cal.nextSibling);
+    }
+  }
+
   function boot() {
+    injectCss();
+    injectLayout();
     if (typeof renderCal !== 'function' || typeof weekDays !== 'function') {
-      setTimeout(boot, 200);
+      setTimeout(boot, 250);
       return;
     }
     var selectedDayKey = null;
@@ -16,6 +77,15 @@
             days[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
             ' \u2013 ' +
             days[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        var dl = document.getElementById('sessions-date-line');
+        if (dl) {
+          dl.textContent = new Date().toLocaleDateString(undefined, {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          });
         }
         var todayK = dayKey(new Date());
         if (!selectedDayKey) selectedDayKey = todayK;
@@ -98,7 +168,7 @@
         if (he && !he._bound) {
           he._bound = true;
           he.onclick = function () {
-            var b = document.getElementById('btn-host');
+            var b = document.getElementById('btn-host') || document.getElementById('btn-host-orbit');
             if (b) b.click();
           };
         }
@@ -115,9 +185,12 @@
       renderCal();
     } catch (e) {}
   }
-  if (document.readyState === 'loading')
-    document.addEventListener('DOMContentLoaded', function () {
-      setTimeout(boot, 300);
-    });
-  else setTimeout(boot, 300);
+
+  function start() {
+    injectCss();
+    injectLayout();
+    setTimeout(boot, 200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
