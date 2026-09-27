@@ -8,30 +8,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=7">
+  <link rel="stylesheet" href="orbit-org.css?v=8">
   <style>
-    .sessions-layout{display:grid;grid-template-columns:1fr minmax(280px,340px);gap:1.25rem;align-items:start}
-    @media(max-width:960px){.sessions-layout{grid-template-columns:1fr}.sessions-side{position:static!important}}
-    .sessions-side{position:sticky;top:1rem}
-    .week-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0 1rem}
-    .week-strip{display:flex;gap:.4rem;flex-wrap:wrap}
-    .week-day{width:56px;height:68px;border-radius:14px;background:#121212;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;color:#a1a1aa}
-    .week-day:hover{border-color:rgba(56,189,248,.4);color:#e4e4e7}
-    .week-day.active{background:#38bdf8!important;border-color:transparent!important;color:#0c0c0c!important;font-weight:700}
-    .week-day .wd{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em}
-    .week-day .dn{font-size:1.15rem;font-weight:650;margin-top:.15rem}
-    .sess-row{text-align:left;cursor:pointer;border-radius:14px;padding:.95rem 1.05rem;border:1px solid rgba(255,255,255,.07);background:#121212;color:#f4f4f5;font-family:inherit;width:100%;margin-bottom:.5rem}
-    .sess-row:hover{border-color:rgba(56,189,248,.45)}
-    .sess-row h3{margin:0 0 .15rem;font-size:.95rem;color:#fff}
-    .sess-row p{margin:0;font-size:.8rem;color:#a1a1aa}
-    .live-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2);display:inline-block}
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;align-items:center;justify-content:center;padding:1rem}
-    .overlay.active{display:flex}
-    .overlay .modal{background:#121212;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.25rem 1.35rem;width:100%;max-width:420px}
-    .overlay .modal h2{margin:0 0 .75rem;font-size:1.15rem}
-    .overlay label{display:block;font-size:.8rem;color:#a1a1aa;margin:.5rem 0 .25rem}
-    .overlay input{width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit;box-sizing:border-box}
-    .hidden{display:none!important}
+    .bc-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+    @media (max-width: 960px) { .bc-cal { grid-template-columns: 1fr 1fr; } }
+    .bc-day {
+      background: #12141c; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 0.65rem 0.55rem; min-height: 150px;
+    }
+    .bc-day.today { border-color: rgba(59,130,246,0.45); }
+    .bc-day .day-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: #9aa3b5; font-weight: 600; }
+    .bc-day .day-num { font-size: 1.2rem; font-weight: 700; color: #fff; margin: 0.1rem 0 0.45rem; }
+    .bc-slot {
+      border: 1px dashed rgba(255,255,255,0.12); border-radius: 10px;
+      padding: 0.35rem 0.45rem; font-size: 0.75rem; color: #9aa3b5;
+      margin-bottom: 0.3rem; background: rgba(255,255,255,0.02);
+      cursor: pointer; width: 100%; text-align: left; font-family: inherit;
+    }
+    .bc-slot:hover { border-color: rgba(59,130,246,0.4); color: #e2e8f0; }
+    .bc-slot.filled {
+      border-style: solid; border-color: rgba(59,130,246,0.35);
+      background: rgba(59,130,246,0.14); color: #dbeafe;
+    }
+    .live-sessions-panel {
+      margin-top: 1.25rem; background: #12141c; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 1rem 1.15rem;
+    }
+    .live-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52,211,153,0.2); display: inline-block;
+    }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40;
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .overlay.active { display: flex; }
+    .overlay .modal {
+      background: #12141c; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 1.25rem; width: 100%; max-width: 440px;
+    }
+    .overlay label { display: block; font-size: 0.8rem; color: #9aa3b5; margin: 0.5rem 0 0.25rem; }
+    .overlay input, .overlay select {
+      width: 100%; padding: 0.55rem 0.75rem; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1); background: #0c0e16; color: #eef0f6;
+      font-family: inherit; box-sizing: border-box;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -40,99 +62,134 @@
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item active" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></span><span>Ranking</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+        <a class="side-item" href="org-home.html"><span>Home</span></a>
+        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
+        <a class="side-item" href="org-leaderboard.html"><span>Leaderboard</span></a>
+        <a class="side-item" href="org-servers.html"><span>Servers</span></a>
+        <a class="side-item active" href="org-sessions.html"><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
+        <a class="side-item" href="org-users.html"><span>Staff</span></a>
+        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
+        <a class="side-item" href="org-history.html"><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
+        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
+        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
       </nav>
       <div class="user-area">
-        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
-        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
-      </div>
-    </aside>
-    <main class="main">
-      <div id="view-cal">
-        <div class="sessions-layout">
-          <div class="sessions-main-col">
-            <div class="org-page-head">
-              <div>
-                <p class="org-date-line" id="sessions-date-line"></p>
-                <h1 class="org-page-title">Sessions</h1>
-                <p class="org-page-sub">Plan, schedule, and manage sessions · <span id="comm-name"></span></p>
-              </div>
-              <button class="btn btn-cyan" type="button" id="btn-host">+ New session</button>
-            </div>
-            <div class="week-nav">
-              <button class="btn btn-ghost" type="button" id="wk-prev" style="padding:0.4rem 0.75rem">Prev</button>
-              <button class="btn btn-ghost" type="button" id="wk-today" style="padding:0.4rem 0.75rem">Today</button>
-              <button class="btn btn-ghost" type="button" id="wk-next" style="padding:0.4rem 0.75rem">Next</button>
-              <span class="text-muted" id="week-label" style="font-size:0.85rem;margin-left:0.35rem"></span>
-            </div>
-            <div class="week-strip"><div id="week-days" style="display:flex;gap:0.4rem;flex-wrap:wrap"></div></div>
-            <div id="bc-cal"></div>
-            <div id="day-empty" class="org-empty" style="display:none">
-              <div class="empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-              <h3>No sessions this day</h3>
-              <p>There are no sessions scheduled for this date.</p>
-              <button class="btn btn-cyan" type="button" id="btn-host-empty">+ New session</button>
-            </div>
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
           </div>
-          <aside class="sessions-side">
-            <div class="panel-card" id="live-sessions-panel">
-              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem"><span class="live-dot"></span><h2 style="font-size:1.05rem;margin:0">Live sessions</h2></div>
-              <div id="live-sessions-list" class="text-muted" style="font-size:0.88rem">No live sessions right now.</div>
-            </div>
-          </aside>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
         </div>
       </div>
-      <div id="view-live" class="hidden">
-        <div class="org-page-head">
+    </aside>
+
+    <main class="main">
+      <div class="comm-header">
+        <button class="back btn btn-ghost" type="button" onclick="location.href='dashboard.html'" style="padding:0.35rem 0.75rem">Back</button>
+        <span id="comm-icon"></span>
+        <strong id="comm-name">Community</strong>
+      </div>
+
+      <div id="view-cal">
+        <div class="bc-top" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem">
           <div>
-            <button class="btn btn-ghost" type="button" id="live-back" style="margin-bottom:0.5rem">Back</button>
-            <h1 class="org-page-title" id="live-title">Session</h1>
-            <p class="org-page-sub" id="live-meta"></p>
+            <h1 class="org-page-title">Sessions</h1>
+            <p class="org-page-sub">Host, schedule, run phases, grade and rank.</p>
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-            <button class="btn btn-ghost" type="button" id="btn-join-session">Join session</button>
-            <button class="btn btn-cyan" type="button" id="btn-ranking">Ranking</button>
-            <button class="btn btn-ghost" type="button" id="btn-end-live">End session</button>
+            <a class="btn btn-ghost" href="org-leaderboard.html" style="text-decoration:none">Leaderboard</a>
+            <button class="btn btn-primary" type="button" id="btn-host">Host</button>
+          </div>
+        </div>
+
+        <div class="board-nav" style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.85rem">
+          <button class="btn btn-ghost" type="button" id="wk-prev">Prev</button>
+          <button class="btn btn-ghost" type="button" id="wk-today">Today</button>
+          <button class="btn btn-ghost" type="button" id="wk-next">Next</button>
+          <span class="text-muted" id="week-label" style="margin-left:0.4rem;font-size:0.9rem"></span>
+        </div>
+
+        <div class="bc-cal" id="bc-cal"></div>
+
+        <div class="live-sessions-panel" id="live-sessions-panel">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem">
+            <span class="live-dot" aria-hidden="true"></span>
+            <h2 style="font-size:1.05rem;margin:0">Live sessions</h2>
+          </div>
+          <div id="live-sessions-list" class="text-muted" style="font-size:0.88rem">No live sessions right now.</div>
+        </div>
+      </div>
+
+      <div id="view-live" class="hidden">
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem">
+          <button class="btn btn-ghost" type="button" id="live-back">Back</button>
+          <h1 class="org-page-title" id="live-title" style="margin:0">Session</h1>
+          <span class="text-muted" id="live-meta"></span>
+          <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap">
+            <button class="btn btn-yellow" type="button" id="btn-join-session">Join Session</button>
+            <button class="btn btn-primary" type="button" id="btn-ranking">Ranking</button>
+            <button class="btn btn-ghost" type="button" id="btn-end-live">End</button>
           </div>
         </div>
         <div class="panel-card" id="live-phases" style="margin-bottom:1rem"></div>
-        <div class="panel-card" id="side-grade"><h3 style="margin:0 0 0.75rem;font-size:1rem">Attendees</h3><div id="attendee-list" class="text-muted">No attendees yet.</div></div>
-      </div>
-      <div id="view-ranking" class="hidden">
-        <div class="org-page-head">
-          <div><button class="btn btn-ghost" type="button" id="rank-back" style="margin-bottom:0.5rem">Back</button><h1 class="org-page-title">Session ranking</h1><p class="org-page-sub">Promote attendees who passed</p></div>
-          <button class="btn btn-cyan" type="button" id="btn-rank-done">Done</button>
+        <div class="panel-card">
+          <h3 style="margin:0 0 0.75rem;font-size:1rem">Attendees</h3>
+          <div id="attendee-list" class="text-muted">No attendees yet.</div>
         </div>
+      </div>
+
+      <div id="view-ranking" class="hidden">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
+          <button class="btn btn-ghost" type="button" id="rank-back">Back</button>
+          <h1 class="org-page-title" style="margin:0">Rank management</h1>
+          <button class="btn btn-primary" type="button" id="btn-rank-done" style="margin-left:auto">Done</button>
+        </div>
+        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Promote attendees who passed. Pro/Guild+ can auto-rank when Rank bot is set up.</p>
         <div class="panel-card" id="ranking-list"></div>
       </div>
     </main>
   </div>
+
   <div class="overlay" id="host-overlay">
     <div class="modal">
-      <h2>New session</h2>
-      <label>Type / title</label><input type="text" id="host-type" placeholder="Training, shift, tryout…">
-      <label>Starts at</label><input type="datetime-local" id="host-when">
+      <h2 style="margin:0 0 0.75rem">Host a session</h2>
+      <label>Type</label>
+      <select id="h-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select>
+      <label>Starts at</label>
+      <input type="datetime-local" id="h-when">
+      <label>Place ID (for Join)</label>
+      <input type="text" id="h-place" placeholder="Optional">
       <div style="display:flex;gap:0.5rem;margin-top:1rem">
-        <button class="btn btn-ghost" type="button" id="host-cancel" style="flex:1">Cancel</button>
-        <button class="btn btn-cyan" type="button" id="host-create" style="flex:1">Create</button>
+        <button class="btn btn-ghost" type="button" id="h-cancel" style="flex:1">Cancel</button>
+        <button class="btn btn-primary" type="button" id="h-go" style="flex:1">Continue</button>
       </div>
     </div>
   </div>
+
+  <div class="overlay" id="reserve-overlay">
+    <div class="modal">
+      <h2 style="margin:0 0 0.5rem">Reserve slot</h2>
+      <p class="text-muted" id="reserve-when" style="margin-bottom:0.75rem"></p>
+      <label>Type</label>
+      <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option></select>
+      <label>Note</label>
+      <input type="text" id="r-note" placeholder="Optional">
+      <div style="display:flex;gap:0.5rem;margin-top:1rem">
+        <button class="btn btn-ghost" type="button" id="r-cancel" style="flex:1">Cancel</button>
+        <button class="btn btn-primary" type="button" id="r-save" style="flex:1">Reserve</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
   <script src="nav-guard.js"></script>
-  <script src="orbit-boot.js?v=7"></script>
-  <script src="progression.js"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -141,85 +198,291 @@
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     document.getElementById('comm-name').textContent = org.name || '';
-    document.getElementById('sessions-date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    if (typeof ensureOrgIcon === 'function') {
+      ensureOrgIcon(org).then(function (o) {
+        org = o;
+        if (typeof orgIconHtml === 'function') {
+          document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 28);
+        }
+      });
+    }
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-    function startOfWeek(d){var x=new Date(d);var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;}
-    function weekDays(anchor){var a=startOfWeek(anchor);var out=[];for(var i=0;i<7;i++){var d=new Date(a);d.setDate(a.getDate()+i);out.push(d);}return out;}
-    function loadSessions(){if(typeof loadOrgSessions==='function')return loadOrgSessions(org.id)||[];try{return JSON.parse(localStorage.getItem('guildora_sessions_'+org.id)||'[]');}catch(e){return[];}}
-    function saveSessions(list){if(typeof saveOrgSessions==='function')saveOrgSessions(org.id,list);else localStorage.setItem('guildora_sessions_'+org.id,JSON.stringify(list||[]));}
-    var weekAnchor=startOfWeek(new Date());
-    var selectedDayKey=dayKey(new Date());
-    var activeSessionId=null;
-    function renderCal(){
-      var days=weekDays(weekAnchor);var names=['MON','TUE','WED','THU','FRI','SAT','SUN'];
-      document.getElementById('week-label').textContent=days[0].toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+days[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-      var strip=document.getElementById('week-days');
-      strip.innerHTML=days.map(function(d,i){var k=dayKey(d);return '<button type="button" class="week-day'+(k===selectedDayKey?' active':'')+'" data-k="'+k+'"><span class="wd">'+names[i]+'</span><span class="dn">'+d.getDate()+'</span></button>';}).join('');
-      strip.querySelectorAll('[data-k]').forEach(function(btn){btn.onclick=function(){selectedDayKey=btn.getAttribute('data-k');renderCal();};});
-      var sessions=loadSessions();
-      var daySess=sessions.filter(function(s){return dayKey(new Date(s.startsAt||s.createdAt||Date.now()))===selectedDayKey;});
-      var empty=document.getElementById('day-empty');var cal=document.getElementById('bc-cal');
-      if(!daySess.length){empty.style.display='block';cal.innerHTML='';}
-      else{empty.style.display='none';cal.innerHTML=daySess.map(function(s){var t=new Date(s.startsAt||s.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});var typ=s.type||s.title||'Session';var st=s.status==='ended'?'Ended':(s.status==='active'||s.live?'Live':'Scheduled');return '<button type="button" class="sess-row" data-sid="'+s.id+'"><h3>'+t+' · '+typ+'</h3><p>'+st+(s.host?' · Host @'+s.host:'')+'</p></button>';}).join('');
-      cal.querySelectorAll('[data-sid]').forEach(function(b){b.onclick=function(){openSession(b.getAttribute('data-sid'));};});}
-      renderLiveSessionsList();
+
+    var SLOT_HOURS = [10, 13, 15, 18];
+    var NAMES = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+
+    function dayKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
-    function renderLiveSessionsList(){
-      var list=loadSessions().filter(function(s){return s.status==='active'||s.live;});
-      var el=document.getElementById('live-sessions-list');
-      if(!list.length){el.className='text-muted';el.style.fontSize='0.88rem';el.textContent='No live sessions right now.';return;}
-      el.className='';el.innerHTML=list.map(function(s){return '<button type="button" class="sess-row" data-sid="'+s.id+'" style="margin-bottom:0.4rem"><h3>'+(s.type||s.title||'Session')+'</h3><p>Host @'+(s.host||'?')+'</p></button>';}).join('');
-      el.querySelectorAll('[data-sid]').forEach(function(b){b.onclick=function(){openSession(b.getAttribute('data-sid'));};});
+    function startOfWeek(d) {
+      var x = new Date(d);
+      var day = (x.getDay() + 6) % 7;
+      x.setDate(x.getDate() - day);
+      x.setHours(0, 0, 0, 0);
+      return x;
     }
-    function openSession(id){
-      var s=loadSessions().find(function(x){return String(x.id)===String(id);});if(!s)return;
-      activeSessionId=id;
+    function weekDays(anchor) {
+      var a = startOfWeek(anchor);
+      var out = [];
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(a);
+        d.setDate(a.getDate() + i);
+        out.push(d);
+      }
+      return out;
+    }
+    function loadSessions() {
+      if (typeof loadOrgSessions === 'function') return loadOrgSessions(org.id) || [];
+      try { return JSON.parse(localStorage.getItem('guildora_sessions_' + org.id) || '[]'); } catch (e) { return []; }
+    }
+    function saveSessions(list) {
+      if (typeof saveOrgSessions === 'function') saveOrgSessions(org.id, list);
+      else localStorage.setItem('guildora_sessions_' + org.id, JSON.stringify(list || []));
+    }
+
+    var weekAnchor = startOfWeek(new Date());
+    var activeSessionId = null;
+    var reserveCtx = null;
+
+    function renderCal() {
+      var days = weekDays(weekAnchor);
+      var todayK = dayKey(new Date());
+      document.getElementById('week-label').textContent =
+        days[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+        ' – ' +
+        days[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+      var sessions = loadSessions();
+      var cal = document.getElementById('bc-cal');
+      cal.innerHTML = days.map(function (d, i) {
+        var k = dayKey(d);
+        var isToday = k === todayK;
+        var daySess = sessions.filter(function (s) {
+          return dayKey(new Date(s.startsAt || s.createdAt || Date.now())) === k;
+        });
+        var slots = SLOT_HOURS.map(function (h) {
+          var label = (h % 12 || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM');
+          var match = daySess.find(function (s) {
+            var sd = new Date(s.startsAt || s.createdAt);
+            return sd.getHours() === h;
+          });
+          if (match) {
+            return '<button type="button" class="bc-slot filled" data-sid="' + match.id + '">' +
+              label + ' · ' + (match.type || match.title || 'Session') + '</button>';
+          }
+          return '<button type="button" class="bc-slot" data-day="' + k + '" data-hour="' + h + '">' + label + '</button>';
+        }).join('');
+        return '<div class="bc-day' + (isToday ? ' today' : '') + '">' +
+          '<div class="day-label">' + NAMES[i] + '</div>' +
+          '<div class="day-num">' + d.getDate() + '</div>' + slots + '</div>';
+      }).join('');
+
+      cal.querySelectorAll('[data-sid]').forEach(function (b) {
+        b.onclick = function () { openSession(b.getAttribute('data-sid')); };
+      });
+      cal.querySelectorAll('[data-day]').forEach(function (b) {
+        b.onclick = function () {
+          reserveCtx = { day: b.getAttribute('data-day'), hour: Number(b.getAttribute('data-hour')) };
+          var parts = reserveCtx.day.split('-');
+          var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), reserveCtx.hour, 0, 0);
+          document.getElementById('reserve-when').textContent = dt.toLocaleString();
+          document.getElementById('reserve-overlay').classList.add('active');
+        };
+      });
+      renderLive();
+    }
+
+    function renderLive() {
+      var list = loadSessions().filter(function (s) { return s.status === 'active' || s.live; });
+      var el = document.getElementById('live-sessions-list');
+      if (!list.length) {
+        el.className = 'text-muted';
+        el.style.fontSize = '0.88rem';
+        el.textContent = 'No live sessions right now.';
+        return;
+      }
+      el.className = '';
+      el.innerHTML = list.map(function (s) {
+        return '<button type="button" class="bc-slot filled" data-sid="' + s.id + '" style="margin-bottom:0.4rem;text-align:left">' +
+          (s.type || s.title || 'Session') + ' · Host @' + (s.host || '?') + '</button>';
+      }).join('');
+      el.querySelectorAll('[data-sid]').forEach(function (b) {
+        b.onclick = function () { openSession(b.getAttribute('data-sid')); };
+      });
+    }
+
+    function openSession(id) {
+      var s = loadSessions().find(function (x) { return String(x.id) === String(id); });
+      if (!s) return;
+      activeSessionId = id;
+      if (s.status !== 'ended' && !s.live) {
+        s.status = 'active';
+        s.live = true;
+        var list = loadSessions();
+        var i = list.findIndex(function (x) { return String(x.id) === String(id); });
+        if (i >= 0) { list[i] = s; saveSessions(list); }
+      }
       document.getElementById('view-cal').classList.add('hidden');
       document.getElementById('view-ranking').classList.add('hidden');
       document.getElementById('view-live').classList.remove('hidden');
-      document.getElementById('live-title').textContent=s.type||s.title||'Session';
-      document.getElementById('live-meta').textContent=(s.status==='active'||s.live?'Live':(s.status||'Scheduled'))+(s.host?' · Host @'+s.host:'');
-      document.getElementById('live-phases').innerHTML='<p class="text-muted" style="margin:0;font-size:0.9rem">Session open. Use Join, Ranking, or End when finished.</p>';
-      var people=s.attendees||s.staff||[];
-      document.getElementById('attendee-list').innerHTML=people.length?people.map(function(p){return '<div style="padding:0.4rem 0">@'+(p.username||p)+'</div>';}).join(''):'<span class="text-muted">No attendees yet.</span>';
+      document.getElementById('live-title').textContent = s.type || s.title || 'Session';
+      document.getElementById('live-meta').textContent =
+        (s.live || s.status === 'active' ? 'Live' : (s.status || '')) +
+        (s.host ? ' · @' + s.host : '');
+      document.getElementById('live-phases').innerHTML =
+        '<p class="text-muted" style="margin:0;font-size:0.9rem">Session is running. Join in-game, grade attendees, then rank or end.</p>';
+      var people = s.attendees || [];
+      document.getElementById('attendee-list').innerHTML = people.length
+        ? people.map(function (p) { return '<div style="padding:0.35rem 0">@' + (p.username || p) + '</div>'; }).join('')
+        : '<span class="text-muted">No attendees yet.</span>';
     }
-    function showCal(){document.getElementById('view-live').classList.add('hidden');document.getElementById('view-ranking').classList.add('hidden');document.getElementById('view-cal').classList.remove('hidden');renderCal();}
-    document.getElementById('wk-prev').onclick=function(){weekAnchor.setDate(weekAnchor.getDate()-7);renderCal();};
-    document.getElementById('wk-next').onclick=function(){weekAnchor.setDate(weekAnchor.getDate()+7);renderCal();};
-    document.getElementById('wk-today').onclick=function(){weekAnchor=startOfWeek(new Date());selectedDayKey=dayKey(new Date());renderCal();};
-    document.getElementById('live-back').onclick=showCal;
-    document.getElementById('rank-back').onclick=function(){if(activeSessionId)openSession(activeSessionId);else showCal();};
-    document.getElementById('btn-rank-done').onclick=function(){if(activeSessionId)openSession(activeSessionId);else showCal();};
-    document.getElementById('btn-ranking').onclick=function(){
+
+    function showCal() {
+      document.getElementById('view-live').classList.add('hidden');
+      document.getElementById('view-ranking').classList.add('hidden');
+      document.getElementById('view-cal').classList.remove('hidden');
+      renderCal();
+    }
+
+    document.getElementById('wk-prev').onclick = function () {
+      weekAnchor.setDate(weekAnchor.getDate() - 7);
+      renderCal();
+    };
+    document.getElementById('wk-next').onclick = function () {
+      weekAnchor.setDate(weekAnchor.getDate() + 7);
+      renderCal();
+    };
+    document.getElementById('wk-today').onclick = function () {
+      weekAnchor = startOfWeek(new Date());
+      renderCal();
+    };
+    document.getElementById('live-back').onclick = showCal;
+    document.getElementById('rank-back').onclick = function () {
+      if (activeSessionId) openSession(activeSessionId);
+      else showCal();
+    };
+    document.getElementById('btn-rank-done').onclick = function () {
+      if (activeSessionId) openSession(activeSessionId);
+      else showCal();
+    };
+    document.getElementById('btn-ranking').onclick = function () {
       document.getElementById('view-live').classList.add('hidden');
       document.getElementById('view-ranking').classList.remove('hidden');
-      var s=loadSessions().find(function(x){return String(x.id)===String(activeSessionId);});
-      var people=(s&&(s.attendees||s.staff))||[];
-      var box=document.getElementById('ranking-list');
-      if(!people.length){box.innerHTML='<p class="text-muted">No attendees to rank.</p>';return;}
-      box.innerHTML=people.map(function(p){var name=p.username||p;return '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 0;border-bottom:1px solid rgba(255,255,255,0.06)"><strong>@'+name+'</strong><input type="text" class="rank-to" data-u="'+name+'" placeholder="Target rank" style="margin-left:auto;max-width:160px;padding:0.4rem 0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#fff"><button type="button" class="btn btn-cyan rank-apply" data-u="'+name+'" style="padding:0.4rem 0.85rem">Promote</button></div>';}).join('');
-      box.querySelectorAll('.rank-apply').forEach(function(btn){btn.onclick=async function(){var u=btn.getAttribute('data-u');var inp=box.querySelector('.rank-to[data-u="'+u+'"]');var to=inp&&inp.value.trim();if(!to)return;btn.textContent='…';try{if(typeof executeOrgRank==='function')await executeOrgRank(org.id,{username:u,toRank:to});btn.textContent='Done';}catch(e){btn.textContent='Fail';}};});
+      var s = loadSessions().find(function (x) { return String(x.id) === String(activeSessionId); });
+      var people = (s && s.attendees) || [];
+      var box = document.getElementById('ranking-list');
+      if (!people.length) {
+        box.innerHTML = '<p class="text-muted">No attendees to rank.</p>';
+        return;
+      }
+      box.innerHTML = people.map(function (p) {
+        var name = p.username || p;
+        return '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid rgba(255,255,255,0.06)">' +
+          '<strong>@' + name + '</strong>' +
+          '<input type="text" class="rank-to" data-u="' + name + '" placeholder="Target rank" style="margin-left:auto;max-width:160px">' +
+          '<button type="button" class="btn btn-primary rank-apply" data-u="' + name + '">Promote</button></div>';
+      }).join('');
+      box.querySelectorAll('.rank-apply').forEach(function (btn) {
+        btn.onclick = async function () {
+          var u = btn.getAttribute('data-u');
+          var inp = box.querySelector('.rank-to[data-u="' + u + '"]');
+          var to = inp && inp.value.trim();
+          if (!to) return;
+          btn.textContent = '…';
+          try {
+            if (typeof executeOrgRank === 'function') await executeOrgRank(org.id, { username: u, toRank: to });
+            btn.textContent = 'Done';
+          } catch (e) { btn.textContent = 'Fail'; }
+        };
+      });
     };
-    document.getElementById('btn-end-live').onclick=function(){if(!activeSessionId)return;var list=loadSessions();var i=list.findIndex(function(x){return String(x.id)===String(activeSessionId);});if(i>=0){list[i].status='ended';list[i].live=false;list[i].endedAt=Date.now();saveSessions(list);}activeSessionId=null;showCal();};
-    document.getElementById('btn-join-session').onclick=function(){if(typeof guildoraAlert==='function')guildoraAlert('Join prompt is sent in-game via the Guildora connector.','Join session');else alert('Join prompt is sent in-game via the Guildora connector.');};
-    function openHost(){document.getElementById('host-overlay').classList.add('active');var inp=document.getElementById('host-when');if(inp&&!inp.value){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());inp.value=d.toISOString().slice(0,16);}}
-    document.getElementById('btn-host').onclick=openHost;
-    document.getElementById('btn-host-empty').onclick=openHost;
-    document.getElementById('host-cancel').onclick=function(){document.getElementById('host-overlay').classList.remove('active');};
-    document.getElementById('host-create').onclick=function(){
-      var type=(document.getElementById('host-type').value||'Session').trim();
-      var when=document.getElementById('host-when').value;
-      var startsAt=when?new Date(when).getTime():Date.now();
-      var list=loadSessions();
-      list.unshift({id:String(Date.now()),type:type,title:type,host:user,status:'scheduled',live:false,startsAt:startsAt,createdAt:Date.now(),attendees:[]});
+    document.getElementById('btn-end-live').onclick = function () {
+      if (!activeSessionId) return;
+      var list = loadSessions();
+      var i = list.findIndex(function (x) { return String(x.id) === String(activeSessionId); });
+      if (i >= 0) {
+        list[i].status = 'ended';
+        list[i].live = false;
+        list[i].endedAt = Date.now();
+        saveSessions(list);
+      }
+      activeSessionId = null;
+      showCal();
+    };
+    document.getElementById('btn-join-session').onclick = function () {
+      if (typeof guildoraAlert === 'function') guildoraAlert('Join is sent in-game via the Guildora connector.', 'Join Session');
+      else alert('Join is sent in-game via the Guildora connector.');
+    };
+
+    document.getElementById('btn-host').onclick = function () {
+      var inp = document.getElementById('h-when');
+      if (inp && !inp.value) {
+        var d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        inp.value = d.toISOString().slice(0, 16);
+      }
+      document.getElementById('host-overlay').classList.add('active');
+    };
+    document.getElementById('h-cancel').onclick = function () {
+      document.getElementById('host-overlay').classList.remove('active');
+    };
+    document.getElementById('h-go').onclick = function () {
+      var type = document.getElementById('h-type').value || 'Training';
+      var when = document.getElementById('h-when').value;
+      var place = document.getElementById('h-place').value.trim();
+      var startsAt = when ? new Date(when).getTime() : Date.now();
+      var list = loadSessions();
+      list.unshift({
+        id: String(Date.now()),
+        type: type,
+        title: type,
+        host: user,
+        status: 'scheduled',
+        live: false,
+        startsAt: startsAt,
+        createdAt: Date.now(),
+        placeId: place || null,
+        attendees: []
+      });
       saveSessions(list);
       document.getElementById('host-overlay').classList.remove('active');
-      selectedDayKey=dayKey(new Date(startsAt));weekAnchor=startOfWeek(new Date(startsAt));renderCal();
+      weekAnchor = startOfWeek(new Date(startsAt));
+      renderCal();
     };
-    if(typeof syncOrgBundle==='function')syncOrgBundle(org.id).then(function(){renderCal();});
+
+    document.getElementById('r-cancel').onclick = function () {
+      document.getElementById('reserve-overlay').classList.remove('active');
+      reserveCtx = null;
+    };
+    document.getElementById('r-save').onclick = function () {
+      if (!reserveCtx) return;
+      var parts = reserveCtx.day.split('-');
+      var startsAt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), reserveCtx.hour, 0, 0).getTime();
+      var type = document.getElementById('r-type').value || 'Training';
+      var note = document.getElementById('r-note').value.trim();
+      var list = loadSessions();
+      list.unshift({
+        id: String(Date.now()),
+        type: type,
+        title: note || type,
+        host: user,
+        status: 'scheduled',
+        live: false,
+        startsAt: startsAt,
+        createdAt: Date.now(),
+        attendees: []
+      });
+      saveSessions(list);
+      document.getElementById('reserve-overlay').classList.remove('active');
+      reserveCtx = null;
+      renderCal();
+    };
+
+    if (typeof syncOrgBundle === 'function') {
+      syncOrgBundle(org.id).then(function () { renderCal(); });
+    }
     renderCal();
-    setInterval(function(){try{renderLiveSessionsList();}catch(e){}},5000);
+    setInterval(function () { try { renderLive(); } catch (e) {} }, 5000);
   </script>
 </body>
 </html>
