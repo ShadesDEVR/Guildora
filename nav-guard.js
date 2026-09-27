@@ -1,4 +1,4 @@
-/* Guildora: Orbit theme + full Orbit UI on every org page */
+/* Guildora: Orbit theme + boot on every org page */
 (function () {
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
@@ -13,7 +13,7 @@
     var s = document.createElement('script');
     if (id) s.id = id;
     s.src = src;
-    document.body.appendChild(s);
+    (document.body || document.documentElement).appendChild(s);
   }
   function pageName() {
     return ((location.pathname || '').split('/').pop() || '').split('?')[0];
@@ -30,30 +30,23 @@
         d.classList.add('org-workspace');
         d.classList.remove('app-shell');
       }
-      return;
     }
-    document.querySelectorAll('.side-nav a[href="org-ranks.html"], .side-nav a[href="org-appeals.html"]').forEach(function (a) {
-      if (a.id === 'nav-org-appeals') return;
-      a.remove();
-    });
   }
-  function loadOrbitUI() {
+  function load() {
     if (!isOrgPage()) return;
-    injectScript('orbit-ui.js?v=6', 'orbit-ui-js');
+    injectScript('orbit-ui.js?v=7', 'orbit-ui-js');
+    injectScript('orbit-boot.js?v=7', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
   }
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=6', 'orbit-org-css');
+  inject('orbit-org.css?v=7', 'orbit-org-css');
   clean();
-  loadOrbitUI();
+  load();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      clean();
-      loadOrbitUI();
-    });
+    document.addEventListener('DOMContentLoaded', function () { clean(); load(); });
   }
   setTimeout(clean, 50);
-  setTimeout(loadOrbitUI, 100);
+  setTimeout(load, 100);
   setTimeout(clean, 400);
-  setTimeout(loadOrbitUI, 500);
+  setTimeout(load, 500);
 })();
