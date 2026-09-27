@@ -7,6 +7,7 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit-theme.css">
 </head>
 <body>
   <div id="cursor-glow"></div>
@@ -14,19 +15,18 @@
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
-        <a class="side-item active" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 6h20v12H2z M6 12h4 M14 10v4 M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8 M12 17v4 M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 3h20v6H2z M2 15h20v6H2z"/></svg></span><span>Servers</span></a>
-        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 4h18v18H3z M16 2v4 M8 2v4 M3 10h18"/></svg></span><span>Sessions</span></a>
+        <a class="side-item active" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
+        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
+        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 3h20v6H2zM2 15h20v6H2z"/></svg></span><span>Servers</span></a>
+        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
         <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span><span>Users</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
         <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Ranks</span></a>
-                <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Ranking</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2"/></svg></span><span>Settings</span></a>
+        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
+        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Ranking</span></a>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
       </nav>
       <div class="user-area">
         <div class="user-chip">
@@ -38,7 +38,7 @@
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
         </div>
       </div>
     </aside>
@@ -48,12 +48,12 @@
         <span id="comm-icon"></span>
         <strong id="comm-name">Community</strong>
       </div>
-      
+      <p class="text-muted" id="date-line" style="font-size:0.85rem;margin-bottom:0.35rem"></p>
       <div class="home-hero">
         <div id="profile-pic"><div class="home-avatar-fallback" id="avatar-fallback">?</div></div>
         <div>
           <h1 id="greeting-line">Good day</h1>
-          <p class="subline text-muted">Overview for <strong id="org-title" style="color:var(--text)">community</strong></p>
+          <p class="subline text-muted">You are in <strong id="org-title" style="color:var(--text)">community</strong></p>
           <div id="standing-pill" class="standing-pill standing-good">Standing: Good</div>
         </div>
       </div>
@@ -63,60 +63,82 @@
         <div class="stat-card"><div class="label">Total</div><div class="value" id="stat-total">0</div></div>
         <div class="stat-card"><div class="label">Punishments</div><div class="value" id="stat-punish">0</div></div>
       </div>
-      <div class="card">
-        <h3>Quick links</h3>
-        <div class="flex gap-2" style="flex-wrap:wrap">
-          <a class="btn btn-ghost" href="org-sessions.html" style="text-decoration:none">Sessions</a>
-          <a class="btn btn-ghost" href="org-activity.html" style="text-decoration:none">Activity</a>
-          <a class="btn btn-ghost" href="org-modcalls.html" style="text-decoration:none">Mod Calls</a>
-          <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none">Settings</a>
+      <div class="orbit-home-grid">
+        <div class="orbit-panel">
+          <h3>This week</h3>
+          <p class="panel-sub">People around the community</p>
+          <div class="avatar-strip" id="member-strip"></div>
+          <h3 style="margin-top:0.5rem">About</h3>
+          <p class="panel-sub" style="margin-bottom:0">Sessions, mod calls, ranks, and history for this group.</p>
+        </div>
+        <div>
+          <div class="orbit-panel" style="margin-bottom:1rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+              <h3 style="margin:0">Sessions</h3>
+              <a class="link-accent" href="org-sessions.html">Schedule →</a>
+            </div>
+            <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Nothing on the calendar for today.</p>
+            <a class="btn btn-primary" href="org-sessions.html" style="text-decoration:none;display:inline-block">View schedule</a>
+          </div>
+          <div class="orbit-panel">
+            <h3>Quick links</h3>
+            <div class="chip-row" style="margin-top:0.75rem">
+              <a class="chip" href="org-activity.html" style="text-decoration:none">Activity</a>
+              <a class="chip" href="org-modcalls.html" style="text-decoration:none">Mod calls</a>
+              <a class="chip" href="org-users.html" style="text-decoration:none">Users</a>
+              <a class="chip" href="org-settings.html" style="text-decoration:none">Settings</a>
+            </div>
+          </div>
         </div>
       </div>
-
     </main>
   </div>
   <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip(); else if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    else if (typeof paintUserChip === 'function') paintUserChip();
     document.getElementById('comm-name').textContent = org.name;
+    document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined, {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    if (typeof syncOrgBundle === 'function' && org) {
-      syncOrgBundle(org.id).then(function(){
-        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
-        try { if (typeof renderCal === 'function') renderCal(); } catch(e){}
-        try { if (typeof renderLiveSessionsList === 'function') renderLiveSessionsList(); } catch(e){}
-      });
-    }
-
     if (org.banned || org.removed) {
-      if (!(typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) {
-        location.href = 'dashboard.html';
-      }
+      if (!(typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) location.href = 'dashboard.html';
     }
-    try { checkOrgCelebration(org, user); } catch (e) {}
-    try { checkUserCelebration(user); } catch (e) {}
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
     })();
-    
-    if (typeof paintAllUserAvatars === 'function') paintAllUserAvatars();
-    document.getElementById('org-title').innerHTML = (org.name || 'community') + (typeof orgBadgeHtml === 'function' ? ' ' + orgBadgeHtml(org) : '');
-    document.getElementById('greeting-line').innerHTML = timeGreeting() + ', ' + user + (typeof userBadgeHtml === 'function' ? ' ' + userBadgeHtml(user) : '');
+    document.getElementById('org-title').innerHTML =
+      (org.name || 'community') + (typeof orgBadgeHtml === 'function' ? ' ' + orgBadgeHtml(org) : '');
+    document.getElementById('greeting-line').innerHTML =
+      timeGreeting() + ', ' + user + (typeof userBadgeHtml === 'function' ? ' ' + userBadgeHtml(user) : '');
     const standing = loadUserStanding(org.id, user);
-    document.getElementById('stat-play').textContent = (standing.playtime||0)+' min';
-    document.getElementById('stat-afk').textContent = standing.afk||0;
-    document.getElementById('stat-total').textContent = standing.total||0;
-    const aw = (standing.warns||[]).filter(w=>w.active!==false).length;
-    const ab = (standing.bans||[]).filter(b=>b.active!==false).length;
-    document.getElementById('stat-punish').textContent = aw+ab;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintAllUserAvatars === 'function') paintAllUserAvatars();
-
+    document.getElementById('stat-play').textContent = (standing.playtime || 0) + ' min';
+    document.getElementById('stat-afk').textContent = standing.afk || 0;
+    document.getElementById('stat-total').textContent = standing.total || 0;
+    const aw = (standing.warns || []).filter(function (w) { return w.active !== false; }).length;
+    const ab = (standing.bans || []).filter(function (b) { return b.active !== false; }).length;
+    document.getElementById('stat-punish').textContent = aw + ab;
+    try {
+      const strip = document.getElementById('member-strip');
+      const names = [user];
+      if (org.ownerUsername) names.push(org.ownerUsername);
+      const uniq = [];
+      names.forEach(function (n) {
+        if (uniq.every(function (x) { return x.toLowerCase() !== String(n).toLowerCase(); })) uniq.push(n);
+      });
+      strip.innerHTML = uniq.slice(0, 12).map(function (n) {
+        return '<div class="av-meta"><div class="av">' + String(n).slice(0, 2).toUpperCase() +
+          '</div><span>@' + n + '</span></div>';
+      }).join('') || '<p class="text-muted" style="font-size:0.85rem">Members show up here as the group is used.</p>';
+    } catch (e) {}
   </script>
 </body>
 </html>
