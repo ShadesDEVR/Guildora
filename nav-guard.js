@@ -2,7 +2,6 @@
 (function () {
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
-    if (!id && document.querySelector('link[href="' + href + '"]')) return;
     var l = document.createElement('link');
     if (id) l.id = id;
     l.rel = 'stylesheet';
@@ -32,11 +31,11 @@
     if (document.getElementById('orbit-ui-js')) return;
     var s = document.createElement('script');
     s.id = 'orbit-ui-js';
-    s.src = 'orbit-ui.js?v=3';
+    s.src = 'orbit-ui.js?v=5';
     document.body.appendChild(s);
   }
-  inject('orbit-theme.css');
-  inject('orbit-org.css?v=3', 'orbit-org-css');
+  inject('orbit-theme.css?v=5');
+  inject('orbit-org.css?v=5', 'orbit-org-css');
   clean();
   loadOrbitUI();
   if (document.readyState === 'loading') {
