@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notices | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=10">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span>Home</span></a>
+        <a class="side-item" href="org-wall.html"><span>Wall</span></a>
+        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
+        <a class="side-item" href="org-quotas.html"><span>Quotas</span></a>
+        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
+        <a class="side-item active" href="org-notices.html"><span>Notices</span></a>
+        <a class="side-item" href="org-users.html"><span>Staff</span></a>
+        <a class="side-item" href="org-profile.html"><span>My Profile</span></a>
+        <a class="side-item" href="org-alliances.html"><span>Alliances</span></a>
+        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
+        <a class="side-item" href="org-history.html"><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
+        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
+        <a class="side-item" href="org-badges.html"><span>Badges</span></a>
+        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <p class="org-date-line" id="date-line"></p>
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Notices</h1>
+          <p class="org-page-sub">Request time off, resign, and review notices · <span id="comm-name"></span></p>
+        </div>
+      </div>
+      <div class="pill-tabs" id="notice-tabs">
+        <button type="button" class="on" data-tab="mine">My Notices</button>
+        <button type="button" data-tab="manage">Manage Notices</button>
+      </div>
+      <div id="notice-view"></div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    const user = getUser();
+    let org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    var cn = document.getElementById('comm-name');
+    if (cn) cn.textContent = org.name || '';
+    var dl = document.getElementById('date-line');
+    if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    function nKey(){ return 'guildora_notices_' + org.id; }
+    function loadN(){ try { return JSON.parse(localStorage.getItem(nKey())||'[]'); } catch(e){ return []; } }
+    function saveN(list){ localStorage.setItem(nKey(), JSON.stringify(list||[])); }
+    var ntab = 'mine';
+    var nType = 'Holiday';
+    function renderN(){
+      var el = document.getElementById('notice-view');
+      var list = loadN();
+      if (ntab === 'manage'){
+        var open = list.filter(function(n){ return n.status === 'pending'; });
+        if (!open.length){
+          el.innerHTML = '<div class="org-empty"><h3>No pending notices</h3><p>When members request time off or resign, you can approve or deny them here.</p></div>';
+          return;
+        }
+        el.innerHTML = open.map(function(n){
+          return '<div class="panel-card" style="margin-bottom:0.65rem">'
+            + '<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap"><strong>@'+(n.user||'?')+'</strong><span class="text-muted">'+(n.kind||n.type)+'</span></div>'
+            + '<p class="text-muted" style="margin:0.4rem 0">'+(n.start||'')+(n.end?' → '+n.end:'')+(n.note?' · '+n.note:'')+'</p>'
+            + (n.kind==='resign' ? '<label class="text-muted" style="font-size:0.8rem">Set rank on approve</label><input class="resign-rank" data-id="'+n.id+'" placeholder="e.g. Civilian" style="width:100%;max-width:220px;margin:0.25rem 0 0.5rem;padding:0.45rem 0.65rem">' : '')
+            + '<div style="display:flex;gap:0.4rem;flex-wrap:wrap">'
+            + '<button type="button" class="btn btn-primary n-ok" data-id="'+n.id+'">Approve</button>'
+            + '<button type="button" class="btn btn-ghost n-no" data-id="'+n.id+'">Deny</button></div></div>';
+        }).join('');
+        el.querySelectorAll('.n-ok').forEach(function(b){
+          b.onclick = async function(){
+            var id = b.getAttribute('data-id');
+            var list = loadN();
+            var i = list.findIndex(function(x){ return String(x.id)===String(id); });
+            if (i<0) return;
+            list[i].status = 'approved';
+            list[i].reviewedBy = user;
+            list[i].reviewedAt = Date.now();
+            if (list[i].kind === 'resign'){
+              var inp = el.querySelector('.resign-rank[data-id="'+id+'"]');
+              var rank = inp && inp.value.trim();
+              list[i].setRank = rank || null;
+              if (rank && typeof executeOrgRank === 'function'){
+                try { await executeOrgRank(org.id, { username: list[i].user, toRank: rank }); } catch(e){}
+              }
+            }
+            saveN(list); renderN();
+          };
+        });
+        el.querySelectorAll('.n-no').forEach(function(b){
+          b.onclick = function(){
+            var id = b.getAttribute('data-id');
+            var list = loadN();
+            var i = list.findIndex(function(x){ return String(x.id)===String(id); });
+            if (i<0) return;
+            list[i].status = 'denied';
+            list[i].reviewedBy = user;
+            list[i].reviewedAt = Date.now();
+            saveN(list); renderN();
+          };
+        });
+        return;
+      }
+      el.innerHTML = '<div class="panel-card" style="margin-bottom:1rem">'
+        + '<h3 style="margin:0 0 0.35rem;font-size:1rem">Request time off</h3>'
+        + '<p class="text-muted" style="margin:0 0 0.75rem;font-size:0.88rem">Submit a request for your leadership team to review.</p>'
+        + '<div class="pill-tabs" id="loa-types" style="margin-bottom:0.75rem">'
+        + '<button type="button" class="on" data-t="Holiday">Holiday</button>'
+        + '<button type="button" data-t="Sickness">Sickness</button>'
+        + '<button type="button" data-t="Personal">Personal</button>'
+        + '<button type="button" data-t="School">School</button>'
+        + '<button type="button" data-t="Other">Other</button></div>'
+        + '<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem">'
+        + '<div style="flex:1;min-width:140px"><label class="text-muted" style="font-size:0.8rem">Start date</label><input type="date" id="n-start" style="width:100%;padding:0.5rem;box-sizing:border-box"></div>'
+        + '<div style="flex:1;min-width:140px"><label class="text-muted" style="font-size:0.8rem">End date</label><input type="date" id="n-end" style="width:100%;padding:0.5rem;box-sizing:border-box"></div></div>'
+        + '<button type="button" class="btn btn-primary" id="n-submit">Submit request</button></div>'
+        + '<div class="panel-card" style="margin-bottom:1rem">'
+        + '<h3 style="margin:0 0 0.35rem;font-size:1rem">Resign</h3>'
+        + '<p class="text-muted" style="margin:0 0 0.65rem;font-size:0.88rem">Request to leave the group. Leadership can approve and set your final rank.</p>'
+        + '<input id="n-resign-note" placeholder="Optional reason" style="width:100%;margin-bottom:0.55rem;padding:0.5rem 0.75rem;box-sizing:border-box">'
+        + '<button type="button" class="btn btn-ghost" id="n-resign">Submit resignation</button></div>'
+        + '<h3 style="font-size:0.95rem;margin:0 0 0.5rem">Your notices</h3>'
+        + (list.filter(function(n){ return n.user===user; }).length
+          ? list.filter(function(n){ return n.user===user; }).map(function(n){
+              return '<div class="sess-row"><h3>'+(n.kind==='resign'?'Resignation':(n.type||'LOA'))+'</h3><p>'+(n.status||'pending')+(n.start?' · '+n.start:'')+(n.end?' → '+n.end:'')+(n.setRank?' · rank set: '+n.setRank:'')+'</p></div>';
+            }).join('')
+          : '<p class="text-muted">No notices from you yet.</p>');
+      document.querySelectorAll('#loa-types button').forEach(function(b){
+        b.onclick = function(){
+          document.querySelectorAll('#loa-types button').forEach(function(x){ x.classList.remove('on'); });
+          b.classList.add('on');
+          nType = b.getAttribute('data-t');
+        };
+      });
+      document.getElementById('n-submit').onclick = function(){
+        var start = document.getElementById('n-start').value;
+        var end = document.getElementById('n-end').value;
+        if (!start || !end) { alert('Pick start and end dates'); return; }
+        var list = loadN();
+        list.unshift({ id: String(Date.now()), user: user, kind: 'loa', type: nType, start: start, end: end, status: 'pending', at: Date.now() });
+        saveN(list); renderN();
+      };
+      document.getElementById('n-resign').onclick = function(){
+        if (!confirm('Submit resignation request?')) return;
+        var note = (document.getElementById('n-resign-note').value||'').trim();
+        var list = loadN();
+        list.unshift({ id: String(Date.now()), user: user, kind: 'resign', type: 'Resign', note: note, status: 'pending', at: Date.now() });
+        saveN(list); renderN();
+      };
+    }
+    document.querySelectorAll('#notice-tabs button').forEach(function(b){
+      b.onclick = function(){
+        document.querySelectorAll('#notice-tabs button').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        ntab = b.getAttribute('data-tab');
+        renderN();
+      };
+    });
+    renderN();
+  </script>
+</body>
+</html>
