@@ -7,10 +7,12 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=4">
 </head>
 <body>
   <div id="cursor-glow"></div>
-  <div class="dashboard">
+  <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
@@ -20,13 +22,12 @@
         <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
         <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
         <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
         <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
+        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
         <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-
       </nav>
       <div class="user-area">
         <div class="user-chip">
@@ -38,29 +39,38 @@
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
         </div>
       </div>
     </aside>
     <main class="main">
-      <div class="comm-header">
-        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
+      <p class="org-date-line" id="date-line"></p>
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Activity Dashboard</h1>
+          <p class="org-page-sub">Welcome back · <span id="comm-name"></span></p>
+        </div>
+        <button class="btn btn-cyan" type="button" id="btn-refresh-act">Refresh</button>
       </div>
-      
-      <div class="page-header"><h1>Activity</h1>
-        <button class="btn btn-ghost" type="button" id="btn-refresh-act">Refresh</button>
+      <div class="stat-grid">
+        <div class="stat-tile"><div class="label">Active time</div><div class="value" id="st-active">0m</div></div>
+        <div class="stat-tile"><div class="label">Idle time</div><div class="value" id="st-idle">0m</div></div>
+        <div class="stat-tile"><div class="label">Messages</div><div class="value" id="st-msg">0</div></div>
+        <div class="stat-tile"><div class="label">Play sessions</div><div class="value" id="st-play">0</div></div>
       </div>
-      <div class="set-window">
-        <div class="set-window-head"><h3><span class="dot"></span> Recent activity</h3></div>
-        <div class="set-window-body" id="act-list"><p class="text-muted">No activity yet.</p></div>
+      <div class="hero-row">
+        <div class="hero-stat blue"><div class="hs-label">Sessions hosted</div><div class="hs-value" id="st-host">0</div></div>
+        <div class="hero-stat green"><div class="hs-label">Sessions attended</div><div class="hs-value" id="st-att">0</div></div>
       </div>
-
+      <div class="panel-card">
+        <h3 style="margin:0 0 0.75rem;font-size:1rem">Recent activity</h3>
+        <div id="act-list"><p class="text-muted">No activity yet.</p></div>
+      </div>
     </main>
   </div>
-  
   <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
+  <script src="orbit-ui.js?v=4"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -68,9 +78,16 @@
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    document.getElementById('comm-name').textContent = org.name;
+    else if (typeof paintUserChip === 'function') paintUserChip();
+    var cn = document.getElementById('comm-name');
+    if (cn) cn.textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-
+    (async function () {
+      try { org = await ensureOrgIcon(org); } catch (e) {}
+      var ci = document.getElementById('comm-icon');
+      if (ci && typeof orgIconHtml === 'function') ci.innerHTML = orgIconHtml(org, 32);
+    })();
+    document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     function loadAct() {
       try {
         return typeof loadOrgActivity === 'function'
@@ -79,12 +96,12 @@
       } catch (e) { return []; }
     }
     function renderAct() {
-      const a = loadAct();
+      var a = loadAct();
       document.getElementById('act-list').innerHTML = a.length
         ? a.map(function (x) {
-            return '<div class="server-card"><div class="server-meta"><h4>@' + (x.user || x.username || 'Unknown') + '</h4><p>' +
+            return '<div class="sess-row" style="cursor:default"><h3>@' + (x.user || x.username || 'Unknown') + '</h3><p>' +
               (x.type || x.action || 'Activity') + (x.detail ? ' · ' + x.detail : '') + ' · ' +
-              (typeof formatWhen === 'function' ? formatWhen(x.at) : '') + '</p></div></div>';
+              (typeof formatWhen === 'function' ? formatWhen(x.at) : '') + '</p></div>';
           }).join('')
         : '<p class="text-muted">No activity yet. Session promotes, bans, warns, and mod actions will show here.</p>';
     }
@@ -92,13 +109,7 @@
       if (typeof syncOrgBundle === 'function') await syncOrgBundle(org.id);
       renderAct();
     };
-    if (typeof syncOrgBundle === 'function') {
-      syncOrgBundle(org.id).then(renderAct);
-    } else renderAct();
-    (async function () {
-      try { org = await ensureOrgIcon(org); } catch (e) {}
-      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-    })();
+    if (typeof syncOrgBundle === 'function') syncOrgBundle(org.id).then(renderAct); else renderAct();
   </script>
 </body>
 </html>
