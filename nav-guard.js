@@ -31,11 +31,11 @@
     if (document.getElementById('orbit-ui-js')) return;
     var s = document.createElement('script');
     s.id = 'orbit-ui-js';
-    s.src = 'orbit-ui.js?v=5';
+    s.src = 'orbit-ui.js?v=6';
     document.body.appendChild(s);
   }
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=5', 'orbit-org-css');
+  inject('orbit-org.css?v=6', 'orbit-org-css');
   clean();
   loadOrbitUI();
   if (document.readyState === 'loading') {
