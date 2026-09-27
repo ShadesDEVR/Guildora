@@ -3,39 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Users | Guildora</title>
+  <title>Staff | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    /* Users page hard visibility so it never renders as a black void */
-    .users-wrap { position: relative; z-index: 2; }
-    .users-wrap .set-window {
-      background: #12151f !important;
-      border: 1px solid rgba(255,255,255,0.12) !important;
-      color: #f1f5f9 !important;
-      border-radius: 16px;
-      margin-bottom: 1rem;
-      overflow: hidden;
-    }
-    .users-wrap .set-window-head {
-      background: rgba(0,0,0,0.35);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding: 0.85rem 1.1rem;
-      display: flex; align-items: center; gap: 0.45rem;
-    }
-    .users-wrap .set-window-head h3 { margin: 0; font-size: 0.95rem; color: #f1f5f9; }
-    .users-wrap .set-window-body { padding: 1.1rem; color: #e2e8f0; }
-    .users-wrap input {
-      background: #080a10 !important;
-      color: #f1f5f9 !important;
-      border: 1px solid rgba(255,255,255,0.12) !important;
-    }
-  </style>
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=4">
 </head>
 <body>
   <div id="cursor-glow"></div>
-  <div class="dashboard">
+  <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
@@ -45,208 +22,72 @@
         <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
         <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
         <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item active" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
+        <a class="side-item active" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
         <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
+        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
         <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
       </nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
+          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
         </div>
       </div>
     </aside>
-    <main class="main users-wrap">
-      <div class="comm-header">
-        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
+    <main class="main">
+      <p class="org-date-line" id="date-line"></p>
+      <div class="org-page-head"><div>
+        <h1 class="org-page-title">Staff Management</h1>
+        <p class="org-page-sub">View and manage your staff members · <span id="comm-name"></span></p>
+      </div></div>
+      <div class="panel-card" style="margin-bottom:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
+        <input type="text" id="staff-search" placeholder="Search staff..." style="flex:1;min-width:180px;padding:0.55rem 0.85rem">
+        <button class="btn btn-cyan" type="button" id="btn-staff-refresh">Refresh</button>
       </div>
-
-      <div class="page-header">
-        <h1 style="color:#f1f5f9">User Management</h1>
-      </div>
-
-      <div class="set-window">
-        <div class="set-window-head">
-          <span class="dot"></span>
-          <h3>Take action</h3>
-        </div>
-        <div class="set-window-body">
-          <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">Promote, demote, warn, or ban a member with a reason.</p>
-          <div class="search-row">
-            <input type="text" id="mgmt-user" placeholder="Username" autocomplete="off">
-            <input type="text" id="mgmt-reason" placeholder="Reason" autocomplete="off">
-          </div>
-          <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.75rem">
-            <button class="btn btn-primary" type="button" id="btn-promote">Promote</button>
-            <button class="btn btn-ghost" type="button" id="btn-demote">Demote</button>
-            <button class="btn btn-ghost" type="button" id="btn-warn">Warn</button>
-            <button class="btn btn-danger" type="button" id="btn-ban">Ban</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="set-window">
-        <div class="set-window-head">
-          <span class="dot"></span>
-          <h3>Recent actions</h3>
-        </div>
-        <div class="set-window-body" id="mgmt-log">
-          <p class="text-muted">No actions yet.</p>
-        </div>
+      <div class="panel-card" style="padding:0;overflow:auto">
+        <table class="staff-table" id="staff-table">
+          <thead><tr><th>User</th><th>Rank</th><th>Warnings</th><th>Notes</th></tr></thead>
+          <tbody id="staff-body"><tr><td colspan="4" class="text-muted" style="padding:1.5rem;text-align:center">Loading…</td></tr></tbody>
+        </table>
       </div>
     </main>
   </div>
-
   <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
+  <script src="orbit-ui.js?v=4"></script>
   <script>
-    (function () {
-      try {
-        if (typeof requireAuth === 'function' && !requireAuth()) return;
-
-        var user = (typeof getUser === 'function') ? getUser() : null;
-        if (!user) { location.href = 'login.html'; return; }
-
-        var org = (typeof getCurrentOrg === 'function') ? getCurrentOrg() : null;
-        if (!org) { location.href = 'dashboard.html'; return; }
-
-        var nameEl = document.getElementById('user-name');
-        var avEl = document.getElementById('user-avatar');
-        var commEl = document.getElementById('comm-name');
-        if (nameEl) nameEl.textContent = '@' + user;
-        if (typeof paintUserChip === 'function') paintUserChip(); else if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip(); else if (avEl) avEl.textContent = user.slice(0, 2).toUpperCase();
-        if (commEl) commEl.textContent = org.name || 'Community';
-
-        if (typeof applyOrgTheme === 'function') {
-          try { applyOrgTheme(org); } catch (e) {}
-        }
-
-        (async function () {
-          try {
-            if (typeof ensureOrgIcon === 'function') org = await ensureOrgIcon(org);
-            var icon = document.getElementById('comm-icon');
-            if (icon && typeof orgIconHtml === 'function') icon.innerHTML = orgIconHtml(org, 32);
-          } catch (e) {}
-        })();
-
-        function loadActions() {
-          try { return JSON.parse(localStorage.getItem('guildora_actions_' + org.id) || '[]'); }
-          catch (e) { return []; }
-        }
-        function saveActions(a) {
-          localStorage.setItem('guildora_actions_' + org.id, JSON.stringify(a));
-        }
-        function alertBox(msg, title) {
-          if (typeof guildoraAlert === 'function') return guildoraAlert(msg, title || 'Users');
-          window.alert(msg);
-          return Promise.resolve();
-        }
-        function when(ts) {
-          if (typeof formatWhen === 'function') return formatWhen(ts);
-          return new Date(ts).toLocaleString();
-        }
-
-        function renderLog() {
-          var a = loadActions().slice(0, 30);
-          var box = document.getElementById('mgmt-log');
-          if (!box) return;
-          if (!a.length) {
-            box.innerHTML = '<p class="text-muted">No actions yet.</p>';
-            return;
-          }
-          box.innerHTML = a.map(function (x) {
-            return '<div style="padding:0.55rem 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:0.88rem">' +
-              '<strong style="text-transform:capitalize">' + x.type + '</strong> @' + x.target +
-              ' · ' + (x.reason || '') +
-              ' <span class="text-muted">@' + (x.by || '?') + ' · ' + when(x.at) + '</span></div>';
-          }).join('');
-        }
-
-        function doAction(type) {
-          var uEl = document.getElementById('mgmt-user');
-          var rEl = document.getElementById('mgmt-reason');
-          var u = (uEl && uEl.value || '').trim().replace(/^@/, '');
-          var reason = (rEl && rEl.value || '').trim();
-          if (!u) return alertBox('Enter a username.');
-          if (!reason) return alertBox('Enter a reason.');
-
-          var a = loadActions();
-          a.unshift({ id: Date.now(), type: type, target: u, reason: reason, by: user, at: Date.now() });
-          saveActions(a);
-
-          try {
-            var key = 'guildora_standing_' + org.id;
-            var all = JSON.parse(localStorage.getItem(key) || '{}');
-            var cur = all[u.toLowerCase()] || { standing: 'Good', warns: [], bans: [], playtime: 0, username: u };
-            if (type === 'warn') {
-              cur.warns = cur.warns || [];
-              cur.warns.push({ reason: reason, active: true, date: new Date().toLocaleDateString() });
-              cur.standing = 'Warned';
-            }
-            if (type === 'ban') {
-              cur.bans = cur.bans || [];
-              const lasting = window.prompt('Ban length: permanent, 1 day, 3 days, 7 days, 30 days', 'permanent') || 'permanent';
-              let expiresAt = null;
-              const low = lasting.toLowerCase();
-              const dayMatch = low.match(/(\d+)\s*day/);
-              if (dayMatch) expiresAt = Date.now() + Number(dayMatch[1]) * 86400000;
-              cur.bans.push({
-                id: String(Date.now()),
-                reason: reason,
-                active: true,
-                duration: expiresAt ? lasting : 'Permanent',
-                expiresAt: expiresAt,
-                by: user,
-                date: new Date().toLocaleDateString()
-              });
-              cur.standing = 'Banned';
-            }
-            all[u.toLowerCase()] = cur;
-            localStorage.setItem(key, JSON.stringify(all));
-            // Server standing for game ban-check
-            try {
-              if (typeof orgStorePut === 'function') {
-                orgStorePut(org.id, 'standing', { users: all });
-              }
-            } catch (e) {}
-          } catch (e) {}
-
-          if (rEl) rEl.value = '';
-          if (typeof logOrgActivity === 'function') {
-            logOrgActivity(org.id, { user: u, type: type, detail: reason, by: user });
-          }
-          renderLog();
-          alertBox(type + ' recorded for @' + u, 'Done');
-        }
-
-        document.getElementById('btn-promote').onclick = function () { doAction('promote'); };
-        document.getElementById('btn-demote').onclick = function () { doAction('demote'); };
-        document.getElementById('btn-warn').onclick = function () { doAction('warn'); };
-        document.getElementById('btn-ban').onclick = function () { doAction('ban'); };
-        renderLog();
-      } catch (err) {
-        console.error(err);
-        var main = document.querySelector('main');
-        if (main) {
-          main.innerHTML = '<div class="set-window" style="margin:1rem"><div class="set-window-body">' +
-            '<h2 style="color:#fff">User Management</h2>' +
-            '<p style="color:#f87171">Something went wrong loading this page. Try hard refresh.</p>' +
-            '<p style="color:#94a3b8;font-size:0.85rem">' + String(err && err.message || err) + '</p>' +
-            '<a class="btn btn-primary" href="dashboard.html" style="text-decoration:none;display:inline-block;margin-top:0.75rem">Back to orgs</a></div></div>';
-        }
-      }
-    })();
+    if (!requireAuth()) {}
+    const user = getUser();
+    let org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    var cn = document.getElementById('comm-name');
+    if (cn) cn.textContent = org.name;
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    function renderStaff() {
+      var rows = [];
+      try { if (typeof loadOrgMembers === 'function') rows = loadOrgMembers(org.id) || []; } catch (e) {}
+      if (!rows.length) rows = [{ username: user, rank: 'Member', warns: 0 }];
+      var q = (document.getElementById('staff-search').value || '').toLowerCase();
+      rows = rows.filter(function (r) { return !q || String(r.username || '').toLowerCase().indexOf(q) >= 0; });
+      document.getElementById('staff-body').innerHTML = rows.map(function (r) {
+        return '<tr><td>@' + (r.username || r.user || '') + '</td><td>' + (r.rank || r.role || 'Member') +
+          '</td><td>' + (r.warns || r.warnings || 0) + '</td><td class="text-muted">' + (r.note || '\u2014') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" style="text-align:center;padding:1.5rem" class="text-muted">No staff found</td></tr>';
+    }
+    document.getElementById('staff-search').oninput = renderStaff;
+    document.getElementById('btn-staff-refresh').onclick = function () {
+      if (typeof syncOrgBundle === 'function') syncOrgBundle(org.id).then(renderStaff); else renderStaff();
+    };
+    renderStaff();
   </script>
 </body>
 </html>
