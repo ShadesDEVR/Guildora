@@ -42,6 +42,36 @@
     return head;
   }
   var CAL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+  function enhanceSettings() {
+    if (page() !== 'org-settings.html') return;
+    if (document.getElementById('api-optional-banner')) return;
+    var panel = document.getElementById('panel-roblox') || document.querySelector('#rb-apikey');
+    var host = panel && panel.closest ? panel.closest('.set-panel') || panel.parentElement : null;
+    if (!host) {
+      var main = document.querySelector('main.main');
+      if (!main) return;
+      host = main;
+    }
+    var ban = document.createElement('div');
+    ban.id = 'api-optional-banner';
+    ban.className = 'panel-card';
+    ban.style.marginBottom = '1rem';
+    ban.style.borderColor = 'rgba(56,189,248,0.25)';
+    ban.innerHTML =
+      '<h3 style="margin:0 0 0.35rem;font-size:1rem;color:#7dd3fc">Open Cloud API key is optional</h3>' +
+      '<p class="text-muted" style="margin:0;font-size:0.88rem;line-height:1.5">You can use Guildora without a key. Ranking still works as a log / manual promote. Paste a <strong style="color:#e4e4e7">User</strong> Open Cloud key below anytime to enable auto-rank (Pro / Guild+).</p>';
+    if (host.firstChild) host.insertBefore(ban, host.firstChild);
+    else host.appendChild(ban);
+    var lab = document.querySelector('label[for="rb-apikey"], label');
+    var keyInput = document.getElementById('rb-apikey');
+    if (keyInput) {
+      keyInput.placeholder = 'Optional — paste later to enable auto-rank';
+      var prev = keyInput.previousElementSibling;
+      if (prev && prev.tagName === 'LABEL' && prev.textContent.indexOf('optional') < 0) {
+        prev.innerHTML = 'User Open Cloud API key <span style="color:#a1a1aa;font-weight:500">(optional)</span>';
+      }
+    }
+  }
   function enhanceSessions() {
     if (page() !== 'org-sessions.html') return;
     var view = document.getElementById('view-cal');
@@ -233,16 +263,19 @@
     enhanceSessions();
     enhanceActivity();
     enhanceEmptyPages();
+    enhanceSettings();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       run();
       setTimeout(run, 400);
       setTimeout(enhanceSessions, 900);
+      setTimeout(enhanceSettings, 500);
     });
   } else {
     run();
     setTimeout(run, 400);
     setTimeout(enhanceSessions, 900);
+    setTimeout(enhanceSettings, 500);
   }
 })();
