@@ -206,3 +206,45 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 }
 .org-workspace .sess-row h3 { margin: 0 0 0.25rem; font-size: 0.95rem; color: #fff; }
 .org-workspace .sess-row p { margin: 0; font-size: 0.85rem; color: #9aa3b5; }
+
+/* Wall */
+.wall-composer { margin-bottom: 1rem; }
+.wall-compose-row { display: flex; gap: 0.75rem; align-items: flex-start; }
+.wall-compose-row textarea {
+  flex: 1; min-height: 72px; resize: vertical;
+  background: #0c0e16 !important; border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 12px; padding: 0.75rem; color: #eef0f6; font-family: inherit; font-size: 0.95rem;
+}
+.wall-compose-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; gap: 0.5rem; }
+.wall-post-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.wall-body { margin: 0; white-space: pre-wrap; line-height: 1.5; color: #e4e4e7; }
+
+/* Quotas */
+.quota-bar { height: 8px; background: rgba(255,255,255,0.06); border-radius: 999px; margin-top: 0.55rem; overflow: hidden; }
+.quota-fill { height: 100%; background: #3b82f6; border-radius: 999px; }
+
+/* Profile */
+.profile-grid { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; }
+@media (max-width: 800px) { .profile-grid { grid-template-columns: 1fr; } }
+.detail-row {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 0.65rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem;
+}
+.org-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%; font-size: 0.72rem; font-weight: 800; margin: 0 0.15rem;
+}
+.org-badge.verified { background: rgba(239,68,68,0.2); color: #f87171; }
+.org-badge.business { background: rgba(59,130,246,0.2); color: #93c5fd; }
+.org-badge-img { width: 20px; height: 20px; border-radius: 4px; vertical-align: middle; margin: 0 0.15rem; object-fit: cover; }
+.org-empty {
+  background: var(--g-panel);
+  border: 1px dashed rgba(255,255,255,0.12);
+  border-radius: 16px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  max-width: 420px;
+  margin: 2rem auto;
+}
+.org-empty h3 { margin: 0 0 0.35rem; font-size: 1.05rem; color: #fff; }
+.org-empty p { color: var(--g-muted); font-size: 0.88rem; margin: 0 0 1rem; }
