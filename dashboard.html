@@ -7,22 +7,23 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit-theme.css">
 <style>
 .plan-pick { display:flex; flex-direction:column; gap:0.65rem; }
 .plan-option {
-  text-align:left; cursor:pointer; border-radius:14px; padding:1rem 1.1rem;
-  border:1px solid rgba(255,255,255,0.1); background:#0c0e16; color:#e2e8f0;
+  text-align:left; cursor:pointer; border-radius:16px; padding:1rem 1.15rem;
+  border:1px solid rgba(255,255,255,0.1); background:#121212; color:#f4f4f5;
   font-family:inherit; transition:border-color .15s, transform .1s, box-shadow .15s;
 }
-.plan-option:hover { border-color:rgba(59,130,246,0.45); transform:translateY(-1px); }
-.plan-option.pro { border-color:rgba(59,130,246,0.35); }
+.plan-option:hover { border-color:rgba(244,63,94,0.45); transform:translateY(-1px); }
+.plan-option.pro { border-color:rgba(59,130,246,0.4); }
 .plan-option.guild {
-  border-color:rgba(251,191,36,0.45);
-  background:linear-gradient(180deg,#16120a 0%,#0c0e16 100%);
-  box-shadow:0 0 24px rgba(251,191,36,0.08);
+  border-color:rgba(244,63,94,0.45);
+  background:linear-gradient(180deg,#1a0f12 0%,#121212 100%);
+  box-shadow:0 0 24px rgba(244,63,94,0.08);
 }
 .plan-option h3 { margin:0 0 0.2rem; font-size:1rem; }
-.plan-option p { margin:0; font-size:0.8rem; color:#94a3b8; line-height:1.4; }
+.plan-option p { margin:0; font-size:0.8rem; color:#a1a1aa; line-height:1.4; }
 </style>
 </head>
 <body>
@@ -60,21 +61,25 @@
     </aside>
     <main class="main">
       <div class="page-header">
-        <h1>My Organizations</h1>
-        <button type="button" class="mail-btn" id="btn-mailbox" title="Mailbox">✉ Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
-        <div class="flex gap-2" style="flex-wrap:wrap">
-          <button class="btn btn-primary" type="button" onclick="openCreate()">Create Organization</button>
+        <div>
+          <h1 style="margin-bottom:0.25rem">My Organizations</h1>
+          <p class="text-muted" style="font-size:0.85rem;margin:0">Communities you own or belong to</p>
+        </div>
+        <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
+          <button type="button" class="mail-btn" id="btn-mailbox" title="Mailbox">Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
           <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
+          <button class="btn btn-primary" type="button" id="btn-create-top">Create organization</button>
         </div>
       </div>
-      <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">
-        Free 3 · Pro 5 · Guild+ 15 owned orgs. If an org is banned, use <strong>Appeals</strong> in the sidebar or the yellow <strong>Appeal</strong> button on the card.
-      </p>
       <div id="orgs-list"></div>
-      <div class="empty-state" id="orgs-empty" style="display:none">
-        <h3>No organizations yet</h3>
-        <p>Create one for your Roblox group to open community tools.</p>
-        <button class="btn btn-yellow" type="button" onclick="openCreate()">Create Organization</button>
+      <div class="empty-state orbit-panel" id="orgs-empty" style="display:none;max-width:480px;margin:2.5rem auto;text-align:center;padding:2.25rem 1.75rem">
+        <div style="width:56px;height:56px;border-radius:16px;background:rgba(244,63,94,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem">+</div>
+        <h3 style="margin-bottom:0.4rem">No organizations yet</h3>
+        <p style="margin-bottom:1.25rem;color:var(--text-muted);font-size:0.92rem;line-height:1.5">
+          Create one for a Roblox group you <strong>own</strong>. Members of that group will see it here automatically.
+        </p>
+        <button class="btn btn-primary" type="button" id="btn-create-empty" style="min-width:200px">Create organization</button>
+        <p class="text-muted" style="margin-top:1rem;font-size:0.78rem">Free 3 · Pro 5 · Guild+ 15 owned orgs</p>
       </div>
     </main>
   </div>
@@ -91,10 +96,10 @@
       <h2>Appeal organization</h2>
       <p class="text-muted" id="appeal-org-label" style="margin-bottom:0.65rem"></p>
       <label>Why should this organization be restored?</label>
-      <textarea id="appeal-msg" rows="4" style="width:100%;padding:0.65rem;background:#080a10;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#f1f5f9;font-family:inherit"></textarea>
+      <textarea id="appeal-msg" rows="4" style="width:100%;padding:0.65rem;background:#0c0c0c;border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#f4f4f5;font-family:inherit"></textarea>
       <div class="modal-actions">
         <button class="btn btn-ghost" type="button" id="appeal-cancel">Cancel</button>
-        <button class="btn btn-yellow" type="button" id="appeal-submit">Submit appeal</button>
+        <button class="btn btn-primary" type="button" id="appeal-submit">Submit appeal</button>
       </div>
     </div>
   </div>
@@ -147,26 +152,34 @@
       list.innerHTML = orgs.map(function (org) {
         const isOwner = (org.ownerUsername || "").toLowerCase() === currentUser.toLowerCase();
         const role = isOwner ? "Owner" : "Member";
-        const color = isOwner ? "var(--yellow)" : "var(--blue)";
         const badges = typeof orgBadgeHtml === "function" ? orgBadgeHtml(org) : "";
         const isBanned = !!(org.banned || org.removed);
         let actions = "";
         if (isBanned && isOwner) {
-          actions = '<button class="btn btn-yellow" style="padding:0.35rem 0.7rem;font-size:0.75rem" onclick="event.stopPropagation();openAppealById(\'' + org.id + '\')">Appeal</button>';
+          actions = '<button class="btn btn-primary" style="padding:0.4rem 0.85rem;font-size:0.8rem" onclick="event.stopPropagation();openAppealById(\'' + org.id + '\')">Appeal</button>';
         } else if (isOwner) {
           actions = '<button class="btn btn-ghost" style="padding:0.35rem 0.6rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg(\'' + org.id + '\')">Delete</button>';
-        } else {
-          actions = '<span class="text-muted" style="font-size:0.82rem">' + (isBanned ? "Banned" : "Enter") + "</span>";
         }
-        const statusLine = isBanned
-          ? ' · <span style="color:#f87171">' + (org.removed ? "Removed" : "Banned") + "</span>"
-          : ' · <span style="color:' + color + '">' + role + "</span>";
-        return '<div class="org-card" onclick="openOrg(\'' + org.id + '\')" style="' + (isBanned ? "border-color:rgba(248,113,113,0.35)" : "") + '">' +
-          orgIconHtml(org, 48) +
-          '<div style="flex:1;min-width:0"><div style="font-weight:600;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">' +
-          (org.name || "Organization") + badges +
-          '</div><div class="text-muted" style="font-size:0.82rem;margin-top:0.2rem">' +
-          (org.plan || "Free") + statusLine + "</div></div>" + actions + "</div>";
+        const plan = org.plan || "Free";
+        const icon = typeof orgIconHtml === "function" ? orgIconHtml(org, 44) : "";
+        const sub = isBanned
+          ? '<span style="color:#f87171">Banned / removed</span>'
+          : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + plan;
+        return (
+          '<div class="org-card" data-id="' + org.id + '" onclick="openOrg(\'' + org.id + '\')" style="justify-content:space-between;' +
+          (isBanned ? "border-color:rgba(248,113,113,0.35)" : "") + '">' +
+          '<div style="display:flex;align-items:center;gap:0.9rem;min-width:0">' +
+          '<div style="flex-shrink:0">' + icon + '</div>' +
+          '<div style="min-width:0">' +
+          '<div style="font-weight:650;font-size:1.02rem;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">' +
+          (org.name || "Organization") + " " + badges +
+          '</div>' +
+          '<div class="text-muted" style="font-size:0.8rem;margin-top:0.2rem">' + sub + '</div>' +
+          '<div style="margin-top:0.35rem"><span class="chip" style="cursor:default">' + role + '</span></div>' +
+          '</div></div>' +
+          '<div style="display:flex;gap:0.4rem;align-items:center;flex-shrink:0">' + actions + '</div>' +
+          '</div>'
+        );
       }).join("");
       refreshAppealsNav();
     }
@@ -195,14 +208,14 @@
           const ov = document.createElement("div");
           ov.className = "overlay active";
           ov.innerHTML = '<div class="modal" style="max-width:420px"><h2>Organization ' + state +
-            '</h2><p style="color:var(--text-muted);margin:0.75rem 0 1rem;line-height:1.5">Taken down for: <strong style="color:#f1f5f9">' + reason +
-            '</strong>. You can appeal from the dashboard.</p><div class="modal-actions"><button class="btn btn-ghost" type="button" data-x>Close</button><button class="btn btn-yellow" type="button" data-appeal>Appeal</button></div></div>';
+            '</h2><p style="color:var(--text-muted);margin:0.75rem 0 1rem;line-height:1.5">Taken down for: <strong style="color:#f4f4f5">' + reason +
+            '</strong>. You can appeal from the dashboard.</p><div class="modal-actions"><button class="btn btn-ghost" type="button" data-x>Close</button><button class="btn btn-primary" type="button" data-appeal>Appeal</button></div></div>';
           document.body.appendChild(ov);
           ov.querySelector("[data-x]").onclick = function () { ov.remove(); };
           ov.querySelector("[data-appeal]").onclick = function () { ov.remove(); openAppeal(o); };
           return;
         }
-        showGate("Unfortunately this organization has been " + state + ". Please check back later if it gets restored.", "Unavailable");
+        showGate("This organization has been " + state + ". Check back later if it gets restored.", "Unavailable");
         return;
       }
       setCurrentOrgId(id);
@@ -268,7 +281,7 @@
       document.getElementById("appeal-overlay").classList.remove("active");
       pushMail(currentUser, { title: "Appeal submitted", body: "We received your appeal for " + (appealTarget.name || "") + ".", type: "appeal_sent" });
       refreshMailDot();
-      guildoraAlert("Appeal submitted. Staff will review it. Check your mailbox for updates.", "Appeal");
+      guildoraAlert("Appeal submitted. Staff will review it.", "Appeal");
     };
 
     function refreshMailDot() {
@@ -301,12 +314,54 @@
     };
 
     let createStep = 0, draftGroup = "", draftName = "";
-    window.openCreate = openCreate;
+
+    if (typeof createOrganization !== "function") {
+      window.createOrganization = async function (opts) {
+        opts = opts || {};
+        const user = getUser();
+        if (!user) throw new Error("Sign in first");
+        const name = String(opts.name || "").trim();
+        const plan = opts.plan === "Guild+" || opts.plan === "Plus" ? "Guild+" : opts.plan === "Pro" ? "Pro" : "Free";
+        const gid = String(opts.groupId || "").replace(/\D/g, "");
+        if (!name) throw new Error("Enter an organization name");
+        if (!gid || gid.length < 4) throw new Error("Enter a valid Roblox Group ID");
+        if (typeof canCreateOrg === "function" && !canCreateOrg(user, plan)) {
+          throw new Error("You hit the owned-org limit for your plan.");
+        }
+        let org = {
+          name: name,
+          groupId: gid,
+          plan: plan,
+          ownerUsername: user,
+          members: [user],
+          createdAt: Date.now()
+        };
+        if (typeof apiCreateOrg === "function") {
+          org = await apiCreateOrg(org);
+        } else {
+          org.id = String(Date.now());
+        }
+        if (!org || !org.id) throw new Error("Create failed");
+        try {
+          const all = loadPlatformOrgs().filter(function (o) { return String(o.id) !== String(org.id); });
+          all.unshift(org);
+          savePlatformOrgs(all);
+        } catch (e) {}
+        return org;
+      };
+    }
+
     function openCreate() {
       createStep = 0; draftGroup = ""; draftName = "";
       document.getElementById("create-overlay").classList.add("active");
       renderCreate();
     }
+    window.openCreate = openCreate;
+    var _ct = document.getElementById("btn-create-top");
+    if (_ct) _ct.onclick = function () { openCreate(); };
+    var _ce = document.getElementById("btn-create-empty");
+    if (_ce) _ce.onclick = function () { openCreate(); };
+
     function closeCreate() {
       document.getElementById("create-overlay").classList.remove("active");
     }
@@ -318,36 +373,39 @@
           "<label>Organization name</label>" +
           '<input type="text" id="org-name" placeholder="My community" value="' + (draftName || "") + '">' +
           "<label>Roblox Group ID or link</label>" +
-          '<input type="text" id="group-id" placeholder="12345678" value="' + (draftGroup || "") + '">' +
+          '<input type="text" id="group-id" placeholder="12345678 or group URL" value="' + (draftGroup || "") + '">' +
           '<div class="modal-actions">' +
           '<button class="btn btn-ghost" type="button" id="c-cancel">Cancel</button>' +
-          '<button class="btn btn-yellow" type="button" id="c-next">Continue</button></div>';
+          '<button class="btn btn-primary" type="button" id="c-next">Continue</button></div>';
         document.getElementById("c-cancel").onclick = closeCreate;
         document.getElementById("c-next").onclick = function () {
           draftName = document.getElementById("org-name").value.trim();
           draftGroup = document.getElementById("group-id").value.trim();
           if (!draftName) return guildoraAlert("Enter an organization name.", "Create");
-          var _gid = String(draftGroup).replace(/\\D/g, "");
+          var _gid = String(draftGroup).replace(/\D/g, "");
           if (!_gid || _gid.length < 5) return guildoraAlert("Enter a real Roblox Group ID.", "Create");
           createStep = 1;
           renderCreate();
         };
       } else {
         m.innerHTML = "<h2>Choose a plan</h2>" +
+          '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.85rem">Account plan still controls limits. Free is fine to start.</p>' +
           '<div class="plan-pick">' +
-          '<button type="button" class="plan-option" data-plan="Free"><h3>Free</h3><p>3 owned orgs</p></button>' +
-          '<button type="button" class="plan-option pro" data-plan="Pro"><h3>Pro</h3><p>5 owned orgs</p></button>' +
-          '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>15 owned orgs</p></button>' +
+          '<button type="button" class="plan-option" data-plan="Free"><h3>Free</h3><p>Up to 3 owned orgs · core tools</p></button>' +
+          '<button type="button" class="plan-option pro" data-plan="Pro"><h3>Pro</h3><p>Up to 5 owned orgs · themes + servers</p></button>' +
+          '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>Up to 15 owned orgs · full features</p></button>' +
           '</div><div class="modal-actions"><button class="btn btn-ghost" type="button" id="c-back">Back</button></div>';
         document.getElementById("c-back").onclick = function () { createStep = 0; renderCreate(); };
         m.querySelectorAll("[data-plan]").forEach(function (btn) {
           btn.onclick = async function () {
             try {
+              btn.disabled = true;
               await createOrganization({ name: draftName, groupId: draftGroup, plan: btn.getAttribute("data-plan") });
               closeCreate();
-              renderOrgs();
-              guildoraAlert("Organization created.", "Done");
+              await renderOrgs();
+              guildoraAlert("Organization created. Open it from the list.", "Done");
             } catch (e) {
+              btn.disabled = false;
               guildoraAlert(e.message || String(e), "Create failed");
             }
           };
