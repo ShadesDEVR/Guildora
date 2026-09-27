@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Name badges | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=10">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span>Home</span></a>
+        <a class="side-item" href="org-wall.html"><span>Wall</span></a>
+        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
+        <a class="side-item" href="org-quotas.html"><span>Quotas</span></a>
+        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
+        <a class="side-item" href="org-notices.html"><span>Notices</span></a>
+        <a class="side-item" href="org-users.html"><span>Staff</span></a>
+        <a class="side-item" href="org-profile.html"><span>My Profile</span></a>
+        <a class="side-item" href="org-alliances.html"><span>Alliances</span></a>
+        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
+        <a class="side-item" href="org-history.html"><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
+        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
+        <a class="side-item active" href="org-badges.html"><span>Badges</span></a>
+        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <p class="org-date-line" id="date-line"></p>
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Name badges</h1>
+          <p class="org-page-sub">Org-only icons next to usernames · verified, business, or custom image · <span id="comm-name"></span></p>
+        </div>
+      </div>
+      <div class="panel-card">
+        <label class="text-muted" style="font-size:0.8rem">Username</label>
+        <input id="b-user" placeholder="Roblox username" style="width:100%;margin:0.25rem 0 0.65rem;padding:0.5rem 0.75rem;box-sizing:border-box">
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem">
+          <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer"><input type="checkbox" id="b-verified"> Verified (red check)</label>
+          <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer"><input type="checkbox" id="b-business"> Business (building)</label>
+        </div>
+        <label class="text-muted" style="font-size:0.8rem">Custom image URL (PNG/JPG)</label>
+        <input id="b-img" placeholder="https://..." style="width:100%;margin:0.25rem 0 0.65rem;padding:0.5rem 0.75rem;box-sizing:border-box">
+        <button type="button" class="btn btn-primary" id="b-save">Save badge</button>
+      </div>
+      <div id="b-list" style="margin-top:1rem"></div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    const user = getUser();
+    let org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    var cn = document.getElementById('comm-name');
+    if (cn) cn.textContent = org.name || '';
+    var dl = document.getElementById('date-line');
+    if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    function bKey(){ return 'guildora_org_badges_' + org.id; }
+    function loadB(){ try { return JSON.parse(localStorage.getItem(bKey())||'{}'); } catch(e){ return {}; } }
+    function saveB(map){ localStorage.setItem(bKey(), JSON.stringify(map||{})); }
+    function renderB(){
+      var map = loadB();
+      var keys = Object.keys(map);
+      var el = document.getElementById('b-list');
+      if (!keys.length){ el.innerHTML = '<p class="text-muted">No org badges assigned yet.</p>'; return; }
+      el.innerHTML = keys.map(function(u){
+        var m = map[u];
+        return '<div class="sess-row"><h3>@'+u+'</h3><p>'
+          +(m.verified?'Verified ':'')+(m.business?'Business ':'')+(m.customUrl?'Custom image':'')
+          +'</p></div>';
+      }).join('');
+    }
+    document.getElementById('b-save').onclick = function(){
+      var u = (document.getElementById('b-user').value||'').trim();
+      if (!u) return;
+      var map = loadB();
+      map[u.toLowerCase()] = {
+        verified: !!document.getElementById('b-verified').checked,
+        business: !!document.getElementById('b-business').checked,
+        customUrl: (document.getElementById('b-img').value||'').trim() || null
+      };
+      saveB(map);
+      renderB();
+      alert('Saved badges for @'+u+' in this org only.');
+    };
+    renderB();
+  </script>
+</body>
+</html>
