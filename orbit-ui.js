@@ -5,7 +5,7 @@
     var l = document.createElement('link');
     l.id = 'orbit-org-css';
     l.rel = 'stylesheet';
-    l.href = 'orbit-org.css?v=3';
+    l.href = 'orbit-org.css?v=5';
     document.head.appendChild(l);
   }
   function page() {
@@ -41,6 +41,7 @@
     }
     return head;
   }
+  var CAL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
   function enhanceSessions() {
     if (page() !== 'org-sessions.html') return;
     var view = document.getElementById('view-cal');
@@ -88,7 +89,7 @@
         empty.className = 'org-empty';
         empty.style.display = 'none';
         empty.innerHTML =
-          '<div class="empty-icon">\uD83D\uDCC5</div><h3>No sessions this day</h3>' +
+          '<div class="empty-icon">' + CAL_SVG + '</div><h3>No sessions this day</h3>' +
           '<p>There are no sessions scheduled for this date.</p>' +
           '<button type="button" class="btn btn-cyan" id="btn-host-empty">+ New session</button>';
         cal.parentNode.insertBefore(empty, cal.nextSibling);
@@ -207,23 +208,6 @@
   function enhanceActivity() {
     if (page() !== 'org-activity.html') return;
     titleBlock('Activity Dashboard', 'Welcome back');
-    var main = document.querySelector('main.main');
-    if (!main || main.querySelector('[data-orbit-stats]')) return;
-    var box = document.createElement('div');
-    box.setAttribute('data-orbit-stats', '1');
-    box.innerHTML =
-      '<div class="stat-grid">' +
-      '<div class="stat-tile"><div class="label">Active time</div><div class="value">0m</div></div>' +
-      '<div class="stat-tile"><div class="label">Idle time</div><div class="value">0m</div></div>' +
-      '<div class="stat-tile"><div class="label">Messages</div><div class="value">0</div></div>' +
-      '<div class="stat-tile"><div class="label">Play sessions</div><div class="value">0</div></div>' +
-      '</div>' +
-      '<div class="hero-row">' +
-      '<div class="hero-stat blue"><div class="hs-label">Sessions hosted</div><div class="hs-value">0</div></div>' +
-      '<div class="hero-stat green"><div class="hs-label">Sessions attended</div><div class="hs-value">0</div></div>' +
-      '</div>';
-    var head = main.querySelector('.org-page-head');
-    if (head) head.after(box);
   }
   function enhanceEmptyPages() {
     var p = page();
