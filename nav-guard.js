@@ -34,11 +34,11 @@
   }
   function load() {
     if (!isOrgPage()) return;
-    injectScript('orbit-boot.js?v=8', 'orbit-boot-js');
+    injectScript('orbit-boot.js?v=9', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
   }
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=8', 'orbit-org-css');
+  inject('orbit-org.css?v=9', 'orbit-org-css');
   clean();
   load();
   if (document.readyState === 'loading') {

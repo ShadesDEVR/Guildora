@@ -146,3 +146,63 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
   border-radius: 10px !important;
   color: var(--g-text) !important;
 }
+
+/* Nav icons always visible */
+.org-workspace .nav-icon {
+  display: inline-flex !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  align-items: center;
+  justify-content: center;
+}
+.org-workspace .nav-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.org-workspace .side-item { gap: 0.65rem !important; }
+
+/* Appeals / filter pills — not browser-white */
+.pill-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.pill-tabs button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #161822 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  color: #9aa3b5 !important;
+  border-radius: 999px !important;
+  padding: 0.4rem 0.95rem !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+  cursor: pointer;
+}
+.pill-tabs button:hover {
+  color: #eef0f6 !important;
+  border-color: rgba(59,130,246,0.4) !important;
+}
+.pill-tabs button.on,
+.pill-tabs button.active {
+  background: rgba(59,130,246,0.2) !important;
+  border-color: rgba(59,130,246,0.45) !important;
+  color: #93c5fd !important;
+}
+.org-workspace .sess-row {
+  background: #12141c;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.55rem;
+}
+.org-workspace .sess-row h3 { margin: 0 0 0.25rem; font-size: 0.95rem; color: #fff; }
+.org-workspace .sess-row p { margin: 0; font-size: 0.85rem; color: #9aa3b5; }
