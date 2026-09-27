@@ -9,246 +9,151 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
   <style>
-    .saved-panel {
-      background: #121212;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      padding: 1.15rem 1.25rem;
-      margin-bottom: 1rem;
-      max-width: 420px;
-      width: 100%;
+    body { background: #050505; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .login-card {
+      width: 100%; max-width: 420px; background: #121212;
+      border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 1.75rem 1.5rem;
     }
-    .saved-panel h2 { font-size: 0.95rem; font-weight: 650; margin-bottom: 0.35rem; }
-    .saved-panel .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.85rem; }
-    .saved-list { display: flex; flex-direction: column; gap: 0.45rem; }
+    .login-card h1 { font-size: 1.35rem; margin: 0 0 0.35rem; }
+    .login-card .hint { color: #a1a1aa; font-size: 0.9rem; margin: 0 0 1rem; line-height: 1.45; }
+    .login-card label { display: block; font-size: 0.8rem; color: #a1a1aa; margin-bottom: 0.35rem; }
+    .login-card input {
+      width: 100%; padding: 0.7rem 0.9rem; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1); background: #0c0c0c; color: #f4f4f5;
+      font-family: inherit; margin-bottom: 0.85rem;
+    }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.25rem; letter-spacing: 0.1em; font-weight: 700; text-align: center;
+      padding: 1rem 1.25rem; border-radius: 14px; background: #0c0c0c;
+      border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc;
+      margin: 0.75rem 0 1rem; word-break: break-all;
+    }
+    .saved-accounts { margin-bottom: 1.25rem; }
+    .saved-accounts h3 { font-size: 0.85rem; color: #a1a1aa; margin: 0 0 0.5rem; font-weight: 600; }
     .saved-row {
-      display: flex; align-items: center; gap: 0.75rem;
-      padding: 0.65rem 0.75rem; border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.08); background: #0c0c0c;
-      cursor: pointer; transition: border-color .12s, background .12s;
-      text-align: left; width: 100%; font-family: inherit; color: inherit;
+      display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.65rem;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.07);
+      background: #0c0c0c; margin-bottom: 0.4rem; cursor: pointer;
     }
-    .saved-row:hover { border-color: rgba(59,130,246,0.45); background: #111; }
-    .saved-row img, .saved-row .av-fallback {
-      width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #222;
+    .saved-row:hover { border-color: rgba(56,189,248,0.35); }
+    .btn-cyan {
+      background: #38bdf8; color: #0c0c0c; border: none; font-weight: 650;
+      border-radius: 999px; padding: 0.65rem 1.15rem; width: 100%; cursor: pointer;
+      font-family: inherit; font-size: 0.95rem;
     }
-    .saved-row .av-fallback {
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.75rem; color: #93c5fd;
-    }
-    .saved-row .meta { flex: 1; min-width: 0; }
-    .saved-row .meta strong {
-      display: block; font-size: 0.9rem;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .saved-row .meta span { font-size: 0.75rem; color: var(--text-muted); }
-    .saved-row .rm {
-      border: none; background: transparent; color: #a1a1aa;
-      cursor: pointer; padding: 0.35rem 0.5rem; border-radius: 8px;
-      font-size: 0.8rem; font-family: inherit;
-    }
-    .saved-row .rm:hover { color: #fda4af; background: rgba(244,63,94,0.12); }
+    .btn-cyan:hover { background: #7dd3fc; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="cursor-glow"></div>
-  <nav class="nav">
-    <div class="logo" onclick="location.href='index.html'">
-      <img class="logo-img" src="logo.png" alt="">
-      <span class="g">Guild</span><span class="o">Ora</span>
-    </div>
-  </nav>
   <div class="login-wrap">
-    <div class="saved-panel" id="saved-panel" style="display:none">
-      <h2>Previous accounts on this browser</h2>
-      <p class="sub">Tap an account for quick sign-in, or remove ones you do not use.</p>
-      <div class="saved-list" id="saved-list"></div>
-      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.75rem" id="btn-use-new">Use a different account</button>
-    </div>
-
-    <div class="login-card" id="step-agree">
+    <div class="login-card" id="step-user">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem">
+        <img src="logo.png" alt="" width="32" height="32" style="border-radius:8px">
+        <strong><span style="color:#38bdf8">Guild</span><span style="color:#facc15">Ora</span></strong>
+      </div>
       <h1>Sign in</h1>
-      <p class="hint">Continuing means you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
-      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin-bottom:1rem">
-        <input type="checkbox" id="agree" style="width:auto">
-        <span style="font-size:0.9rem">I agree to the Terms and Privacy Policy</span>
-      </label>
-      <button class="btn btn-primary" type="button" style="width:100%" onclick="goSignIn()">Continue</button>
+      <p class="hint">Enter your Roblox username. We will give you a code to put in your bio. No API key needed to sign up.</p>
+      <div id="saved-wrap" class="saved-accounts hidden">
+        <h3>Previous accounts on this browser</h3>
+        <div id="saved-list"></div>
+      </div>
+      <label>Roblox username</label>
+      <input type="text" id="username" placeholder="YourUsername" autocomplete="username">
+      <button class="btn-cyan" type="button" id="btn-continue">Continue</button>
+      <p style="margin-top:1rem;font-size:0.8rem;color:#a1a1aa;text-align:center">
+        <a href="index.html" style="color:#7dd3fc">Back to home</a>
+      </p>
     </div>
-
-    <div class="login-card hidden" id="step-user">
-      <h1>What's your Roblox username?</h1>
-      <p class="hint">Enter your Roblox username. We will give you a code to put in your bio.</p>
-      <label>Username</label>
-      <input type="text" id="username" placeholder="Roblox username" autocomplete="username">
-      <button class="btn btn-primary" type="button" style="width:100%;margin-top:1rem" id="btn-confirm-user">Confirm</button>
-      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backAgree()">Back</button>
-      <p id="user-error" class="text-muted" style="color:#f87171;font-size:0.85rem;margin-top:0.75rem"></p>
-    </div>
-
     <div class="login-card hidden" id="step-verify">
-      <h1>One more step</h1>
-      <p class="hint">Paste this code into your <strong>Roblox About / bio</strong>, click Save on Roblox, wait a few seconds, then press the button below.</p>
-      <div class="emoji-box" id="emoji-code"></div>
-      <button class="btn btn-ghost" type="button" style="width:100%;margin-bottom:0.5rem" id="btn-new-code">New code</button>
-      <button class="btn btn-primary" type="button" style="width:100%" id="btn-verify">I've added it — Sign in</button>
-      <button class="btn btn-ghost" type="button" style="width:100%;margin-top:0.5rem" onclick="backUser()">Back</button>
-      <p id="verify-status" class="text-muted" style="font-size:0.85rem;margin-top:0.85rem"></p>
+      <h1>Verify it is you</h1>
+      <p class="hint">Paste this code into your <strong>Roblox About / bio</strong>, save on Roblox, wait a few seconds, then press the button below.</p>
+      <div class="code-box" id="emoji-code"></div>
+      <button class="btn btn-ghost" type="button" style="width:100%;margin-bottom:0.5rem;border-radius:999px;padding:0.55rem;background:transparent;border:1px solid rgba(255,255,255,0.12);color:#e4e4e7;cursor:pointer;font-family:inherit" id="btn-new-code">New code</button>
+      <button class="btn-cyan" type="button" id="btn-verify">I have added it — Sign in</button>
+      <p id="verify-status" class="text-muted" style="font-size:0.85rem;margin-top:0.85rem;color:#a1a1aa"></p>
+      <p style="margin-top:1rem;font-size:0.8rem;color:#a1a1aa;text-align:center">
+        <button type="button" id="btn-back-user" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-family:inherit">Different username</button>
+      </p>
     </div>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
   <script>
-    if (getUser()) location.href = 'dashboard.html';
-
-    var SAVED_KEY = 'guildora_saved_accounts';
     var pendingUser = '';
     var pendingCode = '';
-    var pendingUserId = null;
-
-    function loadSavedAccounts() {
-      try {
-        var list = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
-        return Array.isArray(list) ? list : [];
-      } catch (e) { return []; }
+    function loadSaved() {
+      try { return JSON.parse(localStorage.getItem('guildora_saved_accounts') || '[]'); } catch (e) { return []; }
     }
-    function saveSavedAccounts(list) {
-      localStorage.setItem(SAVED_KEY, JSON.stringify((list || []).slice(0, 12)));
+    function saveSaved(list) {
+      localStorage.setItem('guildora_saved_accounts', JSON.stringify(list || []));
     }
-    function rememberAccount(acct) {
-      if (!acct || !acct.username) return;
-      var list = loadSavedAccounts().filter(function (a) {
-        return String(a.username).toLowerCase() !== String(acct.username).toLowerCase();
-      });
-      list.unshift({
-        username: acct.username,
-        displayName: acct.displayName || acct.username,
-        userId: acct.userId || null,
-        avatarUrl: acct.avatarUrl || null,
-        lastUsed: Date.now()
-      });
-      saveSavedAccounts(list);
+    function addSaved(username, avatar) {
+      var list = loadSaved().filter(function (a) { return String(a.username).toLowerCase() !== String(username).toLowerCase(); });
+      list.unshift({ username: username, avatar: avatar || '', at: Date.now() });
+      saveSaved(list.slice(0, 8));
     }
-    function removeSavedAccount(username, e) {
-      if (e) { e.preventDefault(); e.stopPropagation(); }
-      var list = loadSavedAccounts().filter(function (a) {
-        return String(a.username).toLowerCase() !== String(username).toLowerCase();
-      });
-      saveSavedAccounts(list);
-      paintSavedAccounts();
-    }
-    function quickSignIn(username) {
-      var list = loadSavedAccounts();
-      var acct = list.find(function (a) {
-        return String(a.username).toLowerCase() === String(username).toLowerCase();
-      });
-      if (!acct) return;
-      setUser(acct.username);
-      if (typeof setUserProfile === 'function') {
-        setUserProfile({
-          username: acct.username,
-          displayName: acct.displayName,
-          userId: acct.userId,
-          avatarUrl: acct.avatarUrl
-        });
-      } else {
-        localStorage.setItem('guildora_profile', JSON.stringify({
-          username: acct.username,
-          displayName: acct.displayName,
-          userId: acct.userId,
-          avatarUrl: acct.avatarUrl
-        }));
-      }
-      rememberAccount(acct);
-      location.href = 'dashboard.html';
-    }
-    function paintSavedAccounts() {
-      var panel = document.getElementById('saved-panel');
+    function renderSaved() {
+      var list = loadSaved();
+      var wrap = document.getElementById('saved-wrap');
       var box = document.getElementById('saved-list');
-      var list = loadSavedAccounts();
-      if (!list.length) { panel.style.display = 'none'; return; }
-      panel.style.display = 'block';
-      box.innerHTML = list.map(function (a) {
-        var name = a.username || '';
-        var display = a.displayName || name;
-        var av = a.avatarUrl
-          ? '<img src="' + String(a.avatarUrl).replace(/"/g, '') + '" alt="">'
-          : '<div class="av-fallback">' + String(name).slice(0, 2).toUpperCase() + '</div>';
-        return (
-          '<div class="saved-row" data-user="' + String(name).replace(/"/g, '') + '">' +
-          av +
-          '<div class="meta"><strong>' + display + '</strong><span>@' + name + '</span></div>' +
-          '<button type="button" class="rm" data-rm="' + String(name).replace(/"/g, '') + '" title="Remove">Remove</button>' +
-          '</div>'
-        );
+      if (!list.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      box.innerHTML = list.map(function (a, i) {
+        return '<div class="saved-row" data-i="' + i + '"><div style="flex:1"><strong>@' + a.username + '</strong></div>' +
+          '<button type="button" data-rm="' + i + '" style="background:none;border:none;color:#a1a1aa;cursor:pointer">Remove</button></div>';
       }).join('');
-      box.querySelectorAll('.saved-row').forEach(function (row) {
-        row.onclick = function (ev) {
-          if (ev.target && ev.target.getAttribute('data-rm')) return;
-          quickSignIn(row.getAttribute('data-user'));
+      box.querySelectorAll('[data-i]').forEach(function (row) {
+        row.onclick = function (e) {
+          if (e.target.getAttribute('data-rm') != null) return;
+          var a = list[Number(row.getAttribute('data-i'))];
+          if (!a) return;
+          document.getElementById('username').value = a.username;
+          document.getElementById('btn-continue').click();
         };
       });
       box.querySelectorAll('[data-rm]').forEach(function (btn) {
-        btn.onclick = function (ev) { removeSavedAccount(btn.getAttribute('data-rm'), ev); };
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          var i = Number(btn.getAttribute('data-rm'));
+          list.splice(i, 1);
+          saveSaved(list);
+          renderSaved();
+        };
       });
     }
-
-    document.getElementById('btn-use-new').onclick = function () {
-      document.getElementById('agree').checked = true;
-      goSignIn();
-    };
-    paintSavedAccounts();
-
-    function goSignIn() {
-      if (!document.getElementById('agree').checked) {
-        guildoraAlert('Check the box to continue.', 'Almost there');
-        return;
-      }
-      document.getElementById('step-agree').classList.add('hidden');
-      document.getElementById('step-user').classList.remove('hidden');
-      document.getElementById('saved-panel').style.display = 'none';
+    renderSaved();
+    if (typeof getUser === 'function' && getUser()) {
+      /* stay on login if they want to switch accounts */
     }
-    function backAgree() {
-      document.getElementById('step-user').classList.add('hidden');
-      document.getElementById('step-agree').classList.remove('hidden');
-      paintSavedAccounts();
-    }
-    function backUser() {
-      document.getElementById('step-verify').classList.add('hidden');
-      document.getElementById('step-user').classList.remove('hidden');
-    }
-
-    document.getElementById('btn-confirm-user').onclick = async function () {
-      const u = document.getElementById('username').value.trim().replace(/^@/, '');
-      const errEl = document.getElementById('user-error');
-      errEl.textContent = '';
-      if (!u) { errEl.textContent = 'Enter your Roblox username.'; return; }
+    document.getElementById('btn-continue').onclick = async function () {
+      var u = (document.getElementById('username').value || '').trim();
+      if (!u) return;
       this.disabled = true;
-      this.textContent = 'Looking up…';
+      this.textContent = 'Loading…';
       try {
-        const data = await api('/api/auth/start', {
+        if (typeof api !== 'function') throw new Error('API not connected');
+        var data = await api('/api/auth/start', {
           method: 'POST',
           body: JSON.stringify({ username: u })
         });
-        pendingUser = data.username || u;
+        pendingUser = u;
         pendingCode = data.code || data.emoji || '';
-        pendingUserId = data.userId || null;
         document.getElementById('emoji-code').textContent = pendingCode;
         document.getElementById('step-user').classList.add('hidden');
         document.getElementById('step-verify').classList.remove('hidden');
         document.getElementById('verify-status').textContent = 'Signed as @' + pendingUser + ' · put the code in your bio.';
       } catch (e) {
-        errEl.textContent = (e && e.message) ? e.message : 'Could not start login.';
+        alert(e.message || 'Could not start login');
       }
       this.disabled = false;
-      this.textContent = 'Confirm';
+      this.textContent = 'Continue';
     };
-
     document.getElementById('btn-new-code').onclick = async function () {
       if (!pendingUser) return;
-      this.disabled = true;
       try {
-        const data = await api('/api/auth/start', {
+        var data = await api('/api/auth/start', {
           method: 'POST',
           body: JSON.stringify({ username: pendingUser })
         });
@@ -258,43 +163,35 @@
       } catch (e) {
         document.getElementById('verify-status').textContent = e.message || 'Failed to get new code.';
       }
-      this.disabled = false;
     };
-
     document.getElementById('btn-verify').onclick = async function () {
-      const st = document.getElementById('verify-status');
+      var st = document.getElementById('verify-status');
       if (!pendingUser || !pendingCode) {
-        st.textContent = 'Start over and enter your username.';
+        st.textContent = 'Start over with your username.';
         return;
       }
       this.disabled = true;
       this.textContent = 'Checking bio…';
-      st.style.color = '';
-      st.textContent = 'Reading your Roblox profile…';
       try {
-        const data = await api('/api/auth/verify', {
+        var data = await api('/api/auth/verify', {
           method: 'POST',
           body: JSON.stringify({ username: pendingUser, code: pendingCode })
         });
-        var uname = data.user || pendingUser;
-        var profile = {
-          username: uname,
-          displayName: data.displayName,
-          userId: data.userId,
-          avatarUrl: data.avatarUrl
-        };
-        setUser(uname);
-        if (typeof setUserProfile === 'function') setUserProfile(profile);
-        else localStorage.setItem('guildora_profile', JSON.stringify(profile));
-        rememberAccount(profile);
-        st.textContent = 'Verified! Redirecting…';
+        if (data && data.ok === false) throw new Error(data.error || 'Verify failed');
+        localStorage.setItem('guildora_user', pendingUser);
+        if (data.token) localStorage.setItem('guildora_token', data.token);
+        if (data.avatarUrl) localStorage.setItem('guildora_avatar_' + pendingUser.toLowerCase(), data.avatarUrl);
+        addSaved(pendingUser, data.avatarUrl || '');
         location.href = 'dashboard.html';
       } catch (e) {
-        st.style.color = '#f87171';
-        st.textContent = e.message || 'Verification failed.';
+        st.textContent = e.message || 'Code not found in bio yet. Save on Roblox and try again.';
         this.disabled = false;
-        this.textContent = "I've added it — Sign in";
+        this.textContent = 'I have added it — Sign in';
       }
+    };
+    document.getElementById('btn-back-user').onclick = function () {
+      document.getElementById('step-verify').classList.add('hidden');
+      document.getElementById('step-user').classList.remove('hidden');
     };
   </script>
 </body>
