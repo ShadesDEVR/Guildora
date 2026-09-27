@@ -7,93 +7,36 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-
-<style>
-.mark-chip {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; border-radius: 50%;
-  border: 2px solid rgba(148,163,184,0.35);
-  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-  cursor: pointer; position: relative; padding: 0; overflow: visible;
-  vertical-align: middle;
-}
-.mark-chip.on {
-  border-color: #4ade80;
-  box-shadow: 0 0 0 2px rgba(74,222,128,0.28);
-  background: #1e293b;
-}
-.mark-chip img {
-  width: 28px; height: 28px; object-fit: cover; border-radius: 50%;
-  display: block; background: #475569;
-}
-.mark-chip .initials {
-  font-size: 0.7rem; font-weight: 800; color: #fff;
-}
-.mark-chip .tick {
-  position: absolute; right: -3px; bottom: -3px;
-  width: 15px; height: 15px; border-radius: 50%;
-  background: #22c55e; color: #052e16; font-size: 9px; font-weight: 900;
-  display: flex; align-items: center; justify-content: center;
-  border: 2px solid #0b1220; line-height: 1; z-index: 2;
-}
-.mark-chip:not(.on) .tick { display: none; }
-.live-subtabs { display: flex; gap: 0.4rem; margin: 0.75rem 0 0.5rem; flex-wrap: wrap; }
-.live-subtabs button {
-  background: #12151f; border: 1px solid rgba(255,255,255,0.1);
-  color: #cbd5e1; border-radius: 999px; padding: 0.35rem 0.8rem;
-  font-size: 0.8rem; cursor: pointer; font-family: inherit;
-}
-.live-subtabs button.active {
-  border-color: rgba(251,191,36,0.5); color: #fbbf24;
-  background: rgba(251,191,36,0.08);
-}
-.peer-grade-row {
-  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem;
-  justify-content: space-between;
-}
-.peer-grade-row select, .metrics-table input {
-  background: #0c0e16; border: 1px solid rgba(255,255,255,0.12);
-  color: #e2e8f0; border-radius: 8px; padding: 0.3rem 0.45rem;
-  font-family: inherit; font-size: 0.82rem;
-}
-.metrics-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.metrics-table th, .metrics-table td {
-  text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.live-dot {
-  width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
-  box-shadow: 0 0 0 0 rgba(34,197,94,0.6);
-  animation: livepulse 1.6s ease-out infinite; display: inline-block;
-}
-@keyframes livepulse {
-  0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
-  70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
-  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-}
-.live-sessions-list { display: flex; flex-direction: column; gap: 0.55rem; }
-.live-sess-card {
-  display: flex; align-items: center; gap: 0.85rem;
-  padding: 0.85rem 1rem; border-radius: 14px;
-  background: #12151f; border: 1px solid rgba(34,197,94,0.25);
-  width: 100%; font-family: inherit; color: inherit;
-}
-.live-sess-card .host-av {
-  width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #1e293b; flex-shrink: 0;
-}
-.live-sess-card .host-av.fallback {
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 0.8rem; color: #93c5fd;
-}
-.live-sess-card .role-tag {
-  font-size: 0.72rem; font-weight: 600; color: #94a3b8;
-  background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.25);
-  padding: 0.2rem 0.5rem; border-radius: 999px; white-space: nowrap;
-}
-</style>
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=7">
+  <style>
+    .sessions-layout{display:grid;grid-template-columns:1fr minmax(280px,340px);gap:1.25rem;align-items:start}
+    @media(max-width:960px){.sessions-layout{grid-template-columns:1fr}.sessions-side{position:static!important}}
+    .sessions-side{position:sticky;top:1rem}
+    .week-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0 1rem}
+    .week-strip{display:flex;gap:.4rem;flex-wrap:wrap}
+    .week-day{width:56px;height:68px;border-radius:14px;background:#121212;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;color:#a1a1aa}
+    .week-day:hover{border-color:rgba(56,189,248,.4);color:#e4e4e7}
+    .week-day.active{background:#38bdf8!important;border-color:transparent!important;color:#0c0c0c!important;font-weight:700}
+    .week-day .wd{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em}
+    .week-day .dn{font-size:1.15rem;font-weight:650;margin-top:.15rem}
+    .sess-row{text-align:left;cursor:pointer;border-radius:14px;padding:.95rem 1.05rem;border:1px solid rgba(255,255,255,.07);background:#121212;color:#f4f4f5;font-family:inherit;width:100%;margin-bottom:.5rem}
+    .sess-row:hover{border-color:rgba(56,189,248,.45)}
+    .sess-row h3{margin:0 0 .15rem;font-size:.95rem;color:#fff}
+    .sess-row p{margin:0;font-size:.8rem;color:#a1a1aa}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2);display:inline-block}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;align-items:center;justify-content:center;padding:1rem}
+    .overlay.active{display:flex}
+    .overlay .modal{background:#121212;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.25rem 1.35rem;width:100%;max-width:420px}
+    .overlay .modal h2{margin:0 0 .75rem;font-size:1.15rem}
+    .overlay label{display:block;font-size:.8rem;color:#a1a1aa;margin:.5rem 0 .25rem}
+    .overlay input{width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit;box-sizing:border-box}
+    .hidden{display:none!important}
+  </style>
 </head>
 <body>
   <div id="cursor-glow"></div>
-  <div class="dashboard">
+  <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
@@ -103,1083 +46,180 @@
         <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
         <a class="side-item active" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
         <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Users</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
         <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
         <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Ranks</span></a>
+        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></span><span>Ranking</span></a>
         <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
       </nav>
       <div class="user-area">
-        <div class="user-chip">
-          <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
-        </div>
-        <div class="user-actions">
-          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
-        </div>
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
       </div>
     </aside>
-
     <main class="main">
-      <div class="comm-header">
-        <button class="back" type="button" onclick="location.href='dashboard.html'">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
-      </div>
-
-      <!-- CALENDAR -->
       <div id="view-cal">
-        <div class="bc-top">
-          <div>
-            <h1>Sessions</h1>
-            <p class="text-muted" style="font-size:0.88rem">Host, schedule, run phases, grade and rank.</p>
+        <div class="sessions-layout">
+          <div class="sessions-main-col">
+            <div class="org-page-head">
+              <div>
+                <p class="org-date-line" id="sessions-date-line"></p>
+                <h1 class="org-page-title">Sessions</h1>
+                <p class="org-page-sub">Plan, schedule, and manage sessions · <span id="comm-name"></span></p>
+              </div>
+              <button class="btn btn-cyan" type="button" id="btn-host">+ New session</button>
+            </div>
+            <div class="week-nav">
+              <button class="btn btn-ghost" type="button" id="wk-prev" style="padding:0.4rem 0.75rem">Prev</button>
+              <button class="btn btn-ghost" type="button" id="wk-today" style="padding:0.4rem 0.75rem">Today</button>
+              <button class="btn btn-ghost" type="button" id="wk-next" style="padding:0.4rem 0.75rem">Next</button>
+              <span class="text-muted" id="week-label" style="font-size:0.85rem;margin-left:0.35rem"></span>
+            </div>
+            <div class="week-strip"><div id="week-days" style="display:flex;gap:0.4rem;flex-wrap:wrap"></div></div>
+            <div id="bc-cal"></div>
+            <div id="day-empty" class="org-empty" style="display:none">
+              <div class="empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+              <h3>No sessions this day</h3>
+              <p>There are no sessions scheduled for this date.</p>
+              <button class="btn btn-cyan" type="button" id="btn-host-empty">+ New session</button>
+            </div>
           </div>
-          <div class="flex gap-2" style="flex-wrap:wrap">
-            <a class="btn btn-ghost" href="org-leaderboard.html" style="text-decoration:none">Leaderboard</a>
-            <button class="btn btn-primary" type="button" id="btn-host">Host</button>
-          </div>
-        </div>
-        <div class="board-nav" style="margin-bottom:0.85rem">
-          <button class="btn btn-ghost" type="button" id="wk-prev">Prev</button>
-          <button class="btn btn-ghost" type="button" id="wk-today">Today</button>
-          <button class="btn btn-ghost" type="button" id="wk-next">Next</button>
-          <span class="text-muted" id="week-label" style="margin-left:0.4rem;font-size:0.9rem"></span>
-        </div>
-        <div class="bc-cal" id="bc-cal"></div>
-
-        <div class="live-sessions-panel" id="live-sessions-panel" style="margin-top:1.25rem">
-          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem">
-            <span class="live-dot" aria-hidden="true"></span>
-            <h2 style="font-size:1.05rem;margin:0">Live sessions</h2>
-          </div>
-          <div id="live-sessions-list" class="live-sessions-list">
-            <p class="text-muted" style="font-size:0.88rem">No live sessions right now.</p>
-          </div>
+          <aside class="sessions-side">
+            <div class="panel-card" id="live-sessions-panel">
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem"><span class="live-dot"></span><h2 style="font-size:1.05rem;margin:0">Live sessions</h2></div>
+              <div id="live-sessions-list" class="text-muted" style="font-size:0.88rem">No live sessions right now.</div>
+            </div>
+          </aside>
         </div>
       </div>
-
-      <!-- READY -->
-      <div id="view-ready" class="hidden">
-        <div class="bc-live-bar">
-          <button class="btn btn-ghost" type="button" id="ready-back">Back</button>
-          <h2 id="ready-title">Training</h2>
-          <span class="bc-pill wait">Awaiting start</span>
-          <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap"><button class="btn btn-yellow" type="button" id="btn-join-ready">Join Session</button><button class="btn btn-primary" type="button" id="btn-start-live">Start</button></div>
-        </div>
-        <div class="card" style="text-align:center;padding:2.75rem 1.25rem">
-          <h3 style="margin-bottom:0.35rem">Ready to start</h3>
-          <p class="text-muted">Start when staff and attendees are ready.</p>
-        </div>
-      </div>
-
-      <!-- LIVE -->
       <div id="view-live" class="hidden">
-        <div class="bc-live-bar">
-          <button class="btn btn-ghost" type="button" id="live-back">Back</button>
-          <h2 id="live-title">Training</h2>
-          <span class="bc-pill live">Live</span>
-          <span class="text-muted" id="live-meta" style="font-size:0.85rem"></span>
-          <div style="margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap">
-            <button class="btn btn-yellow" type="button" id="btn-join-session">Join Session</button>
-            <button class="btn btn-primary" type="button" id="btn-ranking">Ranking</button>
-            <button class="btn btn-ghost" type="button" id="btn-end-live">End</button>
-          </div>
-        </div>
-        <div class="bc-layout">
+        <div class="org-page-head">
           <div>
-            <div style="font-size:0.7rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem">Phases</div>
-            <div class="bc-phases" id="live-phases"></div>
-            <div class="card" style="padding:0.85rem">
-              <div class="page-header" style="margin-bottom:0.5rem">
-                <h3 style="font-size:1rem;margin:0">Attendees <span class="text-muted" id="att-count"></span></h3>
-                <button class="btn btn-ghost" type="button" style="font-size:0.8rem" id="btn-add-att">Add attendees</button>
-              </div>
-              <div style="overflow-x:auto">
-                <table class="bc-att-table">
-                  <thead>
-                    <tr>
-                      <th>Attendee</th>
-                      <th>Briefing</th>
-                      <th>Drills</th>
-                      <th>Passed</th>
-                      <th>Exceptional</th>
-                    </tr>
-                  </thead>
-                  <tbody id="att-body"></tbody>
-                </table>
-              </div>
-            </div>
+            <button class="btn btn-ghost" type="button" id="live-back" style="margin-bottom:0.5rem">Back</button>
+            <h1 class="org-page-title" id="live-title">Session</h1>
+            <p class="org-page-sub" id="live-meta"></p>
           </div>
-          <div class="bc-admin">
-            <h3>Administration</h3>
-            <div id="admin-list"></div>
-            <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border)">
-              <h3 style="margin-bottom:0.45rem">Grade staff</h3>
-              <div id="side-grade"></div>
-            </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <button class="btn btn-ghost" type="button" id="btn-join-session">Join session</button>
+            <button class="btn btn-cyan" type="button" id="btn-ranking">Ranking</button>
+            <button class="btn btn-ghost" type="button" id="btn-end-live">End session</button>
           </div>
         </div>
+        <div class="panel-card" id="live-phases" style="margin-bottom:1rem"></div>
+        <div class="panel-card" id="side-grade"><h3 style="margin:0 0 0.75rem;font-size:1rem">Attendees</h3><div id="attendee-list" class="text-muted">No attendees yet.</div></div>
       </div>
-
-      <!-- RANKING -->
       <div id="view-ranking" class="hidden">
-        <div class="bc-live-bar">
-          <button class="btn btn-ghost" type="button" id="rank-back">Back</button>
-          <h2>Rank management</h2>
-          <div style="margin-left:auto"><button class="btn btn-primary" type="button" id="btn-rank-done">Done</button></div>
+        <div class="org-page-head">
+          <div><button class="btn btn-ghost" type="button" id="rank-back" style="margin-bottom:0.5rem">Back</button><h1 class="org-page-title">Session ranking</h1><p class="org-page-sub">Promote attendees who passed</p></div>
+          <button class="btn btn-cyan" type="button" id="btn-rank-done">Done</button>
         </div>
-        <p class="text-muted" style="margin-bottom:1rem;font-size:0.9rem">Passed attendees only. Promote with the dropdown. Free: log only (rank in Roblox by hand). Pro/Guild+: auto-rank if Rank bot is enabled.</p>
-        <div id="rank-list"></div>
+        <div class="panel-card" id="ranking-list"></div>
       </div>
     </main>
   </div>
-
-  <!-- Reserve -->
-  <div id="reserve-overlay" class="overlay">
-    <div class="modal" style="max-width:400px">
-      <h2>Reserve slot</h2>
-      <p class="text-muted" id="reserve-when" style="margin-bottom:0.75rem"></p>
-      <label>Type</label>
-      <select id="r-type"></select>
-      <label>Note</label>
-      <input type="text" id="r-note" placeholder="Optional title">
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" id="r-cancel">Cancel</button>
-        <button class="btn btn-primary" type="button" id="r-save">Reserve</button>
+  <div class="overlay" id="host-overlay">
+    <div class="modal">
+      <h2>New session</h2>
+      <label>Type / title</label><input type="text" id="host-type" placeholder="Training, shift, tryout…">
+      <label>Starts at</label><input type="datetime-local" id="host-when">
+      <div style="display:flex;gap:0.5rem;margin-top:1rem">
+        <button class="btn btn-ghost" type="button" id="host-cancel" style="flex:1">Cancel</button>
+        <button class="btn btn-cyan" type="button" id="host-create" style="flex:1">Create</button>
       </div>
     </div>
   </div>
-
-  <!-- Host -->
-  <div id="host-overlay" class="overlay">
-    <div class="modal" style="max-width:460px">
-      <h2>Host a session</h2>
-      <div class="host-grid">
-        <div><label>Type</label><select id="h-type"></select></div>
-        <div><label>Co-host</label><input type="text" id="h-co" placeholder="Username"></div>
-        <div><label>Supervisor</label><input type="text" id="h-sup" placeholder="Username"></div>
-        <div><label>Helpers (comma)</label><input type="text" id="h-help" placeholder="user1, user2"></div>
-        <div><label>Roblox Place ID</label><input type="text" id="h-place" placeholder="For Join Session"></div>
-        <div><label>Job / Instance ID</label><input type="text" id="h-job" placeholder="Optional"></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" id="h-cancel">Cancel</button>
-        <button class="btn btn-primary" type="button" id="h-go">Continue</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add attendees -->
-  <div id="add-overlay" class="overlay">
-    <div class="modal" style="max-width:400px">
-      <h2>Add attendees</h2>
-      <p class="text-muted" style="font-size:0.85rem;margin-bottom:0.65rem">Demo nearby list + manual add.</p>
-      <input type="text" id="add-search" placeholder="Search or type username…">
-      <div id="add-list" style="max-height:220px;overflow:auto;margin:0.75rem 0"></div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" id="add-close">Close</button>
-        <button class="btn btn-primary" type="button" id="add-commit">Add selected</button>
-      </div>
-    </div>
-  </div>
-
   <script src="app.js"></script>
+  <script src="nav-guard.js"></script>
+  <script src="orbit-boot.js?v=7"></script>
+  <script src="progression.js"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
     let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
-    document.getElementById('comm-name').textContent = org.name;
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    document.getElementById('comm-name').textContent = org.name || '';
+    document.getElementById('sessions-date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    if (typeof syncOrgBundle === 'function' && org) {
-      syncOrgBundle(org.id).then(function(){
-        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch(e){}
-        try { if (typeof renderCal === 'function') renderCal(); } catch(e){}
-        try { if (typeof renderLiveSessionsList === 'function') renderLiveSessionsList(); } catch(e){}
-      });
+    function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    function startOfWeek(d){var x=new Date(d);var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;}
+    function weekDays(anchor){var a=startOfWeek(anchor);var out=[];for(var i=0;i<7;i++){var d=new Date(a);d.setDate(a.getDate()+i);out.push(d);}return out;}
+    function loadSessions(){if(typeof loadOrgSessions==='function')return loadOrgSessions(org.id)||[];try{return JSON.parse(localStorage.getItem('guildora_sessions_'+org.id)||'[]');}catch(e){return[];}}
+    function saveSessions(list){if(typeof saveOrgSessions==='function')saveOrgSessions(org.id,list);else localStorage.setItem('guildora_sessions_'+org.id,JSON.stringify(list||[]));}
+    var weekAnchor=startOfWeek(new Date());
+    var selectedDayKey=dayKey(new Date());
+    var activeSessionId=null;
+    function renderCal(){
+      var days=weekDays(weekAnchor);var names=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+      document.getElementById('week-label').textContent=days[0].toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+days[6].toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+      var strip=document.getElementById('week-days');
+      strip.innerHTML=days.map(function(d,i){var k=dayKey(d);return '<button type="button" class="week-day'+(k===selectedDayKey?' active':'')+'" data-k="'+k+'"><span class="wd">'+names[i]+'</span><span class="dn">'+d.getDate()+'</span></button>';}).join('');
+      strip.querySelectorAll('[data-k]').forEach(function(btn){btn.onclick=function(){selectedDayKey=btn.getAttribute('data-k');renderCal();};});
+      var sessions=loadSessions();
+      var daySess=sessions.filter(function(s){return dayKey(new Date(s.startsAt||s.createdAt||Date.now()))===selectedDayKey;});
+      var empty=document.getElementById('day-empty');var cal=document.getElementById('bc-cal');
+      if(!daySess.length){empty.style.display='block';cal.innerHTML='';}
+      else{empty.style.display='none';cal.innerHTML=daySess.map(function(s){var t=new Date(s.startsAt||s.createdAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});var typ=s.type||s.title||'Session';var st=s.status==='ended'?'Ended':(s.status==='active'||s.live?'Live':'Scheduled');return '<button type="button" class="sess-row" data-sid="'+s.id+'"><h3>'+t+' · '+typ+'</h3><p>'+st+(s.host?' · Host @'+s.host:'')+'</p></button>';}).join('');
+      cal.querySelectorAll('[data-sid]').forEach(function(b){b.onclick=function(){openSession(b.getAttribute('data-sid'));};});}
+      renderLiveSessionsList();
     }
-
-    if (typeof syncOrgSessionsFromServer === 'function') {
-      syncOrgSessionsFromServer(org.id).then(function(){ try { renderCal(); renderLiveSessionsList(); } catch(e){} });
+    function renderLiveSessionsList(){
+      var list=loadSessions().filter(function(s){return s.status==='active'||s.live;});
+      var el=document.getElementById('live-sessions-list');
+      if(!list.length){el.className='text-muted';el.style.fontSize='0.88rem';el.textContent='No live sessions right now.';return;}
+      el.className='';el.innerHTML=list.map(function(s){return '<button type="button" class="sess-row" data-sid="'+s.id+'" style="margin-bottom:0.4rem"><h3>'+(s.type||s.title||'Session')+'</h3><p>Host @'+(s.host||'?')+'</p></button>';}).join('');
+      el.querySelectorAll('[data-sid]').forEach(function(b){b.onclick=function(){openSession(b.getAttribute('data-sid'));};});
     }
-
-    function fillTypes() {
-      const types = (typeof loadOrgSettings === 'function' && loadOrgSettings(org.id).sessionTypes) || ['Training','Shift','Tryout','CTF'];
-      const html = types.map(t => '<option>'+t+'</option>').join('');
-      const r = document.getElementById('r-type'); const h = document.getElementById('h-type');
-      if (r) r.innerHTML = html; if (h) h.innerHTML = html;
+    function openSession(id){
+      var s=loadSessions().find(function(x){return String(x.id)===String(id);});if(!s)return;
+      activeSessionId=id;
+      document.getElementById('view-cal').classList.add('hidden');
+      document.getElementById('view-ranking').classList.add('hidden');
+      document.getElementById('view-live').classList.remove('hidden');
+      document.getElementById('live-title').textContent=s.type||s.title||'Session';
+      document.getElementById('live-meta').textContent=(s.status==='active'||s.live?'Live':(s.status||'Scheduled'))+(s.host?' · Host @'+s.host:'');
+      document.getElementById('live-phases').innerHTML='<p class="text-muted" style="margin:0;font-size:0.9rem">Session open. Use Join, Ranking, or End when finished.</p>';
+      var people=s.attendees||s.staff||[];
+      document.getElementById('attendee-list').innerHTML=people.length?people.map(function(p){return '<div style="padding:0.4rem 0">@'+(p.username||p)+'</div>';}).join(''):'<span class="text-muted">No attendees yet.</span>';
     }
-    fillTypes();
-    let weekAnchor = startOfWeek(new Date());
-    let liveId = null;
-
-    let livePollTimer = null;
-    function stopLivePoll() {
-      if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
-    }
-    
-    function sessionStaffNames(s) {
-      s = s || getS(liveId) || {};
-      const staff = s.staff || {};
-      const names = [];
-      const host = s.host || staff.host || '';
-      if (host) names.push(String(host));
-      if (staff.coHost) names.push(String(staff.coHost));
-      if (staff.supervisor) names.push(String(staff.supervisor));
-      [].concat(staff.helpers || []).forEach(function(n){ if (n) names.push(String(n)); });
-      [].concat(staff.rankers || staff.ranker || []).forEach(function(n){ if (n) names.push(String(n)); });
-      return names;
-    }
-    function isSessionStaff(s, username) {
-      const u = String(username || '').toLowerCase();
-      return sessionStaffNames(s).some(function(n){ return String(n).toLowerCase() === u; });
-    }
-    function sessionAttendeesOnly(s) {
-      s = s || getS(liveId) || {};
-      return (s.attendees || []).filter(function(n) {
-        return n && !isSessionStaff(s, n);
-      });
-    }
-    function sessionPeople(s) {
-      s = s || getS(liveId) || {};
-      const set = {};
-      sessionStaffNames(s).forEach(function(n){ set[n] = true; });
-      (s.attendees || []).forEach(function(n){ if (n) set[n] = true; });
-      return Object.keys(set);
-    }
-    function stripStaffFromAttendees(s) {
-      if (!s) return s;
-      s.attendees = sessionAttendeesOnly(s);
-      return s;
-    }
-    function markIsOn(m, key) {
-      if (!m || m[key] == null || m[key] === false) return false;
-      if (m[key] === true) return true;
-      if (typeof m[key] === 'object') return !!m[key].on;
-      return !!m[key];
-    }
-    function markMeta(m, key) {
-      if (!m || m[key] == null) return null;
-      if (typeof m[key] === 'object') return m[key];
-      if (m[key] === true) return { on: true, by: null, avatar: null };
-      return null;
-    }
-    function markChipHtml(person, key, m) {
-      const meta = markMeta(m, key);
-      const on = markIsOn(m, key);
-      const av = (meta && meta.avatar) || '';
-      const by = (meta && meta.by) || '';
-      const title = on ? ('Marked by @' + (by || 'staff')) : 'Click to mark';
-      let face;
-      if (on && av) {
-        face = '<img src="' + av + '" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
-          '<span class="initials" style="display:none">' + String(by || person || '?').slice(0, 2).toUpperCase() + '</span>';
-      } else if (on) {
-        face = '<span class="initials">' + String(by || person || '?').slice(0, 2).toUpperCase() + '</span>';
-      } else {
-        face = '<span class="initials" style="opacity:0.9">+</span>';
-      }
-      return '<button type="button" class="mark-chip' + (on ? ' on' : '') + '" title="' + title + '" data-user="' + person + '" data-mark="' + key + '">' +
-        face + '<span class="tick">✓</span></button>';
-    }
-    function myPeerGrades(s) {
-      s = s || {};
-      const all = s.peerGrades || {};
-      return all[user] || {};
-    }
-    function setMyPeerGrade(target, value) {
-      const s2 = getS(liveId); if (!s2) return;
-      s2.peerGrades = s2.peerGrades || {};
-      s2.peerGrades[user] = s2.peerGrades[user] || {};
-      if (!value) delete s2.peerGrades[user][target];
-      else s2.peerGrades[user][target] = { grade: value, at: Date.now() };
-      saveS(s2);
-    }
-    function renderPeerGrades() {
-      const box = document.getElementById('peer-grades-box');
-      if (!box) return;
-      const s = getS(liveId); if (!s) return;
-      const people = sessionPeople(s).filter(function(n){ return String(n).toLowerCase() !== String(user).toLowerCase(); });
-      const mine = myPeerGrades(s);
-      if (!people.length) {
-        box.innerHTML = '<p class="text-muted">Add people to the session to grade them.</p>';
-        return;
-      }
-      box.innerHTML = people.map(function(n) {
-        const cur = (mine[n] && mine[n].grade) || '';
-        return '<div class="peer-grade-row"><span>@' + n + '</span><select data-peer="' + n + '">' +
-          ['', '1','2','3','4','5','6','7','8','9','10'].map(function(v){
-            return '<option value="' + v + '"' + (String(cur)===String(v)?' selected':'') + '>' + (v ? v + '/10' : '— private —') + '</option>';
-          }).join('') + '</select></div>';
-      }).join('');
-      box.querySelectorAll('[data-peer]').forEach(function(sel) {
-        sel.onchange = function() {
-          setMyPeerGrade(sel.getAttribute('data-peer'), sel.value);
-        };
-      });
-    }
-    function renderMetrics() {
-      const body = document.getElementById('metrics-body');
-      if (!body) return;
-      const s = getS(liveId); if (!s) return;
-      s.metrics = s.metrics || {};
-      const people = sessionPeople(s);
-      body.innerHTML = people.map(function(n) {
-        const m = s.metrics[n] || {};
-        const isMe = String(n).toLowerCase() === String(user).toLowerCase();
-        if (isMe) {
-          return '<tr><td><strong>@' + n + ' (you)</strong></td>' +
-            '<td><input data-metric="grammar" type="text" placeholder="e.g. Good" value="' + (m.grammar || '') + '" style="width:7rem"></td>' +
-            '<td><input data-metric="lag" type="number" placeholder="ms" value="' + (m.lag != null ? m.lag : '') + '" style="width:5rem"></td>' +
-            '<td><input data-metric="fps" type="number" placeholder="fps" value="' + (m.fps != null ? m.fps : '') + '" style="width:5rem"></td></tr>';
-        }
-        return '<tr><td>@' + n + '</td><td>' + (m.grammar || '—') + '</td><td>' + (m.lag != null ? m.lag : '—') + '</td><td>' + (m.fps != null ? m.fps : '—') + '</td></tr>';
-      }).join('') || '<tr><td colspan="4" class="text-muted">No people yet.</td></tr>';
-      body.querySelectorAll('input[data-metric]').forEach(function(inp) {
-        inp.onchange = function() {
-          const s2 = getS(liveId); if (!s2) return;
-          s2.metrics = s2.metrics || {};
-          s2.metrics[user] = s2.metrics[user] || {};
-          const k = inp.getAttribute('data-metric');
-          let val = inp.value;
-          if (k === 'lag' || k === 'fps') val = val === '' ? null : Number(val);
-          s2.metrics[user][k] = val;
-          s2.metrics[user].at = Date.now();
-          saveS(s2);
-        };
-      });
-    }
-    function bindLiveSubtabs() {
-      const tabs = document.getElementById('live-subtabs');
-      if (!tabs || tabs._bound) return;
-      tabs._bound = true;
-      tabs.querySelectorAll('[data-sub]').forEach(function(btn) {
-        btn.onclick = function() {
-          tabs.querySelectorAll('[data-sub]').forEach(function(b){ b.classList.remove('active'); });
-          btn.classList.add('active');
-          const sub = btn.getAttribute('data-sub');
-          document.getElementById('sub-marks').classList.toggle('hidden', sub !== 'marks');
-          document.getElementById('sub-grades').classList.toggle('hidden', sub !== 'grades');
-          document.getElementById('sub-perf').classList.toggle('hidden', sub !== 'perf');
-          if (sub === 'grades') renderPeerGrades();
-          if (sub === 'perf') renderMetrics();
-        };
-      });
-    }
-
-    
-    function endSessionNow(reason) {
-      const s = getS(liveId);
-      if (!s) {
-        try { stopLivePoll(); } catch (e) {}
-        backCal();
-        return;
-      }
-      s.status = 'ended';
-      s.live = false;
-      s.endedAt = Date.now();
-      if (reason) s.endReason = reason;
-      saveS(s);
-      try { stopLivePoll(); } catch (e) {}
-      liveId = null;
-      try { renderCal(); } catch (e) {}
-      try { renderLiveSessionsList(); } catch (e) {}
-      backCal();
-    }
-
-    function startLivePoll() {
-      stopLivePoll();
-      if (!liveId) return;
-      livePollTimer = setInterval(async function () {
-        if (!liveId) return stopLivePoll();
-        const view = document.getElementById('view-live');
-        if (!view || view.classList.contains('hidden')) return;
-        try {
-          if (typeof syncOrgSessionsFromServer === 'function') {
-            await syncOrgSessionsFromServer(org.id);
-          }
-          // soft refresh without restarting poll
-          const s = getS(liveId);
-          if (s && s.status === 'ended') {
-            try { stopLivePoll(); } catch (e) {}
-            liveId = null;
-            try { renderLiveSessionsList(); } catch (e) {}
-            backCal();
-            return;
-          }
-          if (s && (s.status === 'live' || s.status === 'Live') && s.live !== false) {
-            // re-render marks only
-            try {
-              stripStaffFromAttendees(s);
-              const att = sessionAttendeesOnly(s);
-              document.getElementById('att-count').textContent = '· ' + att.length;
-              const marks = s.marks || {};
-              const body = document.getElementById('att-body');
-              if (body) {
-                body.innerHTML = att.map(function(n) {
-                  const m = marks[n] || {};
-                  const isHost = String(n).toLowerCase() === String(s.host || (s.staff && s.staff.host) || '').toLowerCase();
-                  return '<tr><td><strong>@' + n + '</strong>' + (isHost ? ' <span class="text-muted" style="font-size:0.75rem">host</span>' : '') + '</td>' +
-                    ['briefing', 'drills', 'passed', 'exceptional'].map(function(k) {
-                      return '<td>' + markChipHtml(n, k, m) + '</td>';
-                    }).join('') + '</tr>';
-                }).join('');
-                body.querySelectorAll('.mark-chip').forEach(function(btn) {
-                  btn.onclick = function () {
-                    const s2 = getS(liveId); if (!s2) return;
-                    const person = btn.getAttribute('data-user');
-                    const key = btn.getAttribute('data-mark');
-                    s2.marks = s2.marks || {};
-                    s2.marks[person] = s2.marks[person] || {};
-                    const cur = s2.marks[person][key];
-                    const on = !(cur && (cur === true || cur.on));
-                    if (on) {
-                      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-                      let av = p.avatarUrl || '';
-                      if (!av && p.userId) av = 'https://www.roblox.com/headshot-thumbnail/image?userId=' + p.userId + '&width=150&height=150&format=png';
-                      s2.marks[person][key] = { on: true, by: user, avatar: av, at: Date.now() };
-                    } else {
-                      delete s2.marks[person][key];
-                    }
-                    showLive();
-                    saveS(s2);
-                  };
-                });
-              }
-              if (!document.getElementById('sub-grades').classList.contains('hidden')) renderPeerGrades();
-              if (!document.getElementById('sub-perf').classList.contains('hidden')) renderMetrics();
-            } catch (e) {}
-          }
-        } catch (e) {}
-      }, 3000);
-    }
-
-
-    function getSessionJoinTarget(session) {
-      session = session || getS(liveId) || {};
-      let placeId = String(session.placeId || session.place_id || '').replace(/\D/g, '');
-      let jobId = String(session.jobId || session.job_id || session.serverJobId || '').trim();
-      try {
-        const st = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
-        if (!placeId) placeId = String(st.placeId || st.robloxPlaceId || '').replace(/\D/g, '');
-        if (!jobId) jobId = String(st.defaultJobId || '').trim();
-      } catch (e) {}
-      return { placeId: placeId, jobId: jobId };
-    }
-    async function joinSessionServer(session) {
-      session = session || getS(liveId);
-      const target = getSessionJoinTarget(session);
-      const ok = await guildoraConfirm(
-        'Join this session server in Roblox? Your computer will be asked to open Roblox.',
-        'Join Session'
-      );
-      if (!ok) return;
-      if (!target.placeId) {
-        guildoraAlert(
-          'No Place ID is set for this session. Host should set a Place ID when hosting, or add one in Organization Settings.',
-          'Join Session'
-        );
-        return;
-      }
-      // Roblox deep link — OS will prompt to open Roblox
-      let deep = 'roblox://experiences/start?placeId=' + encodeURIComponent(target.placeId);
-      if (target.jobId) deep += '&gameInstanceId=' + encodeURIComponent(target.jobId);
-      try {
-        window.location.href = deep;
-      } catch (e) {}
-      // Browser fallback tab
-      try {
-        const web = 'https://www.roblox.com/games/start?placeId=' + encodeURIComponent(target.placeId) +
-          (target.jobId ? '&gameInstanceId=' + encodeURIComponent(target.jobId) : '');
-        setTimeout(function () {
-          guildoraAlert(
-            'If Roblox did not open, use this Place ID: ' + target.placeId +
-            (target.jobId ? (' · Job: ' + target.jobId) : '') +
-            '. You can also open the experience from Roblox manually.',
-            'Join Session'
-          );
-        }, 1200);
-        // attempt web start in new tab as secondary
-        window.open(web, '_blank', 'noopener');
-      } catch (e) {}
-    }
-
-
-    function staffRoleFor(session, username) {
-      const u = String(username || '').toLowerCase();
-      if (!session) return null;
-      const staff = session.staff || {};
-      if (String(session.host || staff.host || '').toLowerCase() === u) return 'Host';
-      const co = String(staff.coHost || staff.cohost || '').toLowerCase();
-      if (co && co === u) return 'Co-Host';
-      const sup = String(staff.supervisor || '').toLowerCase();
-      if (sup && sup === u) return 'Supervisor';
-      const helpers = [].concat(staff.helpers || staff.helper || []);
-      if (helpers.map(function(x){ return String(x).toLowerCase(); }).indexOf(u) >= 0) return 'Helper';
-      const rankers = [].concat(staff.rankers || staff.ranker || []);
-      if (rankers.map(function(x){ return String(x).toLowerCase(); }).indexOf(u) >= 0) return 'Ranker';
-      try {
-        const st = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
-        const map = st.staffRoles || {};
-        if (map[u]) return map[u];
-      } catch (e) {}
-      return null;
-    }
-    function hostAvatarHtml(session) {
-      const host = session.host || session.hostUsername || 'Host';
-      const av = session.hostAvatar || session.hostAvatarUrl || '';
-      if (av) return '<img class="host-av" src="' + av + '" alt="">';
-      return '<div class="host-av fallback">' + String(host).slice(0, 2).toUpperCase() + '</div>';
-    }
-    function renderLiveSessionsList() {
-      const box = document.getElementById('live-sessions-list');
-      if (!box) return;
-      const all = loadOrgSessions(org.id) || [];
-      const live = all.filter(function(s) {
-        if (!s) return false;
-        if (s.status === 'ended' || s.status === 'Ended' || s.endedAt) return false;
-        return s.status === 'live' || s.status === 'Live' || s.live === true;
-      });
-      if (!live.length) {
-        box.innerHTML = '<p class="text-muted" style="font-size:0.88rem">No live sessions right now.</p>';
-        return;
-      }
-      box.innerHTML = live.map(function(s) {
-        const type = s.type || s.sessionType || 'Session';
-        const host = s.host || s.hostUsername || 'Unknown';
-        const role = staffRoleFor(s, user);
-        const roleHtml = role
-          ? '<span class="role-tag">' + role + '</span>'
-          : '<span class="role-tag" style="opacity:0.7">Viewer</span>';
-        return '<div class="live-sess-card" data-live="' + s.id + '" style="cursor:default">' +
-          '<span class="live-dot"></span>' +
-          hostAvatarHtml(s) +
-          '<div class="meta" style="cursor:pointer" data-open="' + s.id + '"><div class="stype">' + type + '</div>' +
-          '<div class="hostline">Host @' + host + '</div></div>' +
-          roleHtml +
-          '<button type="button" class="btn btn-yellow" style="padding:0.4rem 0.75rem;font-size:0.8rem;flex-shrink:0" data-join="' + s.id + '">Join Session</button>' +
-          '</div>';
-      }).join('');
-      box.querySelectorAll('[data-open]').forEach(function(el) {
-        el.onclick = function() {
-          const id = el.getAttribute('data-open');
-          liveId = id;
-          const s = getS(id);
-          if (!s) return;
-          if (typeof show === 'function') show('view-live');
-          else if (typeof showView === 'function') showView('live');
-          if (typeof showLive === 'function') showLive();
-          else if (typeof renderLive === 'function') renderLive();
-        };
-      });
-      box.querySelectorAll('[data-join]').forEach(function(btn) {
-        btn.onclick = function(e) {
-          e.stopPropagation();
-          const id = btn.getAttribute('data-join');
-          liveId = id;
-          joinSessionServer(getS(id));
-        };
-      });
-    }
-
-    let reserveDay = null, reserveHour = 15;
-    let pendingAdd = new Set();
-    let LIVE_NEAR = [];
-    const DEMO_NEAR = [
-      { n: 'winneristome', r: 'Cadet', dn: 'Winner' },
-      { n: 'CoolGuy72', r: 'Cadet', dn: 'CoolGuy72' },
-      { n: 'Badguy475', r: 'Sergeant', dn: 'Badguy475' },
-      { n: 'Tiggerst20200', r: 'Cadet', dn: 'Tigger' },
-      { n: 'chiefkeefff10', r: 'Officer', dn: 'Chief' }
-    ];
-    const LADDER = typeof defaultRankLadder === 'function' ? defaultRankLadder() : ['Cadet','Private','Corporal','Sergeant','Lieutenant','Captain','Major','Commander'];
-
-    function saveS(s) {
-      try { stripStaffFromAttendees(s); } catch (e) {}
-      try {
-        if (s && (s.status === 'live' || s.live) && !s.hostAvatar) {
-          const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-          if (p.avatarUrl && String(s.host || '').toLowerCase() === String(user).toLowerCase()) {
-            s.hostAvatar = p.avatarUrl;
-          }
-        }
-      } catch (e) {}
-      const list = loadOrgSessions(org.id);
-      const i = list.findIndex(x => String(x.id) === String(s.id));
-      if (i >= 0) list[i] = s; else list.unshift(s);
-      saveOrgSessions(org.id, list);
-    }
-    function getS(id) { return loadOrgSessions(org.id).find(x => String(x.id) === String(id)); }
-    function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-
-    function show(id) {
-      ['view-cal', 'view-ready', 'view-live', 'view-ranking'].forEach(v => document.getElementById(v).classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function backCal() { liveId = null; show('view-cal'); renderCal(); }
-
-    function shiftWeek(d) {
-      if (d === 0) weekAnchor = startOfWeek(new Date());
-      else { const x = new Date(weekAnchor); x.setDate(x.getDate() + d * 7); weekAnchor = startOfWeek(x); }
-      renderCal();
-    }
-
-    function renderCal() {
-      const days = weekDays(weekAnchor);
-      document.getElementById('week-label').textContent =
-        days[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' +
-        days[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-      const sessions = loadOrgSessions(org.id);
-      const todayK = dayKey(new Date());
-      document.getElementById('bc-cal').innerHTML = days.map(d => {
-        const k = dayKey(d);
-        const daySess = sessions.filter(s => dayKey(new Date(s.startsAt || s.createdAt)) === k);
-        let chips = daySess.map(s => {
-          const t = new Date(s.startsAt || s.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          let cls = 'upcoming';
-          if (s.status === 'ended') cls = 'ended';
-          else if (s.status === 'active') cls = 'live';
-          return '<button type="button" class="bc-chip ' + cls + '" data-sid="' + s.id + '">' + t + ' ' + (s.type || s.title || 'Session') + '</button>';
-        }).join('');
-        const used = new Set(daySess.map(s => new Date(s.startsAt || s.createdAt).getHours()));
-        [10, 13, 15, 18].forEach(h => {
-          if (used.has(h)) return;
-          const label = new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          chips += '<button type="button" class="bc-chip open" data-res="' + d.getTime() + '" data-hour="' + h + '">' + label + '</button>';
-        });
-        return '<div class="bc-day' + (dayKey(d) === todayK ? ' today' : '') + '"><div class="bc-day-h">' +
-          d.toLocaleDateString(undefined, { weekday: 'short' }) + '<span>' + d.getDate() + '</span></div>' + chips + '</div>';
-      }).join('');
-
-      document.querySelectorAll('[data-sid]').forEach(b => {
-        b.onclick = function () { openSession(b.getAttribute('data-sid')); };
-      });
-      document.querySelectorAll('[data-res]').forEach(b => {
-        b.onclick = function () { openReserve(+b.getAttribute('data-res'), +b.getAttribute('data-hour')); };
-      });
-    
-      try { renderLiveSessionsList(); } catch (e) {}
-    }
-
-    function openReserve(ts, hour) {
-      reserveDay = new Date(ts); reserveHour = hour;
-      const when = new Date(reserveDay); when.setHours(hour, 0, 0, 0);
-      document.getElementById('reserve-when').textContent = when.toLocaleString();
-      document.getElementById('reserve-overlay').classList.add('active');
-    }
-    document.getElementById('r-cancel').onclick = function () {
-      document.getElementById('reserve-overlay').classList.remove('active');
+    function showCal(){document.getElementById('view-live').classList.add('hidden');document.getElementById('view-ranking').classList.add('hidden');document.getElementById('view-cal').classList.remove('hidden');renderCal();}
+    document.getElementById('wk-prev').onclick=function(){weekAnchor.setDate(weekAnchor.getDate()-7);renderCal();};
+    document.getElementById('wk-next').onclick=function(){weekAnchor.setDate(weekAnchor.getDate()+7);renderCal();};
+    document.getElementById('wk-today').onclick=function(){weekAnchor=startOfWeek(new Date());selectedDayKey=dayKey(new Date());renderCal();};
+    document.getElementById('live-back').onclick=showCal;
+    document.getElementById('rank-back').onclick=function(){if(activeSessionId)openSession(activeSessionId);else showCal();};
+    document.getElementById('btn-rank-done').onclick=function(){if(activeSessionId)openSession(activeSessionId);else showCal();};
+    document.getElementById('btn-ranking').onclick=function(){
+      document.getElementById('view-live').classList.add('hidden');
+      document.getElementById('view-ranking').classList.remove('hidden');
+      var s=loadSessions().find(function(x){return String(x.id)===String(activeSessionId);});
+      var people=(s&&(s.attendees||s.staff))||[];
+      var box=document.getElementById('ranking-list');
+      if(!people.length){box.innerHTML='<p class="text-muted">No attendees to rank.</p>';return;}
+      box.innerHTML=people.map(function(p){var name=p.username||p;return '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 0;border-bottom:1px solid rgba(255,255,255,0.06)"><strong>@'+name+'</strong><input type="text" class="rank-to" data-u="'+name+'" placeholder="Target rank" style="margin-left:auto;max-width:160px;padding:0.4rem 0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#fff"><button type="button" class="btn btn-cyan rank-apply" data-u="'+name+'" style="padding:0.4rem 0.85rem">Promote</button></div>';}).join('');
+      box.querySelectorAll('.rank-apply').forEach(function(btn){btn.onclick=async function(){var u=btn.getAttribute('data-u');var inp=box.querySelector('.rank-to[data-u="'+u+'"]');var to=inp&&inp.value.trim();if(!to)return;btn.textContent='…';try{if(typeof executeOrgRank==='function')await executeOrgRank(org.id,{username:u,toRank:to});btn.textContent='Done';}catch(e){btn.textContent='Fail';}};});
     };
-    document.getElementById('r-save').onclick = function () {
-      const type = document.getElementById('r-type').value;
-      const note = document.getElementById('r-note').value.trim();
-      const when = new Date(reserveDay); when.setHours(reserveHour, 0, 0, 0);
-      saveS({
-        id: Date.now(), title: note || type, type, status: 'scheduled',
-        startsAt: when.getTime(), createdAt: Date.now(),
-        staff: { host: '', coHost: '', supervisor: '', helpers: [] },
-        attendees: [], marks: {}, grades: {}, phaseEnded: {},
-        phases: { briefing: 'idle', drills: 'idle', passed: 'outcome', exceptional: 'outcome' }
-      });
-      document.getElementById('reserve-overlay').classList.remove('active');
-      renderCal();
-    };
-
-    document.getElementById('btn-host').onclick = function () {
-      document.getElementById('host-overlay').classList.add('active');
-    };
-    document.getElementById('h-cancel').onclick = function () {
+    document.getElementById('btn-end-live').onclick=function(){if(!activeSessionId)return;var list=loadSessions();var i=list.findIndex(function(x){return String(x.id)===String(activeSessionId);});if(i>=0){list[i].status='ended';list[i].live=false;list[i].endedAt=Date.now();saveSessions(list);}activeSessionId=null;showCal();};
+    document.getElementById('btn-join-session').onclick=function(){if(typeof guildoraAlert==='function')guildoraAlert('Join prompt is sent in-game via the Guildora connector.','Join session');else alert('Join prompt is sent in-game via the Guildora connector.');};
+    function openHost(){document.getElementById('host-overlay').classList.add('active');var inp=document.getElementById('host-when');if(inp&&!inp.value){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());inp.value=d.toISOString().slice(0,16);}}
+    document.getElementById('btn-host').onclick=openHost;
+    document.getElementById('btn-host-empty').onclick=openHost;
+    document.getElementById('host-cancel').onclick=function(){document.getElementById('host-overlay').classList.remove('active');};
+    document.getElementById('host-create').onclick=function(){
+      var type=(document.getElementById('host-type').value||'Session').trim();
+      var when=document.getElementById('host-when').value;
+      var startsAt=when?new Date(when).getTime():Date.now();
+      var list=loadSessions();
+      list.unshift({id:String(Date.now()),type:type,title:type,host:user,status:'scheduled',live:false,startsAt:startsAt,createdAt:Date.now(),attendees:[]});
+      saveSessions(list);
       document.getElementById('host-overlay').classList.remove('active');
+      selectedDayKey=dayKey(new Date(startsAt));weekAnchor=startOfWeek(new Date(startsAt));renderCal();
     };
-    document.getElementById('h-go').onclick = function () {
-      const type = document.getElementById('h-type').value;
-      const help = document.getElementById('h-help').value.split(',').map(x => x.trim()).filter(Boolean);
-      const placeEl = document.getElementById('h-place');
-      const jobEl = document.getElementById('h-job');
-      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-      const s = {
-        id: Date.now(), title: type, type, status: 'ready', startsAt: Date.now(), createdAt: Date.now(),
-        host: user,
-        hostAvatar: p.avatarUrl || '',
-        placeId: placeEl ? String(placeEl.value || '').replace(/\D/g, '') : '',
-        jobId: jobEl ? String(jobEl.value || '').trim() : '',
-        staff: {
-          host: user,
-          coHost: document.getElementById('h-co').value.trim(),
-          supervisor: document.getElementById('h-sup').value.trim(),
-          helpers: help
-        },
-        attendees: [], marks: {}, grades: {}, phaseEnded: {},
-        phases: { briefing: 'idle', drills: 'idle', passed: 'outcome', exceptional: 'outcome' }
-      };
-      saveS(s); liveId = s.id;
-      document.getElementById('host-overlay').classList.remove('active');
-      document.getElementById('ready-title').textContent = type;
-      show('view-ready');
-    };
-
-    function openSession(id) {
-      liveId = id;
-      const s = getS(id);
-      if (!s) return;
-      if (s.status === 'active') showLive();
-      else if (s.status === 'ended') {
-        guildoraAlert('This session already ended.', 'Sessions');
-      } else {
-        document.getElementById('ready-title').textContent = s.type || s.title;
-        show('view-ready');
-      }
-    }
-
-    document.getElementById('ready-back').onclick = backCal;
-    document.getElementById('btn-start-live').onclick = function () {
-      const s = getS(liveId); if (!s) return;
-      s.status = 'live';
-      s.live = true;
-      s.startedAt = Date.now();
-      s.host = s.host || (s.staff && s.staff.host) || user;
-      s.attendees = s.attendees || [];
-      stripStaffFromAttendees(s);
-      const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-      if (!s.hostAvatar && p.avatarUrl) s.hostAvatar = p.avatarUrl;
-      saveS(s); showLive();
-      try { renderLiveSessionsList(); } catch (e) {}
-    };
-
-    function endPhase(key) {
-      const s = getS(liveId); if (!s) return;
-      if (s.phaseEnded && s.phaseEnded[key]) {
-        guildoraAlert('This phase is locked for this session.', 'Phases');
-        return;
-      }
-      guildoraConfirm('End phase "' + key + '"? You cannot reopen it in this session.', 'End phase').then(function (ok) {
-        if (!ok) return;
-        s.phases = s.phases || {};
-        s.phases[key] = 'ended';
-        s.phaseEnded = s.phaseEnded || {};
-        s.phaseEnded[key] = true;
-        saveS(s); showLive();
-      });
-    }
-    function startPhase(key) {
-      const s = getS(liveId); if (!s) return;
-      if (s.phaseEnded && s.phaseEnded[key]) {
-        guildoraAlert('This phase is locked.', 'Phases');
-        return;
-      }
-      s.phases = s.phases || {};
-      s.phases[key] = 'active';
-      saveS(s); showLive();
-    }
-
-    function showLive() {
-      const s = getS(liveId); if (!s) return backCal();
-      document.getElementById('live-title').textContent = s.type || s.title;
-      const mins = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 60000) : 0;
-      document.getElementById('live-meta').textContent = mins + 'm · ' + ((s.attendees && s.attendees.length) || 0) + ' attendees';
-
-      const ph = s.phases || {};
-      const ended = s.phaseEnded || {};
-      document.getElementById('live-phases').innerHTML = ['briefing', 'drills', 'passed', 'exceptional'].map(key => {
-        const label = key.charAt(0).toUpperCase() + key.slice(1);
-        const st = ph[key] || 'idle';
-        const locked = !!ended[key];
-        const isOutcome = key === 'passed' || key === 'exceptional';
-        let body = '';
-        if (locked) body = '<p>Ended (locked)</p>';
-        else if (isOutcome) body = '<p>Outcome column</p>';
-        else if (st === 'active') body = '<p style="color:#34d399">In progress</p><button class="btn btn-ghost" style="margin-top:0.3rem;font-size:0.72rem;padding:0.2rem 0.45rem" type="button" data-endph="' + key + '">End phase</button>';
-        else body = '<p>Not started</p><button class="btn btn-primary" style="margin-top:0.3rem;font-size:0.72rem;padding:0.2rem 0.45rem" type="button" data-startph="' + key + '">Start</button>';
-        return '<div class="bc-phase' + (st === 'active' && !locked ? ' active' : '') + (locked ? ' locked' : '') + '"><h4>' + label + '</h4>' + body + '</div>';
-      }).join('');
-      document.querySelectorAll('[data-endph]').forEach(b => b.onclick = function () { endPhase(b.getAttribute('data-endph')); });
-      document.querySelectorAll('[data-startph]').forEach(b => b.onclick = function () { startPhase(b.getAttribute('data-startph')); });
-
-      const st = s.staff || {};
-      let adminHtml = '';
-      [[st.host || user, 'Host'], [st.coHost, 'Co-Host'], [st.supervisor, 'Supervisor']].concat((st.helpers || []).map(h => [h, 'Helper'])).filter(r => r[0]).forEach(r => {
-        adminHtml += '<div class="bc-admin-row"><div><div>@' + r[0] + (r[0] === user ? ' (you)' : '') + '</div><div class="role">' + r[1] + '</div></div></div>';
-      });
-      document.getElementById('admin-list').innerHTML = adminHtml || '<p class="text-muted">No staff</p>';
-
-      const gradeTargets = [st.coHost, st.supervisor].concat(st.helpers || []).filter(Boolean);
-      document.getElementById('side-grade').innerHTML = gradeTargets.length ? gradeTargets.map(n => {
-        const g = (s.grades && s.grades[n]) || 0;
-        return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-size:0.85rem"><span>@' + n + '</span><div class="star-row" data-g="' + n + '">' +
-          [1, 2, 3, 4, 5].map(i => '<button type="button" class="' + (i <= g ? 'on' : '') + '" data-star="' + i + '">★</button>').join('') + '</div></div>';
-      }).join('') : '<p class="text-muted" style="font-size:0.8rem">No co-host / helpers</p>';
-      document.querySelectorAll('#side-grade .star-row').forEach(row => {
-        row.querySelectorAll('button').forEach(btn => {
-          btn.onclick = function () {
-            const s2 = getS(liveId); if (!s2) return;
-            s2.grades = s2.grades || {};
-            s2.grades[row.getAttribute('data-g')] = +btn.getAttribute('data-star');
-            saveS(s2); showLive();
-          };
-        });
-      });
-
-      stripStaffFromAttendees(s);
-      const att = sessionAttendeesOnly(s);
-      document.getElementById('att-count').textContent = '· ' + att.length;
-      const marks = s.marks || {};
-      document.getElementById('att-body').innerHTML = att.length ? att.map(n => {
-        const m = marks[n] || {};
-        const isHost = String(n).toLowerCase() === String(s.host || (s.staff && s.staff.host) || '').toLowerCase();
-        return '<tr><td><strong>@' + n + '</strong>' + (isHost ? ' <span class="text-muted" style="font-size:0.75rem">host</span>' : '') + '</td>' +
-          ['briefing', 'drills', 'passed', 'exceptional'].map(k =>
-            '<td>' + markChipHtml(n, k, m) + '</td>'
-          ).join('') + '</tr>';
-      }).join('') : '<tr><td colspan="5" class="text-muted">No people yet. Add attendees or host is listed when session starts.</td></tr>';
-      document.querySelectorAll('#att-body .mark-chip').forEach(function(btn) {
-        btn.onclick = function () {
-          const s2 = getS(liveId); if (!s2) return;
-          const person = btn.getAttribute('data-user');
-          const key = btn.getAttribute('data-mark');
-          s2.marks = s2.marks || {};
-          s2.marks[person] = s2.marks[person] || {};
-          const cur = s2.marks[person][key];
-          const on = !(cur && (cur === true || cur.on));
-          if (on) {
-            const p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-            let av = p.avatarUrl || '';
-            // Roblox thumbnail fallback by userId if present
-            if (!av && p.userId) {
-              av = 'https://www.roblox.com/headshot-thumbnail/image?userId=' + p.userId + '&width=150&height=150&format=png';
-            }
-            s2.marks[person][key] = {
-              on: true,
-              by: user,
-              avatar: av,
-              at: Date.now()
-            };
-          } else {
-            delete s2.marks[person][key];
-          }
-          saveS(s2);
-          showLive();
-        };
-      });
-      bindLiveSubtabs();
-      try { renderPeerGrades(); } catch (e) {}
-      try { renderMetrics(); } catch (e) {}
-      show('view-live');
-      startLivePoll();
-    }
-
-    document.getElementById('live-back').onclick = backCal;
-    document.getElementById('btn-end-live').onclick = function () {
-      guildoraConfirm('End this live session? It will leave the Live sessions list.', 'End session').then(function (ok) {
-        if (!ok) return;
-        endSessionNow('ended_by_staff');
-        guildoraAlert('Session ended.', 'Sessions');
-      });
-    };
-
-    document.getElementById('btn-add-att').onclick = function () {
-      pendingAdd = new Set();
-      renderAddList();
-      (async function(){
-        try {
-          if (typeof fetchLivePlayers === 'function') {
-            const live = await fetchLivePlayers(org.id);
-            LIVE_NEAR = (live || []).map(function(p){
-              return { n: p.name || p.username || '', r: 'In game', dn: p.name || '' };
-            }).filter(function(p){ return p.n; });
-          }
-        } catch(e) { LIVE_NEAR = []; }
-        document.getElementById('add-overlay').classList.add('active');
-      })();
-    };
-    document.getElementById('add-close').onclick = function () {
-      document.getElementById('add-overlay').classList.remove('active');
-    };
-    function renderAddList() {
-      const q = (document.getElementById('add-search').value || '').toLowerCase();
-      const s = getS(liveId);
-      const have = new Set((s && s.attendees) || []);
-      const manual = document.getElementById('add-search').value.trim().replace(/^@/, '');
-      const pool = (LIVE_NEAR && LIVE_NEAR.length) ? LIVE_NEAR : DEMO_NEAR;
-      let rows = pool.filter(p => p.n.toLowerCase().includes(q));
-      document.getElementById('add-list').innerHTML = rows.map(p => {
-        const on = pendingAdd.has(p.n) || have.has(p.n);
-        const tag = (LIVE_NEAR && LIVE_NEAR.some(x => x.n === p.n)) ? 'In game' : (have.has(p.n) ? 'In' : on ? 'Selected' : 'Near');
-        return '<div class="server-card" style="cursor:pointer" data-pick="' + p.n + '"><div class="server-meta"><h4>@' + p.n + '</h4><p>' + (p.r || 'Player') + '</p></div><span class="text-muted" style="font-size:0.8rem">' + (have.has(p.n) ? 'In session' : on ? 'Selected' : tag) + '</span></div>';
-      }).join('') + (manual && !rows.some(r => r.n.toLowerCase() === manual.toLowerCase())
-        ? '<div class="server-card" style="cursor:pointer" data-pick="' + manual + '"><div class="server-meta"><h4>@' + manual + '</h4><p>Manual</p></div><span class="text-muted">Add</span></div>' : '');
-      document.querySelectorAll('[data-pick]').forEach(el => {
-        el.onclick = function () {
-          const n = el.getAttribute('data-pick');
-          if (pendingAdd.has(n)) pendingAdd.delete(n); else pendingAdd.add(n);
-          renderAddList();
-        };
-      });
-    }
-    document.getElementById('add-search').oninput = renderAddList;
-    document.getElementById('add-commit').onclick = function () {
-      const s = getS(liveId); if (!s) return;
-      s.attendees = Array.from(new Set([...(s.attendees || []), ...pendingAdd])).filter(function(n) {
-          return n && !isSessionStaff(s, n);
-        });
-      saveS(s);
-      document.getElementById('add-overlay').classList.remove('active');
-      showLive();
-    };
-
-    function passedUsers(s) {
-      const marks = s.marks || {};
-      const people = typeof sessionAttendeesOnly === 'function' ? sessionAttendeesOnly(s) : (s.attendees || []);
-      return people.filter(function(n) {
-        const m = marks[n] || {};
-        return markIsOn(m, 'passed') || markIsOn(m, 'exceptional');
-      });
-    }
-
-    document.getElementById('btn-join-session').onclick = function () {
-      joinSessionServer(getS(liveId));
-    };
-    const joinReady = document.getElementById('btn-join-ready');
-    if (joinReady) joinReady.onclick = function () { joinSessionServer(getS(liveId)); };
-    document.getElementById('btn-ranking').onclick = async function () {
-      const s = getS(liveId); if (!s) return;
-      const passed = passedUsers(s);
-      if (!passed.length) {
-        guildoraAlert('Mark attendees as Passed or Exceptional first.', 'Ranking');
-        return;
-      }
-      const box = document.getElementById('rank-list');
-      box.innerHTML = '<p class="text-muted">Loading…</p>';
-      show('view-ranking');
-      const rows = [];
-      for (const n of passed) {
-        const demo = DEMO_NEAR.find(p => p.n === n);
-        const dn = (demo && demo.dn) || n;
-        const cur = (demo && demo.r) || 'Cadet';
-        let av = null;
-        try { av = await fetchRobloxAvatar(n); } catch (e) {}
-        const cd = typeof getPromotionCooldown === 'function' ? getPromotionCooldown(org.id, n) : null;
-        rows.push({ n, dn, cur, av, cd });
-      }
-      box.innerHTML = rows.map(r => {
-        const opts = LADDER.map(rk => '<option value="' + rk + '"' + (rk === r.cur ? ' selected' : '') + '>' + rk + '</option>').join('');
-        let cdHtml = '';
-        if (r.cd) {
-          cdHtml = '<div style="width:100%;font-size:0.8rem;color:#a3e635;margin-top:0.3rem"><strong>Cooldown active</strong> · ' + r.cd.from + ' → ' + r.cd.to + ' · ' + r.cd.hoursLeft + 'h left ' +
-            '<button class="btn btn-ghost" type="button" style="font-size:0.7rem;padding:0.1rem 0.35rem" data-bypass="' + r.n + '">Bypass</button></div>';
-        }
-        const avHtml = r.av ? '<img class="rank-av" src="' + r.av + '" alt="">' : '<div class="rank-av">' + r.n.slice(0, 2).toUpperCase() + '</div>';
-        return '<div class="rank-row">' + avHtml +
-          '<div class="rank-meta"><div class="dn">' + r.dn + '</div><div class="un">@' + r.n + '</div></div>' +
-          '<select class="rank-dd" data-user="' + r.n + '" data-from="' + r.cur + '">' + opts + '</select>' + cdHtml + '</div>';
-      }).join('');
-      box.querySelectorAll('select.rank-dd').forEach(sel => {
-        sel.onchange = function () {
-          const from = sel.getAttribute('data-from');
-          const to = sel.value;
-          const un = sel.getAttribute('data-user');
-          if (from === to) return;
-          const settings = typeof orgCooldownSettings === 'function' ? orgCooldownSettings(org) : { hours: 2, bypassable: true };
-          const cd = typeof getPromotionCooldown === 'function' ? getPromotionCooldown(org.id, un) : null;
-          const go = function () {
-            if (typeof setPromotionCooldown === 'function') setPromotionCooldown(org.id, un, from, to, settings.hours);
-            try {
-              const key = 'guildora_actions_' + org.id;
-              const a = JSON.parse(localStorage.getItem(key) || '[]');
-              a.unshift({ id: Date.now(), type: 'promote', target: un, reason: from + ' → ' + to + ' (session)', by: user, at: Date.now() });
-            if (typeof logOrgActivity === 'function') logOrgActivity(org.id, { user: un, type: 'Promoted', detail: from + ' → ' + to, by: user });
-              localStorage.setItem(key, JSON.stringify(a));
-            } catch (e) {}
-            // Rank bot: Open Cloud via Worker (Pro+ only)
-            var rankNote = '';
-            try {
-              const isPro = typeof orgHasPro === 'function' ? orgHasPro(org) : ((org.plan || '') === 'Pro' || (org.plan || '') === 'Guild+');
-              const bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
-              if (!isPro) {
-                rankNote = ' Free plan: rank them manually in Roblox.';
-              } else if (!bot.enabled) {
-                rankNote = ' Rank bot is off — enable it in Settings.';
-              } else if (bot.autoFromSessions === false) {
-                rankNote = ' Auto rank from sessions is off.';
-              } else if (typeof executeOrgRank === 'function') {
-                executeOrgRank(org.id, {
-                  username: un,
-                  fromRank: from,
-                  toRank: to,
-                  reason: 'Session promotion',
-                  sessionId: liveId
-                }).then(function () {
-                  guildoraAlert('@' + un + ' promoted to ' + to + ' in Roblox (auto). Cooldown: ' + (settings.hours || 2) + 'h.', 'Promoted');
-                }).catch(function (err) {
-                  console.warn('rank failed', err);
-                  guildoraAlert('@' + un + ' saved in Guildora, but Roblox rank failed: ' + (err && err.message ? err.message : err), 'Promoted');
-                });
-                rankNote = null; // alert async
-              }
-            } catch (e) {}
-            if (rankNote !== null) {
-              guildoraAlert('@' + un + ' promoted to ' + to + '. Cooldown: ' + (settings.hours || 2) + 'h.' + rankNote, 'Promoted').then(function () {
-                document.getElementById('btn-ranking').click();
-              });
-            } else {
-              setTimeout(function () {
-                try { document.getElementById('btn-ranking').click(); } catch (e) {}
-              }, 600);
-            }
-          };
-          if (cd && settings.bypassable === false) {
-            guildoraAlert('On cooldown and bypass is disabled.', 'Cooldown');
-            document.getElementById('btn-ranking').click();
-            return;
-          }
-          if (cd) {
-            guildoraConfirm('@' + un + ' is on cooldown (' + cd.hoursLeft + 'h). Bypass and promote?', 'Bypass').then(function (ok) {
-              if (!ok) { document.getElementById('btn-ranking').click(); return; }
-              go();
-            });
-          } else {
-            guildoraConfirm('Promote @' + un + ' from ' + from + ' to ' + to + '?', 'Promote').then(function (ok) {
-              if (!ok) { document.getElementById('btn-ranking').click(); return; }
-              go();
-            });
-          }
-        };
-      });
-      box.querySelectorAll('[data-bypass]').forEach(b => {
-        b.onclick = function () {
-          const settings = typeof orgCooldownSettings === 'function' ? orgCooldownSettings(org) : { bypassable: true };
-          if (settings.bypassable === false) return guildoraAlert('Bypass disabled for this org.', 'Cooldown');
-          if (typeof loadOrgCooldowns === 'function') {
-            const map = loadOrgCooldowns(org.id);
-            delete map[b.getAttribute('data-bypass').toLowerCase()];
-            saveOrgCooldowns(org.id, map);
-          }
-          guildoraAlert('Cooldown cleared.', 'Bypass').then(function () { document.getElementById('btn-ranking').click(); });
-        };
-      });
-    };
-
-    document.getElementById('rank-back').onclick = function () { showLive(); };
-    document.getElementById('btn-rank-done').onclick = function () {
-      endSessionNow('ranked');
-      guildoraAlert('Session closed and removed from Live sessions.', 'Sessions');
-    };
-
-    document.getElementById('wk-prev').onclick = function () { shiftWeek(-1); };
-    document.getElementById('wk-today').onclick = function () { shiftWeek(0); };
-    document.getElementById('wk-next').onclick = function () { shiftWeek(1); };
-
+    if(typeof syncOrgBundle==='function')syncOrgBundle(org.id).then(function(){renderCal();});
     renderCal();
-    (async function () {
-      org = await ensureOrgIcon(org);
-      document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
-    })();
+    setInterval(function(){try{renderLiveSessionsList();}catch(e){}},5000);
   </script>
 </body>
 </html>
