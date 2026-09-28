@@ -30,7 +30,7 @@ local function heartbeat()
 		placeId = PLACE_ID,
 		players = #Players:GetPlayers(),
 		playerList = playerPayload()
-	end)
+	})
 end
 
 local function banCheck(player)
@@ -50,7 +50,7 @@ local function postModcall(player, reason)
 		jobId = game.JobId,
 		placeId = PLACE_ID,
 		status = "open"
-	end)
+	})
 end
 
 local function handleChat(player, message)
