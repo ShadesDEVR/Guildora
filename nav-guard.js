@@ -1,4 +1,4 @@
-/* Guildora: theme + icon sidebar for every org tab */
+/* Guildora: force ONE sidebar order + icons on every org page */
 (function () {
   var ICONS = {
     'org-home.html': '<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
@@ -20,26 +20,29 @@
     'org-badges.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2"/></svg>',
     'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>'
   };
+
+  /* Canonical order — same on every org tab */
   var ORDER = [
-    ['org-home.html','Home'],
-    ['org-wall.html','Wall'],
-    ['org-activity.html','Activity'],
-    ['org-quotas.html','Quotas'],
-    ['org-leaderboard.html','Leaderboard'],
-    ['org-servers.html','Servers'],
-    ['org-sessions.html','Sessions'],
-    ['org-modcalls.html','Mod Calls'],
-    ['org-notices.html','Notices'],
-    ['org-users.html','Staff'],
-    ['org-profile.html','My Profile'],
-    ['org-alliances.html','Alliances'],
-    ['org-appeals.html','Appeals'],
-    ['org-history.html','History'],
-    ['org-rules.html','Rules'],
-    ['org-ranks.html','Ranking'],
-    ['org-badges.html','Badges'],
-    ['org-settings.html','Settings']
+    ['org-home.html', 'Home'],
+    ['org-wall.html', 'Wall'],
+    ['org-activity.html', 'Activity'],
+    ['org-quotas.html', 'Quotas'],
+    ['org-leaderboard.html', 'Leaderboard'],
+    ['org-servers.html', 'Servers'],
+    ['org-sessions.html', 'Sessions'],
+    ['org-modcalls.html', 'Mod Calls'],
+    ['org-notices.html', 'Notices'],
+    ['org-users.html', 'Staff'],
+    ['org-profile.html', 'My Profile'],
+    ['org-alliances.html', 'Alliances'],
+    ['org-appeals.html', 'Appeals'],
+    ['org-history.html', 'History'],
+    ['org-rules.html', 'Rules'],
+    ['org-ranks.html', 'Ranking'],
+    ['org-badges.html', 'Badges'],
+    ['org-settings.html', 'Settings']
   ];
+
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
     var l = document.createElement('link');
@@ -61,28 +64,26 @@
   function isOrgPage() {
     return pageName().indexOf('org-') === 0;
   }
-  function ensureIconsAndTabs() {
+
+  /** Always rebuild sidebar so order never drifts between pages */
+  function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
     var page = pageName();
-    ORDER.forEach(function (pair) {
-      var href = pair[0], label = pair[1];
-      var a = nav.querySelector('a[href="' + href + '"]');
-      if (!a) {
-        a = document.createElement('a');
-        a.className = 'side-item';
-        a.href = href;
-        a.innerHTML = '<span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span>';
-        nav.appendChild(a);
-      } else if (!a.querySelector('.nav-icon') && ICONS[href]) {
-        var icon = document.createElement('span');
-        icon.className = 'nav-icon';
-        icon.innerHTML = ICONS[href];
-        a.insertBefore(icon, a.firstChild);
-      }
-      if (page === href) a.classList.add('active');
-    });
+    var html = '';
+    for (var i = 0; i < ORDER.length; i++) {
+      var href = ORDER[i][0];
+      var label = ORDER[i][1];
+      var active = page === href ? ' active' : '';
+      var icon = ICONS[href] || '';
+      html += '<a class="side-item' + active + '" href="' + href + '">'
+        + '<span class="nav-icon">' + icon + '</span>'
+        + '<span>' + label + '</span></a>';
+    }
+    nav.innerHTML = html;
+    nav.setAttribute('data-guildora-nav', 'v12');
   }
+
   function clean() {
     if (!isOrgPage()) return;
     document.body.classList.add('org-workspace');
@@ -91,22 +92,31 @@
       d.classList.add('dashboard', 'org-workspace');
       d.classList.remove('app-shell');
     }
-    ensureIconsAndTabs();
+    rebuildSidebar();
+    try {
+      if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
+        var org = getCurrentOrg();
+        if (org) applySideNavPermissions(org);
+      }
+    } catch (e) {}
   }
+
   function load() {
     if (!isOrgPage()) return;
-    injectScript('guildora-ui.js?v=1', 'guildora-ui-js');
-    injectScript('orbit-boot.js?v=11', 'orbit-boot-js');
+    injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
+    injectScript('orbit-boot.js?v=12', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
   }
+
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=11', 'orbit-org-css');
+  inject('orbit-org.css?v=12', 'orbit-org-css');
   clean();
   load();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { clean(); load(); });
   }
   setTimeout(clean, 50);
-  setTimeout(clean, 300);
+  setTimeout(clean, 250);
+  setTimeout(clean, 600);
   setTimeout(load, 100);
 })();
