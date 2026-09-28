@@ -21,7 +21,6 @@
     'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>'
   };
 
-  /* Canonical order — same on every org tab */
   var ORDER = [
     ['org-home.html', 'Home'],
     ['org-wall.html', 'Wall'],
@@ -65,7 +64,6 @@
     return pageName().indexOf('org-') === 0;
   }
 
-  /** Always rebuild sidebar so order never drifts between pages */
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
@@ -81,7 +79,7 @@
         + '<span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v12');
+    nav.setAttribute('data-guildora-nav', 'v13');
   }
 
   function clean() {
@@ -104,6 +102,8 @@
   function load() {
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
+    injectScript('mobile.js?v=1', 'guildora-mobile-js');
+    injectScript('game-connector.js?v=1', 'game-connector-js');
     injectScript('orbit-boot.js?v=12', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
   }
