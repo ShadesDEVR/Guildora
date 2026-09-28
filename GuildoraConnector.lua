@@ -1,12 +1,12 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
-local ORG_ID = "1788804785287"
+local ORG_ID = "PASTE_ORG_ID_HERE"
 local BASE = "https://guildora-api.adamjcocolin.workers.dev"
 local PLACE_ID = game.PlaceId
 
 local function http(method, path, body)
-	local req = { Url = BASE .. path, Method = method, Headers = { ["Content-Type"] = "application/json" } }
+	local req = { Url = BASE .. path, Method = method, Headers = { ["Content-Type"] = "application/json", ["X-Guildora-Org"] = ORG_ID } }
 	if body ~= nil then req.Body = HttpService:JSONEncode(body) end
 	local ok, res = pcall(function() return HttpService:RequestAsync(req) end)
 	if not ok then return nil, tostring(res) end
@@ -30,7 +30,7 @@ local function heartbeat()
 		placeId = PLACE_ID,
 		players = #Players:GetPlayers(),
 		playerList = playerPayload()
-	})
+	end)
 end
 
 local function banCheck(player)
@@ -50,41 +50,30 @@ local function postModcall(player, reason)
 		jobId = game.JobId,
 		placeId = PLACE_ID,
 		status = "open"
-	})
+	end)
 end
 
 local function handleChat(player, message)
 	local text = tostring(message or "")
 	local lower = string.lower(text)
 	if string.sub(lower, 1, 8) == "!modcall" then
-		local reason = string.gsub(text, "^%s*!modcall%s*", "")
+		local reason = string.sub(text, 9)
+		reason = string.gsub(reason, "^%s+", "")
 		if reason == "" then reason = "No reason given" end
 		postModcall(player, reason)
 	end
 end
 
 local function pollJoins()
-	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/store/join-commands")
-	local list = (data and data.value) or (data and data.commands) or {}
-	if type(list) ~= "table" then return end
-	for _, cmd in ipairs(list) do
-		if cmd and cmd.status == "pending" then
-			local targetName = tostring(cmd.username or "")
-			local plr = Players:FindFirstChild(targetName)
-			if plr then
-				if cmd.action == "teleport" and cmd.placeId then
-					pcall(function() TeleportService:Teleport(tonumber(cmd.placeId), plr) end)
-				else
-					pcall(function()
-						plr:Kick("Guildora: rejoin to enter the session/modcall server. Job: " .. tostring(cmd.jobId or game.JobId))
-					end)
-				end
-				cmd.status = "done"
-			end
+	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/join-queue?jobId=" .. HttpService:UrlEncode(game.JobId))
+	local list = (data and data.joins) or {}
+	for _, j in ipairs(list) do
+		if j.userId then
+			pcall(function()
+				TeleportService:TeleportToPlaceInstance(PLACE_ID, game.JobId, { [1] = j.userId })
+			end)
 		end
-	end
-	if type(list) == "table" and #list > 0 then
-		http("PUT", "/orgs/" .. ORG_ID .. "/store/join-commands", { value = list })
+		http("POST", "/orgs/" .. ORG_ID .. "/join-queue/complete", { id = j.id })
 	end
 end
 
@@ -120,4 +109,4 @@ task.spawn(function()
 	end
 end)
 
-print("[Guildora] connector online for org " .. ORG_ID)
+print("[Guildora Connector] online for org " .. ORG_ID)
