@@ -79,7 +79,7 @@
         + '<span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v13');
+    nav.setAttribute('data-guildora-nav', 'v14');
   }
 
   function clean() {
@@ -104,6 +104,7 @@
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
     injectScript('game-connector.js?v=1', 'game-connector-js');
+    injectScript('rankbot-fix.js?v=1', 'rankbot-fix-js');
     injectScript('orbit-boot.js?v=12', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
   }
