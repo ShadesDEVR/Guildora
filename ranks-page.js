@@ -100,27 +100,37 @@
 
   document.getElementById('btn-add-role').onclick = function () {
     if (!canEdit) return guildoraAlert('No permission.', 'Roles');
-    var name = prompt('New role name (e.g. Senior Moderator)');
-    if (!name || !name.trim()) return;
-    var id = 'custom_' + Date.now();
-    roles.push({
-      id: id, name: name.trim(), locked: false, color: '#38bdf8',
-      perms: ['view_home', 'view_activity', 'view_sessions', 'view_history', 'view_rules', 'view_ranks']
-    });
-    selectedRoleId = id;
-    if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
-    paintRoleList(); paintRoleEditor(); fillBindRoleSelect();
+    (async function () {
+      var name = typeof guildoraPrompt === 'function'
+        ? await guildoraPrompt('New role name (e.g. Senior Moderator)', 'Add role', '')
+        : null;
+      if (!name || !String(name).trim()) return;
+      var id = 'custom_' + Date.now();
+      roles.push({
+        id: id, name: String(name).trim(), locked: false, color: '#38bdf8',
+        perms: ['view_home', 'view_activity', 'view_sessions', 'view_history', 'view_rules', 'view_ranks']
+      });
+      selectedRoleId = id;
+      if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
+      paintRoleList();
+      if (typeof paintRoleEditor === 'function') paintRoleEditor();
+    })();
   };
 
   document.getElementById('btn-delete-role').onclick = function () {
     if (!canEdit) return;
     var role = roles.find(function (r) { return r.id === selectedRoleId; });
     if (!role || role.locked) return;
-    if (!confirm('Delete role "' + role.name + '"?')) return;
-    roles = roles.filter(function (r) { return r.id !== role.id; });
-    selectedRoleId = roles[0] ? roles[0].id : 'member';
-    if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
-    paintRoleList(); paintRoleEditor(); fillBindRoleSelect();
+    (async function () {
+      var ok = typeof guildoraConfirm === 'function'
+        ? await guildoraConfirm('Delete role "' + role.name + '"?', 'Delete role')
+        : true;
+      if (!ok) return;
+      roles = roles.filter(function (r) { return r.id !== role.id; });
+      selectedRoleId = roles[0] ? roles[0].id : 'member';
+      if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
+      paintRoleList(); paintRoleEditor(); fillBindRoleSelect();
+    })();
   };
 
   function fillBindRoleSelect() {
