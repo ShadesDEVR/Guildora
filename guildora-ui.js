@@ -106,3 +106,73 @@
     return false;
   };
 })(window);
+
+/* Inject Wall permissions panel on Settings page */
+(function initWallSettingsPanel() {
+  function run() {
+    if (!/org-settings\.html$/i.test(location.pathname.split('/').pop() || '')) return;
+    if (document.getElementById('wall-perms')) return;
+    var panel = document.getElementById('panel-permissions') || document.querySelector('.set-panel') || document.querySelector('.main');
+    if (!panel) return;
+    var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+    if (!org) return;
+    var box = document.createElement('div');
+    box.id = 'wall-perms';
+    box.className = 'set-card panel-card';
+    box.style.marginBottom = '1rem';
+    box.innerHTML = '<h2 style="margin:0 0 0.35rem;font-size:1.05rem">Wall permissions</h2>'
+      + '<p style="margin:0 0 0.85rem;color:#9aa3b5;font-size:0.88rem">Control who can post, reply, announce, and delete on the Group Wall.</p>'
+      + '<div style="display:grid;gap:0.5rem;margin-bottom:0.75rem">'
+      + '<label style="display:flex;gap:0.4rem;align-items:center"><input type="checkbox" id="wp-post" checked> Members can post</label>'
+      + '<label style="display:flex;gap:0.4rem;align-items:center"><input type="checkbox" id="wp-reply" checked> Members can reply</label>'
+      + '<label style="display:flex;gap:0.4rem;align-items:center"><input type="checkbox" id="wp-edit" checked> Edit own posts</label>'
+      + '<label style="display:flex;gap:0.4rem;align-items:center"><input type="checkbox" id="wp-delown" checked> Delete own posts</label></div>'
+      + '<label style="font-size:0.8rem;color:#9aa3b5">Ranks that can delete any post</label>'
+      + '<input id="wp-ranks-del" style="width:100%;margin:0.25rem 0 0.55rem;padding:0.5rem 0.75rem;box-sizing:border-box" value="Owner, Admin">'
+      + '<label style="font-size:0.8rem;color:#9aa3b5">Ranks that can send announcements</label>'
+      + '<input id="wp-ranks-ann" style="width:100%;margin:0.25rem 0 0.55rem;padding:0.5rem 0.75rem;box-sizing:border-box" value="Owner, Admin">'
+      + '<label style="font-size:0.8rem;color:#9aa3b5">Ranks that can create threads</label>'
+      + '<input id="wp-ranks-thread" style="width:100%;margin:0.25rem 0 0.75rem;padding:0.5rem 0.75rem;box-sizing:border-box" value="Owner, Admin, Moderator">'
+      + '<button type="button" class="btn btn-primary" id="wp-save">Save wall permissions</button>';
+    panel.insertBefore(box, panel.firstChild);
+    var wp = org.wallPerms || {};
+    function setC(id, key, def) {
+      var el = document.getElementById(id);
+      if (el) el.checked = wp[key] !== false && (wp[key] !== undefined ? !!wp[key] : def);
+    }
+    setC('wp-post', 'post', true);
+    setC('wp-reply', 'reply', true);
+    setC('wp-edit', 'editOwn', true);
+    setC('wp-delown', 'deleteOwn', true);
+    function setL(id, key, fb) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var arr = wp[key] || fb;
+      el.value = Array.isArray(arr) ? arr.join(', ') : String(arr || '');
+    }
+    setL('wp-ranks-del', 'ranksDeleteAny', ['Owner', 'Admin']);
+    setL('wp-ranks-ann', 'ranksAnnounce', ['Owner', 'Admin']);
+    setL('wp-ranks-thread', 'ranksCreateThread', ['Owner', 'Admin', 'Moderator']);
+    document.getElementById('wp-save').onclick = async function () {
+      function ranks(id) {
+        return (document.getElementById(id).value || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      }
+      var wallPerms = {
+        post: document.getElementById('wp-post').checked,
+        reply: document.getElementById('wp-reply').checked,
+        editOwn: document.getElementById('wp-edit').checked,
+        deleteOwn: document.getElementById('wp-delown').checked,
+        ranksDeleteAny: ranks('wp-ranks-del'),
+        ranksAnnounce: ranks('wp-ranks-ann'),
+        ranksCreateThread: ranks('wp-ranks-thread')
+      };
+      org.wallPerms = wallPerms;
+      if (typeof updateOrg === 'function') await updateOrg(org.id, { wallPerms: wallPerms });
+      if (typeof setCurrentOrg === 'function') setCurrentOrg(org);
+      if (typeof guildoraAlert === 'function') guildoraAlert('Wall permissions saved.', 'Settings');
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 200); });
+  else setTimeout(run, 200);
+  setTimeout(run, 600);
+})();
