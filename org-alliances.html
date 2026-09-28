@@ -8,35 +8,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=10">
+  <link rel="stylesheet" href="orbit-org.css?v=12">
 </head>
 <body>
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span>Home</span></a>
-        <a class="side-item" href="org-wall.html"><span>Wall</span></a>
-        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
-        <a class="side-item" href="org-quotas.html"><span>Quotas</span></a>
-        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
-        <a class="side-item" href="org-notices.html"><span>Notices</span></a>
-        <a class="side-item" href="org-users.html"><span>Staff</span></a>
-        <a class="side-item" href="org-profile.html"><span>My Profile</span></a>
-        <a class="side-item active" href="org-alliances.html"><span>Alliances</span></a>
-        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
-        <a class="side-item" href="org-badges.html"><span>Badges</span></a>
-        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
-          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
@@ -56,7 +42,24 @@
       <div id="ally-list"></div>
     </main>
   </div>
+
+  <div class="overlay" id="ally-modal">
+    <div class="modal" style="max-width:420px">
+      <h2>New alliance</h2>
+      <p style="margin:0.4rem 0 0.85rem;color:var(--text-muted);font-size:0.9rem">Connect another community to your org.</p>
+      <label style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem">Alliance / community name</label>
+      <input type="text" id="ally-name" placeholder="e.g. Chill Studios" style="width:100%;box-sizing:border-box;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#0c0e16;color:#eef0f6;margin-bottom:0.75rem">
+      <label style="display:block;font-size:0.82rem;color:var(--text-muted);margin-bottom:0.3rem">Roblox group ID <span style="opacity:0.7">(optional)</span></label>
+      <input type="text" id="ally-gid" placeholder="e.g. 12345678" style="width:100%;box-sizing:border-box;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#0c0e16;color:#eef0f6;margin-bottom:1rem">
+      <div class="modal-actions" style="display:flex;gap:0.5rem;justify-content:flex-end">
+        <button type="button" class="btn btn-ghost" id="ally-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="ally-save">Create</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
+  <script src="guildora-ui.js"></script>
   <script src="nav-guard.js"></script>
   <script>
     if (!requireAuth()) {}
@@ -66,35 +69,71 @@
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    var cn = document.getElementById('comm-name');
-    if (cn) cn.textContent = org.name || '';
-    var dl = document.getElementById('date-line');
-    if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    document.getElementById('comm-name').textContent = org.name || '';
+    document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
     function aKey(){ return 'guildora_alliances_' + org.id; }
     function loadA(){ try { return JSON.parse(localStorage.getItem(aKey())||'[]'); } catch(e){ return []; } }
     function saveA(list){ localStorage.setItem(aKey(), JSON.stringify(list||[])); }
+
     function renderA(){
       var list = loadA();
       var el = document.getElementById('ally-list');
       if (!list.length){
         el.innerHTML = '<div class="org-empty"><h3>No alliances yet</h3><p>Create your first alliance to connect with another community.</p><button type="button" class="btn btn-primary" id="ally-empty-new">+ New alliance</button></div>';
         var b = document.getElementById('ally-empty-new');
-        if (b) b.onclick = addAlly;
+        if (b) b.onclick = openModal;
         return;
       }
       el.innerHTML = list.map(function(a){
-        return '<div class="sess-row"><h3>'+(a.name||'Alliance')+'</h3><p>'+(a.note||'Partner community')+(a.groupId?' · Group ID '+a.groupId:'')+'</p></div>';
+        return '<div class="panel-card" style="margin-bottom:0.65rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem">'
+          + '<div><h3 style="margin:0 0 0.25rem;font-size:1rem">'+(a.name||'Alliance')+'</h3>'
+          + '<p style="margin:0;color:#9aa3b5;font-size:0.85rem">'+(a.note||'Partner community')+(a.groupId?' · Group ID '+a.groupId:'')+'</p></div>'
+          + '<button type="button" class="btn btn-ghost ally-del" data-id="'+a.id+'" style="font-size:0.8rem">Remove</button></div>';
       }).join('');
+      el.querySelectorAll('.ally-del').forEach(function(btn){
+        btn.onclick = async function(){
+          var ok = typeof guildoraConfirm === 'function'
+            ? await guildoraConfirm('Remove this alliance?', 'Remove')
+            : true;
+          if (!ok) return;
+          var id = btn.getAttribute('data-id');
+          saveA(loadA().filter(function(x){ return String(x.id) !== String(id); }));
+          renderA();
+        };
+      });
     }
-    function addAlly(){
-      var name = prompt('Alliance / community name');
-      if (!name) return;
-      var groupId = prompt('Roblox group ID (optional)') || '';
+
+    var modal = document.getElementById('ally-modal');
+    function openModal(){
+      document.getElementById('ally-name').value = '';
+      document.getElementById('ally-gid').value = '';
+      modal.classList.add('active');
+      setTimeout(function(){ document.getElementById('ally-name').focus(); }, 40);
+    }
+    function closeModal(){ modal.classList.remove('active'); }
+
+    document.getElementById('ally-new').onclick = openModal;
+    document.getElementById('ally-cancel').onclick = closeModal;
+    modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+    document.getElementById('ally-save').onclick = function(){
+      var name = (document.getElementById('ally-name').value || '').trim();
+      if (!name) {
+        if (typeof guildoraAlert === 'function') guildoraAlert('Enter a community name.', 'Alliances');
+        return;
+      }
+      var groupId = (document.getElementById('ally-gid').value || '').trim();
       var list = loadA();
-      list.push({ id: String(Date.now()), name: name.trim(), groupId: groupId.trim(), at: Date.now() });
-      saveA(list); renderA();
-    }
-    document.getElementById('ally-new').onclick = addAlly;
+      list.push({ id: String(Date.now()), name: name, groupId: groupId, at: Date.now() });
+      saveA(list);
+      closeModal();
+      renderA();
+    };
+    document.getElementById('ally-name').addEventListener('keydown', function(e){
+      if (e.key === 'Enter') document.getElementById('ally-save').click();
+      if (e.key === 'Escape') closeModal();
+    });
+
     renderA();
   </script>
 </body>
