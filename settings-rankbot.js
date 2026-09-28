@@ -22,22 +22,22 @@
       '<input type="checkbox" id="rb-auto" checked> Auto-rank from Sessions when Pro/Guild+</label>' +
       '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">' +
       '<button type="button" class="btn btn-primary" id="rb-save">Save & turn on</button>' +
-      '<button type="button" class="btn btn-ghost" id="rb-test">Test rank (yourself → Member)</button></div>' +
+      '<button type="button" class="btn btn-ghost" id="rb-test">Test rank (yourself \u2192 lowest rank)</button></div>' +
       '<p id="rb-msg" style="margin:0 0 0.75rem;font-size:0.85rem;color:#9aa3b5"></p>' +
       '<p id="rb-status" style="font-size:0.85rem;margin:0 0 1.25rem"></p>' +
       '<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem">' +
       '<h3 style="margin:0 0 0.5rem;font-size:1rem">Setup tutorial</h3>' +
       '<ol style="margin:0 0 0.85rem;padding-left:1.2rem;color:#9aa3b5;font-size:0.9rem;line-height:1.55">' +
-      '<li>Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener" style="color:#93c5fd">Roblox Creator Dashboard → Credentials</a></li>' +
+      '<li>Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener" style="color:#93c5fd">Roblox Creator Dashboard \u2192 Credentials</a></li>' +
       '<li>Create an <strong>API key</strong> on your <strong>user</strong> account (not only the group)</li>' +
-      '<li>Add access: <strong>Groups</strong> → your group → permission to write ranks / memberships</li>' +
-      '<li>Copy the key → paste above → check <strong>Turn rank bot ON</strong> → <strong>Save & turn on</strong></li>' +
+      '<li>Add access: <strong>Groups</strong> \u2192 your group \u2192 permission to write ranks / memberships</li>' +
+      '<li>Copy the key \u2192 paste above \u2192 check <strong>Turn rank bot ON</strong> \u2192 <strong>Save & turn on</strong></li>' +
       '<li>Your Roblox account must be allowed to rank people in that group</li>' +
-      '<li>Press <strong>Test rank</strong>. Success means the bot is live</li></ol>' +
+      '<li>Press <strong>Test rank</strong> to set yourself to the <strong>lowest</strong> group rank</li></ol>' +
       '<p style="margin:0 0 0.5rem;font-size:0.88rem;color:#9aa3b5">Video walkthrough:</p>' +
       '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,0.1);max-width:560px">' +
       '<iframe src="https://www.youtube.com/embed/rOVGhczDJGU" title="Roblox Open Cloud API key" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
-      '<p style="margin:0.65rem 0 0;font-size:0.8rem"><a href="https://youtu.be/rOVGhczDJGU" target="_blank" rel="noopener" style="color:#93c5fd">Open on YouTube →</a></p>' +
+      '<p style="margin:0.65rem 0 0;font-size:0.8rem"><a href="https://youtu.be/rOVGhczDJGU" target="_blank" rel="noopener" style="color:#93c5fd">Open on YouTube \u2192</a></p>' +
       '</div></div>'
     );
   }
@@ -47,11 +47,11 @@
     if (!st || !org) return;
     var bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
     if (bot.enabled && (bot.apiKey || bot.openCloudKey) && bot.groupId) {
-      st.innerHTML = '<span style="color:#4ade80">● Rank bot ON</span> · Group ' + bot.groupId;
+      st.innerHTML = '<span style="color:#4ade80">\u25cf Rank bot ON</span> \u00b7 Group ' + bot.groupId;
     } else if (bot.enabled) {
-      st.innerHTML = '<span style="color:#fbbf24">● ON but missing API key or group ID</span>';
+      st.innerHTML = '<span style="color:#fbbf24">\u25cf ON but missing API key or group ID</span>';
     } else {
-      st.innerHTML = '<span style="color:#f87171">● Rank bot OFF</span> — check Turn ON and Save';
+      st.innerHTML = '<span style="color:#f87171">\u25cf Rank bot OFF</span> \u2014 check Turn ON and Save';
     }
   }
 
@@ -65,7 +65,7 @@
     var auto = document.getElementById('rb-auto');
     if (auto) auto.checked = !bot || bot.autoFromSessions !== false;
     var keyEl = document.getElementById('rb-apikey');
-    if (keyEl && bot && (bot.apiKey || bot.openCloudKey)) keyEl.placeholder = 'Key saved — paste a new one to replace';
+    if (keyEl && bot && (bot.apiKey || bot.openCloudKey)) keyEl.placeholder = 'Key saved \u2014 paste a new one to replace';
     paintStatus(org);
 
     var saveBtn = document.getElementById('rb-save');
@@ -113,17 +113,35 @@
       testBtn.onclick = async function () {
         var msg = document.getElementById('rb-msg');
         msg.style.color = '#9aa3b5';
-        msg.textContent = 'Testing…';
+        msg.textContent = 'Testing\u2026';
         if (!org) { msg.style.color = '#f87171'; msg.textContent = 'Open an organization first.'; return; }
         var b = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
         if (!b.enabled) { msg.style.color = '#f87171'; msg.textContent = 'Turn rank bot ON, then click Save & turn on first.'; return; }
         if (!b.groupId) { msg.style.color = '#f87171'; msg.textContent = 'Save a Group ID first.'; return; }
         if (!(b.apiKey || b.openCloudKey)) { msg.style.color = '#f87171'; msg.textContent = 'Paste an Open Cloud API key and Save first.'; return; }
         try {
+          var low = { name: 'Guest' };
+          try {
+            if (typeof fetchGroupRoles === 'function') {
+              var roles = await fetchGroupRoles(org.id) || [];
+              if (roles.length) {
+                roles.sort(function (a, b) {
+                  var ra = Number(a.rank != null ? a.rank : a.rankNumber != null ? a.rankNumber : 999);
+                  var rb = Number(b.rank != null ? b.rank : b.rankNumber != null ? b.rankNumber : 999);
+                  return ra - rb;
+                });
+                low = { name: roles[0].name || roles[0].displayName || 'Guest', id: roles[0].id };
+              }
+            }
+          } catch (er) {}
           if (typeof executeOrgRank === 'function') {
-            await executeOrgRank(org.id, { username: user, toRank: 'Member', apiKey: b.apiKey || b.openCloudKey });
+            await executeOrgRank(org.id, {
+              username: user,
+              toRank: low.name,
+              apiKey: b.apiKey || b.openCloudKey
+            });
             msg.style.color = '#4ade80';
-            msg.textContent = 'Test rank request sent for @' + user + ' → Member.';
+            msg.textContent = 'Test rank sent for @' + user + ' \u2192 ' + low.name + ' (lowest).';
           } else {
             msg.textContent = 'Rank API not available.';
           }
@@ -138,9 +156,9 @@
   function run() {
     var panel = document.getElementById('panel-roblox');
     if (!panel) return false;
-    if (!document.getElementById('rb-enabled') || panel.getAttribute('data-rb-v') !== '2') {
+    if (!document.getElementById('rb-enabled') || panel.getAttribute('data-rb-v') !== '3') {
       panel.innerHTML = htmlPanel();
-      panel.setAttribute('data-rb-v', '2');
+      panel.setAttribute('data-rb-v', '3');
       panel.setAttribute('data-rb-fixed', '1');
     }
     var org = null;
