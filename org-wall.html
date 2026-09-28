@@ -8,38 +8,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=10">
+  <link rel="stylesheet" href="orbit-org.css?v=11">
+  <style>
+    .wall-post { margin-bottom: 0.75rem; }
+    .wall-post.announcement { border-color: rgba(59,130,246,0.35); background: rgba(59,130,246,0.06); }
+    .wall-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.55rem; }
+    .wall-actions button { font-size: 0.78rem; padding: 0.28rem 0.65rem; }
+    .wall-replies { margin-top: 0.65rem; padding-left: 0.75rem; border-left: 2px solid rgba(255,255,255,0.08); }
+    .wall-reply { padding: 0.45rem 0; font-size: 0.9rem; }
+    .ann-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: #93c5fd; background: rgba(59,130,246,0.18); border-radius: 999px; padding: 0.15rem 0.5rem; margin-left: 0.4rem; }
+  </style>
 </head>
 <body>
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span>Home</span></a>
-        <a class="side-item active" href="org-wall.html"><span>Wall</span></a>
-        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
-        <a class="side-item" href="org-quotas.html"><span>Quotas</span></a>
-        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
-        <a class="side-item" href="org-notices.html"><span>Notices</span></a>
-        <a class="side-item" href="org-users.html"><span>Staff</span></a>
-        <a class="side-item" href="org-profile.html"><span>My Profile</span></a>
-        <a class="side-item" href="org-alliances.html"><span>Alliances</span></a>
-        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
-        <a class="side-item" href="org-badges.html"><span>Badges</span></a>
-        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
+          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
@@ -52,16 +41,18 @@
       <div class="org-page-head">
         <div>
           <h1 class="org-page-title">Group Wall</h1>
-          <p class="org-page-sub">Share updates and announcements with your team · <span id="comm-name"></span></p>
+          <p class="org-page-sub">Share updates and announcements · <span id="comm-name"></span></p>
         </div>
       </div>
-      <div class="wall-composer panel-card">
+      <div class="wall-composer panel-card" id="wall-composer">
         <div class="wall-compose-row">
-          <div class="avatar" id="composer-avatar" style="width:40px;height:40px;border-radius:50%;flex-shrink:0">?</div>
+          <div class="avatar" style="width:40px;height:40px;border-radius:50%;flex-shrink:0">?</div>
           <textarea id="wall-text" placeholder="What's on your mind?" rows="3"></textarea>
         </div>
         <div class="wall-compose-actions">
-          <div class="wall-tools text-muted" style="font-size:0.85rem">Text posts for your org</div>
+          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:#9aa3b5;cursor:pointer">
+            <input type="checkbox" id="wall-announce"> Announcement
+          </label>
           <button type="button" class="btn btn-primary" id="wall-post">Post</button>
         </div>
       </div>
@@ -69,6 +60,7 @@
     </main>
   </div>
   <script src="app.js"></script>
+  <script src="guildora-ui.js"></script>
   <script src="nav-guard.js"></script>
   <script>
     if (!requireAuth()) {}
@@ -77,38 +69,89 @@
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    else if (typeof paintUserChip === 'function') paintUserChip();
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    var cn = document.getElementById('comm-name');
-    if (cn) cn.textContent = org.name || '';
-    var dl = document.getElementById('date-line');
-    if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    document.getElementById('comm-name').textContent = org.name || '';
+    document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     function wallKey(){ return 'guildora_wall_' + org.id; }
     function loadWall(){ try { return JSON.parse(localStorage.getItem(wallKey())||'[]'); } catch(e){ return []; } }
     function saveWall(list){ localStorage.setItem(wallKey(), JSON.stringify(list||[])); }
-    function renderWall(){
+    function can(action) { return typeof wallRoleCan === 'function' ? wallRoleCan(org, user, action) : true; }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function renderWall() {
       var list = loadWall();
       var el = document.getElementById('wall-feed');
-      if (!list.length){
+      if (!list.length) {
         el.innerHTML = '<div class="org-empty"><h3>No posts yet</h3><p>Be the first to share something with your team.</p></div>';
         return;
       }
-      el.innerHTML = list.map(function(p){
-        return '<div class="wall-post panel-card">'
+      el.innerHTML = list.map(function(p) {
+        var mine = String(p.user||'').toLowerCase() === String(user).toLowerCase();
+        var actions = '';
+        if (can('reply')) actions += '<button type="button" class="btn btn-ghost w-reply" data-id="'+p.id+'">Reply</button>';
+        if (mine && can('editOwn')) actions += '<button type="button" class="btn btn-ghost w-edit" data-id="'+p.id+'">Edit</button>';
+        if ((mine && can('deleteOwn')) || can('deleteAny')) actions += '<button type="button" class="btn btn-ghost w-del" data-id="'+p.id+'">Delete</button>';
+        var replies = (p.replies||[]).map(function(r){
+          return '<div class="wall-reply"><strong>@'+(r.user||'?')+'</strong> <span class="text-muted" style="font-size:0.75rem">'+(r.at?new Date(r.at).toLocaleString():'')+'</span><div>'+esc(r.text||'')+'</div></div>';
+        }).join('');
+        return '<div class="wall-post panel-card'+(p.announcement?' announcement':'')+'">'
           + '<div class="wall-post-head"><strong>@'+(p.user||'?')+'</strong>'
-          + '<span class="text-muted" style="font-size:0.78rem;margin-left:auto">'+(p.at?new Date(p.at).toLocaleString():'')+'</span></div>'
-          + '<p class="wall-body">'+(p.text||'').replace(/</g,'&lt;')+'</p></div>';
+          + (p.announcement?'<span class="ann-badge">Announcement</span>':'')
+          + '<span class="text-muted" style="font-size:0.78rem;margin-left:auto">'+(p.at?new Date(p.at).toLocaleString():'')+(p.edited?' · edited':'')+'</span></div>'
+          + '<p class="wall-body">'+esc(p.text||'')+'</p>'
+          + (actions?'<div class="wall-actions">'+actions+'</div>':'')
+          + (replies?'<div class="wall-replies">'+replies+'</div>':'') + '</div>';
       }).join('');
+      el.querySelectorAll('.w-del').forEach(function(b){
+        b.onclick = async function(){
+          var ok = typeof guildoraConfirm === 'function' ? await guildoraConfirm('Delete this post?', 'Delete post') : true;
+          if (!ok) return;
+          saveWall(loadWall().filter(function(x){ return String(x.id) !== String(b.getAttribute('data-id')); }));
+          renderWall();
+        };
+      });
+      el.querySelectorAll('.w-edit').forEach(function(b){
+        b.onclick = async function(){
+          var list = loadWall();
+          var p = list.find(function(x){ return String(x.id)===String(b.getAttribute('data-id')); });
+          if (!p) return;
+          var next = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Edit your post', 'Edit post', p.text || '') : null;
+          if (next == null) return;
+          next = String(next).trim();
+          if (!next) return;
+          p.text = next; p.edited = true; p.editedAt = Date.now();
+          saveWall(list); renderWall();
+        };
+      });
+      el.querySelectorAll('.w-reply').forEach(function(b){
+        b.onclick = async function(){
+          var text = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Write a reply', 'Reply', '') : null;
+          if (text == null) return;
+          text = String(text).trim();
+          if (!text) return;
+          var list = loadWall();
+          var p = list.find(function(x){ return String(x.id)===String(b.getAttribute('data-id')); });
+          if (!p) return;
+          p.replies = p.replies || [];
+          p.replies.push({ user: user, text: text, at: Date.now() });
+          saveWall(list); renderWall();
+        };
+      });
     }
-    document.getElementById('wall-post').onclick = function(){
+    document.getElementById('wall-post').onclick = async function(){
+      if (!can('post')) { if (typeof guildoraAlert === 'function') await guildoraAlert('You cannot post on this wall.', 'Wall'); return; }
       var t = (document.getElementById('wall-text').value||'').trim();
       if (!t) return;
+      var ann = document.getElementById('wall-announce').checked;
+      if (ann && !can('announce')) { if (typeof guildoraAlert === 'function') await guildoraAlert('Your rank cannot send announcements.', 'Wall'); document.getElementById('wall-announce').checked = false; return; }
       var list = loadWall();
-      list.unshift({ id: String(Date.now()), user: user, text: t, at: Date.now() });
+      list.unshift({ id: String(Date.now()), user: user, text: t, at: Date.now(), announcement: !!ann, replies: [] });
       saveWall(list);
       document.getElementById('wall-text').value = '';
+      document.getElementById('wall-announce').checked = false;
       renderWall();
     };
+    if (!can('announce')) { var cb = document.getElementById('wall-announce'); if (cb && cb.parentElement) cb.parentElement.style.display = 'none'; }
+    if (!can('post')) { document.getElementById('wall-composer').style.opacity = '0.55'; document.getElementById('wall-post').disabled = true; }
     renderWall();
   </script>
 </body>
