@@ -1,5 +1,9 @@
 /* ranks-sync.js — auto-detect Roblox ranks into promotable list */
 (function (w) {
+  function isPlaceholderRank(name) {
+    var n = String(name || '').toLowerCase().trim();
+    return n === 'guest' || n === 'tester' || n === 'developer' || n === 'dev' || n === 'test';
+  }
   function loadGroupRolesCache(orgId) {
     try {
       var raw = localStorage.getItem('guildora_group_roles_' + orgId);
@@ -37,6 +41,9 @@
       return ra - rb;
     });
     saveGroupRolesCache(orgId, roles);
+    // Promotable list excludes placeholder ranks (Tester, Developer, etc.)
+    var promotableRoles = roles.filter(function (r) { return !isPlaceholderRank(r.name); });
+    if (!promotableRoles.length) promotableRoles = roles.slice();
 
     var binds = typeof loadRankBinds === 'function' ? (loadRankBinds(orgId) || []) : [];
     binds = binds.map(function (b) {
@@ -46,12 +53,12 @@
         name: String(b.name || b.role || b.toRank || '').trim(),
         rank: b.rank != null ? Number(b.rank) : null
       };
-    }).filter(function (b) { return b.name; });
+    }).filter(function (b) { return b.name && !isPlaceholderRank(b.name); });
 
     var byName = {};
     binds.forEach(function (b) { byName[b.name.toLowerCase()] = b; });
     var added = [];
-    roles.forEach(function (r) {
+    promotableRoles.forEach(function (r) {
       var key = r.name.toLowerCase();
       if (!byName[key]) {
         binds.push({ id: r.id, name: r.name, rank: r.rank });
@@ -80,9 +87,9 @@
       return binds.map(function (b) {
         if (typeof b === 'string') return b;
         return b.name || b.role || '';
-      }).filter(Boolean);
+      }).filter(function (n) { return n && !isPlaceholderRank(n); });
     }
-    return loadGroupRolesCache(orgId).map(function (r) { return r.name; }).filter(Boolean);
+    return loadGroupRolesCache(orgId).map(function (r) { return r.name; }).filter(function (n) { return n && !isPlaceholderRank(n); });
   }
   function fillRankSelect(selectEl, orgId, selected) {
     if (!selectEl) return;
