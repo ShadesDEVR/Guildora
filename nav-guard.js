@@ -12,7 +12,7 @@
     'org-notices.html': '<svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
     'org-users.html': '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
     'org-profile.html': '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-    'org-alliances.html': '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
+    'org-alliances.html': '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     'org-appeals.html': '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     'org-history.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
     'org-rules.html': '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
@@ -22,32 +22,19 @@
     'staff-hub.html': '<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>'
   };
   var ORDER = [
-    ['org-home.html', 'Home'],
-    ['org-wall.html', 'Wall'],
-    ['org-activity.html', 'Activity'],
-    ['org-quotas.html', 'Quotas'],
-    ['org-leaderboard.html', 'Leaderboard'],
-    ['org-servers.html', 'Servers'],
-    ['org-sessions.html', 'Sessions'],
-    ['org-modcalls.html', 'Mod Calls'],
-    ['org-notices.html', 'Notices'],
-    ['org-users.html', 'Staff'],
-    ['org-profile.html', 'My Profile'],
-    ['org-alliances.html', 'Alliances'],
-    ['org-appeals.html', 'Appeals'],
-    ['org-history.html', 'History'],
-    ['org-rules.html', 'Rules'],
-    ['org-ranks.html', 'Ranking'],
-    ['org-badges.html', 'Badges'],
-    ['org-settings.html', 'Settings'],
+    ['org-home.html', 'Home'], ['org-wall.html', 'Wall'], ['org-activity.html', 'Activity'],
+    ['org-quotas.html', 'Quotas'], ['org-leaderboard.html', 'Leaderboard'], ['org-servers.html', 'Servers'],
+    ['org-sessions.html', 'Sessions'], ['org-modcalls.html', 'Mod Calls'], ['org-notices.html', 'Notices'],
+    ['org-users.html', 'Staff'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
+    ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-rules.html', 'Rules'],
+    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-settings.html', 'Settings'],
     ['staff-hub.html', 'Staff Hub']
   ];
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
     var l = document.createElement('link');
     if (id) l.id = id;
-    l.rel = 'stylesheet';
-    l.href = href;
+    l.rel = 'stylesheet'; l.href = href;
     document.head.appendChild(l);
   }
   function injectScript(src, id) {
@@ -57,36 +44,25 @@
     s.src = src;
     (document.body || document.documentElement).appendChild(s);
   }
-  function pageName() {
-    return ((location.pathname || '').split('/').pop() || '').split('?')[0];
-  }
-  function isOrgPage() {
-    return pageName().indexOf('org-') === 0;
-  }
+  function pageName() { return ((location.pathname || '').split('/').pop() || '').split('?')[0]; }
+  function isOrgPage() { return pageName().indexOf('org-') === 0; }
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
-    var page = pageName();
-    var html = '';
+    var page = pageName(), html = '';
     for (var i = 0; i < ORDER.length; i++) {
-      var href = ORDER[i][0];
-      var label = ORDER[i][1];
+      var href = ORDER[i][0], label = ORDER[i][1];
       var active = page === href ? ' active' : '';
-      html += '<a class="side-item' + active + '" href="' + href + '">' +
-        '<span class="nav-icon">' + (ICONS[href] || '') + '</span>' +
-        '<span>' + label + '</span></a>';
+      html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v17');
+    nav.setAttribute('data-guildora-nav', 'v18');
   }
   function clean() {
     if (!isOrgPage()) return;
     document.body.classList.add('org-workspace');
     var d = document.querySelector('.dashboard, .app-shell');
-    if (d) {
-      d.classList.add('dashboard', 'org-workspace');
-      d.classList.remove('app-shell');
-    }
+    if (d) { d.classList.add('dashboard', 'org-workspace'); d.classList.remove('app-shell'); }
     rebuildSidebar();
     try {
       if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
@@ -104,16 +80,12 @@
     injectScript('settings-rankbot.js?v=1', 'settings-rankbot-js');
     injectScript('orbit-boot.js?v=12', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
+    injectScript('departments.js?v=1', 'departments-js');
+    injectScript('settings-departments.js?v=1', 'settings-departments-js');
   }
   inject('orbit-theme.css?v=5');
   inject('orbit-org.css?v=12', 'orbit-org-css');
-  clean();
-  load();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { clean(); load(); });
-  }
-  setTimeout(clean, 50);
-  setTimeout(clean, 250);
-  setTimeout(clean, 600);
-  setTimeout(load, 100);
+  clean(); load();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(); load(); });
+  setTimeout(clean, 50); setTimeout(clean, 250); setTimeout(clean, 600); setTimeout(load, 100);
 })();
