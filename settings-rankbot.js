@@ -1,4 +1,4 @@
-/* Rank bot panel - Test rank skips Tester/Developer */
+/* Rank bot panel - Test rank: YOU pick the rank */
 (function () {
   function isSettings() {
     var p = ((location.pathname || '') + (location.href || '')).toLowerCase();
@@ -20,23 +20,22 @@
       '<input type="text" id="rb-groupid" placeholder="Roblox group ID" style="width:100%;padding:0.55rem 0.75rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#f4f4f5;box-sizing:border-box"></div>' +
       '<label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem">' +
       '<input type="checkbox" id="rb-auto" checked> Auto-rank from Sessions when Pro/Guild+</label>' +
+      '<div class="set-row" style="margin-bottom:0.75rem"><label style="display:block;font-size:0.8rem;color:#a1a1aa;margin-bottom:0.3rem">Test rank target (pick a real rank from YOUR group)</label>' +
+      '<select id="rb-test-rank" style="width:100%;padding:0.55rem 0.75rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#f4f4f5;box-sizing:border-box"><option value="">Loading ranks\u2026</option></select></div>' +
       '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">' +
-      '<button type="button" class="btn btn-primary" id="rb-save">Save & turn on</button>' +
-      '<button type="button" class="btn btn-ghost" id="rb-test">Test rank (yourself \u2192 lowest real rank)</button></div>' +
+      '<button type="button" class="btn btn-primary" id="rb-save">Save &amp; turn on</button>' +
+      '<button type="button" class="btn btn-ghost" id="rb-test">Test rank (yourself \u2192 selected rank)</button></div>' +
       '<p id="rb-msg" style="margin:0 0 0.75rem;font-size:0.85rem;color:#9aa3b5"></p>' +
       '<p id="rb-status" style="font-size:0.85rem;margin:0 0 1.25rem"></p>' +
       '<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem">' +
       '<h3 style="margin:0 0 0.5rem;font-size:1rem">Setup tutorial</h3>' +
       '<ol style="margin:0 0 0.85rem;padding-left:1.2rem;color:#9aa3b5;font-size:0.9rem;line-height:1.55">' +
-      '<li>Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank" rel="noopener" style="color:#93c5fd">Roblox Creator Dashboard \u2192 Credentials</a></li>' +
-      '<li>Create an <strong>API key</strong> on your <strong>user</strong> account</li>' +
-      '<li>Add access: <strong>Groups</strong> \u2192 your group \u2192 write ranks / memberships</li>' +
-      '<li>Paste key \u2192 check <strong>Turn rank bot ON</strong> \u2192 <strong>Save & turn on</strong></li>' +
-      '<li>Test rank uses the lowest <strong>real</strong> rank (never Tester / Developer)</li></ol>' +
-      '<p style="margin:0 0 0.5rem;font-size:0.88rem;color:#9aa3b5">Video walkthrough:</p>' +
+      '<li>Open Ranking page and press <strong>Sync ranks from Roblox</strong></li>' +
+      '<li>Come back here, pick the rank from the dropdown (only ranks that exist in your group)</li>' +
+      '<li>Press Test rank</li></ol>' +
+      '<p style="margin:0 0 0.5rem;font-size:0.88rem;color:#9aa3b5">Video:</p>' +
       '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,0.1);max-width:560px">' +
-      '<iframe src="https://www.youtube.com/embed/rOVGhczDJGU" title="Roblox Open Cloud API key" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
-      '<p style="margin:0.65rem 0 0;font-size:0.8rem"><a href="https://youtu.be/rOVGhczDJGU" target="_blank" rel="noopener" style="color:#93c5fd">Open on YouTube</a></p>' +
+      '<iframe src="https://www.youtube.com/embed/rOVGhczDJGU" title="Roblox Open Cloud" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>' +
       '</div></div>'
     );
   }
@@ -54,6 +53,11 @@
     }
   }
 
+  function isBadRank(name) {
+    var n = String(name || '').toLowerCase().trim();
+    return !n || n === 'guest' || n === 'tester' || n === 'developer' || n === 'dev' || n === 'test' || n === 'owner';
+  }
+
   function wire(org) {
     var user = typeof getUser === 'function' ? getUser() : '';
     var bot = typeof loadRankBotSettings === 'function' && org ? loadRankBotSettings(org.id) : {};
@@ -66,6 +70,48 @@
     var keyEl = document.getElementById('rb-apikey');
     if (keyEl && bot && (bot.apiKey || bot.openCloudKey)) keyEl.placeholder = 'Key saved \u2014 paste a new one to replace';
     paintStatus(org);
+
+    async function fillTestRankSelect() {
+      var sel = document.getElementById('rb-test-rank');
+      if (!sel || !org) return;
+      var names = [];
+      try {
+        if (typeof getPromotableRanks === 'function') names = getPromotableRanks(org.id) || [];
+      } catch (e1) {}
+      if (!names.length && typeof fetchGroupRoles === 'function') {
+        try {
+          var roles = await fetchGroupRoles(org.id) || [];
+          names = roles.map(function (r) { return r.name || r.displayName || r.roleName || ''; }).filter(function (n) { return n && !isBadRank(n); });
+        } catch (e2) {}
+      }
+      names = names.filter(function (n) { return !isBadRank(n); });
+      var seen = {};
+      names = names.filter(function (n) {
+        var k = n.toLowerCase();
+        if (seen[k]) return false;
+        seen[k] = true;
+        return true;
+      });
+      sel.innerHTML = '';
+      if (!names.length) {
+        var o = document.createElement('option');
+        o.value = '';
+        o.textContent = 'No ranks \u2014 open Ranking and press Sync first';
+        sel.appendChild(o);
+        return;
+      }
+      var o0 = document.createElement('option');
+      o0.value = '';
+      o0.textContent = 'Select a rank to test\u2026';
+      sel.appendChild(o0);
+      names.forEach(function (n) {
+        var o = document.createElement('option');
+        o.value = n;
+        o.textContent = n;
+        sel.appendChild(o);
+      });
+    }
+    fillTestRankSelect();
 
     var saveBtn = document.getElementById('rb-save');
     var testBtn = document.getElementById('rb-test');
@@ -95,6 +141,7 @@
           msg.style.color = '#4ade80';
           msg.textContent = enabled ? 'Saved. Rank bot is ON.' : 'Saved. Rank bot is OFF.';
           paintStatus(org);
+          fillTestRankSelect();
         } catch (e) {
           msg.style.color = '#f87171';
           msg.textContent = e.message || String(e);
@@ -111,46 +158,28 @@
         if (!b.enabled) { msg.style.color = '#f87171'; msg.textContent = 'Turn rank bot ON, then Save first.'; return; }
         if (!b.groupId) { msg.style.color = '#f87171'; msg.textContent = 'Save a Group ID first.'; return; }
         if (!(b.apiKey || b.openCloudKey)) { msg.style.color = '#f87171'; msg.textContent = 'Paste an Open Cloud API key and Save first.'; return; }
+        var sel = document.getElementById('rb-test-rank');
+        var pickName = sel && sel.value ? sel.value.trim() : '';
+        if (!pickName) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'Pick a rank from the dropdown (Ranking \u2192 Sync if empty).';
+          return;
+        }
+        if (isBadRank(pickName)) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'Pick a real staff rank, not ' + pickName + '.';
+          return;
+        }
         try {
-          function isBadRank(name) {
-            var n = String(name || '').toLowerCase().trim();
-            return !n || n === 'guest' || n === 'tester' || n === 'developer' || n === 'dev' || n === 'test' || n === 'owner' || n === 'member';
-          }
-          var pickName = null;
-          var pickId = null;
-          try {
-            if (typeof fetchGroupRoles === 'function') {
-              var roles = await fetchGroupRoles(org.id) || [];
-              roles = (roles || []).map(function (r) {
-                return {
-                  id: r.id || r.roleId || '',
-                  name: r.name || r.displayName || r.roleName || '',
-                  rank: Number(r.rank != null ? r.rank : r.rankNumber != null ? r.rankNumber : 999)
-                };
-              }).filter(function (r) { return r.name && !isBadRank(r.name); });
-              roles.sort(function (a, b) { return a.rank - b.rank; });
-              var good = roles.filter(function (r) { return r.rank > 0 && r.rank < 255; });
-              var pick = (good.length ? good : roles)[0];
-              if (pick) {
-                pickName = pick.name;
-                pickId = pick.id || null;
-              }
-            }
-          } catch (er) {}
-          if (!pickName) {
-            msg.style.color = '#f87171';
-            msg.textContent = 'No real ranks found (skipped Tester/Developer). Open Ranking and Sync first.';
-            return;
-          }
           if (typeof executeOrgRank === 'function') {
-            await executeOrgRank(org.id, {
+            var r = await executeOrgRank(org.id, {
               username: user,
               toRank: pickName,
-              rankId: pickId || undefined,
               apiKey: b.apiKey || b.openCloudKey
             });
             msg.style.color = '#4ade80';
-            msg.textContent = 'Test rank sent for @' + user + ' \u2192 ' + pickName + ' (not Tester).';
+            if (r && r.alreadyAtRank) msg.textContent = 'Already at ' + pickName + '.';
+            else msg.textContent = 'Test rank OK \u2014 @' + user + ' \u2192 ' + pickName;
           } else {
             msg.textContent = 'Rank API not available.';
           }
@@ -165,9 +194,9 @@
   function run() {
     var panel = document.getElementById('panel-roblox');
     if (!panel) return false;
-    if (!document.getElementById('rb-enabled') || panel.getAttribute('data-rb-v') !== '5') {
+    if (!document.getElementById('rb-enabled') || panel.getAttribute('data-rb-v') !== '6') {
       panel.innerHTML = htmlPanel();
-      panel.setAttribute('data-rb-v', '5');
+      panel.setAttribute('data-rb-v', '6');
       panel.setAttribute('data-rb-fixed', '1');
     }
     var org = null;
