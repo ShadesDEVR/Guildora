@@ -8,18 +8,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=12">
+  <link rel="stylesheet" href="orbit-org.css?v=14">
   <style>
     .rank-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;align-items:start}
-    @media(max-width:900px){.rank-layout{grid-template-columns:1fr}}
-    .rank-card{background:#121212;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.15rem 1.25rem}
+    @media(max-width:980px){.rank-layout{grid-template-columns:1fr}}
+    .rank-card{background:#121212;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.15rem 1.25rem;margin-bottom:1rem}
     .rank-card h2{margin:0 0 .25rem;font-size:1.1rem}
     .rank-card .sub{color:#a1a1aa;font-size:.88rem;margin:0 0 1rem;line-height:1.45}
-    .rank-list{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
-    .rank-list li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.55rem .65rem;border-radius:10px;border:1px solid rgba(255,255,255,.06);margin-bottom:.4rem;background:#0c0c0c}
-    .rank-list li .name{font-weight:600;color:#e4e4e7}
-    .rank-list li .meta{font-size:.75rem;color:#71717a}
+    .rank-list{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
+    .rank-list li{display:grid;grid-template-columns:1fr 140px 90px;gap:.5rem;align-items:center;padding:.55rem .65rem;border-radius:10px;border:1px solid rgba(255,255,255,.06);margin-bottom:.4rem;background:#0c0c0c}
+    @media(max-width:700px){.rank-list li{grid-template-columns:1fr}}
+    .rank-list li .name{font-weight:600;color:#e4e4e7;font-size:.9rem}
+    .rank-list li .meta{font-size:.72rem;color:#71717a}
     .rank-list li.new{border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.06)}
+    .rank-list select{width:100%;padding:.35rem .45rem;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#0a0a0a;color:#e4e4e7;font-size:.8rem}
     .field{margin-bottom:.85rem}
     .field label{display:block;font-size:.8rem;color:#a1a1aa;margin-bottom:.3rem}
     .field input,.field select{width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit;box-sizing:border-box}
@@ -41,48 +43,45 @@
         <div>
           <p class="org-date-line" id="date-line"></p>
           <h1 class="org-page-title">Ranking</h1>
-          <p class="org-page-sub">Promote members \u00b7 ranks auto-sync from your Roblox group \u00b7 <span id="comm-name"></span></p>
+          <p class="org-page-sub">Promote · rank binds · sync from Roblox · <span id="comm-name"></span></p>
         </div>
       </div>
-
       <div class="rank-layout">
         <div class="rank-card">
           <h2>Promote someone</h2>
-          <p class="sub">Pick a username and a rank from your group. New ranks in Roblox show up after Sync.</p>
-          <div class="field">
-            <label>Roblox username</label>
-            <input type="text" id="rank-user" placeholder="Username" autocomplete="off">
-          </div>
-          <div class="field">
-            <label>Promote to</label>
-            <select id="rank-to"></select>
-          </div>
+          <p class="sub">Uses rank bot (Open Cloud). Must be ON in Settings.</p>
+          <div class="field"><label>Roblox username</label><input type="text" id="rank-user" placeholder="Username" autocomplete="off"></div>
+          <div class="field"><label>Promote to</label><select id="rank-to"></select></div>
           <div style="display:flex;gap:.5rem;flex-wrap:wrap">
             <button type="button" class="btn btn-primary" id="btn-rank">Apply rank</button>
             <button type="button" class="btn btn-ghost" id="btn-sync">Sync ranks from Roblox</button>
           </div>
           <p id="rank-msg" style="margin:.75rem 0 0;font-size:.88rem;color:#9aa3b5"></p>
         </div>
-
         <div class="rank-card">
-          <h2>Promotable ranks</h2>
-          <p class="sub">These come from your Roblox group. When you add a rank in Roblox, press Sync and it appears here automatically.</p>
-          <ul class="rank-list" id="rank-list">
-            <li><span class="name">Not synced yet</span><span class="meta">Press Sync ranks</span></li>
-          </ul>
-          <p id="sync-msg" style="margin:.65rem 0 0;font-size:.82rem;color:#9aa3b5"></p>
+          <h2>Rank binds</h2>
+          <p class="sub">Map each Roblox rank to a Guildora role (controls tabs and actions).</p>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
+            <button type="button" class="btn btn-ghost" id="btn-sync2">Refresh from Roblox</button>
+            <button type="button" class="btn btn-primary" id="btn-save-binds">Save binds</button>
+          </div>
+          <ul class="rank-list" id="bind-list"><li><span class="name">Sync ranks first</span></li></ul>
+          <p id="bind-msg" style="margin:.65rem 0 0;font-size:.82rem;color:#9aa3b5"></p>
         </div>
       </div>
-
-      <div class="rank-card" style="margin-top:1.1rem">
-        <h2>Open Cloud</h2>
-        <p class="sub">Rank bot must be ON with a User Open Cloud key in Settings so ranks can load and apply automatically.</p>
-        <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none;display:inline-block">Open Settings \u2192 Roblox Integration</a>
+      <div class="rank-card">
+        <h2>Role meanings</h2>
+        <p class="sub" style="margin:0"><strong style="color:#fbbf24">Owner</strong> full access · <strong style="color:#60a5fa">Admin</strong> almost all · <strong style="color:#a78bfa">Moderator</strong> rank/modcalls · <strong style="color:#34d399">Staff</strong> sessions · <strong style="color:#94a3b8">Member</strong> view</p>
+      </div>
+      <div class="rank-card">
+        <h2>Rank bot and game connector</h2>
+        <p class="sub">Turn rank bot ON and copy the in-game script from Settings → API Integration.</p>
+        <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none;display:inline-block">Open Settings</a>
       </div>
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="ranks-sync.js?v=1"></script>
+  <script src="ranks-sync.js?v=2"></script>
   <script src="nav-guard.js?v=16"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script>
@@ -96,104 +95,144 @@
     if (cn) cn.textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-
-    var lastAdded = [];
-
-    function paintList(binds, addedNames) {
-      var list = document.getElementById('rank-list');
+    var ROLE_OPTS = [
+      { id: 'owner', label: 'Owner' },
+      { id: 'admin', label: 'Admin' },
+      { id: 'moderator', label: 'Moderator' },
+      { id: 'staff', label: 'Staff' },
+      { id: 'member', label: 'Member' }
+    ];
+    function roleSelectHtml(selected) {
+      return ROLE_OPTS.map(function (r) {
+        return '<option value="' + r.id + '"' + (selected === r.id ? ' selected' : '') + '>' + r.label + '</option>';
+      }).join('');
+    }
+    function guessRole(rankNum, name) {
+      var n = String(name || '').toLowerCase();
+      if (/owner|chair|commissioner|board|director|warden/.test(n)) return 'admin';
+      if (/admin|executive|chief|superintendent/.test(n)) return 'admin';
+      if (/mod|lieutenant|overseer|officer/.test(n)) return 'moderator';
+      if (/staff|helper|trainer/.test(n)) return 'staff';
+      if (rankNum != null && rankNum >= 200) return 'admin';
+      if (rankNum != null && rankNum >= 50) return 'moderator';
+      return 'member';
+    }
+    function paintBinds(binds, addedNames) {
+      var list = document.getElementById('bind-list');
       var addedSet = {};
       (addedNames || []).forEach(function (n) { addedSet[String(n).toLowerCase()] = true; });
       if (!binds || !binds.length) {
-        list.innerHTML = '<li><span class="name">No ranks yet</span><span class="meta">Sync from Roblox</span></li>';
+        list.innerHTML = '<li><span class="name">No ranks yet — press Sync</span></li>';
         return;
       }
-      list.innerHTML = binds.map(function (b) {
+      list.innerHTML = binds.map(function (b, i) {
         var name = typeof b === 'string' ? b : (b.name || '');
-        var rank = typeof b === 'object' && b.rank != null ? 'Rank ' + b.rank : '';
+        var rank = typeof b === 'object' && b.rank != null ? b.rank : null;
+        var role = (typeof b === 'object' && b.role) ? b.role : guessRole(rank, name);
         var isNew = addedSet[name.toLowerCase()];
-        return '<li class="' + (isNew ? 'new' : '') + '"><span class="name">' + name + (isNew ? ' \u00b7 new' : '') + '</span><span class="meta">' + rank + '</span></li>';
+        return '<li class="' + (isNew ? 'new' : '') + '" data-i="' + i + '">' +
+          '<div><div class="name">' + name + (isNew ? ' · new' : '') + '</div>' +
+          '<div class="meta">' + (rank != null ? 'Roblox rank #' + rank : 'Roblox rank') + '</div></div>' +
+          '<select class="bind-role">' + roleSelectHtml(role) + '</select>' +
+          '<label style="font-size:.75rem;color:#a1a1aa;display:flex;align-items:center;gap:.35rem">' +
+          '<input type="checkbox" class="bind-canrank" ' + ((b.canRank !== false && role !== 'member') ? 'checked' : '') + '> Can rank</label></li>';
       }).join('');
     }
-
+    function collectBindsFromDom(baseBinds) {
+      var out = [];
+      document.querySelectorAll('#bind-list li[data-i]').forEach(function (li) {
+        var i = Number(li.getAttribute('data-i'));
+        var base = (baseBinds && baseBinds[i]) || {};
+        var name = (typeof base === 'object' ? base.name : base) || '';
+        var sel = li.querySelector('.bind-role');
+        var ck = li.querySelector('.bind-canrank');
+        out.push({
+          id: base.id || '',
+          name: name,
+          rank: base.rank != null ? base.rank : null,
+          role: sel ? sel.value : 'member',
+          canRank: !!(ck && ck.checked)
+        });
+      });
+      return out;
+    }
     function refreshSelect() {
       if (typeof fillRankSelect === 'function') fillRankSelect(document.getElementById('rank-to'), org.id);
-      else {
-        var ranks = typeof getPromotableRanks === 'function' ? getPromotableRanks(org.id) : [];
-        var sel = document.getElementById('rank-to');
-        sel.innerHTML = '<option value="">' + (ranks.length ? 'Select rank\u2026' : 'Sync ranks first') + '</option>';
-        ranks.forEach(function (n) {
-          var o = document.createElement('option');
-          o.value = n; o.textContent = n;
-          sel.appendChild(o);
-        });
-      }
     }
-
+    var currentBinds = [];
     async function doSync(silent) {
-      var msg = document.getElementById('sync-msg');
-      var rankMsg = document.getElementById('rank-msg');
-      if (!silent) msg.textContent = 'Syncing ranks from Roblox\u2026';
+      var msg = document.getElementById('bind-msg');
+      if (!silent) msg.textContent = 'Syncing…';
       try {
         if (typeof syncGroupRolesToPromotable !== 'function') {
-          msg.textContent = 'Sync not available \u2014 refresh the page.';
+          msg.textContent = 'Sync missing — hard refresh.';
           return;
         }
         var result = await syncGroupRolesToPromotable(org.id);
-        lastAdded = result.added || [];
-        paintList(result.binds || result.roles, lastAdded);
+        var prev = typeof loadRankBinds === 'function' ? (loadRankBinds(org.id) || []) : [];
+        var prevMap = {};
+        prev.forEach(function (b) {
+          var n = (typeof b === 'string' ? b : b.name || '').toLowerCase();
+          if (n) prevMap[n] = b;
+        });
+        currentBinds = (result.binds || []).map(function (b) {
+          var old = prevMap[(b.name || '').toLowerCase()];
+          return {
+            id: b.id || (old && old.id) || '',
+            name: b.name,
+            rank: b.rank != null ? b.rank : (old && old.rank),
+            role: (old && old.role) || guessRole(b.rank, b.name),
+            canRank: old && old.canRank != null ? old.canRank : guessRole(b.rank, b.name) !== 'member'
+          };
+        });
+        if (typeof saveRankBinds === 'function') await saveRankBinds(org.id, currentBinds);
+        paintBinds(currentBinds, result.added || []);
         refreshSelect();
-        if (lastAdded.length) {
-          msg.style.color = '#4ade80';
-          msg.textContent = 'Synced. New ranks added: ' + lastAdded.join(', ');
-        } else {
-          msg.style.color = '#9aa3b5';
-          msg.textContent = 'Synced ' + ((result.binds && result.binds.length) || (result.roles && result.roles.length) || 0) + ' ranks. No new ranks.';
-        }
+        msg.style.color = '#4ade80';
+        msg.textContent = 'Synced ' + currentBinds.length + ' ranks' +
+          ((result.added && result.added.length) ? ('. New: ' + result.added.join(', ')) : '');
       } catch (e) {
         msg.style.color = '#f87171';
         msg.textContent = e.message || String(e);
-        if (rankMsg) rankMsg.textContent = msg.textContent;
       }
     }
-
     document.getElementById('btn-sync').onclick = function () { doSync(false); };
-
+    document.getElementById('btn-sync2').onclick = function () { doSync(false); };
+    document.getElementById('btn-save-binds').onclick = async function () {
+      var msg = document.getElementById('bind-msg');
+      currentBinds = collectBindsFromDom(currentBinds);
+      try {
+        if (typeof saveRankBinds === 'function') await saveRankBinds(org.id, currentBinds);
+        else localStorage.setItem('guildora_rank_binds_' + org.id, JSON.stringify(currentBinds));
+        msg.style.color = '#4ade80';
+        msg.textContent = 'Binds saved.';
+      } catch (e) {
+        msg.style.color = '#f87171';
+        msg.textContent = e.message || String(e);
+      }
+    };
     document.getElementById('btn-rank').onclick = async function () {
       var u = document.getElementById('rank-user').value.trim();
       var to = document.getElementById('rank-to').value.trim();
       var msg = document.getElementById('rank-msg');
       if (!u || !to) { msg.style.color = '#f87171'; msg.textContent = 'Enter username and pick a rank.'; return; }
       msg.style.color = '#9aa3b5';
-      msg.textContent = 'Working\u2026';
+      msg.textContent = 'Working…';
       try {
         if (typeof executeOrgRank === 'function') {
           var r = await executeOrgRank(org.id, { username: u, toRank: to });
-          if (r && r.alreadyAtRank) {
-            msg.style.color = '#4ade80';
-            msg.textContent = '@' + u + ' is already ' + to + '.';
-          } else {
-            msg.style.color = '#4ade80';
-            msg.textContent = (r && r.ok !== false) ? ('Done \u2014 @' + u + ' \u2192 ' + to) : ((r && r.error) || 'Failed');
-          }
-        } else if (typeof api === 'function') {
-          var r2 = await api('/orgs/' + encodeURIComponent(org.id) + '/rank', {
-            method: 'POST',
-            headers: { 'X-Guildora-User': user },
-            body: JSON.stringify({ username: u, toRank: to })
-          });
           msg.style.color = '#4ade80';
-          msg.textContent = (r2 && r2.ok) ? ('Done \u2014 @' + u + ' \u2192 ' + to) : ((r2 && r2.error) || 'Failed');
+          if (r && r.alreadyAtRank) msg.textContent = '@' + u + ' is already ' + to + '.';
+          else msg.textContent = 'Done — @' + u + ' → ' + to;
         } else msg.textContent = 'Rank API not available.';
       } catch (e) {
         msg.style.color = '#f87171';
         msg.textContent = String(e.message || e);
       }
     };
-
     (function init() {
-      var binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
-      if (!binds.length && typeof loadGroupRolesCache === 'function') binds = loadGroupRolesCache(org.id);
-      paintList(binds, []);
+      currentBinds = typeof loadRankBinds === 'function' ? (loadRankBinds(org.id) || []) : [];
+      if (currentBinds.length) paintBinds(currentBinds, []);
       refreshSelect();
       doSync(true);
     })();
