@@ -1,1 +1,543 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Hub | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hub-bg: #05051a;
+      --hub-surface: #0c0c24;
+      --hub-card: #12122e;
+      --hub-accent: #00e5ff;
+      --hub-accent-2: #7c3aed;
+      --hub-text: #f0f9ff;
+      --hub-muted: #94a3b8;
+      --hub-border: rgba(0, 229, 255, 0.12);
+      --hub-radius: 16px;
+      --hub-font: Inter, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--hub-font);
+      background: var(--hub-bg);
+      color: var(--hub-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, color-mix(in srgb, var(--hub-accent) 25%, transparent), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, color-mix(in srgb, var(--hub-accent-2) 18%, transparent), transparent);
+      animation: aurora 12s ease-in-out infinite alternate;
+    }
+    @keyframes aurora {
+      from { opacity: 0.7; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.05); }
+    }
+    .hub-wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+    .hub-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      margin-bottom: 2rem; flex-wrap: wrap;
+    }
+    .hub-brand { text-align: center; flex: 1; min-width: 200px; }
+    .hub-brand h1 {
+      font-size: clamp(1.8rem, 5vw, 2.75rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      color: var(--hub-accent);
+      text-shadow: 0 0 40px color-mix(in srgb, var(--hub-accent) 40%, transparent);
+      animation: titleIn 0.7s ease;
+    }
+    .hub-brand .tag {
+      display: inline-block; margin-top: 0.35rem;
+      font-size: 0.85rem; font-weight: 600; color: var(--hub-muted);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    @keyframes titleIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hub-user {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.5rem 0.85rem; border-radius: 999px;
+      background: var(--hub-surface); border: 1px solid var(--hub-border);
+    }
+    .hub-user .av {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: grid; place-items: center; font-weight: 700; font-size: 0.85rem;
+      color: var(--hub-accent); background: var(--hub-card);
+    }
+    .hub-nav {
+      display: flex; gap: 0.45rem; flex-wrap: wrap;
+      margin-bottom: 1.5rem; padding: 0.4rem;
+      background: var(--hub-surface); border-radius: 14px;
+      border: 1px solid var(--hub-border);
+    }
+    .hub-nav button {
+      flex: 1; min-width: 100px; padding: 0.65rem 0.9rem;
+      border: none; border-radius: 10px; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 0.85rem;
+      background: transparent; color: var(--hub-muted);
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .hub-nav button:hover { color: var(--hub-text); background: rgba(255,255,255,0.04); }
+    .hub-nav button.active {
+      background: color-mix(in srgb, var(--hub-accent) 18%, transparent);
+      color: var(--hub-accent);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--hub-accent) 15%, transparent);
+    }
+    .panel { display: none; animation: panelIn 0.35s ease; }
+    .panel.active { display: block; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--hub-card);
+      border: 1px solid var(--hub-border);
+      border-radius: var(--hub-radius);
+      padding: 1.15rem 1.25rem;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      border-color: color-mix(in srgb, var(--hub-accent) 35%, transparent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 0.35rem; }
+    .card p { font-size: 0.88rem; color: var(--hub-muted); line-height: 1.45; margin-bottom: 0.85rem; }
+    .card .stat {
+      font-size: 1.75rem; font-weight: 800; color: var(--hub-accent);
+      letter-spacing: -0.02em;
+    }
+    .field { margin-bottom: 0.85rem; }
+    .field label { display: block; font-size: 0.78rem; color: var(--hub-muted); margin-bottom: 0.3rem; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 0.6rem 0.8rem; border-radius: 12px;
+      border: 1px solid var(--hub-border); background: var(--hub-surface);
+      color: var(--hub-text); font-family: inherit; font-size: 0.9rem;
+    }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.6rem 1.1rem; border-radius: 12px; border: none;
+      font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--hub-accent), var(--hub-accent-2));
+      color: #041018;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--hub-accent) 30%, transparent);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--hub-text);
+      border: 1px solid var(--hub-border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .list { list-style: none; }
+    .list li {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.7rem 0.85rem; margin-bottom: 0.4rem;
+      background: var(--hub-surface); border-radius: 12px;
+      border: 1px solid var(--hub-border); font-size: 0.9rem;
+    }
+    .msg { margin-top: 0.75rem; font-size: 0.85rem; color: var(--hub-muted); }
+    .msg.ok { color: #4ade80; }
+    .msg.err { color: #f87171; }
+    .locked {
+      text-align: center; padding: 3rem 1.5rem;
+      background: var(--hub-card); border-radius: var(--hub-radius);
+      border: 1px solid var(--hub-border);
+    }
+    .locked h2 { margin-bottom: 0.5rem; color: var(--hub-accent); }
+    .gate { max-width: 420px; margin: 4rem auto; text-align: center; }
+    a.link { color: var(--hub-accent); text-decoration: none; font-size: 0.85rem; }
+    a.link:hover { text-decoration: underline; }
+    .progress {
+      height: 8px; border-radius: 999px; background: rgba(255,255,255,0.06);
+      overflow: hidden; margin-top: 0.5rem;
+    }
+    .progress > span {
+      display: block; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--hub-accent), var(--hub-accent-2));
+      transition: width 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-wrap" id="app">
+    <div class="gate" id="gate">
+      <h1 style="color:var(--hub-accent);font-size:1.75rem;margin-bottom:0.35rem">Staff Hub</h1>
+      <p style="color:var(--hub-muted);font-size:0.9rem">Sign in on Guildora first, then open your community hub.</p>
+      <a class="btn btn-accent" href="login.html" style="margin-top:1rem;text-decoration:none">Sign in</a>
+      <p style="margin-top:1rem"><a class="link" href="dashboard.html">Back to dashboard</a></p>
+    </div>
+
+    <div id="hub" style="display:none">
+      <div class="hub-top">
+        <a class="link" href="dashboard.html">\u2190 Orgs</a>
+        <div class="hub-brand">
+          <h1 id="hub-title">Staff Hub</h1>
+          <div class="tag" id="hub-tag">Staff Hub</div>
+        </div>
+        <div class="hub-user">
+          <div class="av" id="hub-av">?</div>
+          <div>
+            <div style="font-weight:600;font-size:0.88rem" id="hub-uname">@user</div>
+            <div style="font-size:0.72rem;color:var(--hub-muted)" id="hub-role">Staff</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="hub-nav" id="hub-nav">
+        <button type="button" class="active" data-tab="home">Home</button>
+        <button type="button" data-tab="quotas">Quotas</button>
+        <button type="button" data-tab="ranks">Ranks</button>
+        <button type="button" data-tab="loa">LOA / Resign</button>
+        <button type="button" data-tab="mod">Moderate</button>
+        <button type="button" data-tab="theme">Theme</button>
+      </nav>
+
+      <section class="panel active" id="tab-home">
+        <div class="grid">
+          <div class="card">
+            <h3>Welcome</h3>
+            <p id="home-welcome">Your community staff tools in one place.</p>
+            <div class="stat" id="home-plan">Pro</div>
+            <p style="margin-top:0.35rem;margin-bottom:0;font-size:0.8rem">Plan</p>
+          </div>
+          <div class="card">
+            <h3>Quick actions</h3>
+            <p>Jump to the tools you use most.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-accent" data-goto="mod">Ban / Kick</button>
+              <button type="button" class="btn btn-ghost" data-goto="loa">Request LOA</button>
+              <button type="button" class="btn btn-ghost" data-goto="ranks">Rank binds</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Open full dashboard</h3>
+            <p>Sessions, mod calls, wall, and settings.</p>
+            <a class="btn btn-ghost" href="org-home.html" style="text-decoration:none">Open Guildora org \u2192</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-quotas">
+        <div class="card" style="margin-bottom:1rem">
+          <h3>Department quotas</h3>
+          <p>Track activity goals for the week.</p>
+          <div class="field"><label>Department</label>
+            <select id="q-dept"><option>General</option><option>Moderation</option><option>Training</option><option>Events</option></select>
+          </div>
+          <div class="field"><label>Add progress</label>
+            <input type="number" id="q-add" min="0" step="0.5" placeholder="1">
+          </div>
+          <button type="button" class="btn btn-accent" id="q-log">Log progress</button>
+          <p class="msg" id="q-msg"></p>
+        </div>
+        <div class="grid" id="q-cards"></div>
+      </section>
+
+      <section class="panel" id="tab-ranks">
+        <div class="card">
+          <h3>Rank binds</h3>
+          <p>Roblox ranks mapped to hub roles.</p>
+          <ul class="list" id="rank-list"><li>Loading\u2026</li></ul>
+          <div class="btn-row">
+            <a class="btn btn-ghost" href="org-ranks.html" style="text-decoration:none">Open Ranking</a>
+            <button type="button" class="btn btn-accent" id="rank-sync">Sync ranks</button>
+          </div>
+          <p class="msg" id="rank-msg"></p>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-loa">
+        <div class="grid">
+          <div class="card">
+            <h3>Request LOA</h3>
+            <div class="field"><label>From</label><input type="date" id="loa-from"></div>
+            <div class="field"><label>Until</label><input type="date" id="loa-until"></div>
+            <div class="field"><label>Reason</label><textarea id="loa-reason"></textarea></div>
+            <button type="button" class="btn btn-accent" id="loa-submit">Submit LOA</button>
+            <p class="msg" id="loa-msg"></p>
+          </div>
+          <div class="card">
+            <h3>Resign</h3>
+            <div class="field"><label>Reason</label><textarea id="resign-reason"></textarea></div>
+            <button type="button" class="btn btn-danger" id="resign-submit">Submit resignation</button>
+            <p class="msg" id="resign-msg"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-mod">
+        <div class="card">
+          <h3>Moderate player</h3>
+          <div class="field"><label>Roblox username</label><input type="text" id="mod-user" placeholder="Username"></div>
+          <div class="field"><label>Action</label>
+            <select id="mod-action">
+              <option value="warn">Warn</option>
+              <option value="timeout">Timeout (minutes)</option>
+              <option value="kick">Kick</option>
+              <option value="ban">Ban</option>
+            </select>
+          </div>
+          <div class="field" id="mod-dur-wrap" style="display:none"><label>Timeout minutes</label>
+            <input type="number" id="mod-dur" value="10" min="1" max="10080">
+          </div>
+          <div class="field"><label>Reason</label><textarea id="mod-reason"></textarea></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-accent" id="mod-run">Apply</button>
+            <a class="btn btn-ghost" href="org-users.html" style="text-decoration:none">User management</a>
+          </div>
+          <p class="msg" id="mod-msg"></p>
+        </div>
+      </section>
+
+      <section class="panel" id="tab-theme">
+        <div class="card" id="theme-card">
+          <h3>Hub theme</h3>
+          <p>Pro / Guild+ can customize colors.</p>
+          <div class="field"><label>Hub title</label><input type="text" id="th-title" placeholder="Community name"></div>
+          <div class="field"><label>Tagline</label><input type="text" id="th-tag" placeholder="Staff Hub"></div>
+          <div class="field"><label>Accent color</label><input type="color" id="th-accent" value="#00e5ff"></div>
+          <div class="field"><label>Secondary color</label><input type="color" id="th-accent2" value="#7c3aed"></div>
+          <div class="field"><label>Background</label><input type="color" id="th-bg" value="#05051a"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-accent" id="th-save">Save theme</button>
+            <button type="button" class="btn btn-ghost" id="th-reset">Reset</button>
+          </div>
+          <p class="msg" id="th-msg"></p>
+        </div>
+        <div class="locked" id="theme-lock" style="display:none">
+          <h2>Pro feature</h2>
+          <p style="color:var(--hub-muted);margin-bottom:1rem">Custom staff hub themes unlock on Pro or Guild+.</p>
+          <a class="btn btn-accent" href="dashboard.html" style="text-decoration:none">Upgrade plan</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var orgId = params.get('org') || localStorage.getItem('guildora_current_org') || '';
+      var user = typeof getUser === 'function' ? getUser() : null;
+      if (!user) {
+        document.getElementById('gate').style.display = 'block';
+        return;
+      }
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('hub').style.display = 'block';
+      document.getElementById('hub-uname').textContent = '@' + user;
+      document.getElementById('hub-av').textContent = (user[0] || '?').toUpperCase();
+
+      var org = null;
+      try {
+        if (orgId && typeof getOrgById === 'function') org = getOrgById(orgId);
+        if (!org && typeof getCurrentOrg === 'function') org = getCurrentOrg();
+      } catch (e) {}
+      if (!org) {
+        document.getElementById('hub').innerHTML = '<div class="locked"><h2>No organization</h2><p style="color:var(--hub-muted)">Open an org from the dashboard first.</p><a class="btn btn-accent" href="dashboard.html" style="text-decoration:none;margin-top:1rem;display:inline-flex">Dashboard</a></div>';
+        return;
+      }
+      try { localStorage.setItem('guildora_current_org', org.id); } catch (e) {}
+
+      function plan() {
+        try {
+          if (typeof getEffectiveOrgPlan === 'function') return getEffectiveOrgPlan(org) || org.plan || 'Free';
+        } catch (e) {}
+        return org.plan || 'Free';
+      }
+      function isPro() {
+        var p = plan();
+        return p === 'Pro' || p === 'Guild+' || p === 'Plus';
+      }
+      function hubKey() { return 'guildora_staff_hub_' + org.id; }
+      function loadHub() {
+        try { return JSON.parse(localStorage.getItem(hubKey()) || '{}'); } catch (e) { return {}; }
+      }
+      function saveHub(data) {
+        localStorage.setItem(hubKey(), JSON.stringify(data));
+        try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'staff_hub', data); } catch (e) {}
+      }
+      function applyTheme(cfg) {
+        cfg = cfg || {};
+        var root = document.documentElement;
+        if (cfg.accent) root.style.setProperty('--hub-accent', cfg.accent);
+        if (cfg.accent2) root.style.setProperty('--hub-accent-2', cfg.accent2);
+        if (cfg.bg) root.style.setProperty('--hub-bg', cfg.bg);
+        document.getElementById('hub-title').textContent = cfg.title || org.name || 'Staff Hub';
+        document.getElementById('hub-tag').textContent = cfg.tag || 'Staff Hub';
+        document.title = (cfg.title || org.name) + ' | Staff Hub';
+      }
+
+      var hubCfg = loadHub();
+      applyTheme(hubCfg);
+      document.getElementById('home-welcome').textContent = 'Welcome to ' + (hubCfg.title || org.name) + ' staff tools.';
+      document.getElementById('home-plan').textContent = plan();
+
+      document.querySelectorAll('#hub-nav button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#hub-nav button').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          var tab = document.getElementById('tab-' + btn.getAttribute('data-tab'));
+          if (tab) tab.classList.add('active');
+        });
+      });
+      document.querySelectorAll('[data-goto]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-goto');
+          var nav = document.querySelector('#hub-nav button[data-tab="' + t + '"]');
+          if (nav) nav.click();
+        });
+      });
+
+      function qKey() { return 'guildora_hub_quotas_' + org.id; }
+      function loadQ() { try { return JSON.parse(localStorage.getItem(qKey()) || '{}'); } catch (e) { return {}; } }
+      function saveQ(d) { localStorage.setItem(qKey(), JSON.stringify(d)); }
+      function paintQ() {
+        var data = loadQ();
+        var depts = ['General', 'Moderation', 'Training', 'Events'];
+        var el = document.getElementById('q-cards');
+        el.innerHTML = depts.map(function (d) {
+          var cur = Number(data[d] || 0);
+          var target = Number(data[d + '_target'] || 10);
+          var pct = Math.min(100, Math.round((cur / Math.max(1, target)) * 100));
+          return '<div class="card"><h3>' + d + '</h3><div class="stat">' + cur + ' <span style="font-size:0.9rem;color:var(--hub-muted)">/ ' + target + '</span></div><div class="progress"><span style="width:' + pct + '%"></span></div></div>';
+        }).join('');
+      }
+      paintQ();
+      document.getElementById('q-log').onclick = function () {
+        var dept = document.getElementById('q-dept').value;
+        var add = Number(document.getElementById('q-add').value) || 0;
+        var data = loadQ();
+        data[dept] = Number(data[dept] || 0) + add;
+        saveQ(data);
+        document.getElementById('q-msg').className = 'msg ok';
+        document.getElementById('q-msg').textContent = 'Logged +' + add + ' for ' + dept;
+        paintQ();
+      };
+
+      function paintRanks() {
+        var binds = [];
+        try { if (typeof loadRankBinds === 'function') binds = loadRankBinds(org.id) || []; } catch (e) {}
+        var list = document.getElementById('rank-list');
+        if (!binds.length) { list.innerHTML = '<li><span>No binds yet</span></li>'; return; }
+        list.innerHTML = binds.slice(0, 40).map(function (b) {
+          var name = typeof b === 'string' ? b : (b.name || '');
+          var role = typeof b === 'object' && b.role ? b.role : '';
+          return '<li><span>' + name + '</span><span style="color:var(--hub-muted);font-size:0.8rem">' + (role || '\u2014') + '</span></li>';
+        }).join('');
+      }
+      paintRanks();
+      document.getElementById('rank-sync').onclick = async function () {
+        var msg = document.getElementById('rank-msg');
+        msg.textContent = 'Syncing\u2026';
+        try {
+          if (typeof syncGroupRolesToPromotable === 'function') {
+            await syncGroupRolesToPromotable(org.id);
+            paintRanks();
+            msg.className = 'msg ok';
+            msg.textContent = 'Ranks synced.';
+          } else { msg.className = 'msg err'; msg.textContent = 'Sync not available.'; }
+        } catch (e) { msg.className = 'msg err'; msg.textContent = e.message || String(e); }
+      };
+
+      document.getElementById('loa-submit').onclick = function () {
+        var msg = document.getElementById('loa-msg');
+        var from = document.getElementById('loa-from').value;
+        var until = document.getElementById('loa-until').value;
+        var reason = document.getElementById('loa-reason').value.trim();
+        if (!from || !until) { msg.className = 'msg err'; msg.textContent = 'Pick dates.'; return; }
+        var key = 'guildora_loa_' + org.id;
+        var list = []; try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+        list.unshift({ user: user, from: from, until: until, reason: reason, at: Date.now(), status: 'pending' });
+        localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+        msg.className = 'msg ok'; msg.textContent = 'LOA submitted.';
+      };
+      document.getElementById('resign-submit').onclick = function () {
+        var msg = document.getElementById('resign-msg');
+        var reason = document.getElementById('resign-reason').value.trim();
+        var key = 'guildora_resign_' + org.id;
+        var list = []; try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+        list.unshift({ user: user, reason: reason, at: Date.now(), status: 'pending' });
+        localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+        msg.className = 'msg ok'; msg.textContent = 'Resignation submitted.';
+      };
+
+      document.getElementById('mod-action').onchange = function () {
+        document.getElementById('mod-dur-wrap').style.display =
+          document.getElementById('mod-action').value === 'timeout' ? 'block' : 'none';
+      };
+      document.getElementById('mod-run').onclick = async function () {
+        var msg = document.getElementById('mod-msg');
+        var target = document.getElementById('mod-user').value.trim();
+        var action = document.getElementById('mod-action').value;
+        var reason = document.getElementById('mod-reason').value.trim() || action;
+        if (!target) { msg.className = 'msg err'; msg.textContent = 'Enter a username.'; return; }
+        var key = 'guildora_hub_mod_' + org.id;
+        var list = []; try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+        list.unshift({ target: target, action: action, reason: reason, by: user, at: Date.now(),
+          durationMin: action === 'timeout' ? Number(document.getElementById('mod-dur').value) || 10 : null });
+        localStorage.setItem(key, JSON.stringify(list.slice(0, 200)));
+        if (action === 'ban' && typeof orgStorePut === 'function') {
+          try {
+            var standing = {};
+            try { if (typeof orgStoreGet === 'function') standing = (await orgStoreGet(org.id, 'standing')) || {}; } catch (e) {}
+            standing.users = standing.users || {};
+            var u = target.toLowerCase();
+            standing.users[u] = standing.users[u] || { bans: [], warns: [] };
+            standing.users[u].bans = standing.users[u].bans || [];
+            standing.users[u].bans.unshift({ active: true, reason: reason, by: user, at: Date.now(), duration: 'permanent' });
+            await orgStorePut(org.id, 'standing', standing);
+          } catch (e2) {}
+        }
+        msg.className = 'msg ok';
+        msg.textContent = action.toUpperCase() + ' logged for @' + target;
+      };
+
+      if (!isPro()) {
+        document.getElementById('theme-card').style.display = 'none';
+        document.getElementById('theme-lock').style.display = 'block';
+      } else {
+        document.getElementById('th-title').value = hubCfg.title || org.name || '';
+        document.getElementById('th-tag').value = hubCfg.tag || 'Staff Hub';
+        document.getElementById('th-accent').value = hubCfg.accent || '#00e5ff';
+        document.getElementById('th-accent2').value = hubCfg.accent2 || '#7c3aed';
+        document.getElementById('th-bg').value = hubCfg.bg || '#05051a';
+        document.getElementById('th-save').onclick = function () {
+          var cfg = {
+            title: document.getElementById('th-title').value.trim() || org.name,
+            tag: document.getElementById('th-tag').value.trim() || 'Staff Hub',
+            accent: document.getElementById('th-accent').value,
+            accent2: document.getElementById('th-accent2').value,
+            bg: document.getElementById('th-bg').value
+          };
+          saveHub(cfg); applyTheme(cfg);
+          document.getElementById('th-msg').className = 'msg ok';
+          document.getElementById('th-msg').textContent = 'Theme saved.';
+        };
+        document.getElementById('th-reset').onclick = function () {
+          saveHub({}); applyTheme({});
+          document.getElementById('th-msg').className = 'msg ok';
+          document.getElementById('th-msg').textContent = 'Reset.';
+        };
+      }
+    })();
+  </script>
+</body>
+</html>
