@@ -1,8 +1,8 @@
-/* ranks-sync.js — auto-detect Roblox ranks into promotable list */
+/* ranks-sync.js — live Roblox ranks into promotable list; prune deleted */
 (function (w) {
   function isPlaceholderRank(name) {
     var n = String(name || '').toLowerCase().trim();
-    return n === 'guest' || n === 'tester' || n === 'developer' || n === 'dev' || n === 'test';
+    return n === 'guest';
   }
   function loadGroupRolesCache(orgId) {
     try {
@@ -69,6 +69,11 @@
         if (r.id) byName[key].id = r.id;
         if (r.rank != null) byName[key].rank = r.rank;
       }
+    });
+    var liveKeys = {};
+    promotableRoles.forEach(function (r) { liveKeys[r.name.toLowerCase()] = true; });
+    binds = binds.filter(function (b) {
+      return liveKeys[String(b.name || '').toLowerCase()];
     });
     binds.sort(function (a, b) {
       var ra = a.rank != null && !isNaN(a.rank) ? a.rank : 999;
