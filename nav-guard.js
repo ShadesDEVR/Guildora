@@ -82,6 +82,7 @@
     injectScript('progression.js', 'progression-js');
     injectScript('departments.js?v=1', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
+    injectScript('avatars.js?v=1', 'avatars-js');
   }
   inject('orbit-theme.css?v=5');
   inject('orbit-org.css?v=12', 'orbit-org-css');
