@@ -8,39 +8,38 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=4">
+  <link rel="stylesheet" href="orbit-org.css?v=15">
+  <style>
+    .act-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.85rem;margin:1.25rem 0}
+    .act-stat{background:#121212;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.1rem}
+    .act-stat .lbl{font-size:0.78rem;color:#a1a1aa;margin-bottom:0.35rem}
+    .act-stat .val{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;color:#f4f4f5}
+    .act-hero{display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;margin-bottom:1.25rem}
+    @media(max-width:600px){.act-hero{grid-template-columns:1fr}}
+    .act-hero .h{border-radius:14px;padding:1.15rem 1.25rem;border:1px solid rgba(255,255,255,0.08)}
+    .act-hero .h.blue{background:rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.25)}
+    .act-hero .h.green{background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.25)}
+    .act-hero .h .lbl{font-size:0.8rem;color:#a1a1aa}
+    .act-hero .h .val{font-size:1.75rem;font-weight:800;margin-top:0.25rem}
+    .act-hero .h.blue .val{color:#93c5fd}
+    .act-hero .h.green .val{color:#86efac}
+    .act-panel{background:#121212;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.15rem 1.25rem}
+    .act-panel h3{margin:0 0 0.85rem;font-size:1rem}
+    .act-row{padding:0.75rem 0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:#0c0c0c;margin-bottom:0.45rem}
+    .act-row h4{margin:0 0 0.2rem;font-size:0.92rem;font-weight:600}
+    .act-row p{margin:0;font-size:0.82rem;color:#a1a1aa}
+    .act-actions{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem}
+  </style>
 </head>
 <body>
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item active" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
-        <div class="user-chip">
-          <div class="avatar" id="user-avatar">?</div>
-          <div>
-            <div id="user-name" style="font-weight:600">User</div>
-            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
-          </div>
-        </div>
-        <div class="user-actions">
-          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
-        </div>
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
       </div>
     </aside>
     <main class="main">
@@ -50,27 +49,30 @@
           <h1 class="org-page-title">Activity Dashboard</h1>
           <p class="org-page-sub">Welcome back · <span id="comm-name"></span></p>
         </div>
-        <button class="btn btn-cyan" type="button" id="btn-refresh-act">Refresh</button>
+        <div class="act-actions">
+          <a class="btn btn-ghost" href="staff-hub.html" style="text-decoration:none">Staff Hub</a>
+          <button class="btn btn-cyan" type="button" id="btn-refresh-act">Refresh</button>
+        </div>
       </div>
-      <div class="stat-grid">
-        <div class="stat-tile"><div class="label">Active time</div><div class="value" id="st-active">0m</div></div>
-        <div class="stat-tile"><div class="label">Idle time</div><div class="value" id="st-idle">0m</div></div>
-        <div class="stat-tile"><div class="label">Messages</div><div class="value" id="st-msg">0</div></div>
-        <div class="stat-tile"><div class="label">Play sessions</div><div class="value" id="st-play">0</div></div>
+      <div class="act-stats">
+        <div class="act-stat"><div class="lbl">Active time</div><div class="val" id="st-active">0m</div></div>
+        <div class="act-stat"><div class="lbl">Idle time</div><div class="val" id="st-idle">0m</div></div>
+        <div class="act-stat"><div class="lbl">Messages</div><div class="val" id="st-msg">0</div></div>
+        <div class="act-stat"><div class="lbl">Play sessions</div><div class="val" id="st-play">0</div></div>
       </div>
-      <div class="hero-row">
-        <div class="hero-stat blue"><div class="hs-label">Sessions hosted</div><div class="hs-value" id="st-host">0</div></div>
-        <div class="hero-stat green"><div class="hs-label">Sessions attended</div><div class="hs-value" id="st-att">0</div></div>
+      <div class="act-hero">
+        <div class="h blue"><div class="lbl">Sessions hosted</div><div class="val" id="st-host">0</div></div>
+        <div class="h green"><div class="lbl">Sessions attended</div><div class="val" id="st-att">0</div></div>
       </div>
-      <div class="panel-card">
-        <h3 style="margin:0 0 0.75rem;font-size:1rem">Recent activity</h3>
+      <div class="act-panel">
+        <h3>Recent activity</h3>
         <div id="act-list"><p class="text-muted">No activity yet.</p></div>
       </div>
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
-  <script src="orbit-ui.js?v=4"></script>
+  <script src="nav-guard.js?v=17"></script>
+  <script src="orbit-boot.js?v=12"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -78,15 +80,9 @@
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    else if (typeof paintUserChip === 'function') paintUserChip();
     var cn = document.getElementById('comm-name');
     if (cn) cn.textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    (async function () {
-      try { org = await ensureOrgIcon(org); } catch (e) {}
-      var ci = document.getElementById('comm-icon');
-      if (ci && typeof orgIconHtml === 'function') ci.innerHTML = orgIconHtml(org, 32);
-    })();
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     function loadAct() {
       try {
@@ -95,15 +91,44 @@
           : JSON.parse(localStorage.getItem('guildora_activity_' + org.id) || '[]');
       } catch (e) { return []; }
     }
+    function mins(n) {
+      n = Number(n) || 0;
+      if (n < 60) return n + 'm';
+      return Math.floor(n / 60) + 'h ' + (n % 60) + 'm';
+    }
+    function computeStats(list) {
+      var stats = { active: 0, idle: 0, msg: 0, play: 0, host: 0, att: 0 };
+      (list || []).forEach(function (x) {
+        var t = String(x.type || x.action || '').toLowerCase();
+        if (x.activeMin) stats.active += Number(x.activeMin) || 0;
+        if (x.idleMin) stats.idle += Number(x.idleMin) || 0;
+        if (t.indexOf('message') >= 0 || t === 'msg') stats.msg++;
+        if (t.indexOf('play') >= 0 || t.indexOf('session') >= 0) stats.play++;
+        if (t.indexOf('host') >= 0) stats.host++;
+        if (t.indexOf('attend') >= 0 || t.indexOf('join') >= 0) stats.att++;
+        if (t.indexOf('promote') >= 0 || t.indexOf('ban') >= 0 || t.indexOf('warn') >= 0 || t.indexOf('mod') >= 0) stats.play++;
+      });
+      return stats;
+    }
     function renderAct() {
       var a = loadAct();
+      var s = computeStats(a);
+      document.getElementById('st-active').textContent = mins(s.active);
+      document.getElementById('st-idle').textContent = mins(s.idle);
+      document.getElementById('st-msg').textContent = String(s.msg);
+      document.getElementById('st-play').textContent = String(s.play);
+      document.getElementById('st-host').textContent = String(s.host);
+      document.getElementById('st-att').textContent = String(s.att);
       document.getElementById('act-list').innerHTML = a.length
-        ? a.map(function (x) {
-            return '<div class="sess-row" style="cursor:default"><h3>@' + (x.user || x.username || 'Unknown') + '</h3><p>' +
-              (x.type || x.action || 'Activity') + (x.detail ? ' · ' + x.detail : '') + ' · ' +
-              (typeof formatWhen === 'function' ? formatWhen(x.at) : '') + '</p></div>';
+        ? a.slice(0, 50).map(function (x) {
+            var who = x.user || x.username || 'Unknown';
+            var what = x.type || x.action || 'Activity';
+            var detail = x.detail || x.reason || '';
+            var when = typeof formatWhen === 'function' ? formatWhen(x.at) : '';
+            return '<div class="act-row"><h4>@' + who + '</h4><p>' + what +
+              (detail ? ' · ' + detail : '') + (when ? ' · ' + when : '') + '</p></div>';
           }).join('')
-        : '<p class="text-muted">No activity yet. Session promotes, bans, warns, and mod actions will show here.</p>';
+        : '<p class="text-muted" style="margin:0">No activity yet. Session promotes, bans, warns, and mod actions will show here.</p>';
     }
     document.getElementById('btn-refresh-act').onclick = async function () {
       if (typeof syncOrgBundle === 'function') await syncOrgBundle(org.id);
