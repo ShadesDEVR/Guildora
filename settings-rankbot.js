@@ -1,4 +1,4 @@
-/* Rank bot panel - rewrite Roblox Integration; test uses __lowest__ rank */
+/* Rank bot panel - Test rank skips Tester/Developer */
 (function () {
   function isSettings() {
     var p = ((location.pathname || '') + (location.href || '')).toLowerCase();
@@ -22,7 +22,7 @@
       '<input type="checkbox" id="rb-auto" checked> Auto-rank from Sessions when Pro/Guild+</label>' +
       '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">' +
       '<button type="button" class="btn btn-primary" id="rb-save">Save & turn on</button>' +
-      '<button type="button" class="btn btn-ghost" id="rb-test">Test rank (yourself \u2192 lowest rank)</button></div>' +
+      '<button type="button" class="btn btn-ghost" id="rb-test">Test rank (yourself \u2192 lowest real rank)</button></div>' +
       '<p id="rb-msg" style="margin:0 0 0.75rem;font-size:0.85rem;color:#9aa3b5"></p>' +
       '<p id="rb-status" style="font-size:0.85rem;margin:0 0 1.25rem"></p>' +
       '<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem">' +
@@ -32,7 +32,7 @@
       '<li>Create an <strong>API key</strong> on your <strong>user</strong> account</li>' +
       '<li>Add access: <strong>Groups</strong> \u2192 your group \u2192 write ranks / memberships</li>' +
       '<li>Paste key \u2192 check <strong>Turn rank bot ON</strong> \u2192 <strong>Save & turn on</strong></li>' +
-      '<li>Test rank sets you to the <strong>lowest</strong> rank that exists in your group (not Member)</li></ol>' +
+      '<li>Test rank uses the lowest <strong>real</strong> rank (never Tester / Developer)</li></ol>' +
       '<p style="margin:0 0 0.5rem;font-size:0.88rem;color:#9aa3b5">Video walkthrough:</p>' +
       '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,0.1);max-width:560px">' +
       '<iframe src="https://www.youtube.com/embed/rOVGhczDJGU" title="Roblox Open Cloud API key" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
@@ -112,33 +112,45 @@
         if (!b.groupId) { msg.style.color = '#f87171'; msg.textContent = 'Save a Group ID first.'; return; }
         if (!(b.apiKey || b.openCloudKey)) { msg.style.color = '#f87171'; msg.textContent = 'Paste an Open Cloud API key and Save first.'; return; }
         try {
-          var lowLabel = 'lowest rank';
+          function isBadRank(name) {
+            var n = String(name || '').toLowerCase().trim();
+            return !n || n === 'guest' || n === 'tester' || n === 'developer' || n === 'dev' || n === 'test' || n === 'owner' || n === 'member';
+          }
+          var pickName = null;
+          var pickId = null;
           try {
             if (typeof fetchGroupRoles === 'function') {
               var roles = await fetchGroupRoles(org.id) || [];
-              if (roles.length) {
-                roles.sort(function (a, b) {
-                  var ra = Number(a.rank != null ? a.rank : a.rankNumber != null ? a.rankNumber : 999);
-                  var rb = Number(b.rank != null ? b.rank : b.rankNumber != null ? b.rankNumber : 999);
-                  return ra - rb;
-                });
-                var nonGuest = roles.filter(function (r) {
-                  var n = Number(r.rank != null ? r.rank : r.rankNumber != null ? r.rankNumber : 0);
-                  return n > 0;
-                });
-                var pick = (nonGuest.length ? nonGuest : roles)[0];
-                lowLabel = pick.name || pick.displayName || pick.roleName || 'lowest rank';
+              roles = (roles || []).map(function (r) {
+                return {
+                  id: r.id || r.roleId || '',
+                  name: r.name || r.displayName || r.roleName || '',
+                  rank: Number(r.rank != null ? r.rank : r.rankNumber != null ? r.rankNumber : 999)
+                };
+              }).filter(function (r) { return r.name && !isBadRank(r.name); });
+              roles.sort(function (a, b) { return a.rank - b.rank; });
+              var good = roles.filter(function (r) { return r.rank > 0 && r.rank < 255; });
+              var pick = (good.length ? good : roles)[0];
+              if (pick) {
+                pickName = pick.name;
+                pickId = pick.id || null;
               }
             }
           } catch (er) {}
+          if (!pickName) {
+            msg.style.color = '#f87171';
+            msg.textContent = 'No real ranks found (skipped Tester/Developer). Open Ranking and Sync first.';
+            return;
+          }
           if (typeof executeOrgRank === 'function') {
             await executeOrgRank(org.id, {
               username: user,
-              toRank: '__lowest__',
+              toRank: pickName,
+              rankId: pickId || undefined,
               apiKey: b.apiKey || b.openCloudKey
             });
             msg.style.color = '#4ade80';
-            msg.textContent = 'Test rank sent for @' + user + ' \u2192 ' + lowLabel + ' (lowest in group).';
+            msg.textContent = 'Test rank sent for @' + user + ' \u2192 ' + pickName + ' (not Tester).';
           } else {
             msg.textContent = 'Rank API not available.';
           }
@@ -153,9 +165,9 @@
   function run() {
     var panel = document.getElementById('panel-roblox');
     if (!panel) return false;
-    if (!document.getElementById('rb-enabled') || panel.getAttribute('data-rb-v') !== '4') {
+    if (!document.getElementById('rb-enabled') || panel.getAttribute('data-rb-v') !== '5') {
       panel.innerHTML = htmlPanel();
-      panel.setAttribute('data-rb-v', '4');
+      panel.setAttribute('data-rb-v', '5');
       panel.setAttribute('data-rb-fixed', '1');
     }
     var org = null;
