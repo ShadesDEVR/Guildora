@@ -1,4 +1,4 @@
-/* Guildora game connector (overrides buildGameConnectorScript) */
+/* Guildora game connector + rankbot helpers */
 (function () {
   window.buildGameConnectorScript = function (orgId) {
     orgId = String(orgId || '').replace(/"/g, '');

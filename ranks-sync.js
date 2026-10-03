@@ -41,7 +41,6 @@
       return ra - rb;
     });
     saveGroupRolesCache(orgId, roles);
-    // Promotable list excludes placeholder ranks (Tester, Developer, etc.)
     var promotableRoles = roles.filter(function (r) { return !isPlaceholderRank(r.name); });
     if (!promotableRoles.length) promotableRoles = roles.slice();
 
@@ -51,7 +50,9 @@
       return {
         id: String(b.id || ''),
         name: String(b.name || b.role || b.toRank || '').trim(),
-        rank: b.rank != null ? Number(b.rank) : null
+        rank: b.rank != null ? Number(b.rank) : null,
+        role: b.role || null,
+        canRank: b.canRank
       };
     }).filter(function (b) { return b.name && !isPlaceholderRank(b.name); });
 
