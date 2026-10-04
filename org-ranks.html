@@ -8,23 +8,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=14">
+  <link rel="stylesheet" href="orbit-org.css?v=18">
   <style>
-    .rank-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;align-items:start}
-    @media(max-width:980px){.rank-layout{grid-template-columns:1fr}}
-    .rank-card{background:#121212;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.15rem 1.25rem;margin-bottom:1rem}
-    .rank-card h2{margin:0 0 .25rem;font-size:1.1rem}
-    .rank-card .sub{color:#a1a1aa;font-size:.88rem;margin:0 0 1rem;line-height:1.45}
-    .rank-list{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
-    .rank-list li{display:grid;grid-template-columns:1fr 140px 90px;gap:.5rem;align-items:center;padding:.55rem .65rem;border-radius:10px;border:1px solid rgba(255,255,255,.06);margin-bottom:.4rem;background:#0c0c0c}
-    @media(max-width:700px){.rank-list li{grid-template-columns:1fr}}
-    .rank-list li .name{font-weight:600;color:#e4e4e7;font-size:.9rem}
-    .rank-list li .meta{font-size:.72rem;color:#71717a}
-    .rank-list li.new{border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.06)}
-    .rank-list select{width:100%;padding:.35rem .45rem;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#0a0a0a;color:#e4e4e7;font-size:.8rem}
-    .field{margin-bottom:.85rem}
-    .field label{display:block;font-size:.8rem;color:#a1a1aa;margin-bottom:.3rem}
-    .field input,.field select{width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit;box-sizing:border-box}
+    .perm-layout{display:grid;grid-template-columns:220px 1fr;gap:1rem;min-height:420px}
+    @media(max-width:900px){.perm-layout{grid-template-columns:1fr}}
+    .role-side{background:#121212;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:.85rem;display:flex;flex-direction:column;gap:.35rem}
+    .role-side h3{margin:0 0 .5rem;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#71717a}
+    .role-btn{display:flex;align-items:center;gap:.55rem;padding:.55rem .7rem;border-radius:12px;border:1px solid transparent;background:transparent;color:#e4e4e7;cursor:pointer;text-align:left;font:inherit;width:100%}
+    .role-btn:hover{background:rgba(255,255,255,.04)}
+    .role-btn.on{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.35)}
+    .role-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .perm-main{background:#121212;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1rem 1.15rem}
+    .perm-main h2{margin:0 0 .15rem;font-size:1.05rem}
+    .perm-main .sub{color:#a1a1aa;font-size:.85rem;margin:0 0 1rem}
+    .perm-group{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#71717a;margin:1rem 0 .4rem}
+    .perm-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+    .perm-row span{font-size:.92rem}
+    .tog{position:relative;width:44px;height:24px;flex-shrink:0}
+    .tog input{opacity:0;width:0;height:0}
+    .tog span{position:absolute;inset:0;background:#3f3f46;border-radius:999px;cursor:pointer;transition:.15s}
+    .tog span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+    .tog input:checked+span{background:#3b82f6}
+    .tog input:checked+span:before{transform:translateX(20px)}
+    .tog input:disabled+span{opacity:.45;cursor:not-allowed}
+    .rank-card{background:#121212;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1.1rem;margin-top:1rem}
+    .rank-card h2{margin:0 0 .35rem;font-size:1.05rem}
+    .rank-card .sub{color:#a1a1aa;font-size:.85rem;margin:0 0 .85rem}
   </style>
 </head>
 <body>
@@ -35,207 +44,186 @@
       <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
-        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+        </div>
       </div>
     </aside>
     <main class="main">
+      <p class="org-date-line" id="date-line"></p>
       <div class="org-page-head">
         <div>
-          <p class="org-date-line" id="date-line"></p>
-          <h1 class="org-page-title">Ranking</h1>
-          <p class="org-page-sub">Promote · rank binds · sync from Roblox · <span id="comm-name"></span></p>
+          <h1 class="org-page-title">Roles &amp; Ranking</h1>
+          <p class="org-page-sub">Permissions per role · rank binds · <span id="comm-name"></span></p>
+        </div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" id="btn-sync-ranks">Sync Roblox ranks</button>
+          <a class="btn btn-primary" href="org-settings.html" style="text-decoration:none">Rank bot settings</a>
         </div>
       </div>
-      <div class="rank-layout">
-        <div class="rank-card">
-          <h2>Promote someone</h2>
-          <p class="sub">Uses rank bot (Open Cloud). Must be ON in Settings.</p>
-          <div class="field"><label>Roblox username</label><input type="text" id="rank-user" placeholder="Username" autocomplete="off"></div>
-          <div class="field"><label>Promote to</label><select id="rank-to"></select></div>
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-            <button type="button" class="btn btn-primary" id="btn-rank">Apply rank</button>
-            <button type="button" class="btn btn-ghost" id="btn-sync">Sync ranks from Roblox</button>
+      <div class="perm-layout">
+        <div class="role-side" id="role-side"><h3>Roles</h3></div>
+        <div class="perm-main">
+          <h2 id="perm-title">Staff</h2>
+          <p class="sub" id="perm-sub">Toggle what this role can see and do.</p>
+          <div id="perm-list"></div>
+          <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" id="btn-save-perms">Save permissions</button>
+            <span id="perm-msg" class="text-muted" style="font-size:.85rem;align-self:center"></span>
           </div>
-          <p id="rank-msg" style="margin:.75rem 0 0;font-size:.88rem;color:#9aa3b5"></p>
-        </div>
-        <div class="rank-card">
-          <h2>Rank binds</h2>
-          <p class="sub">Map each Roblox rank to a Guildora role (controls tabs and actions).</p>
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
-            <button type="button" class="btn btn-ghost" id="btn-sync2">Refresh from Roblox</button>
-            <button type="button" class="btn btn-primary" id="btn-save-binds">Save binds</button>
-          </div>
-          <ul class="rank-list" id="bind-list"><li><span class="name">Sync ranks first</span></li></ul>
-          <p id="bind-msg" style="margin:.65rem 0 0;font-size:.82rem;color:#9aa3b5"></p>
         </div>
       </div>
       <div class="rank-card">
-        <h2>Role meanings</h2>
-        <p class="sub" style="margin:0"><strong style="color:#fbbf24">Owner</strong> full access · <strong style="color:#60a5fa">Admin</strong> almost all · <strong style="color:#a78bfa">Moderator</strong> rank/modcalls · <strong style="color:#34d399">Staff</strong> sessions · <strong style="color:#94a3b8">Member</strong> view</p>
+        <h2>Roblox rank → Guildora role</h2>
+        <p class="sub">Map group ranks to roles. Press Sync to pull live ranks.</p>
+        <div id="bind-list" class="text-muted">Loading…</div>
+        <button type="button" class="btn btn-ghost" id="btn-save-binds" style="margin-top:.75rem">Save binds</button>
       </div>
       <div class="rank-card">
-        <h2>Rank bot and game connector</h2>
-        <p class="sub">Turn rank bot ON and copy the in-game script from Settings → API Integration.</p>
-        <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none;display:inline-block">Open Settings</a>
+        <h2>Force promote someone</h2>
+        <p class="sub">Uses rank bot with force (even if Roblox claimed already at rank).</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:end">
+          <div>
+            <label style="font-size:.78rem;color:#a1a1aa">Username</label>
+            <input id="force-user" placeholder="Roblox username" style="width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#fff;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="font-size:.78rem;color:#a1a1aa">To rank (exact name)</label>
+            <input id="force-rank" placeholder="e.g. Lieutenant" style="width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#fff;box-sizing:border-box">
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-force-rank">Force rank</button>
+        </div>
+        <p id="force-msg" class="text-muted" style="font-size:.85rem;margin:.55rem 0 0"></p>
       </div>
     </main>
   </div>
   <script src="app.js"></script>
+  <script src="avatars.js?v=1"></script>
   <script src="ranks-sync.js?v=2"></script>
-  <script src="nav-guard.js?v=16"></script>
-  <script src="orbit-boot.js?v=12"></script>
+  <script src="rank-force-client.js?v=1"></script>
+  <script src="nav-guard.js?v=21"></script>
   <script>
     if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
+    var user = getUser();
+    var org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    var cn = document.getElementById('comm-name');
-    if (cn) cn.textContent = org.name;
+    if (typeof paintAllAvatars === 'function') paintAllAvatars();
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    document.getElementById('comm-name').textContent = org.name || '';
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-    var ROLE_OPTS = [
-      { id: 'owner', label: 'Owner' },
-      { id: 'admin', label: 'Admin' },
-      { id: 'moderator', label: 'Moderator' },
-      { id: 'staff', label: 'Staff' },
-      { id: 'member', label: 'Member' }
-    ];
-    function roleSelectHtml(selected) {
-      return ROLE_OPTS.map(function (r) {
-        return '<option value="' + r.id + '"' + (selected === r.id ? ' selected' : '') + '>' + r.label + '</option>';
-      }).join('');
-    }
-    function guessRole(rankNum, name) {
-      var n = String(name || '').toLowerCase();
-      if (/owner|chair|commissioner|board|director|warden/.test(n)) return 'admin';
-      if (/admin|executive|chief|superintendent/.test(n)) return 'admin';
-      if (/mod|lieutenant|overseer|officer/.test(n)) return 'moderator';
-      if (/staff|helper|trainer/.test(n)) return 'staff';
-      if (rankNum != null && rankNum >= 200) return 'admin';
-      if (rankNum != null && rankNum >= 50) return 'moderator';
-      return 'member';
-    }
-    function paintBinds(binds, addedNames) {
-      var list = document.getElementById('bind-list');
-      var addedSet = {};
-      (addedNames || []).forEach(function (n) { addedSet[String(n).toLowerCase()] = true; });
-      if (!binds || !binds.length) {
-        list.innerHTML = '<li><span class="name">No ranks yet — press Sync</span></li>';
-        return;
-      }
-      list.innerHTML = binds.map(function (b, i) {
-        var name = typeof b === 'string' ? b : (b.name || '');
-        var rank = typeof b === 'object' && b.rank != null ? b.rank : null;
-        var role = (typeof b === 'object' && b.role) ? b.role : guessRole(rank, name);
-        var isNew = addedSet[name.toLowerCase()];
-        return '<li class="' + (isNew ? 'new' : '') + '" data-i="' + i + '">' +
-          '<div><div class="name">' + name + (isNew ? ' · new' : '') + '</div>' +
-          '<div class="meta">' + (rank != null ? 'Roblox rank #' + rank : 'Roblox rank') + '</div></div>' +
-          '<select class="bind-role">' + roleSelectHtml(role) + '</select>' +
-          '<label style="font-size:.75rem;color:#a1a1aa;display:flex;align-items:center;gap:.35rem">' +
-          '<input type="checkbox" class="bind-canrank" ' + ((b.canRank !== false && role !== 'member') ? 'checked' : '') + '> Can rank</label></li>';
-      }).join('');
-    }
-    function collectBindsFromDom(baseBinds) {
-      var out = [];
-      document.querySelectorAll('#bind-list li[data-i]').forEach(function (li) {
-        var i = Number(li.getAttribute('data-i'));
-        var base = (baseBinds && baseBinds[i]) || {};
-        var name = (typeof base === 'object' ? base.name : base) || '';
-        var sel = li.querySelector('.bind-role');
-        var ck = li.querySelector('.bind-canrank');
-        out.push({
-          id: base.id || '',
-          name: name,
-          rank: base.rank != null ? base.rank : null,
-          role: sel ? sel.value : 'member',
-          canRank: !!(ck && ck.checked)
-        });
+    var roles = typeof loadOrgRoles === 'function' ? loadOrgRoles(org.id) : [];
+    var selectedId = 'staff';
+    var PERMS = typeof GUILDORA_PERM_KEYS !== 'undefined' ? GUILDORA_PERM_KEYS : [];
+    function paintRoles() {
+      var side = document.getElementById('role-side');
+      var html = '<h3>Roles</h3>';
+      roles.forEach(function (r) {
+        html += '<button type="button" class="role-btn'+(r.id===selectedId?' on':'')+'" data-id="'+r.id+'">' +
+          '<span class="role-dot" style="background:'+(r.color||'#94a3b8')+'"></span><span>'+r.name+'</span></button>';
       });
-      return out;
+      html += '<button type="button" class="btn btn-ghost" id="btn-new-role" style="margin-top:.5rem;width:100%">+ New role</button>';
+      side.innerHTML = html;
+      side.querySelectorAll('.role-btn').forEach(function (b) {
+        b.onclick = function () { selectedId = b.getAttribute('data-id'); paintRoles(); paintPerms(); };
+      });
+      var nr = document.getElementById('btn-new-role');
+      if (nr) nr.onclick = async function () {
+        var name = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Role name', 'New role', '') : prompt('Role name');
+        if (!name) return;
+        name = String(name).trim();
+        if (!name) return;
+        var id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('role_' + Date.now());
+        roles.push({ id: id, name: name, locked: false, color: '#38bdf8', perms: ['view_home','view_activity'] });
+        if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
+        selectedId = id; paintRoles(); paintPerms();
+      };
     }
-    function refreshSelect() {
-      if (typeof fillRankSelect === 'function') fillRankSelect(document.getElementById('rank-to'), org.id);
+    function paintPerms() {
+      var role = roles.find(function (r) { return r.id === selectedId; }) || roles[0];
+      if (!role) return;
+      selectedId = role.id;
+      document.getElementById('perm-title').textContent = role.name;
+      document.getElementById('perm-sub').textContent = role.locked ? 'System role.' : 'Toggle what this role can see and do.';
+      var set = {}; (role.perms || []).forEach(function (p) { set[p] = true; });
+      var html = '', lastG = '';
+      PERMS.forEach(function (p) {
+        if (p.group !== lastG) { lastG = p.group; html += '<div class="perm-group">'+lastG+'</div>'; }
+        var locked = role.locked && role.id === 'owner';
+        html += '<div class="perm-row"><span>'+p.label+'</span><label class="tog"><input type="checkbox" data-perm="'+p.id+'"'+(set[p.id]?' checked':'')+(locked?' disabled':'')+'><span></span></label></div>';
+      });
+      document.getElementById('perm-list').innerHTML = html;
     }
-    var currentBinds = [];
-    async function doSync(silent) {
-      var msg = document.getElementById('bind-msg');
-      if (!silent) msg.textContent = 'Syncing…';
+    document.getElementById('btn-save-perms').onclick = function () {
+      var role = roles.find(function (r) { return r.id === selectedId; });
+      if (!role) return;
+      if (role.locked && role.id === 'owner') { document.getElementById('perm-msg').textContent = 'Owner always has full access.'; return; }
+      var perms = [];
+      document.querySelectorAll('#perm-list input[data-perm]').forEach(function (inp) { if (inp.checked) perms.push(inp.getAttribute('data-perm')); });
+      role.perms = perms;
+      if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
+      document.getElementById('perm-msg').textContent = 'Saved for ' + role.name + '.';
+      document.getElementById('perm-msg').style.color = '#4ade80';
+    };
+    function loadBinds() {
       try {
-        if (typeof syncGroupRolesToPromotable !== 'function') {
-          msg.textContent = 'Sync missing — hard refresh.';
-          return;
-        }
-        var result = await syncGroupRolesToPromotable(org.id);
-        var prev = typeof loadRankBinds === 'function' ? (loadRankBinds(org.id) || []) : [];
-        var prevMap = {};
-        prev.forEach(function (b) {
-          var n = (typeof b === 'string' ? b : b.name || '').toLowerCase();
-          if (n) prevMap[n] = b;
-        });
-        currentBinds = (result.binds || []).map(function (b) {
-          var old = prevMap[(b.name || '').toLowerCase()];
-          return {
-            id: b.id || (old && old.id) || '',
-            name: b.name,
-            rank: b.rank != null ? b.rank : (old && old.rank),
-            role: (old && old.role) || guessRole(b.rank, b.name),
-            canRank: old && old.canRank != null ? old.canRank : guessRole(b.rank, b.name) !== 'member'
-          };
-        });
-        if (typeof saveRankBinds === 'function') await saveRankBinds(org.id, currentBinds);
-        paintBinds(currentBinds, result.added || []);
-        refreshSelect();
-        msg.style.color = '#4ade80';
-        msg.textContent = 'Synced ' + currentBinds.length + ' ranks' +
-          ((result.added && result.added.length) ? ('. New: ' + result.added.join(', ')) : '');
-      } catch (e) {
-        msg.style.color = '#f87171';
-        msg.textContent = e.message || String(e);
-      }
+        if (typeof loadRankBinds === 'function') return loadRankBinds(org.id) || [];
+        return JSON.parse(localStorage.getItem('guildora_rank_binds_' + org.id) || '[]');
+      } catch (e) { return []; }
     }
-    document.getElementById('btn-sync').onclick = function () { doSync(false); };
-    document.getElementById('btn-sync2').onclick = function () { doSync(false); };
-    document.getElementById('btn-save-binds').onclick = async function () {
-      var msg = document.getElementById('bind-msg');
-      currentBinds = collectBindsFromDom(currentBinds);
+    function saveBinds(list) {
+      localStorage.setItem('guildora_rank_binds_' + org.id, JSON.stringify(list || []));
+      if (typeof saveRankBinds === 'function') saveRankBinds(org.id, list);
+      else if (typeof orgStorePut === 'function') orgStorePut(org.id, 'rank_binds', list);
+    }
+    async function paintBinds() {
+      var el = document.getElementById('bind-list');
+      var rolesLive = [];
+      try { if (typeof fetchGroupRoles === 'function') rolesLive = await fetchGroupRoles(org.id) || []; } catch (e) {}
+      if (!rolesLive.length) { el.innerHTML = '<p class="text-muted">No ranks yet. Press Sync (rank bot ON + API key).</p>'; return; }
+      var byName = {}; loadBinds().forEach(function (b) { byName[String(b.name||'').toLowerCase()] = b; });
+      el.innerHTML = rolesLive.map(function (r) {
+        var name = r.name || r.displayName || r.roleName || 'Rank';
+        var role = (byName[name.toLowerCase()] || {}).role || 'member';
+        return '<div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.4rem;padding:.4rem .5rem;background:#0c0c0c;border-radius:10px">' +
+          '<span style="flex:1;font-size:.9rem">'+name+(r.rank!=null?' <span class="text-muted">('+r.rank+')</span>':'')+'</span>' +
+          '<select class="bind-role" data-name="'+name.replace(/"/g,'&quot;')+'">' +
+          ['owner','admin','moderator','staff','member'].map(function (x) {
+            return '<option value="'+x+'"'+(role===x?' selected':'')+'>'+x+'</option>';
+          }).join('') + '</select></div>';
+      }).join('');
+    }
+    document.getElementById('btn-save-binds').onclick = function () {
+      var list = [];
+      document.querySelectorAll('#bind-list .bind-role').forEach(function (sel) {
+        list.push({ name: sel.getAttribute('data-name') || '', role: sel.value });
+      });
+      saveBinds(list);
+      if (typeof guildoraAlert === 'function') guildoraAlert('Rank binds saved.', 'Ranking');
+    };
+    document.getElementById('btn-sync-ranks').onclick = async function () {
+      document.getElementById('bind-list').textContent = 'Syncing…';
+      try { if (typeof fetchGroupRoles === 'function') await fetchGroupRoles(org.id); } catch (e) {}
+      await paintBinds();
+    };
+    document.getElementById('btn-force-rank').onclick = async function () {
+      var msg = document.getElementById('force-msg');
+      var u = document.getElementById('force-user').value.trim() || user;
+      var rank = document.getElementById('force-rank').value.trim();
+      if (!rank) { msg.style.color = '#f87171'; msg.textContent = 'Enter exact Roblox rank name.'; return; }
+      msg.style.color = '#9aa3b5'; msg.textContent = 'Forcing rank…';
       try {
-        if (typeof saveRankBinds === 'function') await saveRankBinds(org.id, currentBinds);
-        else localStorage.setItem('guildora_rank_binds_' + org.id, JSON.stringify(currentBinds));
+        var r = await executeOrgRank(org.id, { username: u, toRank: rank, force: true });
         msg.style.color = '#4ade80';
-        msg.textContent = 'Binds saved.';
+        msg.textContent = 'Done — @' + u + ' → ' + rank + (r && r.forced ? ' (forced)' : '');
       } catch (e) {
         msg.style.color = '#f87171';
         msg.textContent = e.message || String(e);
       }
     };
-    document.getElementById('btn-rank').onclick = async function () {
-      var u = document.getElementById('rank-user').value.trim();
-      var to = document.getElementById('rank-to').value.trim();
-      var msg = document.getElementById('rank-msg');
-      if (!u || !to) { msg.style.color = '#f87171'; msg.textContent = 'Enter username and pick a rank.'; return; }
-      msg.style.color = '#9aa3b5';
-      msg.textContent = 'Working…';
-      try {
-        if (typeof executeOrgRank === 'function') {
-          var r = await executeOrgRank(org.id, { username: u, toRank: to });
-          msg.style.color = '#4ade80';
-          if (r && r.alreadyAtRank) msg.textContent = '@' + u + ' is already ' + to + '.';
-          else msg.textContent = 'Done — @' + u + ' → ' + to;
-        } else msg.textContent = 'Rank API not available.';
-      } catch (e) {
-        msg.style.color = '#f87171';
-        msg.textContent = String(e.message || e);
-      }
-    };
-    (function init() {
-      currentBinds = typeof loadRankBinds === 'function' ? (loadRankBinds(org.id) || []) : [];
-      if (currentBinds.length) paintBinds(currentBinds, []);
-      refreshSelect();
-      doSync(true);
-    })();
+    paintRoles(); paintPerms(); paintBinds();
   </script>
 </body>
 </html>
