@@ -8,31 +8,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=10">
+  <link rel="stylesheet" href="orbit-org.css?v=17">
 </head>
 <body>
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span>Home</span></a>
-        <a class="side-item" href="org-wall.html"><span>Wall</span></a>
-        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
-        <a class="side-item" href="org-quotas.html"><span>Quotas</span></a>
-        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
-        <a class="side-item" href="org-notices.html"><span>Notices</span></a>
-        <a class="side-item" href="org-users.html"><span>Staff</span></a>
-        <a class="side-item active" href="org-profile.html"><span>My Profile</span></a>
-        <a class="side-item" href="org-alliances.html"><span>Alliances</span></a>
-        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
-        <a class="side-item" href="org-badges.html"><span>Badges</span></a>
-        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
@@ -54,7 +37,7 @@
       </div>
       <div class="profile-grid">
         <div class="panel-card profile-side">
-          <div class="avatar" id="prof-avatar" style="width:72px;height:72px;border-radius:16px;margin:0 auto 0.75rem">?</div>
+          <div class="avatar" id="prof-avatar" style="width:72px;height:72px;border-radius:16px;margin:0 auto 0.75rem;background-size:cover;background-position:center">?</div>
           <div style="text-align:center">
             <div id="prof-display" style="font-weight:700;font-size:1.1rem">User</div>
             <div class="text-muted" id="prof-user">@user</div>
@@ -76,14 +59,16 @@
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
+  <script src="avatars.js?v=1"></script>
+  <script src="nav-guard.js?v=19"></script>
   <script>
     if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
+    var user = getUser();
+    var org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    if (typeof paintAllAvatars === 'function') paintAllAvatars();
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     var cn = document.getElementById('comm-name');
     if (cn) cn.textContent = org.name || '';
@@ -91,26 +76,47 @@
     if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     document.getElementById('prof-user').textContent = '@' + user;
     document.getElementById('d-user').textContent = '@' + user;
+    document.getElementById('prof-display').textContent = user;
     document.getElementById('d-org').textContent = org.name || org.id;
     document.getElementById('d-tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
     document.getElementById('d-joined').textContent = new Date().toLocaleDateString();
     (async function(){
       try {
+        var av = document.getElementById('prof-avatar');
+        if (av && typeof applyRobloxAvatar === 'function') applyRobloxAvatar(av, user, 72);
+      } catch(e){}
+      try {
+        var p = typeof getUserProfile === 'function' ? getUserProfile() : null;
+        if (p && p.userId) document.getElementById('d-id').textContent = p.userId;
+        if (p && p.displayName) document.getElementById('prof-display').textContent = p.displayName;
+        if (p && p.avatarUrl) {
+          var av2 = document.getElementById('prof-avatar');
+          if (av2) { av2.style.backgroundImage = 'url('+p.avatarUrl+')'; av2.textContent = ''; }
+        }
+      } catch(e){}
+      try {
         if (typeof fetchRobloxUser === 'function') {
           var ru = await fetchRobloxUser(user);
           if (ru) {
             document.getElementById('prof-display').textContent = ru.displayName || ru.name || user;
-            document.getElementById('d-id').textContent = ru.id || '—';
+            document.getElementById('d-id').textContent = ru.id || document.getElementById('d-id').textContent || '—';
             var link = document.getElementById('open-roblox');
             if (ru.id) link.href = 'https://www.roblox.com/users/' + ru.id + '/profile';
           }
         }
       } catch(e){}
       try {
+        if (typeof resolveAvatarUrl === 'function') {
+          var url = await resolveAvatarUrl(user);
+          var av3 = document.getElementById('prof-avatar');
+          if (url && av3) { av3.style.backgroundImage = 'url('+url+')'; av3.textContent = ''; }
+        }
+      } catch(e){}
+      try {
         var badges = JSON.parse(localStorage.getItem('guildora_org_badges_' + org.id) || '{}');
         var mine = badges[user.toLowerCase()] || badges[user] || null;
         var box = document.getElementById('prof-badges');
-        if (mine) {
+        if (mine && box) {
           var html = '';
           if (mine.verified) html += '<span class="org-badge verified" title="Verified">✓</span>';
           if (mine.business) html += '<span class="org-badge business" title="Business">B</span>';
