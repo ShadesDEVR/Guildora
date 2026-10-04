@@ -45,7 +45,7 @@
     (document.body || document.documentElement).appendChild(s);
   }
   function pageName() { return ((location.pathname || '').split('/').pop() || '').split('?')[0]; }
-  function isOrgPage() { return pageName().indexOf('org-') === 0; }
+  function isOrgPage() { return pageName().indexOf('org-') === 0 || pageName() === 'staff-hub.html'; }
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
@@ -56,7 +56,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v19');
+    nav.setAttribute('data-guildora-nav', 'v20');
   }
   function clean() {
     if (!isOrgPage()) return;
@@ -64,12 +64,6 @@
     var d = document.querySelector('.dashboard, .app-shell');
     if (d) { d.classList.add('dashboard', 'org-workspace'); d.classList.remove('app-shell'); }
     rebuildSidebar();
-    try {
-      if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
-        var org = getCurrentOrg();
-        if (org) applySideNavPermissions(org);
-      }
-    } catch (e) {}
   }
   function load() {
     if (!isOrgPage()) return;
@@ -84,6 +78,8 @@
     injectScript('departments.js?v=2', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
     injectScript('avatars.js?v=1', 'avatars-js');
+    injectScript('sessions-fix.js?v=1', 'sessions-fix-js');
+    injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');
   inject('orbit-org.css?v=12', 'orbit-org-css');
