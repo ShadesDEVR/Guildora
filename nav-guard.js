@@ -56,7 +56,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v18');
+    nav.setAttribute('data-guildora-nav', 'v19');
   }
   function clean() {
     if (!isOrgPage()) return;
@@ -78,9 +78,10 @@
     injectScript('game-connector.js?v=1', 'game-connector-js');
     injectScript('rankbot-fix.js?v=1', 'rankbot-fix-js');
     injectScript('settings-rankbot.js?v=1', 'settings-rankbot-js');
+    injectScript('rank-execute-fix.js?v=1', 'rank-execute-fix-js');
     injectScript('orbit-boot.js?v=12', 'orbit-boot-js');
     injectScript('progression.js', 'progression-js');
-    injectScript('departments.js?v=1', 'departments-js');
+    injectScript('departments.js?v=2', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
     injectScript('avatars.js?v=1', 'avatars-js');
   }
