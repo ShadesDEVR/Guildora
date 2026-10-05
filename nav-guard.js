@@ -56,7 +56,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v22');
+    nav.setAttribute('data-guildora-nav', 'v23');
   }
   function clean() {
     if (!isOrgPage()) return;
@@ -67,6 +67,7 @@
   }
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
+    injectScript('role-owner-fix.js?v=1', 'role-owner-fix-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
