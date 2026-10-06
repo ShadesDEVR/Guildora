@@ -1,17 +1,29 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
-local ORG_ID = "PASTE_ORG_ID_HERE"
-local BASE = "https://guildora-api.adamjcocolin.workers.dev"
+local MarketplaceService = game:GetService("MarketplaceService")
+local ORG_ID = "REPLACE_ORG_ID"
+local API = "https://guildora-api.adamjcocolin.workers.dev"
 local PLACE_ID = game.PlaceId
 
+local function placeName()
+	local ok, info = pcall(function() return MarketplaceService:GetProductInfo(PLACE_ID) end)
+	if ok and info and info.Name then return tostring(info.Name) end
+	return "Place " .. tostring(PLACE_ID)
+end
+
 local function http(method, path, body)
-	local req = { Url = BASE .. path, Method = method, Headers = { ["Content-Type"] = "application/json", ["X-Guildora-Org"] = ORG_ID } }
-	if body ~= nil then req.Body = HttpService:JSONEncode(body) end
-	local ok, res = pcall(function() return HttpService:RequestAsync(req) end)
-	if not ok then return nil, tostring(res) end
+	local ok, res = pcall(function()
+		return HttpService:RequestAsync({
+			Url = API .. path,
+			Method = method,
+			Headers = { ["Content-Type"] = "application/json", ["X-Guildora-Org"] = ORG_ID },
+			Body = body and HttpService:JSONEncode(body) or nil
+		})
+	end)
+	if not ok or not res then return nil, nil end
 	local data = nil
-	pcall(function() data = HttpService:JSONDecode(res.Body or "") end)
+	pcall(function() data = HttpService:JSONDecode(res.Body) end)
 	return res, data
 end
 
@@ -28,15 +40,17 @@ local function heartbeat()
 		jobId = game.JobId,
 		orgId = ORG_ID,
 		placeId = PLACE_ID,
+		placeName = placeName(),
 		players = #Players:GetPlayers(),
-		playerList = playerPayload()
-	})
+		playerList = playerPayload(),
+		serverType = game.PrivateServerId ~= "" and "private" or "public"
+	end)
 end
 
 local function banCheck(player)
 	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/ban-check?userId=" .. tostring(player.UserId) .. "&username=" .. HttpService:UrlEncode(player.Name))
 	if data and data.banned then
-		local msg = data.message or ("You are banned from this game by Guildora! Lasting ban: " .. tostring(data.duration or "Permanent") .. ". Appeal on Guildora History.")
+		local msg = data.message or ("You are banned from this game by Guildora! Appeal on Guildora History.")
 		player:Kick(msg)
 	end
 end
@@ -49,8 +63,9 @@ local function postModcall(player, reason)
 		reason = reason,
 		jobId = game.JobId,
 		placeId = PLACE_ID,
+		placeName = placeName(),
 		status = "open"
-	})
+	end)
 end
 
 local function handleChat(player, message)
@@ -77,14 +92,6 @@ local function pollJoins()
 	end
 end
 
-local function pollRankQueue()
-	local res, data = http("GET", "/rankbot/" .. ORG_ID .. "/pending")
-	local pending = (data and data.pending) or {}
-	for _, job in ipairs(pending) do
-		http("POST", "/rankbot/" .. ORG_ID .. "/complete", { id = job.id, status = "seen_by_game" })
-	end
-end
-
 Players.PlayerAdded:Connect(function(player)
 	task.spawn(function()
 		task.wait(1)
@@ -104,9 +111,8 @@ task.spawn(function()
 	while true do
 		pcall(heartbeat)
 		pcall(pollJoins)
-		pcall(pollRankQueue)
-		task.wait(12)
+		task.wait(10)
 	end
 end)
 
-print("[Guildora Connector] online for org " .. ORG_ID)
+print("[Guildora] connector online org=" .. ORG_ID .. " place=" .. tostring(PLACE_ID))
