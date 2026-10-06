@@ -8,39 +8,40 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=10">
+  <link rel="stylesheet" href="orbit-org.css?v=18">
+  <style>
+    .notice-field{margin-bottom:.75rem}
+    .notice-field label{display:block;font-size:.78rem;color:#a1a1aa;margin-bottom:.28rem;font-weight:600}
+    .notice-field input,.notice-field select,.notice-field textarea{
+      width:100%;max-width:420px;padding:.5rem .75rem;border-radius:12px;box-sizing:border-box;
+      border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#f4f4f5;font:inherit
+    }
+    .notice-field textarea{min-height:72px;resize:vertical}
+    .pill-tabs{display:flex;flex-wrap:wrap;gap:.35rem}
+    .pill-tabs button{
+      border:1px solid rgba(255,255,255,.1);background:transparent;color:#a1a1aa;
+      font:inherit;font-size:.82rem;font-weight:600;padding:.4rem .85rem;border-radius:999px;cursor:pointer
+    }
+    .pill-tabs button.on{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.45);color:#e2e8f0}
+    .sess-row{padding:.65rem .85rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:.45rem;background:#121212}
+    .sess-row h3{margin:0 0 .2rem;font-size:.92rem}
+    .sess-row p{margin:0;font-size:.82rem;color:#a1a1aa}
+    .status-ok{color:#4ade80}
+    .status-no{color:#f87171}
+    .status-pend{color:#fbbf24}
+  </style>
 </head>
 <body>
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span>Home</span></a>
-        <a class="side-item" href="org-wall.html"><span>Wall</span></a>
-        <a class="side-item" href="org-activity.html"><span>Activity</span></a>
-        <a class="side-item" href="org-quotas.html"><span>Quotas</span></a>
-        <a class="side-item" href="org-sessions.html"><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span>Mod Calls</span></a>
-        <a class="side-item active" href="org-notices.html"><span>Notices</span></a>
-        <a class="side-item" href="org-users.html"><span>Staff</span></a>
-        <a class="side-item" href="org-profile.html"><span>My Profile</span></a>
-        <a class="side-item" href="org-alliances.html"><span>Alliances</span></a>
-        <a class="side-item" href="org-appeals.html"><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span>Ranking</span></a>
-        <a class="side-item" href="org-badges.html"><span>Badges</span></a>
-        <a class="side-item" href="org-settings.html"><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
-        <div class="user-chip">
-          <div class="avatar" id="user-avatar">?</div>
-          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
-        </div>
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
         </div>
       </div>
     </aside>
@@ -49,111 +50,181 @@
       <div class="org-page-head">
         <div>
           <h1 class="org-page-title">Notices</h1>
-          <p class="org-page-sub">Request time off, resign, and review notices · <span id="comm-name"></span></p>
+          <p class="org-page-sub">LOA · resign · <span id="comm-name"></span></p>
         </div>
       </div>
-      <div class="pill-tabs" id="notice-tabs">
-        <button type="button" class="on" data-tab="mine">My Notices</button>
-        <button type="button" data-tab="manage">Manage Notices</button>
+      <div class="pill-tabs" id="notice-tabs" style="margin-bottom:1rem">
+        <button type="button" class="on" data-tab="mine">My requests</button>
+        <button type="button" data-tab="manage">Review (staff)</button>
       </div>
       <div id="notice-view"></div>
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
+  <script src="avatars.js?v=1"></script>
+  <script src="rank-force-client.js?v=1"></script>
+  <script src="nav-guard.js?v=25"></script>
   <script>
     if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
+    var user = getUser();
+    var org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    if (typeof paintAllAvatars === 'function') paintAllAvatars();
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    var cn = document.getElementById('comm-name');
-    if (cn) cn.textContent = org.name || '';
-    var dl = document.getElementById('date-line');
-    if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    document.getElementById('comm-name').textContent = org.name || '';
+    document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
     function nKey(){ return 'guildora_notices_' + org.id; }
     function loadN(){ try { return JSON.parse(localStorage.getItem(nKey())||'[]'); } catch(e){ return []; } }
-    function saveN(list){ localStorage.setItem(nKey(), JSON.stringify(list||[])); }
+    function saveN(list){
+      localStorage.setItem(nKey(), JSON.stringify(list||[]));
+      try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'notices', list); } catch(e){}
+    }
+
+    function mailUser(to, title, body, type) {
+      try {
+        if (typeof pushMail === 'function') {
+          pushMail(to, { id: 'n'+Date.now()+Math.random().toString(16).slice(2), title: title, body: body, type: type || 'notice', at: Date.now(), read: false, orgId: org.id, orgName: org.name });
+        }
+      } catch (e) {}
+    }
+
     var ntab = 'mine';
     var nType = 'Holiday';
+
+    function statusClass(s) {
+      if (s === 'approved') return 'status-ok';
+      if (s === 'denied') return 'status-no';
+      return 'status-pend';
+    }
+
+    async function applyRank(username, rank) {
+      if (!rank || !username) return;
+      try {
+        if (typeof executeOrgRank === 'function') {
+          await executeOrgRank(org.id, { username: username, toRank: rank, force: true });
+        }
+      } catch (e) {
+        console.warn('rank on notice', e);
+      }
+    }
+
     function renderN(){
       var el = document.getElementById('notice-view');
       var list = loadN();
+
       if (ntab === 'manage'){
         var open = list.filter(function(n){ return n.status === 'pending'; });
         if (!open.length){
-          el.innerHTML = '<div class="org-empty"><h3>No pending notices</h3><p>When members request time off or resign, you can approve or deny them here.</p></div>';
+          el.innerHTML = '<div class="org-empty"><h3>No pending notices</h3><p>When members request time off or resign, approve or deny them here. They get a mailbox message either way.</p></div>';
           return;
         }
         el.innerHTML = open.map(function(n){
-          return '<div class="panel-card" style="margin-bottom:0.65rem">'
-            + '<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap"><strong>@'+(n.user||'?')+'</strong><span class="text-muted">'+(n.kind||n.type)+'</span></div>'
-            + '<p class="text-muted" style="margin:0.4rem 0">'+(n.start||'')+(n.end?' → '+n.end:'')+(n.note?' · '+n.note:'')+'</p>'
-            + (n.kind==='resign' ? '<label class="text-muted" style="font-size:0.8rem">Set rank on approve</label><input class="resign-rank" data-id="'+n.id+'" placeholder="e.g. Civilian" style="width:100%;max-width:220px;margin:0.25rem 0 0.5rem;padding:0.45rem 0.65rem">' : '')
+          var isResign = n.kind === 'resign';
+          var isLoa = n.kind === 'loa';
+          return '<div class="panel-card" style="margin-bottom:0.75rem">'
+            + '<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap"><strong>@'+(n.user||'?')+'</strong><span class="text-muted">'+(isResign?'Resignation':(n.type||'LOA'))+'</span></div>'
+            + '<p class="text-muted" style="margin:0.4rem 0;font-size:0.88rem">'
+            + (n.start ? n.start : '') + (n.end ? ' → ' + n.end : '')
+            + (n.note ? ' · ' + n.note : '')
+            + (n.requestedRank ? ' · requested rank: <strong style="color:#e2e8f0">'+n.requestedRank+'</strong>' : '')
+            + '</p>'
+            + '<div class="notice-field"><label>Set rank on approve (Roblox exact name)</label>'
+            + '<input class="review-rank" data-id="'+n.id+'" placeholder="e.g. Civilian" value="'+(n.requestedRank||'')+'"></div>'
+            + '<div class="notice-field"><label>Reason (optional — sent to their mailbox)</label>'
+            + '<input class="review-reason" data-id="'+n.id+'" placeholder="Optional note for the member"></div>'
             + '<div style="display:flex;gap:0.4rem;flex-wrap:wrap">'
             + '<button type="button" class="btn btn-primary n-ok" data-id="'+n.id+'">Approve</button>'
             + '<button type="button" class="btn btn-ghost n-no" data-id="'+n.id+'">Deny</button></div></div>';
         }).join('');
+
         el.querySelectorAll('.n-ok').forEach(function(b){
           b.onclick = async function(){
             var id = b.getAttribute('data-id');
-            var list = loadN();
-            var i = list.findIndex(function(x){ return String(x.id)===String(id); });
+            var list2 = loadN();
+            var i = list2.findIndex(function(x){ return String(x.id)===String(id); });
             if (i<0) return;
-            list[i].status = 'approved';
-            list[i].reviewedBy = user;
-            list[i].reviewedAt = Date.now();
-            if (list[i].kind === 'resign'){
-              var inp = el.querySelector('.resign-rank[data-id="'+id+'"]');
-              var rank = inp && inp.value.trim();
-              list[i].setRank = rank || null;
-              if (rank && typeof executeOrgRank === 'function'){
-                try { await executeOrgRank(org.id, { username: list[i].user, toRank: rank }); } catch(e){}
-              }
-            }
-            saveN(list); renderN();
+            var rankInp = el.querySelector('.review-rank[data-id="'+id+'"]');
+            var reasonInp = el.querySelector('.review-reason[data-id="'+id+'"]');
+            var rank = rankInp && rankInp.value.trim();
+            var reason = reasonInp && reasonInp.value.trim();
+            list2[i].status = 'approved';
+            list2[i].reviewedBy = user;
+            list2[i].reviewedAt = Date.now();
+            list2[i].setRank = rank || list2[i].requestedRank || null;
+            list2[i].reviewReason = reason || null;
+            saveN(list2);
+            if (list2[i].setRank) await applyRank(list2[i].user, list2[i].setRank);
+            var body = (list2[i].kind === 'resign' ? 'Your resignation' : 'Your LOA ('+(list2[i].type||'')+')')
+              + ' was approved by @' + user + '.'
+              + (list2[i].setRank ? ' Rank set to: ' + list2[i].setRank + '.' : '')
+              + (reason ? ' Reason: ' + reason : '');
+            mailUser(list2[i].user, 'Notice approved — ' + (org.name||'Guildora'), body, 'notice_approved');
+            if (typeof guildoraAlert === 'function') guildoraAlert('Approved. Mailbox notified.', 'Notices');
+            renderN();
           };
         });
         el.querySelectorAll('.n-no').forEach(function(b){
           b.onclick = function(){
             var id = b.getAttribute('data-id');
-            var list = loadN();
-            var i = list.findIndex(function(x){ return String(x.id)===String(id); });
+            var list2 = loadN();
+            var i = list2.findIndex(function(x){ return String(x.id)===String(id); });
             if (i<0) return;
-            list[i].status = 'denied';
-            list[i].reviewedBy = user;
-            list[i].reviewedAt = Date.now();
-            saveN(list); renderN();
+            var reasonInp = el.querySelector('.review-reason[data-id="'+id+'"]');
+            var reason = reasonInp && reasonInp.value.trim();
+            list2[i].status = 'denied';
+            list2[i].reviewedBy = user;
+            list2[i].reviewedAt = Date.now();
+            list2[i].reviewReason = reason || null;
+            saveN(list2);
+            var body = (list2[i].kind === 'resign' ? 'Your resignation' : 'Your LOA ('+(list2[i].type||'')+')')
+              + ' was denied by @' + user + '.'
+              + (reason ? ' Reason: ' + reason : ' No reason was provided.');
+            mailUser(list2[i].user, 'Notice denied — ' + (org.name||'Guildora'), body, 'notice_denied');
+            if (typeof guildoraAlert === 'function') guildoraAlert('Denied. Mailbox notified.', 'Notices');
+            renderN();
           };
         });
         return;
       }
+
+      // My requests
       el.innerHTML = '<div class="panel-card" style="margin-bottom:1rem">'
-        + '<h3 style="margin:0 0 0.35rem;font-size:1rem">Request time off</h3>'
-        + '<p class="text-muted" style="margin:0 0 0.75rem;font-size:0.88rem">Submit a request for your leadership team to review.</p>'
+        + '<h3 style="margin:0 0 0.35rem;font-size:1rem">Request time off (LOA)</h3>'
+        + '<p class="text-muted" style="margin:0 0 0.75rem;font-size:0.88rem">Leadership reviews this. You can pick a rank to hold during LOA.</p>'
         + '<div class="pill-tabs" id="loa-types" style="margin-bottom:0.75rem">'
         + '<button type="button" class="on" data-t="Holiday">Holiday</button>'
         + '<button type="button" data-t="Sickness">Sickness</button>'
         + '<button type="button" data-t="Personal">Personal</button>'
-        + '<button type="button" data-t="School">School</button>'
         + '<button type="button" data-t="Other">Other</button></div>'
-        + '<div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.65rem">'
-        + '<div style="flex:1;min-width:140px"><label class="text-muted" style="font-size:0.8rem">Start date</label><input type="date" id="n-start" style="width:100%;padding:0.5rem;box-sizing:border-box"></div>'
-        + '<div style="flex:1;min-width:140px"><label class="text-muted" style="font-size:0.8rem">End date</label><input type="date" id="n-end" style="width:100%;padding:0.5rem;box-sizing:border-box"></div></div>'
-        + '<button type="button" class="btn btn-primary" id="n-submit">Submit request</button></div>'
+        + '<div class="notice-field"><label>Start</label><input type="date" id="n-start"></div>'
+        + '<div class="notice-field"><label>End</label><input type="date" id="n-end"></div>'
+        + '<div class="notice-field"><label>Rank during LOA (optional — exact Roblox rank name)</label>'
+        + '<input id="n-loa-rank" placeholder="e.g. LOA / Inactive"></div>'
+        + '<div class="notice-field"><label>Note (optional)</label><input id="n-loa-note" placeholder="Short note"></div>'
+        + '<button type="button" class="btn btn-primary" id="n-submit">Submit LOA</button></div>'
         + '<div class="panel-card" style="margin-bottom:1rem">'
         + '<h3 style="margin:0 0 0.35rem;font-size:1rem">Resign</h3>'
-        + '<p class="text-muted" style="margin:0 0 0.65rem;font-size:0.88rem">Request to leave the group. Leadership can approve and set your final rank.</p>'
-        + '<input id="n-resign-note" placeholder="Optional reason" style="width:100%;margin-bottom:0.55rem;padding:0.5rem 0.75rem;box-sizing:border-box">'
+        + '<p class="text-muted" style="margin:0 0 0.65rem;font-size:0.88rem">Request to leave. Choose the rank you should get if approved (staff can change it).</p>'
+        + '<div class="notice-field"><label>Rank after resign (exact Roblox rank name)</label>'
+        + '<input id="n-resign-rank" placeholder="e.g. Civilian / Guest"></div>'
+        + '<div class="notice-field"><label>Reason (optional)</label><input id="n-resign-note" placeholder="Optional reason"></div>'
         + '<button type="button" class="btn btn-ghost" id="n-resign">Submit resignation</button></div>'
         + '<h3 style="font-size:0.95rem;margin:0 0 0.5rem">Your notices</h3>'
         + (list.filter(function(n){ return n.user===user; }).length
           ? list.filter(function(n){ return n.user===user; }).map(function(n){
-              return '<div class="sess-row"><h3>'+(n.kind==='resign'?'Resignation':(n.type||'LOA'))+'</h3><p>'+(n.status||'pending')+(n.start?' · '+n.start:'')+(n.end?' → '+n.end:'')+(n.setRank?' · rank set: '+n.setRank:'')+'</p></div>';
+              return '<div class="sess-row"><h3>'+(n.kind==='resign'?'Resignation':(n.type||'LOA'))+'</h3>'
+                + '<p><span class="'+statusClass(n.status)+'">'+(n.status||'pending')+'</span>'
+                + (n.start?' · '+n.start:'')+(n.end?' → '+n.end:'')
+                + (n.requestedRank?' · requested: '+n.requestedRank:'')
+                + (n.setRank?' · applied rank: '+n.setRank:'')
+                + (n.reviewReason?' · note: '+n.reviewReason:'')
+                + '</p></div>';
             }).join('')
           : '<p class="text-muted">No notices from you yet.</p>');
+
       document.querySelectorAll('#loa-types button').forEach(function(b){
         b.onclick = function(){
           document.querySelectorAll('#loa-types button').forEach(function(x){ x.classList.remove('on'); });
@@ -164,19 +235,50 @@
       document.getElementById('n-submit').onclick = function(){
         var start = document.getElementById('n-start').value;
         var end = document.getElementById('n-end').value;
-        if (!start || !end) { alert('Pick start and end dates'); return; }
-        var list = loadN();
-        list.unshift({ id: String(Date.now()), user: user, kind: 'loa', type: nType, start: start, end: end, status: 'pending', at: Date.now() });
-        saveN(list); renderN();
+        if (!start || !end) {
+          if (typeof guildoraAlert === 'function') guildoraAlert('Pick start and end dates.', 'LOA');
+          else alert('Pick start and end dates');
+          return;
+        }
+        var rank = (document.getElementById('n-loa-rank').value||'').trim();
+        var note = (document.getElementById('n-loa-note').value||'').trim();
+        var list2 = loadN();
+        list2.unshift({
+          id: String(Date.now()), user: user, kind: 'loa', type: nType,
+          start: start, end: end, note: note, requestedRank: rank || null,
+          status: 'pending', at: Date.now()
+        });
+        saveN(list2);
+        // notify org owner mailbox lightly
+        try {
+          if (org.ownerUsername && org.ownerUsername.toLowerCase() !== user.toLowerCase()) {
+            mailUser(org.ownerUsername, 'New LOA request', '@'+user+' requested '+nType+' LOA ('+start+' → '+end+')'+(rank?' · rank: '+rank:''), 'notice_request');
+          }
+        } catch(e){}
+        if (typeof guildoraAlert === 'function') guildoraAlert('LOA submitted.', 'Notices');
+        renderN();
       };
-      document.getElementById('n-resign').onclick = function(){
-        if (!confirm('Submit resignation request?')) return;
+      document.getElementById('n-resign').onclick = async function(){
+        var ok = typeof guildoraConfirm === 'function' ? await guildoraConfirm('Submit resignation request?') : confirm('Submit resignation request?');
+        if (!ok) return;
         var note = (document.getElementById('n-resign-note').value||'').trim();
-        var list = loadN();
-        list.unshift({ id: String(Date.now()), user: user, kind: 'resign', type: 'Resign', note: note, status: 'pending', at: Date.now() });
-        saveN(list); renderN();
+        var rank = (document.getElementById('n-resign-rank').value||'').trim();
+        var list2 = loadN();
+        list2.unshift({
+          id: String(Date.now()), user: user, kind: 'resign', type: 'Resign',
+          note: note, requestedRank: rank || null, status: 'pending', at: Date.now()
+        });
+        saveN(list2);
+        try {
+          if (org.ownerUsername && org.ownerUsername.toLowerCase() !== user.toLowerCase()) {
+            mailUser(org.ownerUsername, 'Resignation request', '@'+user+' requested to resign'+(rank?' · rank: '+rank:'')+(note?' · '+note:''), 'notice_request');
+          }
+        } catch(e){}
+        if (typeof guildoraAlert === 'function') guildoraAlert('Resignation submitted.', 'Notices');
+        renderN();
       };
     }
+
     document.querySelectorAll('#notice-tabs button').forEach(function(b){
       b.onclick = function(){
         document.querySelectorAll('#notice-tabs button').forEach(function(x){ x.classList.remove('on'); });
