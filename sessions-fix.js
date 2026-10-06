@@ -34,7 +34,8 @@
       };
     }
     if (goBtn) {
-      goBtn.onclick = function () {
+      var prev = goBtn.onclick;
+      goBtn.onclick = function (e) {
         try {
           var typeEl = document.getElementById('h-type');
           var whenEl = document.getElementById('h-when');
@@ -53,22 +54,46 @@
           var list = [];
           try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (err) {}
           var sess = {
-            id: String(Date.now()), type: type, title: type, host: user,
-            status: goLive ? 'live' : 'scheduled', live: !!goLive,
-            startsAt: startsAt, createdAt: Date.now(), placeId: null, jobId: null, attendees: []
+            id: String(Date.now()),
+            type: type,
+            title: type,
+            host: user,
+            status: goLive ? 'live' : 'scheduled',
+            live: !!goLive,
+            startsAt: startsAt,
+            createdAt: Date.now(),
+            placeId: null,
+            jobId: null,
+            attendees: []
           };
           list.unshift(sess);
           localStorage.setItem(key, JSON.stringify(list));
-          try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'sessions', list); } catch (err2) {}
-          if (overlay) { overlay.classList.remove('active'); overlay.style.display = 'none'; }
+          try {
+            if (typeof orgStorePut === 'function') orgStorePut(org.id, 'sessions', list);
+          } catch (err2) {}
+          if (overlay) {
+            overlay.classList.remove('active');
+            overlay.style.display = 'none';
+          }
           if (typeof renderLive === 'function') renderLive();
           if (typeof renderCal === 'function') renderCal();
-          if (typeof guildoraAlert === 'function') guildoraAlert(goLive ? (type + ' is live.') : (type + ' scheduled.'), 'Session');
+          if (typeof guildoraAlert === 'function') {
+            guildoraAlert(goLive ? (type + ' is live.') : (type + ' scheduled.'), 'Session');
+          }
+          // open live panel if present
+          if (goLive && sess.id) {
+            try {
+              if (typeof openSession === 'function') openSession(sess.id);
+              else if (typeof openLive === 'function') openLive(sess.id);
+            } catch (err3) {}
+          }
         } catch (err) {
+          console.error(err);
           if (typeof guildoraAlert === 'function') guildoraAlert(String(err.message || err), 'Sessions');
         }
       };
     }
+    // ensure overlay CSS visible
     if (overlay) {
       var st = document.createElement('style');
       st.textContent = '#host-overlay.active,#host-overlay[style*="flex"]{display:flex!important;align-items:center;justify-content:center;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:80}';
