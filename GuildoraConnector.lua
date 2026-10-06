@@ -44,7 +44,7 @@ local function heartbeat()
 		players = #Players:GetPlayers(),
 		playerList = playerPayload(),
 		serverType = game.PrivateServerId ~= "" and "private" or "public"
-	end)
+	})
 end
 
 local function banCheck(player)
@@ -65,7 +65,7 @@ local function postModcall(player, reason)
 		placeId = PLACE_ID,
 		placeName = placeName(),
 		status = "open"
-	end)
+	})
 end
 
 local function handleChat(player, message)
