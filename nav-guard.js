@@ -45,7 +45,24 @@
     (document.body || document.documentElement).appendChild(s);
   }
   function pageName() { return ((location.pathname || '').split('/').pop() || '').split('?')[0]; }
-  function isOrgPage() { return pageName().indexOf('org-') === 0 || pageName() === 'staff-hub.html'; }
+  function isOrgPage() {
+    var p = pageName();
+    return p.indexOf('org-') === 0 || p === 'staff-hub.html';
+  }
+  function stripOrgLinksFromGlobal() {
+    if (isOrgPage()) return;
+    var nav = document.querySelector('.side-nav');
+    if (!nav) return;
+    nav.querySelectorAll('a[href]').forEach(function (a) {
+      var href = (a.getAttribute('href') || '').split('?')[0];
+      if (href.indexOf('org-') === 0 || href === 'staff-hub.html') a.remove();
+    });
+    nav.querySelectorAll('a.side-item, .side-item').forEach(function (a) {
+      var label = (a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (label === 'ranking') a.remove();
+      if (label === 'appeals' && a.id !== 'nav-org-appeals') a.remove();
+    });
+  }
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
@@ -56,9 +73,10 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v24');
+    nav.setAttribute('data-guildora-nav', 'v25');
   }
   function clean() {
+    stripOrgLinksFromGlobal();
     if (!isOrgPage()) return;
     document.body.classList.add('org-workspace');
     var d = document.querySelector('.dashboard, .app-shell');
@@ -68,7 +86,8 @@
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
     injectScript('role-owner-fix.js?v=1', 'role-owner-fix-js');
-    injectScript('nav-icons-fix.js?v=1', 'nav-icons-fix-js');
+    injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
+    injectScript('dashboard-nav-fix.js?v=1', 'dashboard-nav-fix-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
@@ -87,7 +106,8 @@
   }
   inject('orbit-theme.css?v=5');
   inject('orbit-org.css?v=12', 'orbit-org-css');
-  clean(); load();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(); load(); });
+  clean(); load(); stripOrgLinksFromGlobal();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(); load(); stripOrgLinksFromGlobal(); });
   setTimeout(clean, 50); setTimeout(clean, 250); setTimeout(clean, 600); setTimeout(load, 100);
+  setTimeout(stripOrgLinksFromGlobal, 100); setTimeout(stripOrgLinksFromGlobal, 400); setTimeout(stripOrgLinksFromGlobal, 900);
 })();
