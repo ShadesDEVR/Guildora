@@ -7,7 +7,6 @@
     } catch (e) {}
     return 'https://guildora-api.adamjcocolin.workers.dev';
   }
-
   window.buildGameConnectorScript = function (orgId) {
     var base = apiBase();
     var id = String(orgId || '').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -117,15 +116,12 @@
     ];
     return lines.join('\n');
   };
-
   window.fetchLiveServers = async function (orgId) {
     var base = apiBase();
     try {
       var res = await fetch(base + '/orgs/' + encodeURIComponent(orgId) + '/servers');
       var data = await res.json();
       return (data && data.servers) || [];
-    } catch (e) {
-      return [];
-    }
+    } catch (e) { return []; }
   };
 })();
