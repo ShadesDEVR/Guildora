@@ -73,7 +73,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v25');
+    nav.setAttribute('data-guildora-nav', 'v26');
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -82,16 +82,22 @@
     var d = document.querySelector('.dashboard, .app-shell');
     if (d) { d.classList.add('dashboard', 'org-workspace'); d.classList.remove('app-shell'); }
     rebuildSidebar();
+    try {
+      if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
+        var org = getCurrentOrg();
+        if (org) applySideNavPermissions(org);
+      }
+    } catch (e) {}
   }
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
     injectScript('role-owner-fix.js?v=1', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
-    injectScript('dashboard-nav-fix.js?v=1', 'dashboard-nav-fix-js');
+    injectScript('dashboard-nav-fix.js?v=2', 'dashboard-nav-fix-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
-    injectScript('game-connector.js?v=1', 'game-connector-js');
+    injectScript('game-connector.js?v=2', 'game-connector-js');
     injectScript('rankbot-fix.js?v=1', 'rankbot-fix-js');
     injectScript('settings-rankbot.js?v=1', 'settings-rankbot-js');
     injectScript('rank-execute-fix.js?v=1', 'rank-execute-fix-js');
@@ -101,13 +107,15 @@
     injectScript('departments.js?v=2', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
     injectScript('avatars.js?v=1', 'avatars-js');
-    injectScript('sessions-fix.js?v=1', 'sessions-fix-js');
+    injectScript('sessions-fix.js?v=2', 'sessions-fix-js');
     injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');
   inject('orbit-org.css?v=12', 'orbit-org-css');
   clean(); load(); stripOrgLinksFromGlobal();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { clean(); load(); stripOrgLinksFromGlobal(); });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { clean(); load(); stripOrgLinksFromGlobal(); });
+  }
   setTimeout(clean, 50); setTimeout(clean, 250); setTimeout(clean, 600); setTimeout(load, 100);
   setTimeout(stripOrgLinksFromGlobal, 100); setTimeout(stripOrgLinksFromGlobal, 400); setTimeout(stripOrgLinksFromGlobal, 900);
 })();
