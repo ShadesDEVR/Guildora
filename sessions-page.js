@@ -1,4 +1,4 @@
-/* Guildora Sessions - BloxCord-inspired, live checkmarks sync */
+/* Guildora Sessions - BloxCord HQ, live checkmarks */
 (function () {
   window.__guildoraSessionsPageOwns = true;
   if (typeof requireAuth === 'function' && !requireAuth()) return;
@@ -36,13 +36,13 @@
     if (user) h['X-Guildora-User'] = user; return h;
   }
   function load() { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } }
-  function save(list, skipBroadcast) {
+  function save(list) {
     try { localStorage.setItem(key, JSON.stringify(list || [])); } catch (e) {}
     try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'sessions', list); } catch (e) {}
     fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/sessions', {
       method: 'PUT', headers: headers(), body: JSON.stringify({ sessions: list })
     }).catch(function () {});
-    if (!skipBroadcast && bc) { try { bc.postMessage({ type: 'sessions', at: Date.now() }); } catch (e) {} }
+    if (bc) { try { bc.postMessage({ type: 'sessions', at: Date.now() }); } catch (e) {} }
   }
   function getSess(id) { return load().find(function (s) { return String(s.id) === String(id); }); }
   function updateSess(id, patch) {
@@ -96,7 +96,6 @@
           if (match.status === 'ended') cls = 'ended';
           else if (isLive(match) && match.status !== 'ready') cls = 'live';
           else if (match.status === 'reserved') cls = 'reserved';
-          else if (match.status === 'ready') cls = 'upcoming';
           var tag = match.status === 'ended' ? 'Ended' : (cls === 'live' ? 'Live' : (match.status === 'reserved' ? 'Reserved' : match.type || 'Session'));
           return '<button type="button" class="cal-slot ' + cls + '" data-sid="' + match.id + '">' + fmtTime(h) + ' · ' + tag + '</button>';
         }
@@ -206,9 +205,12 @@
     if (s.status === 'ended') { st.textContent = 'Ended'; st.className = 'badge soft'; }
     else if (s.status === 'ready') { st.textContent = 'Ready to start'; st.className = 'badge warn'; }
     else { st.textContent = 'Live'; st.className = 'badge'; }
-    meta.textContent = '@' + (s.host || '') + (s.placeId ? ' · ' + s.placeId : '');
-    if (s.startedAt && s.status !== 'ended') timer.textContent = Math.floor((Date.now() - s.startedAt) / 60000) + 'm';
-    else timer.textContent = '';
+    meta.textContent = (s.placeId ? s.placeId + ' · ' : '') + '@' + (s.host || '');
+    if (s.startedAt && s.status !== 'ended') {
+      var secs = Math.floor((Date.now() - s.startedAt) / 1000);
+      var m = Math.floor(secs / 60), sec = secs % 60;
+      timer.textContent = m + ':' + String(sec).padStart(2, '0');
+    } else timer.textContent = '';
     var startBtn = document.getElementById('btn-start-sess');
     var endBtn = document.getElementById('btn-end-sess');
     if (s.status === 'ready') { startBtn.classList.remove('hidden'); endBtn.classList.add('hidden'); }
@@ -220,11 +222,13 @@
       var cls = 'phase-card';
       if (s.activePhase === p.id) cls += ' active';
       if (p.status === 'done') cls += ' done';
-      var status = p.status === 'done' ? 'Done' : (p.status === 'running' ? 'Running' : 'Not started');
+      var status = p.status === 'done' ? 'Complete' : (p.status === 'running' ? 'In progress' : 'Not started');
+      if (p.status === 'running' && p.startedAt) status = Math.floor((Date.now() - p.startedAt) / 60000) + 'm';
       var btn = '';
       if (s.status === 'live' && !p.outcome && p.status === 'idle') btn = '<button type="button" data-phase="' + p.id + '">Start</button>';
-      else if (s.status === 'live' && !p.outcome && p.status === 'running') btn = '<button type="button" data-phase-end="' + p.id + '">End phase</button>';
-      return '<div class="' + cls + '"><div class="phase-name">' + p.name + '</div><div class="phase-status">' + status + '</div>' + btn + '</div>';
+      else if (s.status === 'live' && !p.outcome && p.status === 'running') btn = '<button type="button" data-phase-end="' + p.id + '">End</button>';
+      return '<div class="' + cls + '"><div class="phase-name"><span class="phase-dot"></span>' + p.name +
+        '</div><div class="phase-status">' + status + '</div>' + btn + '</div>';
     }).join('');
     prow.querySelectorAll('[data-phase]').forEach(function (b) { b.onclick = function () { startPhase(b.getAttribute('data-phase')); }; });
     prow.querySelectorAll('[data-phase-end]').forEach(function (b) { b.onclick = function () { endPhase(b.getAttribute('data-phase-end')); }; });
@@ -232,24 +236,24 @@
     var phases = (s.phases || []).filter(function (p) { return !p.outcome; }).concat((s.phases || []).filter(function (p) { return p.outcome; }));
     phases = phases.slice(0, 4);
     var head = document.getElementById('att-table-head');
-    head.style.gridTemplateColumns = 'minmax(120px,1.4fr) ' + phases.map(function () { return '48px'; }).join(' ');
-    head.innerHTML = '<span>Attendee</span>' + phases.map(function (p) { return '<span style="text-align:center">' + p.name.slice(0, 6) + '</span>'; }).join('');
+    head.style.gridTemplateColumns = 'minmax(110px,1.5fr) ' + phases.map(function () { return '44px'; }).join(' ');
+    head.innerHTML = '<span>Attendee</span>' + phases.map(function (p) { return '<span>' + p.name.slice(0, 8) + '</span>'; }).join('');
 
     var people = s.attendees || [];
-    document.getElementById('att-count').textContent = people.length;
+    document.getElementById('att-count').textContent = people.length ? '· ' + people.length : '';
     var listEl = document.getElementById('attendee-list');
     if (!people.length) {
-      listEl.innerHTML = '<p class="muted" style="padding:0.75rem 0">No attendees yet. Add from a live server or type a username.</p>';
+      listEl.innerHTML = '<p class="muted" style="padding:0.85rem 0;margin:0;font-size:0.85rem">No attendees yet. Use + Add attendees.</p>';
     } else {
       listEl.innerHTML = people.map(function (p) {
         var name = p.username || p.name || p;
         var rank = p.rank || '';
         var checks = (s.checks && s.checks[name]) || {};
         var cells = phases.map(function (ph) {
-          var on = !!checks[ph.id];
-          return '<button type="button" class="check-btn' + (on ? ' on' : '') + '" data-user="' + name + '" data-phase="' + ph.id + '"></button>';
+          return '<button type="button" class="check-btn' + (checks[ph.id] ? ' on' : '') + '" data-user="' + name + '" data-phase="' + ph.id + '"></button>';
         }).join('');
-        return '<div class="att-row" style="grid-template-columns:minmax(120px,1.4fr) ' + phases.map(function () { return '48px'; }).join(' ') + '"><div class="att-name">@' + name + (rank ? '<small>' + rank + '</small>' : '') + '</div>' + cells + '</div>';
+        return '<div class="att-row" style="grid-template-columns:minmax(110px,1.5fr) ' + phases.map(function () { return '44px'; }).join(' ') + '">' +
+          '<div class="att-name"><div class="av"></div><div>@' + name + (rank ? '<small>' + rank + '</small>' : '') + '</div></div>' + cells + '</div>';
       }).join('');
       listEl.querySelectorAll('.check-btn').forEach(function (btn) {
         btn.onclick = function () { toggleCheck(btn.getAttribute('data-user'), btn.getAttribute('data-phase')); };
@@ -257,10 +261,14 @@
     }
 
     var adm = s.admin || {};
-    var adminHtml = '<div class="admin-person"><strong>@' + s.host + '</strong><span class="role-tag">Host</span></div>';
-    (adm.cohosts || []).forEach(function (n) { adminHtml += '<div class="admin-person">@' + n + '<span class="role-tag">Co-host</span></div>'; });
-    (adm.supervisors || []).forEach(function (n) { adminHtml += '<div class="admin-person">@' + n + '<span class="role-tag">Supervisor</span></div>'; });
-    (adm.helpers || []).forEach(function (n) { adminHtml += '<div class="admin-person">@' + n + '<span class="role-tag">Helper</span></div>'; });
+    function adminRow(name, role, pct) {
+      return '<div class="admin-person"><div class="av"></div><div class="info"><strong>@' + name + '</strong><span class="role-tag">' + role +
+        '</span></div><span class="pct' + (pct >= 90 ? ' hi' : '') + '">' + pct + '%</span></div>';
+    }
+    var adminHtml = adminRow(s.host, 'Host', 98);
+    (adm.cohosts || []).forEach(function (n) { adminHtml += adminRow(n, 'Co-host', 94); });
+    (adm.supervisors || []).forEach(function (n) { adminHtml += adminRow(n, 'Supervisor', 91); });
+    (adm.helpers || []).forEach(function (n) { adminHtml += adminRow(n, 'Helper', 89); });
     document.getElementById('admin-list').innerHTML = adminHtml;
 
     if (s.status === 'ended') {
@@ -268,14 +276,12 @@
       var pass = 0, total = people.length;
       people.forEach(function (p) {
         var name = p.username || p.name || p;
-        var ch = (s.checks && s.checks[name]) || {};
-        if (ch.passed) pass++;
+        if ((s.checks && s.checks[name] || {}).passed) pass++;
       });
       var dur = s.startedAt && s.endedAt ? Math.round((s.endedAt - s.startedAt) / 60000) : 0;
       document.getElementById('summary-stats').innerHTML =
-        '<div>Duration <strong style="color:#e2e8f0">' + dur + 'm</strong></div>' +
-        '<div>Attendees <strong style="color:#e2e8f0">' + total + '</strong></div>' +
-        '<div>Pass rate <strong style="color:#e2e8f0">' + (total ? Math.round(pass / total * 100) : 0) + '%</strong></div>';
+        '<div>Duration <strong>' + dur + 'm</strong></div><div>Attendees <strong>' + total + '</strong></div>' +
+        '<div>Pass rate <strong>' + (total ? Math.round(pass / total * 100) : 0) + '%</strong></div>';
     } else document.getElementById('summary-box').classList.add('hidden');
   }
 
@@ -311,7 +317,7 @@
     team = team.filter(function (n, i, a) { return n && a.indexOf(n) === i; });
     var box = document.getElementById('grade-list');
     box.innerHTML = team.map(function (n) {
-      return '<div class="grade-row" data-user="' + n + '"><span>@' + n + '</span><div class="stars">' +
+      return '<div class="grade-row"><span>@' + n + '</span><div class="stars">' +
         [1,2,3,4,5].map(function (i) { return '<button type="button" class="star" data-u="' + n + '" data-v="' + i + '">★</button>'; }).join('') +
         '</div></div>';
     }).join('');
@@ -332,32 +338,29 @@
   async function openAddAtt() {
     state.addPick = {};
     var list = document.getElementById('add-att-list');
-    list.innerHTML = '<p class="muted">Loading servers…</p>'; showOv('add-att-overlay');
-    var servers = [];
+    list.innerHTML = '<p class="muted">Loading…</p>'; showOv('add-att-overlay');
+    var players = [];
     try {
       var res = await fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/servers', { headers: headers() });
       var data = await res.json().catch(function () { return {}; });
-      servers = (data && data.servers) || [];
-    } catch (e) {}
-    var players = [];
-    servers.forEach(function (srv) {
-      (srv.playerList || []).forEach(function (p) {
-        var name = p.username || p.name;
-        if (name && !players.some(function (x) { return x.username === name; })) players.push({ username: name, rank: p.rank || '' });
+      ((data && data.servers) || []).forEach(function (srv) {
+        (srv.playerList || []).forEach(function (p) {
+          var name = p.username || p.name;
+          if (name && !players.some(function (x) { return x.username === name; })) players.push({ username: name, rank: p.rank || '' });
+        });
       });
-    });
+    } catch (e) {}
     function paint(filter) {
       var q = (filter || '').toLowerCase();
       var shown = players.filter(function (p) { return !q || p.username.toLowerCase().indexOf(q) >= 0; });
       if (!shown.length && q) {
-        list.innerHTML = '<div class="add-att-item sel" data-manual="1"><input type="checkbox" checked disabled> Add <strong>@' + filter + '</strong></div>';
+        list.innerHTML = '<div class="add-att-item sel"><input type="checkbox" checked disabled> Add <strong>@' + filter + '</strong></div>';
         state.addPick[filter] = true; return;
       }
-      if (!shown.length) { list.innerHTML = '<p class="muted">No players online. Type a username above and press Enter.</p>'; return; }
+      if (!shown.length) { list.innerHTML = '<p class="muted">Type a username and press Enter.</p>'; return; }
       list.innerHTML = shown.map(function (p) {
         var on = !!state.addPick[p.username];
-        return '<label class="add-att-item' + (on ? ' sel' : '') + '"><input type="checkbox" data-u="' + p.username + '"' + (on ? ' checked' : '') + '> @' + p.username +
-          (p.rank ? ' <span class="muted">' + p.rank + '</span>' : '') + '</label>';
+        return '<label class="add-att-item' + (on ? ' sel' : '') + '"><input type="checkbox" data-u="' + p.username + '"' + (on ? ' checked' : '') + '> @' + p.username + '</label>';
       }).join('');
       list.querySelectorAll('input[data-u]').forEach(function (inp) {
         inp.onchange = function () {
