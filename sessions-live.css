@@ -1,0 +1,66 @@
+/* sessions-live.css — PFP checks + premium density (overrides) */
+.att-name .av {
+  width: 32px !important; height: 32px !important; border-radius: 50% !important;
+  object-fit: cover !important; border: 1.5px solid rgba(255,255,255,0.08) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25); background: #1a2030;
+}
+.att-name .av-meta strong { display: block; font-size: 0.84rem; font-weight: 650; }
+.att-name .av-meta small { display: block; color: #5c677a; font-size: 0.66rem; margin-top: 0.05rem; }
+
+.check-cell { display: flex; align-items: center; justify-content: center; }
+.check-btn {
+  width: 30px !important; height: 30px !important; border-radius: 50% !important;
+  border: 1.5px solid rgba(148,163,184,0.22) !important;
+  background: rgba(255,255,255,0.02) !important;
+  cursor: pointer; position: relative;
+  display: flex !important; align-items: center; justify-content: center;
+  padding: 0 !important; transition: all 0.14s; overflow: visible !important;
+  margin: 0 auto;
+}
+.check-btn:hover {
+  border-color: rgba(59,130,246,0.55) !important;
+  background: rgba(59,130,246,0.1) !important;
+  transform: scale(1.08);
+}
+.check-btn.on {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: 0 0 0 2px rgba(34,197,94,0.4) !important;
+}
+.check-btn.on::after { content: none !important; }
+.check-btn:not(.on)::after {
+  content: '' !important;
+  width: 11px; height: 11px; border-radius: 3px;
+  border: 1.5px solid rgba(148,163,184,0.28);
+  opacity: 0.55;
+  background: none !important;
+}
+.check-btn .check-av {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  display: none;
+}
+.check-btn.on .check-av { display: block !important; }
+.check-btn .check-mark {
+  position: absolute; bottom: -2px; right: -2px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: #22c55e; color: #fff;
+  font-size: 0.48rem; font-weight: 800;
+  display: none; align-items: center; justify-content: center;
+  border: 1.5px solid #12161f;
+  line-height: 1; z-index: 2;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.check-btn.on .check-mark { display: flex !important; }
+
+.admin-person .av {
+  width: 30px !important; height: 30px !important; border-radius: 50% !important;
+  object-fit: cover !important; border: 1.5px solid rgba(255,255,255,0.08);
+  background: #1a2030;
+}
+.att-table-head, .att-row {
+  grid-template-columns: minmax(140px, 1.6fr) repeat(4, 52px) !important;
+}
+.grade-row .g-av {
+  width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+  background: #1a2030; border: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;
+}
