@@ -96,4 +96,21 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 400);
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.check-btn');
+    if (!btn) return;
+    var me = (typeof getUser === 'function' ? getUser() : null) || localStorage.getItem('guildora_user') || '';
+    setTimeout(function () {
+      if (btn.classList.contains('on')) {
+        btn.setAttribute('data-by', me);
+        btn.title = 'Checked by @' + me;
+        resolve(me).then(function (u) {
+          var av = btn.querySelector('.check-av');
+          if (u && av) { av.src = u; av.style.display = 'block'; }
+        });
+      }
+      enhance();
+    }, 30);
+  }, true);
 })();
