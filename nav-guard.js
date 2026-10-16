@@ -73,7 +73,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v27');
+    nav.setAttribute('data-guildora-nav', 'v28');
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -107,7 +107,7 @@
     injectScript('departments.js?v=2', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
     injectScript('avatars.js?v=1', 'avatars-js');
-    injectScript('sessions-fix.js?v=3', 'sessions-fix-js');
+    injectScript('sessions-fix.js?v=4', 'sessions-fix-js');
     injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');
