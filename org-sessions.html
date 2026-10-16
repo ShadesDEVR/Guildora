@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=12">
-  <link rel="stylesheet" href="sessions-ui.css?v=3">
+  <link rel="stylesheet" href="sessions-ui.css?v=4">
 </head>
 <body>
   <div id="cursor-glow"></div>
@@ -43,12 +43,10 @@
             <button type="button" class="btn-sess primary" id="btn-host"><span style="font-size:0.75rem;opacity:0.9">&#9654;</span> Host</button>
           </div>
         </div>
-
         <div class="sess-tabs">
           <button type="button" class="sess-tab active" data-tab="calendar">Calendar</button>
           <button type="button" class="sess-tab" data-tab="overview" id="tab-overview">Overview</button>
         </div>
-
         <div class="sess-week-nav">
           <button type="button" class="btn-sess ghost sm" id="wk-prev">&#8249;</button>
           <button type="button" class="btn-sess ghost sm" id="wk-today">Today</button>
@@ -60,15 +58,12 @@
             <span><i class="dot reserved"></i> Reserved</span>
           </div>
         </div>
-
         <div class="sess-cal" id="sess-cal"></div>
-
         <div class="live-strip" id="live-strip">
           <div class="live-strip-head"><span class="dot live"></span> Live now</div>
           <div id="live-list"></div>
         </div>
       </div>
-
       <div id="view-host" class="hidden">
         <div class="sess-top">
           <div>
@@ -89,11 +84,7 @@
         <div class="host-form">
           <label>Session type</label>
           <select id="h-type">
-            <option>Training</option>
-            <option>Shift</option>
-            <option>Tryout</option>
-            <option>Mass Shift</option>
-            <option>CTF</option>
+            <option>Training</option><option>Shift</option><option>Tryout</option><option>Mass Shift</option><option>CTF</option>
           </select>
           <label>Place ID <span class="muted">(optional)</span></label>
           <input type="text" id="h-place" placeholder="Roblox place id">
@@ -120,7 +111,6 @@
           <button type="button" class="btn-sess primary full" id="h-go">Continue →</button>
         </div>
       </div>
-
       <div id="view-live" class="hidden">
         <div class="live-topbar">
           <button type="button" class="btn-sess ghost sm" id="live-back">←</button>
@@ -138,13 +128,11 @@
             <button type="button" class="btn-sess danger hidden" id="btn-end-sess">End &amp; grade</button>
           </div>
         </div>
-
         <div class="phases-row" id="phases-row"></div>
-
         <div class="live-body">
           <div class="att-panel">
             <div class="att-head">
-              <h3>Attendees <span id="att-count">0</span></h3>
+              <h3>Attendees <span id="att-count"></span></h3>
             </div>
             <div class="att-table-head" id="att-table-head"></div>
             <div id="attendee-list"></div>
@@ -159,7 +147,6 @@
           </aside>
         </div>
       </div>
-
       <div class="overlay" id="grade-overlay">
         <div class="modal grade-modal">
           <h2>Grade your team</h2>
@@ -167,25 +154,18 @@
           <button type="button" class="btn-sess primary full" id="btn-submit-grades">✓ Submit grades</button>
         </div>
       </div>
-
       <div class="overlay" id="reserve-overlay">
         <div class="modal">
           <h2>Reserve session slot</h2>
           <p class="muted" id="reserve-when"></p>
           <label>Session type</label>
-          <select id="r-type">
-            <option>Training</option>
-            <option>Shift</option>
-            <option>Tryout</option>
-            <option>Mass Shift</option>
-          </select>
+          <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>Mass Shift</option></select>
           <div class="modal-actions">
             <button type="button" class="btn-sess ghost" id="r-cancel">Cancel</button>
             <button type="button" class="btn-sess primary" id="r-save">Reserve</button>
           </div>
         </div>
       </div>
-
       <div class="overlay" id="add-att-overlay">
         <div class="modal">
           <h2>Add attendees</h2>
@@ -200,11 +180,10 @@
       </div>
     </main>
   </div>
-
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
   <script src="game-connector.js?v=3"></script>
   <script src="nav-guard.js?v=28"></script>
-  <script src="sessions-page.js?v=6"></script>
+  <script src="sessions-page.js?v=7"></script>
 </body>
 </html>
