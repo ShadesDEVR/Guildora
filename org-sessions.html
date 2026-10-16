@@ -39,7 +39,7 @@
       box-shadow: 0 0 0 3px rgba(52,211,153,0.2); display: inline-block;
     }
     .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999;
       display: none; align-items: center; justify-content: center; padding: 1rem;
     }
     .overlay.active { display: flex; }
@@ -61,20 +61,7 @@
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item active" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
-        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
@@ -85,20 +72,16 @@
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Home</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
         </div>
       </div>
     </aside>
-
     <main class="main">
-      <div class="comm-header">
-        <button class="back btn btn-ghost" type="button" onclick="location.href='dashboard.html'" style="padding:0.35rem 0.75rem">Back</button>
-        <span id="comm-icon"></span>
-        <strong id="comm-name">Community</strong>
-      </div>
+      <p class="org-date-line" id="date-line"></p>
+      <div style="display:none"><span id="comm-name"></span><span id="comm-icon"></span></div>
 
       <div id="view-cal">
-        <div class="bc-top" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem">
+        <div class="bc-top" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
           <div>
             <h1 class="org-page-title">Sessions</h1>
             <p class="org-page-sub">Host, schedule, run phases, grade and rank.</p>
@@ -109,7 +92,7 @@
           </div>
         </div>
 
-        <div class="board-nav" style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.85rem">
+        <div class="board-nav" style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.85rem;flex-wrap:wrap">
           <button class="btn btn-ghost" type="button" id="wk-prev">Prev</button>
           <button class="btn btn-ghost" type="button" id="wk-today">Today</button>
           <button class="btn btn-ghost" type="button" id="wk-next">Next</button>
@@ -164,8 +147,8 @@
       <select id="h-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>CTF</option></select>
       <label>Starts at</label>
       <input type="datetime-local" id="h-when">
-      <label>Place ID (for Join)</label>
-      <input type="text" id="h-place" placeholder="Optional">
+      <label>Place ID (optional)</label>
+      <input type="text" id="h-place" placeholder="Roblox place id or leave blank">
       <div style="display:flex;gap:0.5rem;margin-top:1rem">
         <button class="btn btn-ghost" type="button" id="h-cancel" style="flex:1">Cancel</button>
         <button class="btn btn-primary" type="button" id="h-go" style="flex:1">Continue</button>
@@ -173,316 +156,10 @@
     </div>
   </div>
 
-  <div class="overlay" id="reserve-overlay">
-    <div class="modal">
-      <h2 style="margin:0 0 0.5rem">Reserve slot</h2>
-      <p class="text-muted" id="reserve-when" style="margin-bottom:0.75rem"></p>
-      <label>Type</label>
-      <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option></select>
-      <label>Note</label>
-      <input type="text" id="r-note" placeholder="Optional">
-      <div style="display:flex;gap:0.5rem;margin-top:1rem">
-        <button class="btn btn-ghost" type="button" id="r-cancel" style="flex:1">Cancel</button>
-        <button class="btn btn-primary" type="button" id="r-save" style="flex:1">Reserve</button>
-      </div>
-    </div>
-  </div>
-
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
-  <script>
-    if (!requireAuth()) {}
-    const user = getUser();
-    let org = getCurrentOrg();
-    if (!org) location.href = 'dashboard.html';
-    document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    document.getElementById('comm-name').textContent = org.name || '';
-    if (typeof ensureOrgIcon === 'function') {
-      ensureOrgIcon(org).then(function (o) {
-        org = o;
-        if (typeof orgIconHtml === 'function') {
-          document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 28);
-        }
-      });
-    }
-    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-
-    var SLOT_HOURS = [10, 13, 15, 18];
-    var NAMES = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-
-    function dayKey(d) {
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    }
-    function startOfWeek(d) {
-      var x = new Date(d);
-      var day = (x.getDay() + 6) % 7;
-      x.setDate(x.getDate() - day);
-      x.setHours(0, 0, 0, 0);
-      return x;
-    }
-    function weekDays(anchor) {
-      var a = startOfWeek(anchor);
-      var out = [];
-      for (var i = 0; i < 7; i++) {
-        var d = new Date(a);
-        d.setDate(a.getDate() + i);
-        out.push(d);
-      }
-      return out;
-    }
-    function loadSessions() {
-      if (typeof loadOrgSessions === 'function') return loadOrgSessions(org.id) || [];
-      try { return JSON.parse(localStorage.getItem('guildora_sessions_' + org.id) || '[]'); } catch (e) { return []; }
-    }
-    function saveSessions(list) {
-      if (typeof saveOrgSessions === 'function') saveOrgSessions(org.id, list);
-      else localStorage.setItem('guildora_sessions_' + org.id, JSON.stringify(list || []));
-    }
-
-    var weekAnchor = startOfWeek(new Date());
-    var activeSessionId = null;
-    var reserveCtx = null;
-
-    function renderCal() {
-      var days = weekDays(weekAnchor);
-      var todayK = dayKey(new Date());
-      document.getElementById('week-label').textContent =
-        days[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
-        ' – ' +
-        days[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-
-      var sessions = loadSessions();
-      var cal = document.getElementById('bc-cal');
-      cal.innerHTML = days.map(function (d, i) {
-        var k = dayKey(d);
-        var isToday = k === todayK;
-        var daySess = sessions.filter(function (s) {
-          return dayKey(new Date(s.startsAt || s.createdAt || Date.now())) === k;
-        });
-        var slots = SLOT_HOURS.map(function (h) {
-          var label = (h % 12 || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM');
-          var match = daySess.find(function (s) {
-            var sd = new Date(s.startsAt || s.createdAt);
-            return sd.getHours() === h;
-          });
-          if (match) {
-            return '<button type="button" class="bc-slot filled" data-sid="' + match.id + '">' +
-              label + ' · ' + (match.type || match.title || 'Session') + '</button>';
-          }
-          return '<button type="button" class="bc-slot" data-day="' + k + '" data-hour="' + h + '">' + label + '</button>';
-        }).join('');
-        return '<div class="bc-day' + (isToday ? ' today' : '') + '">' +
-          '<div class="day-label">' + NAMES[i] + '</div>' +
-          '<div class="day-num">' + d.getDate() + '</div>' + slots + '</div>';
-      }).join('');
-
-      cal.querySelectorAll('[data-sid]').forEach(function (b) {
-        b.onclick = function () { openSession(b.getAttribute('data-sid')); };
-      });
-      cal.querySelectorAll('[data-day]').forEach(function (b) {
-        b.onclick = function () {
-          reserveCtx = { day: b.getAttribute('data-day'), hour: Number(b.getAttribute('data-hour')) };
-          var parts = reserveCtx.day.split('-');
-          var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), reserveCtx.hour, 0, 0);
-          document.getElementById('reserve-when').textContent = dt.toLocaleString();
-          document.getElementById('reserve-overlay').classList.add('active');
-        };
-      });
-      renderLive();
-    }
-
-    function renderLive() {
-      var list = loadSessions().filter(function (s) { return s.status === 'active' || s.live; });
-      var el = document.getElementById('live-sessions-list');
-      if (!list.length) {
-        el.className = 'text-muted';
-        el.style.fontSize = '0.88rem';
-        el.textContent = 'No live sessions right now.';
-        return;
-      }
-      el.className = '';
-      el.innerHTML = list.map(function (s) {
-        return '<button type="button" class="bc-slot filled" data-sid="' + s.id + '" style="margin-bottom:0.4rem;text-align:left">' +
-          (s.type || s.title || 'Session') + ' · Host @' + (s.host || '?') + '</button>';
-      }).join('');
-      el.querySelectorAll('[data-sid]').forEach(function (b) {
-        b.onclick = function () { openSession(b.getAttribute('data-sid')); };
-      });
-    }
-
-    function openSession(id) {
-      var s = loadSessions().find(function (x) { return String(x.id) === String(id); });
-      if (!s) return;
-      activeSessionId = id;
-      if (s.status !== 'ended' && !s.live) {
-        s.status = 'active';
-        s.live = true;
-        var list = loadSessions();
-        var i = list.findIndex(function (x) { return String(x.id) === String(id); });
-        if (i >= 0) { list[i] = s; saveSessions(list); }
-      }
-      document.getElementById('view-cal').classList.add('hidden');
-      document.getElementById('view-ranking').classList.add('hidden');
-      document.getElementById('view-live').classList.remove('hidden');
-      document.getElementById('live-title').textContent = s.type || s.title || 'Session';
-      document.getElementById('live-meta').textContent =
-        (s.live || s.status === 'active' ? 'Live' : (s.status || '')) +
-        (s.host ? ' · @' + s.host : '');
-      document.getElementById('live-phases').innerHTML =
-        '<p class="text-muted" style="margin:0;font-size:0.9rem">Session is running. Join in-game, grade attendees, then rank or end.</p>';
-      var people = s.attendees || [];
-      document.getElementById('attendee-list').innerHTML = people.length
-        ? people.map(function (p) { return '<div style="padding:0.35rem 0">@' + (p.username || p) + '</div>'; }).join('')
-        : '<span class="text-muted">No attendees yet.</span>';
-    }
-
-    function showCal() {
-      document.getElementById('view-live').classList.add('hidden');
-      document.getElementById('view-ranking').classList.add('hidden');
-      document.getElementById('view-cal').classList.remove('hidden');
-      renderCal();
-    }
-
-    document.getElementById('wk-prev').onclick = function () {
-      weekAnchor.setDate(weekAnchor.getDate() - 7);
-      renderCal();
-    };
-    document.getElementById('wk-next').onclick = function () {
-      weekAnchor.setDate(weekAnchor.getDate() + 7);
-      renderCal();
-    };
-    document.getElementById('wk-today').onclick = function () {
-      weekAnchor = startOfWeek(new Date());
-      renderCal();
-    };
-    document.getElementById('live-back').onclick = showCal;
-    document.getElementById('rank-back').onclick = function () {
-      if (activeSessionId) openSession(activeSessionId);
-      else showCal();
-    };
-    document.getElementById('btn-rank-done').onclick = function () {
-      if (activeSessionId) openSession(activeSessionId);
-      else showCal();
-    };
-    document.getElementById('btn-ranking').onclick = function () {
-      document.getElementById('view-live').classList.add('hidden');
-      document.getElementById('view-ranking').classList.remove('hidden');
-      var s = loadSessions().find(function (x) { return String(x.id) === String(activeSessionId); });
-      var people = (s && s.attendees) || [];
-      var box = document.getElementById('ranking-list');
-      if (!people.length) {
-        box.innerHTML = '<p class="text-muted">No attendees to rank.</p>';
-        return;
-      }
-      box.innerHTML = people.map(function (p) {
-        var name = p.username || p;
-        return '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid rgba(255,255,255,0.06)">' +
-          '<strong>@' + name + '</strong>' +
-          '<input type="text" class="rank-to" data-u="' + name + '" placeholder="Target rank" style="margin-left:auto;max-width:160px">' +
-          '<button type="button" class="btn btn-primary rank-apply" data-u="' + name + '">Promote</button></div>';
-      }).join('');
-      box.querySelectorAll('.rank-apply').forEach(function (btn) {
-        btn.onclick = async function () {
-          var u = btn.getAttribute('data-u');
-          var inp = box.querySelector('.rank-to[data-u="' + u + '"]');
-          var to = inp && inp.value.trim();
-          if (!to) return;
-          btn.textContent = '\u2026';
-          try {
-            if (typeof executeOrgRank === 'function') await executeOrgRank(org.id, { username: u, toRank: to });
-            btn.textContent = 'Done';
-          } catch (e) { btn.textContent = 'Fail'; }
-        };
-      });
-    };
-    document.getElementById('btn-end-live').onclick = function () {
-      if (!activeSessionId) return;
-      var list = loadSessions();
-      var i = list.findIndex(function (x) { return String(x.id) === String(activeSessionId); });
-      if (i >= 0) {
-        list[i].status = 'ended';
-        list[i].live = false;
-        list[i].endedAt = Date.now();
-        saveSessions(list);
-      }
-      activeSessionId = null;
-      showCal();
-    };
-    document.getElementById('btn-join-session').onclick = function () {
-      if (typeof guildoraAlert === 'function') guildoraAlert('Join is sent in-game via the Guildora connector.', 'Join Session');
-      else alert('Join is sent in-game via the Guildora connector.');
-    };
-
-    document.getElementById('btn-host').onclick = function () {
-      var inp = document.getElementById('h-when');
-      if (inp && !inp.value) {
-        var d = new Date();
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-        inp.value = d.toISOString().slice(0, 16);
-      }
-      document.getElementById('host-overlay').classList.add('active');
-    };
-    document.getElementById('h-cancel').onclick = function () {
-      document.getElementById('host-overlay').classList.remove('active');
-    };
-    document.getElementById('h-go').onclick = function () {
-      var type = document.getElementById('h-type').value || 'Training';
-      var when = document.getElementById('h-when').value;
-      var place = document.getElementById('h-place').value.trim();
-      var startsAt = when ? new Date(when).getTime() : Date.now();
-      var list = loadSessions();
-      list.unshift({
-        id: String(Date.now()),
-        type: type,
-        title: type,
-        host: user,
-        status: 'scheduled',
-        live: false,
-        startsAt: startsAt,
-        createdAt: Date.now(),
-        placeId: place || null,
-        attendees: []
-      });
-      saveSessions(list);
-      document.getElementById('host-overlay').classList.remove('active');
-      weekAnchor = startOfWeek(new Date(startsAt));
-      renderCal();
-    };
-
-    document.getElementById('r-cancel').onclick = function () {
-      document.getElementById('reserve-overlay').classList.remove('active');
-      reserveCtx = null;
-    };
-    document.getElementById('r-save').onclick = function () {
-      if (!reserveCtx) return;
-      var parts = reserveCtx.day.split('-');
-      var startsAt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), reserveCtx.hour, 0, 0).getTime();
-      var type = document.getElementById('r-type').value || 'Training';
-      var note = document.getElementById('r-note').value.trim();
-      var list = loadSessions();
-      list.unshift({
-        id: String(Date.now()),
-        type: type,
-        title: note || type,
-        host: user,
-        status: 'scheduled',
-        live: false,
-        startsAt: startsAt,
-        createdAt: Date.now(),
-        attendees: []
-      });
-      saveSessions(list);
-      document.getElementById('reserve-overlay').classList.remove('active');
-      reserveCtx = null;
-      renderCal();
-    };
-
-    if (typeof syncOrgBundle === 'function') {
-      syncOrgBundle(org.id).then(function () { renderCal(); });
-    }
-    renderCal();
-    setInterval(function () { try { renderLive(); } catch (e) {} }, 5000);
-  </script>
+  <script src="avatars.js?v=1"></script>
+  <script src="game-connector.js?v=3"></script>
+  <script src="nav-guard.js?v=28"></script>
+  <script src="sessions-page.js?v=2"></script>
 </body>
 </html>
