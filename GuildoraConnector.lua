@@ -2,13 +2,19 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local MarketplaceService = game:GetService("MarketplaceService")
+
 local ORG_ID = "REPLACE_ORG_ID"
 local API = "https://guildora-api.adamjcocolin.workers.dev"
 local PLACE_ID = game.PlaceId
+local POLL_SECONDS = 10
 
 local function placeName()
-	local ok, info = pcall(function() return MarketplaceService:GetProductInfo(PLACE_ID) end)
-	if ok and info and info.Name then return tostring(info.Name) end
+	local ok, info = pcall(function()
+		return MarketplaceService:GetProductInfo(PLACE_ID)
+	end)
+	if ok and info and info.Name then
+		return tostring(info.Name)
+	end
 	return "Place " .. tostring(PLACE_ID)
 end
 
@@ -17,20 +23,31 @@ local function http(method, path, body)
 		return HttpService:RequestAsync({
 			Url = API .. path,
 			Method = method,
-			Headers = { ["Content-Type"] = "application/json", ["X-Guildora-Org"] = ORG_ID },
+			Headers = {
+				["Content-Type"] = "application/json",
+				["X-Guildora-Org"] = ORG_ID
+			},
 			Body = body and HttpService:JSONEncode(body) or nil
 		})
 	end)
-	if not ok or not res then return nil, nil end
+	if not ok or not res then
+		return nil, nil
+	end
 	local data = nil
-	pcall(function() data = HttpService:JSONDecode(res.Body) end)
+	pcall(function()
+		data = HttpService:JSONDecode(res.Body)
+	end)
 	return res, data
 end
 
 local function playerPayload()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
-		table.insert(list, { userId = p.UserId, username = p.Name, displayName = p.DisplayName })
+		table.insert(list, {
+			userId = p.UserId,
+			username = p.Name,
+			displayName = p.DisplayName
+		})
 	end
 	return list
 end
@@ -43,14 +60,18 @@ local function heartbeat()
 		placeName = placeName(),
 		players = #Players:GetPlayers(),
 		playerList = playerPayload(),
-		serverType = game.PrivateServerId ~= "" and "private" or "public"
+		serverType = (game.PrivateServerId ~= "" and "private") or "public"
 	})
 end
 
 local function banCheck(player)
-	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/ban-check?userId=" .. tostring(player.UserId) .. "&username=" .. HttpService:UrlEncode(player.Name))
+	local _, data = http(
+		"GET",
+		"/orgs/" .. ORG_ID .. "/ban-check?userId=" .. tostring(player.UserId) .. "&username=" .. HttpService:UrlEncode(player.Name)
+	)
 	if data and data.banned then
-		local msg = data.message or ("You are banned from this game by Guildora! Appeal on Guildora History.")
+		local msg = data.message
+			or ("You are banned from this game by Guildora! Lasting ban: " .. tostring(data.duration or "Permanent") .. ". Appeal on Guildora History.")
 		player:Kick(msg)
 	end
 end
@@ -80,13 +101,23 @@ local function handleChat(player, message)
 end
 
 local function pollJoins()
-	local res, data = http("GET", "/orgs/" .. ORG_ID .. "/join-queue?jobId=" .. HttpService:UrlEncode(game.JobId))
+	local _, data = http("GET", "/orgs/" .. ORG_ID .. "/join-queue?jobId=" .. HttpService:UrlEncode(game.JobId))
 	local list = (data and data.joins) or {}
 	for _, j in ipairs(list) do
-		if j.userId then
-			pcall(function()
-				TeleportService:TeleportToPlaceInstance(PLACE_ID, game.JobId, { [1] = j.userId })
+		local targetUserId = j.userId
+		if not targetUserId and j.username then
+			local ok, uid = pcall(function()
+				return Players:GetUserIdFromNameAsync(j.username)
 			end)
+			if ok then targetUserId = uid end
+		end
+		if targetUserId then
+			local player = Players:GetPlayerByUserId(targetUserId)
+			if not player then
+				pcall(function()
+					TeleportService:TeleportToPlaceInstance(PLACE_ID, game.JobId, { targetUserId })
+				end)
+			end
 		end
 		http("POST", "/orgs/" .. ORG_ID .. "/join-queue/complete", { id = j.id })
 	end
@@ -111,8 +142,8 @@ task.spawn(function()
 	while true do
 		pcall(heartbeat)
 		pcall(pollJoins)
-		task.wait(10)
+		task.wait(POLL_SECONDS)
 	end
 end)
 
-print("[Guildora] connector online org=" .. ORG_ID .. " place=" .. tostring(PLACE_ID))
+print("[Guildora] connector online org=" .. ORG_ID .. " place=" .. tostring(PLACE_ID) .. " job=" .. tostring(game.JobId))
