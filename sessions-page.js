@@ -1,255 +1,454 @@
+/* Guildora Sessions - BloxCord-inspired, live checkmarks sync */
 (function () {
   window.__guildoraSessionsPageOwns = true;
   if (typeof requireAuth === 'function' && !requireAuth()) return;
   var user = (typeof getUser === 'function' ? getUser() : null) || localStorage.getItem('guildora_user') || 'Host';
   var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
   if (!org || !org.id) { location.href = 'dashboard.html'; return; }
-
+  var API = (typeof GUILDORA_API === 'string' && GUILDORA_API) || 'https://guildora-api.adamjcocolin.workers.dev';
+  API = String(API).replace(/\/$/, '');
+  var key = 'guildora_sessions_' + org.id;
+  var bc = null;
+  try { bc = new BroadcastChannel('guildora_sess_' + org.id); } catch (e) {}
+  var DEFAULT_PHASES = [
+    { id: 'briefing', name: 'Briefing' },
+    { id: 'drills', name: 'Drills' },
+    { id: 'passed', name: 'Passed', outcome: true },
+    { id: 'exceptional', name: 'Exceptional', outcome: true }
+  ];
+  var SLOT_HOURS = [10, 13, 15, 18];
+  var NAMES = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  var state = { weekAnchor: startOfWeek(new Date()), activeId: null, hostMode: 'ondemand', cohosts: [], supervisors: [], helpers: [], addPick: {} };
   try {
     var un = document.getElementById('user-name');
     if (un) un.textContent = '@' + user;
-    var cn = document.getElementById('comm-name');
-    if (cn) cn.textContent = org.name || '';
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
   } catch (e) {}
-
-  var key = 'guildora_sessions_' + org.id;
-  window.activeSessionId = null;
-
-  function load() {
-    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; }
+  function startOfWeek(d) {
+    var x = new Date(d); var day = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - day); x.setHours(0, 0, 0, 0); return x;
   }
-  function save(list) {
+  function dayKey(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function headers() {
+    var h = { 'Content-Type': 'application/json' };
+    if (user) h['X-Guildora-User'] = user; return h;
+  }
+  function load() { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } }
+  function save(list, skipBroadcast) {
     try { localStorage.setItem(key, JSON.stringify(list || [])); } catch (e) {}
     try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'sessions', list); } catch (e) {}
+    fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/sessions', {
+      method: 'PUT', headers: headers(), body: JSON.stringify({ sessions: list })
+    }).catch(function () {});
+    if (!skipBroadcast && bc) { try { bc.postMessage({ type: 'sessions', at: Date.now() }); } catch (e) {} }
+  }
+  function getSess(id) { return load().find(function (s) { return String(s.id) === String(id); }); }
+  function updateSess(id, patch) {
+    var list = load();
+    var i = list.findIndex(function (s) { return String(s.id) === String(id); });
+    if (i < 0) return null;
+    list[i] = Object.assign({}, list[i], patch, { updatedAt: Date.now() });
+    save(list); return list[i];
   }
   function isLive(s) {
-    return !!(s && s.status !== 'ended' && (s.live || s.status === 'live' || s.status === 'active'));
+    return !!(s && s.status !== 'ended' && (s.live || s.status === 'live' || s.status === 'active' || s.status === 'ready'));
   }
-  function showOv() {
-    var el = document.getElementById('host-overlay');
-    if (!el) return;
-    el.classList.add('active');
-    el.style.display = 'flex';
-    el.style.zIndex = '9999';
+  function isAdminUser() {
+    try {
+      if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return true;
+      if (typeof isAdmin === 'function' && isAdmin(user)) return true;
+    } catch (e) {}
+    var u = String(user || '').toLowerCase();
+    return u === 'gsdobie' || u === 'bixqen';
   }
-  function hideOv() {
-    var el = document.getElementById('host-overlay');
-    if (!el) return;
-    el.classList.remove('active');
-    el.style.display = 'none';
+  function show(id) {
+    ['view-cal', 'view-host', 'view-live'].forEach(function (v) {
+      var el = document.getElementById(v);
+      if (el) el.classList.toggle('hidden', v !== id);
+    });
+  }
+  function showOv(id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.classList.add('active'); el.style.display = 'flex';
+  }
+  function hideOv(id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.classList.remove('active'); el.style.display = 'none';
+  }
+  function fmtTime(h) { return (h % 12 || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM'); }
+
+  function renderCal() {
+    var days = []; var a = startOfWeek(state.weekAnchor);
+    for (var i = 0; i < 7; i++) { var d = new Date(a); d.setDate(a.getDate() + i); days.push(d); }
+    var label = document.getElementById('week-label');
+    if (label) label.textContent = days[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' – ' + days[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    var sessions = load(); var todayK = dayKey(new Date());
+    var cal = document.getElementById('sess-cal'); if (!cal) return;
+    cal.innerHTML = days.map(function (d, i) {
+      var k = dayKey(d);
+      var daySess = sessions.filter(function (s) { return dayKey(new Date(s.startsAt || s.createdAt || 0)) === k; });
+      var slots = SLOT_HOURS.map(function (h) {
+        var match = daySess.find(function (s) { return new Date(s.startsAt || 0).getHours() === h; });
+        if (match) {
+          var cls = 'upcoming';
+          if (match.status === 'ended') cls = 'ended';
+          else if (isLive(match) && match.status !== 'ready') cls = 'live';
+          else if (match.status === 'reserved') cls = 'reserved';
+          else if (match.status === 'ready') cls = 'upcoming';
+          var tag = match.status === 'ended' ? 'Ended' : (cls === 'live' ? 'Live' : (match.status === 'reserved' ? 'Reserved' : match.type || 'Session'));
+          return '<button type="button" class="cal-slot ' + cls + '" data-sid="' + match.id + '">' + fmtTime(h) + ' · ' + tag + '</button>';
+        }
+        return '<button type="button" class="cal-slot" data-day="' + k + '" data-hour="' + h + '">' + fmtTime(h) + '</button>';
+      }).join('');
+      return '<div class="cal-day' + (k === todayK ? ' today' : '') + '"><div class="cal-day-name">' + NAMES[i] + '</div><div class="cal-day-num">' + d.getDate() + '</div>' + slots + '</div>';
+    }).join('');
+    cal.querySelectorAll('[data-sid]').forEach(function (b) { b.onclick = function () { openSession(b.getAttribute('data-sid')); }; });
+    cal.querySelectorAll('[data-day]').forEach(function (b) {
+      b.onclick = function () {
+        state.reserveDay = b.getAttribute('data-day');
+        state.reserveHour = Number(b.getAttribute('data-hour'));
+        var el = document.getElementById('reserve-when');
+        if (el) el.textContent = state.reserveDay + ' at ' + fmtTime(state.reserveHour);
+        showOv('reserve-overlay');
+      };
+    });
+    renderLiveStrip();
   }
 
-  window.openSession = function (sid) {
-    var list = load();
-    var s = list.find(function (x) { return String(x.id) === String(sid); });
-    if (!s) return;
-    window.activeSessionId = String(s.id);
-    if (s.status !== 'ended') {
-      s.live = true; s.status = 'live';
-      var i = list.findIndex(function (x) { return String(x.id) === String(sid); });
-      if (i >= 0) { list[i] = s; save(list); }
+  function renderLiveStrip() {
+    var list = load().filter(function (s) { return isLive(s) || s.status === 'ready'; });
+    var el = document.getElementById('live-list'); if (!el) return;
+    if (!list.length) { el.innerHTML = '<span class="muted">No live sessions. Press Host to start one.</span>'; return; }
+    el.innerHTML = list.map(function (s) {
+      return '<div class="live-row" data-sid="' + s.id + '"><span class="dot live"></span><div style="flex:1"><strong>' + (s.type || 'Session') + '</strong><span>@' + (s.host || '?') + (s.placeId ? ' · ' + s.placeId : '') + ' · ' + (s.status || 'live') + '</span></div><button type="button" class="btn-sess primary sm" data-sid="' + s.id + '">Manage</button></div>';
+    }).join('');
+    el.querySelectorAll('[data-sid]').forEach(function (n) {
+      n.onclick = function (e) { e.preventDefault(); openSession(n.getAttribute('data-sid')); };
+    });
+  }
+
+  function openHost() {
+    state.hostMode = 'ondemand'; state.cohosts = []; state.supervisors = []; state.helpers = [];
+    document.getElementById('opt-ondemand').classList.add('selected');
+    document.getElementById('opt-claim').classList.remove('selected');
+    renderRolePicks(); show('view-host');
+  }
+  function renderRolePicks() {
+    function chips(arr, boxId, countId) {
+      var box = document.getElementById(boxId); var cnt = document.getElementById(countId);
+      if (cnt) cnt.textContent = arr.length + ' selected';
+      if (!box) return;
+      box.innerHTML = arr.map(function (n) {
+        return '<span class="role-chip">' + n + ' <button type="button" data-n="' + n + '">×</button></span>';
+      }).join('');
+      box.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () {
+          var n = b.getAttribute('data-n');
+          if (boxId === 'co-picked') state.cohosts = state.cohosts.filter(function (x) { return x !== n; });
+          if (boxId === 'sup-picked') state.supervisors = state.supervisors.filter(function (x) { return x !== n; });
+          if (boxId === 'help-picked') state.helpers = state.helpers.filter(function (x) { return x !== n; });
+          renderRolePicks();
+        };
+      });
     }
-    document.getElementById('view-cal').classList.add('hidden');
-    document.getElementById('view-ranking').classList.add('hidden');
-    document.getElementById('view-live').classList.remove('hidden');
-    document.getElementById('live-title').textContent = s.type || s.title || 'Session';
-    document.getElementById('live-meta').textContent =
-      (isLive(s) ? 'Live' : s.status) + (s.host ? ' \u00b7 @' + s.host : '') + (s.placeId ? ' \u00b7 ' + s.placeId : '');
-    document.getElementById('live-phases').innerHTML =
-      '<p class="text-muted" style="margin:0;font-size:0.9rem">Session running. Rank or end when finished.</p>';
-    var people = s.attendees || [];
-    document.getElementById('attendee-list').innerHTML = people.length
-      ? people.map(function (p) { return '<div style="padding:0.35rem 0">@' + (p.username || p) + '</div>'; }).join('')
-      : '<span class="text-muted">No attendees yet.</span>';
-    renderLive();
-  };
+    chips(state.cohosts, 'co-picked', 'co-count');
+    chips(state.supervisors, 'sup-picked', 'sup-count');
+    chips(state.helpers, 'help-picked', 'help-count');
+  }
+  function wireRoleSearch(inputId, arrRef) {
+    var inp = document.getElementById(inputId); if (!inp) return;
+    inp.onkeydown = function (e) {
+      if (e.key !== 'Enter') return; e.preventDefault();
+      var n = (inp.value || '').trim().replace(/^@/, ''); if (!n) return;
+      if (arrRef === 'co' && state.cohosts.indexOf(n) < 0) state.cohosts.push(n);
+      if (arrRef === 'sup' && state.supervisors.indexOf(n) < 0) state.supervisors.push(n);
+      if (arrRef === 'help' && state.helpers.indexOf(n) < 0) state.helpers.push(n);
+      inp.value = ''; renderRolePicks();
+    };
+  }
+  function createSession() {
+    var type = (document.getElementById('h-type') && document.getElementById('h-type').value) || 'Training';
+    var place = ((document.getElementById('h-place') && document.getElementById('h-place').value) || '').trim();
+    var placeId = place || null; var jobId = null; var offline = false;
+    if (placeId) jobId = 'manual-' + String(Date.now()).slice(-6);
+    else if (isAdminUser()) { offline = true; placeId = 'offline-place'; jobId = 'offline-' + String(Date.now()).slice(-8); }
+    var sess = {
+      id: String(Date.now()), type: type, title: type, host: user, status: 'ready', live: true,
+      startsAt: Date.now(), createdAt: Date.now(), updatedAt: Date.now(), placeId: placeId, jobId: jobId, offline: offline,
+      phases: DEFAULT_PHASES.map(function (p) { return { id: p.id, name: p.name, outcome: !!p.outcome, status: 'idle', startedAt: null }; }),
+      activePhase: null, attendees: [], checks: {}, grades: {},
+      admin: { cohosts: state.cohosts.slice(), supervisors: state.supervisors.slice(), helpers: state.helpers.slice() },
+      startedAt: null, endedAt: null
+    };
+    var list = load(); list.unshift(sess); save(list); openSession(sess.id);
+  }
 
-  function showCal() {
-    document.getElementById('view-live').classList.add('hidden');
-    document.getElementById('view-ranking').classList.add('hidden');
-    document.getElementById('view-cal').classList.remove('hidden');
-    window.activeSessionId = null;
-    renderLive();
+  function openSession(id) {
+    var s = getSess(id); if (!s) return;
+    state.activeId = String(s.id);
+    if (!s.phases) {
+      s.phases = DEFAULT_PHASES.map(function (p) { return { id: p.id, name: p.name, outcome: !!p.outcome, status: 'idle', startedAt: null }; });
+      updateSess(s.id, { phases: s.phases });
+    }
+    if (!s.checks) updateSess(s.id, { checks: {} });
+    if (!s.admin) updateSess(s.id, { admin: { cohosts: [], supervisors: [], helpers: [] } });
+    show('view-live'); renderLive();
   }
 
   function renderLive() {
-    var el = document.getElementById('live-sessions-list');
-    if (!el) return;
-    var list = load().filter(isLive);
-    if (!list.length) {
-      el.innerHTML = '<span class="text-muted">No live sessions. Press Host to start one.</span>';
-      return;
-    }
-    el.innerHTML = list.map(function (s) {
-      return '<div data-sid="' + s.id + '" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:#121212;margin-bottom:0.5rem;cursor:pointer">' +
-        '<span style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0"></span>' +
-        '<div style="flex:1"><strong style="display:block">' + (s.type || 'Session') + '</strong>' +
-        '<span style="font-size:0.8rem;color:#a1a1aa">@' + (s.host || '?') + (s.placeId ? ' \u00b7 ' + s.placeId : '') + '</span></div>' +
-        '<button type="button" class="btn btn-primary" data-sid="' + s.id + '">Manage</button></div>';
+    var s = getSess(state.activeId); if (!s) return;
+    document.getElementById('live-title').textContent = s.type || 'Session';
+    var st = document.getElementById('live-status');
+    var meta = document.getElementById('live-meta');
+    var timer = document.getElementById('live-timer');
+    if (s.status === 'ended') { st.textContent = 'Ended'; st.className = 'badge soft'; }
+    else if (s.status === 'ready') { st.textContent = 'Ready to start'; st.className = 'badge warn'; }
+    else { st.textContent = 'Live'; st.className = 'badge'; }
+    meta.textContent = '@' + (s.host || '') + (s.placeId ? ' · ' + s.placeId : '');
+    if (s.startedAt && s.status !== 'ended') timer.textContent = Math.floor((Date.now() - s.startedAt) / 60000) + 'm';
+    else timer.textContent = '';
+    var startBtn = document.getElementById('btn-start-sess');
+    var endBtn = document.getElementById('btn-end-sess');
+    if (s.status === 'ready') { startBtn.classList.remove('hidden'); endBtn.classList.add('hidden'); }
+    else if (s.status === 'ended') { startBtn.classList.add('hidden'); endBtn.classList.add('hidden'); }
+    else { startBtn.classList.add('hidden'); endBtn.classList.remove('hidden'); }
+
+    var prow = document.getElementById('phases-row');
+    prow.innerHTML = (s.phases || []).map(function (p) {
+      var cls = 'phase-card';
+      if (s.activePhase === p.id) cls += ' active';
+      if (p.status === 'done') cls += ' done';
+      var status = p.status === 'done' ? 'Done' : (p.status === 'running' ? 'Running' : 'Not started');
+      var btn = '';
+      if (s.status === 'live' && !p.outcome && p.status === 'idle') btn = '<button type="button" data-phase="' + p.id + '">Start</button>';
+      else if (s.status === 'live' && !p.outcome && p.status === 'running') btn = '<button type="button" data-phase-end="' + p.id + '">End phase</button>';
+      return '<div class="' + cls + '"><div class="phase-name">' + p.name + '</div><div class="phase-status">' + status + '</div>' + btn + '</div>';
     }).join('');
-    el.querySelectorAll('[data-sid]').forEach(function (n) {
-      n.onclick = function (e) {
-        e.preventDefault();
-        openSession(n.getAttribute('data-sid'));
-      };
-    });
-  }
+    prow.querySelectorAll('[data-phase]').forEach(function (b) { b.onclick = function () { startPhase(b.getAttribute('data-phase')); }; });
+    prow.querySelectorAll('[data-phase-end]').forEach(function (b) { b.onclick = function () { endPhase(b.getAttribute('data-phase-end')); }; });
 
-  function renderCal() {
-    var cal = document.getElementById('bc-cal');
-    if (!cal) return;
-    var sessions = load();
-    var now = new Date();
-    var html = '';
-    for (var i = 0; i < 7; i++) {
-      var d = new Date(now); d.setDate(now.getDate() - ((now.getDay() + 6) % 7) + i);
-      var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      var todayK = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-      var daySess = sessions.filter(function (s) {
-        var x = new Date(s.startsAt || s.createdAt || 0);
-        return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate();
+    var phases = (s.phases || []).filter(function (p) { return !p.outcome; }).concat((s.phases || []).filter(function (p) { return p.outcome; }));
+    phases = phases.slice(0, 4);
+    var head = document.getElementById('att-table-head');
+    head.style.gridTemplateColumns = 'minmax(120px,1.4fr) ' + phases.map(function () { return '48px'; }).join(' ');
+    head.innerHTML = '<span>Attendee</span>' + phases.map(function (p) { return '<span style="text-align:center">' + p.name.slice(0, 6) + '</span>'; }).join('');
+
+    var people = s.attendees || [];
+    document.getElementById('att-count').textContent = people.length;
+    var listEl = document.getElementById('attendee-list');
+    if (!people.length) {
+      listEl.innerHTML = '<p class="muted" style="padding:0.75rem 0">No attendees yet. Add from a live server or type a username.</p>';
+    } else {
+      listEl.innerHTML = people.map(function (p) {
+        var name = p.username || p.name || p;
+        var rank = p.rank || '';
+        var checks = (s.checks && s.checks[name]) || {};
+        var cells = phases.map(function (ph) {
+          var on = !!checks[ph.id];
+          return '<button type="button" class="check-btn' + (on ? ' on' : '') + '" data-user="' + name + '" data-phase="' + ph.id + '"></button>';
+        }).join('');
+        return '<div class="att-row" style="grid-template-columns:minmax(120px,1.4fr) ' + phases.map(function () { return '48px'; }).join(' ') + '"><div class="att-name">@' + name + (rank ? '<small>' + rank + '</small>' : '') + '</div>' + cells + '</div>';
+      }).join('');
+      listEl.querySelectorAll('.check-btn').forEach(function (btn) {
+        btn.onclick = function () { toggleCheck(btn.getAttribute('data-user'), btn.getAttribute('data-phase')); };
       });
-      html += '<div class="bc-day' + (k === todayK ? ' today' : '') + '">';
-      html += '<div class="day-label">' + ['MON','TUE','WED','THU','FRI','SAT','SUN'][i] + '</div>';
-      html += '<div class="day-num">' + d.getDate() + '</div>';
-      if (!daySess.length) html += '<div style="font-size:0.72rem;color:#6b7280">\u2014</div>';
-      daySess.forEach(function (s) {
-        html += '<button type="button" class="bc-slot filled" data-sid="' + s.id + '">' + (s.type || 'Session') + (isLive(s) ? ' \u00b7 live' : '') + '</button>';
-      });
-      html += '</div>';
-    }
-    cal.innerHTML = html;
-    cal.querySelectorAll('[data-sid]').forEach(function (b) {
-      b.onclick = function () { openSession(b.getAttribute('data-sid')); };
-    });
-    var wl = document.getElementById('week-label');
-    if (wl) wl.textContent = 'This week';
-  }
-
-  function createSession() {
-    var type = (document.getElementById('h-type') && document.getElementById('h-type').value) || 'Training';
-    var when = document.getElementById('h-when') && document.getElementById('h-when').value;
-    var place = ((document.getElementById('h-place') && document.getElementById('h-place').value) || '').trim();
-    var startsAt = when ? new Date(when).getTime() : Date.now();
-    if (isNaN(startsAt)) startsAt = Date.now();
-
-    var admin = false;
-    try {
-      if (typeof isPlatformAdmin === 'function') admin = isPlatformAdmin(user);
-      if (typeof isAdmin === 'function') admin = admin || isAdmin(user);
-    } catch (e) {}
-    var u = String(user || '').toLowerCase();
-    if (u === 'gsdobie' || u === 'bixqen') admin = true;
-
-    var placeId = place || null;
-    var jobId = null;
-    var offline = false;
-    if (placeId) {
-      jobId = 'manual-' + String(Date.now()).slice(-6);
-    } else if (admin) {
-      offline = true;
-      placeId = 'offline-place';
-      jobId = 'offline-' + String(Date.now()).slice(-8);
     }
 
-    var list = load();
-    var sess = {
-      id: String(Date.now()),
-      type: type,
-      title: type,
-      host: user,
-      status: 'live',
-      live: true,
-      startsAt: startsAt,
-      createdAt: Date.now(),
-      placeId: placeId,
-      jobId: jobId,
-      offline: offline,
-      attendees: []
-    };
-    list.unshift(sess);
-    save(list);
-    hideOv();
-    renderCal();
+    var adm = s.admin || {};
+    var adminHtml = '<div class="admin-person"><strong>@' + s.host + '</strong><span class="role-tag">Host</span></div>';
+    (adm.cohosts || []).forEach(function (n) { adminHtml += '<div class="admin-person">@' + n + '<span class="role-tag">Co-host</span></div>'; });
+    (adm.supervisors || []).forEach(function (n) { adminHtml += '<div class="admin-person">@' + n + '<span class="role-tag">Supervisor</span></div>'; });
+    (adm.helpers || []).forEach(function (n) { adminHtml += '<div class="admin-person">@' + n + '<span class="role-tag">Helper</span></div>'; });
+    document.getElementById('admin-list').innerHTML = adminHtml;
+
+    if (s.status === 'ended') {
+      document.getElementById('summary-box').classList.remove('hidden');
+      var pass = 0, total = people.length;
+      people.forEach(function (p) {
+        var name = p.username || p.name || p;
+        var ch = (s.checks && s.checks[name]) || {};
+        if (ch.passed) pass++;
+      });
+      var dur = s.startedAt && s.endedAt ? Math.round((s.endedAt - s.startedAt) / 60000) : 0;
+      document.getElementById('summary-stats').innerHTML =
+        '<div>Duration <strong style="color:#e2e8f0">' + dur + 'm</strong></div>' +
+        '<div>Attendees <strong style="color:#e2e8f0">' + total + '</strong></div>' +
+        '<div>Pass rate <strong style="color:#e2e8f0">' + (total ? Math.round(pass / total * 100) : 0) + '%</strong></div>';
+    } else document.getElementById('summary-box').classList.add('hidden');
+  }
+
+  function toggleCheck(username, phaseId) {
+    var s = getSess(state.activeId); if (!s || s.status === 'ended') return;
+    var checks = Object.assign({}, s.checks || {});
+    var userChecks = Object.assign({}, checks[username] || {});
+    userChecks[phaseId] = !userChecks[phaseId];
+    checks[username] = userChecks;
+    updateSess(s.id, { checks: checks });
     renderLive();
-    openSession(sess.id);
   }
-
-  function bind() {
-    var host = document.getElementById('btn-host');
-    var go = document.getElementById('h-go');
-    var cancel = document.getElementById('h-cancel');
-    var ov = document.getElementById('host-overlay');
-    if (host) host.onclick = function (e) {
-      e.preventDefault();
-      var inp = document.getElementById('h-when');
-      if (inp && !inp.value) {
-        var d = new Date();
-        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-        inp.value = d.toISOString().slice(0, 16);
-      }
-      showOv();
-    };
-    if (cancel) cancel.onclick = function () { hideOv(); };
-    if (ov) ov.addEventListener('click', function (e) { if (e.target === ov) hideOv(); });
-    if (go) go.onclick = function (e) { e.preventDefault(); createSession(); };
-
-    var back = document.getElementById('live-back');
-    if (back) back.onclick = showCal;
-    var end = document.getElementById('btn-end-live');
-    if (end) end.onclick = function () {
-      if (!window.activeSessionId) return;
-      var list = load();
-      var i = list.findIndex(function (x) { return String(x.id) === String(window.activeSessionId); });
-      if (i >= 0) {
-        list[i].status = 'ended';
-        list[i].live = false;
-        list[i].endedAt = Date.now();
-        save(list);
-      }
-      window.activeSessionId = null;
-      showCal();
-    };
-    var join = document.getElementById('btn-join-session');
-    if (join) join.onclick = function () {
-      if (typeof guildoraAlert === 'function') guildoraAlert('Join uses the in-game connector when a live server is online.', 'Join');
-    };
-    var rank = document.getElementById('btn-ranking');
-    if (rank) rank.onclick = function () {
-      if (!window.activeSessionId) return;
-      document.getElementById('view-live').classList.add('hidden');
-      document.getElementById('view-ranking').classList.remove('hidden');
-      var box = document.getElementById('ranking-list');
-      box.innerHTML = '<p class="text-muted">Type a username and rank to promote.</p>' +
-        '<div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap">' +
-        '<input type="text" id="manual-rank-user" placeholder="Username" style="flex:1;min-width:120px">' +
-        '<input type="text" id="manual-rank-to" placeholder="Rank name" style="flex:1;min-width:120px">' +
-        '<button type="button" class="btn btn-primary" id="manual-rank-go">Promote</button></div>';
-      var btn = document.getElementById('manual-rank-go');
-      if (btn) btn.onclick = async function () {
-        var uu = (document.getElementById('manual-rank-user').value || '').trim();
-        var to = (document.getElementById('manual-rank-to').value || '').trim();
-        if (!uu || !to) return;
-        btn.textContent = '...';
-        try {
-          if (typeof executeOrgRank === 'function') await executeOrgRank(org.id, { username: uu, toRank: to });
-          btn.textContent = 'Done';
-        } catch (err) { btn.textContent = 'Fail'; }
+  function startPhase(phaseId) {
+    var s = getSess(state.activeId); if (!s) return;
+    var phases = (s.phases || []).map(function (p) {
+      if (p.id === phaseId) return Object.assign({}, p, { status: 'running', startedAt: Date.now() });
+      if (p.status === 'running') return Object.assign({}, p, { status: 'done' });
+      return p;
+    });
+    updateSess(s.id, { phases: phases, activePhase: phaseId, status: 'live' }); renderLive();
+  }
+  function endPhase(phaseId) {
+    var s = getSess(state.activeId); if (!s) return;
+    var phases = (s.phases || []).map(function (p) {
+      if (p.id === phaseId) return Object.assign({}, p, { status: 'done' }); return p;
+    });
+    updateSess(s.id, { phases: phases, activePhase: null }); renderLive();
+  }
+  function startSession() { updateSess(state.activeId, { status: 'live', live: true, startedAt: Date.now() }); renderLive(); }
+  function endSession() {
+    var s = getSess(state.activeId); if (!s) return;
+    var team = [s.host].concat((s.admin && s.admin.cohosts) || [], (s.admin && s.admin.supervisors) || [], (s.admin && s.admin.helpers) || []);
+    team = team.filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+    var box = document.getElementById('grade-list');
+    box.innerHTML = team.map(function (n) {
+      return '<div class="grade-row" data-user="' + n + '"><span>@' + n + '</span><div class="stars">' +
+        [1,2,3,4,5].map(function (i) { return '<button type="button" class="star" data-u="' + n + '" data-v="' + i + '">★</button>'; }).join('') +
+        '</div></div>';
+    }).join('');
+    var grades = {};
+    box.querySelectorAll('.star').forEach(function (b) {
+      b.onclick = function () {
+        var u = b.getAttribute('data-u'); var v = Number(b.getAttribute('data-v')); grades[u] = v;
+        box.querySelectorAll('.star[data-u="' + u + '"]').forEach(function (x) { x.classList.toggle('on', Number(x.getAttribute('data-v')) <= v); });
       };
+    });
+    document.getElementById('btn-submit-grades').onclick = function () {
+      updateSess(state.activeId, { status: 'ended', live: false, endedAt: Date.now(), grades: grades });
+      hideOv('grade-overlay'); renderLive(); renderCal();
     };
-    var rb = document.getElementById('rank-back');
-    if (rb) rb.onclick = function () {
-      if (window.activeSessionId) openSession(window.activeSessionId); else showCal();
-    };
-    var rd = document.getElementById('btn-rank-done');
-    if (rd) rd.onclick = function () {
-      if (window.activeSessionId) openSession(window.activeSessionId); else showCal();
-    };
+    showOv('grade-overlay');
   }
 
-  bind();
-  setTimeout(bind, 250);
-  renderCal();
-  renderLive();
+  async function openAddAtt() {
+    state.addPick = {};
+    var list = document.getElementById('add-att-list');
+    list.innerHTML = '<p class="muted">Loading servers…</p>'; showOv('add-att-overlay');
+    var servers = [];
+    try {
+      var res = await fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/servers', { headers: headers() });
+      var data = await res.json().catch(function () { return {}; });
+      servers = (data && data.servers) || [];
+    } catch (e) {}
+    var players = [];
+    servers.forEach(function (srv) {
+      (srv.playerList || []).forEach(function (p) {
+        var name = p.username || p.name;
+        if (name && !players.some(function (x) { return x.username === name; })) players.push({ username: name, rank: p.rank || '' });
+      });
+    });
+    function paint(filter) {
+      var q = (filter || '').toLowerCase();
+      var shown = players.filter(function (p) { return !q || p.username.toLowerCase().indexOf(q) >= 0; });
+      if (!shown.length && q) {
+        list.innerHTML = '<div class="add-att-item sel" data-manual="1"><input type="checkbox" checked disabled> Add <strong>@' + filter + '</strong></div>';
+        state.addPick[filter] = true; return;
+      }
+      if (!shown.length) { list.innerHTML = '<p class="muted">No players online. Type a username above and press Enter.</p>'; return; }
+      list.innerHTML = shown.map(function (p) {
+        var on = !!state.addPick[p.username];
+        return '<label class="add-att-item' + (on ? ' sel' : '') + '"><input type="checkbox" data-u="' + p.username + '"' + (on ? ' checked' : '') + '> @' + p.username +
+          (p.rank ? ' <span class="muted">' + p.rank + '</span>' : '') + '</label>';
+      }).join('');
+      list.querySelectorAll('input[data-u]').forEach(function (inp) {
+        inp.onchange = function () {
+          if (inp.checked) state.addPick[inp.getAttribute('data-u')] = true;
+          else delete state.addPick[inp.getAttribute('data-u')];
+        };
+      });
+    }
+    paint('');
+    var search = document.getElementById('add-att-search');
+    search.value = '';
+    search.oninput = function () { paint(search.value.trim()); };
+    search.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); var n = search.value.trim().replace(/^@/, ''); if (n) { state.addPick[n] = true; paint(n); } }
+    };
+  }
+  function confirmAddAtt() {
+    var s = getSess(state.activeId); if (!s) return;
+    var people = (s.attendees || []).slice();
+    Object.keys(state.addPick).forEach(function (name) {
+      if (!people.some(function (p) { return (p.username || p) === name; })) people.push({ username: name });
+    });
+    updateSess(s.id, { attendees: people }); hideOv('add-att-overlay'); renderLive();
+  }
+
+  function softPull() {
+    fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/sessions', { headers: headers() })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.sessions) || !data.sessions.length) return;
+        var local = load(); var byId = {};
+        local.forEach(function (s) { byId[String(s.id)] = s; });
+        data.sessions.forEach(function (s) {
+          var id = String(s.id); var cur = byId[id];
+          if (!cur) byId[id] = s;
+          else if ((s.updatedAt || 0) > (cur.updatedAt || 0)) byId[id] = Object.assign({}, cur, s);
+        });
+        var merged = Object.keys(byId).map(function (k) { return byId[k]; });
+        merged.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        try { localStorage.setItem(key, JSON.stringify(merged)); } catch (e) {}
+        if (state.activeId) renderLive(); renderCal();
+      }).catch(function () {});
+  }
+  if (bc) bc.onmessage = function () { if (state.activeId) renderLive(); renderCal(); };
+  window.addEventListener('storage', function (e) {
+    if (e.key === key) { if (state.activeId) renderLive(); renderCal(); }
+  });
+
+  document.getElementById('btn-host').onclick = function (e) { e.preventDefault(); openHost(); };
+  document.getElementById('host-back').onclick = function () { show('view-cal'); renderCal(); };
+  document.getElementById('opt-ondemand').onclick = function () {
+    state.hostMode = 'ondemand'; this.classList.add('selected');
+    document.getElementById('opt-claim').classList.remove('selected');
+  };
+  document.getElementById('opt-claim').onclick = function () {
+    state.hostMode = 'claim'; this.classList.add('selected');
+    document.getElementById('opt-ondemand').classList.remove('selected');
+  };
+  document.getElementById('h-go').onclick = function (e) { e.preventDefault(); createSession(); };
+  wireRoleSearch('co-search', 'co'); wireRoleSearch('sup-search', 'sup'); wireRoleSearch('help-search', 'help');
+  document.getElementById('live-back').onclick = function () { state.activeId = null; show('view-cal'); renderCal(); };
+  document.getElementById('btn-start-sess').onclick = startSession;
+  document.getElementById('btn-end-sess').onclick = endSession;
+  document.getElementById('btn-add-att').onclick = openAddAtt;
+  document.getElementById('add-att-cancel').onclick = function () { hideOv('add-att-overlay'); };
+  document.getElementById('add-att-go').onclick = confirmAddAtt;
+  document.getElementById('r-cancel').onclick = function () { hideOv('reserve-overlay'); };
+  document.getElementById('r-save').onclick = function () {
+    var parts = state.reserveDay.split('-');
+    var startsAt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), state.reserveHour, 0, 0).getTime();
+    var type = document.getElementById('r-type').value || 'Training';
+    var list = load();
+    list.unshift({
+      id: String(Date.now()), type: type, title: type, host: user, status: 'reserved', live: false,
+      startsAt: startsAt, createdAt: Date.now(), updatedAt: Date.now(), attendees: [], checks: {},
+      phases: DEFAULT_PHASES.map(function (p) { return { id: p.id, name: p.name, outcome: !!p.outcome, status: 'idle' }; }),
+      admin: { cohosts: [], supervisors: [], helpers: [] }
+    });
+    save(list); hideOv('reserve-overlay'); renderCal();
+  };
+  document.getElementById('wk-prev').onclick = function () {
+    state.weekAnchor = new Date(state.weekAnchor); state.weekAnchor.setDate(state.weekAnchor.getDate() - 7); renderCal();
+  };
+  document.getElementById('wk-next').onclick = function () {
+    state.weekAnchor = new Date(state.weekAnchor); state.weekAnchor.setDate(state.weekAnchor.getDate() + 7); renderCal();
+  };
+  document.getElementById('wk-today').onclick = function () { state.weekAnchor = startOfWeek(new Date()); renderCal(); };
+  ['grade-overlay', 'reserve-overlay', 'add-att-overlay'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function (e) { if (e.target === el) hideOv(id); });
+  });
+  renderCal(); softPull();
+  setInterval(function () { softPull(); if (state.activeId) renderLive(); }, 2500);
 })();
