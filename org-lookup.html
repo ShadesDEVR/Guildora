@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Lookup | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=18">
+  <link rel="stylesheet" href="lookup-ui.css?v=1">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav"></nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main lookup-main">
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Player Lookup</h1>
+          <p class="org-page-sub">Audit players · warnings · comments · connection stats · <span id="comm-name"></span></p>
+        </div>
+      </div>
+      <div class="lookup-grid">
+        <section class="lk-panel">
+          <div class="lk-search-row">
+            <input type="text" id="lk-search" placeholder="Search username…" autocomplete="off">
+            <button type="button" class="btn-lk primary" id="lk-go">Lookup</button>
+          </div>
+          <div class="lk-section-title">Recently seen in-game</div>
+          <div id="lk-recent" class="lk-recent"></div>
+        </section>
+        <section class="lk-panel lk-profile hidden" id="lk-profile">
+          <div class="lk-profile-top">
+            <img class="lk-av" id="lk-av" alt="">
+            <div class="lk-profile-meta">
+              <h2 id="lk-name">@user</h2>
+              <div class="lk-tags" id="lk-tags"></div>
+              <div class="lk-stats-row" id="lk-conn-stats"></div>
+            </div>
+          </div>
+          <div class="lk-actions" id="lk-actions">
+            <button type="button" class="btn-lk" data-act="comment">+ Comment</button>
+            <button type="button" class="btn-lk warn" data-act="warn">Warn</button>
+            <button type="button" class="btn-lk danger" data-act="ban">Ban</button>
+            <button type="button" class="btn-lk" data-act="note">Staff note</button>
+          </div>
+          <div class="lk-metrics" id="lk-metrics"></div>
+          <div class="lk-section-title">Logbook</div>
+          <div id="lk-log" class="lk-log"></div>
+        </section>
+        <section class="lk-panel lk-empty" id="lk-empty">
+          <p class="muted">Search a player or pick someone recently seen to open their profile, connection stats, and logbook.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="overlay" id="lk-modal">
+    <div class="modal">
+      <h2 id="lk-modal-title">Entry</h2>
+      <label>Reason / comment</label>
+      <textarea id="lk-modal-text" rows="3" placeholder="Write details…"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-lk" id="lk-modal-cancel">Cancel</button>
+        <button type="button" class="btn-lk primary" id="lk-modal-save">Save</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="avatars.js?v=1"></script>
+  <script src="nav-guard.js?v=29"></script>
+  <script src="lookup-page.js?v=1"></script>
+</body>
+</html>
