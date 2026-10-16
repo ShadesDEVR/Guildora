@@ -73,7 +73,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v26');
+    nav.setAttribute('data-guildora-nav', 'v27');
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -97,7 +97,7 @@
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
-    injectScript('game-connector.js?v=2', 'game-connector-js');
+    injectScript('game-connector.js?v=3', 'game-connector-js');
     injectScript('rankbot-fix.js?v=1', 'rankbot-fix-js');
     injectScript('settings-rankbot.js?v=1', 'settings-rankbot-js');
     injectScript('rank-execute-fix.js?v=1', 'rank-execute-fix-js');
@@ -107,7 +107,7 @@
     injectScript('departments.js?v=2', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
     injectScript('avatars.js?v=1', 'avatars-js');
-    injectScript('sessions-fix.js?v=2', 'sessions-fix-js');
+    injectScript('sessions-fix.js?v=3', 'sessions-fix-js');
     injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');
