@@ -15,11 +15,14 @@
     .staff-row{display:grid;grid-template-columns:44px 1.2fr 1fr 80px 1fr auto;gap:0.75rem;align-items:center;padding:0.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.06)}
     .staff-row:last-child{border-bottom:0}
     .staff-head{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:#71717a;font-weight:600}
-    .staff-av{width:40px;height:40px;border-radius:50%;background:#1a1a1a;background-size:cover;background-position:center;display:grid;place-items:center;font-weight:700;color:#93c5fd}
+    .staff-av{width:40px;height:40px;border-radius:50%;background:#1a1a1a;background-size:cover;background-position:center;display:grid;place-items:center;font-weight:700;color:#93c5fd;flex-shrink:0}
     .staff-name{font-weight:650}
     .staff-actions{display:flex;gap:0.35rem;flex-wrap:wrap}
     .staff-actions button{font-size:0.75rem;padding:0.28rem 0.55rem}
-    @media(max-width:800px){.staff-row{grid-template-columns:44px 1fr;gap:0.4rem 0.75rem}.staff-row>:nth-child(n+3){grid-column:2}}
+    @media(max-width:800px){
+      .staff-row{grid-template-columns:44px 1fr;gap:0.4rem 0.75rem}
+      .staff-row > :nth-child(n+3){grid-column:2}
+    }
   </style>
 </head>
 <body>
@@ -29,14 +32,26 @@
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
-        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
-        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+        </div>
       </div>
     </aside>
     <main class="main">
       <p class="org-date-line" id="date-line"></p>
       <div class="org-page-head">
-        <div><h1 class="org-page-title">Staff Management</h1><p class="org-page-sub">View and manage staff · <span id="comm-name"></span></p></div>
+        <div>
+          <h1 class="org-page-title">Staff Management</h1>
+          <p class="org-page-sub">View and manage staff · <span id="comm-name"></span></p>
+        </div>
         <a class="btn btn-ghost" href="staff-hub.html" style="text-decoration:none">Staff Hub</a>
       </div>
       <div class="staff-toolbar panel-card" style="padding:0.75rem 1rem">
@@ -44,13 +59,15 @@
         <button class="btn btn-primary" type="button" id="btn-staff-refresh">Refresh</button>
       </div>
       <div class="panel-card" style="padding:0;overflow:hidden" id="staff-list">
-        <div class="staff-row staff-head"><span></span><span>User</span><span>Rank</span><span>Warns</span><span>Notes</span><span>Actions</span></div>
+        <div class="staff-row staff-head">
+          <span></span><span>User</span><span>Rank</span><span>Warns</span><span>Notes</span><span>Actions</span>
+        </div>
       </div>
     </main>
   </div>
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
-  <script src="nav-guard.js?v=19"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
@@ -62,13 +79,17 @@
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     document.getElementById('comm-name').textContent = org.name || '';
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
     function isLead() {
       return (org.ownerUsername || '').toLowerCase() === String(user).toLowerCase()
         || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
     }
+
     function renderStaff() {
       var rows = [];
-      try { if (typeof loadOrgMembers === 'function') rows = loadOrgMembers(org.id) || []; } catch (e) {}
+      try {
+        if (typeof loadOrgMembers === 'function') rows = loadOrgMembers(org.id) || [];
+      } catch (e) {}
       if (!rows.length) {
         rows = [{ username: user, rank: 'Member', warns: 0 }];
         if (org.ownerUsername && String(org.ownerUsername).toLowerCase() !== String(user).toLowerCase()) {
@@ -89,7 +110,14 @@
         var acts = isLead()
           ? '<div class="staff-actions"><button type="button" class="btn btn-ghost s-warn" data-u="'+un+'">Warn</button><button type="button" class="btn btn-ghost s-ban" data-u="'+un+'">Ban</button></div>'
           : '<span class="text-muted" style="font-size:0.8rem">—</span>';
-        return '<div class="staff-row"><div class="staff-av" data-username="'+un+'">'+(un[0]||'?').toUpperCase()+'</div><div class="staff-name">@'+un+'</div><div>'+rank+'</div><div>'+warns+'</div><div class="text-muted" style="font-size:0.85rem">'+note+'</div>'+acts+'</div>';
+        return '<div class="staff-row">'
+          + '<div class="staff-av" data-username="'+un+'">'+(un[0]||'?').toUpperCase()+'</div>'
+          + '<div class="staff-name">@'+un+'</div>'
+          + '<div>'+rank+'</div>'
+          + '<div>'+warns+'</div>'
+          + '<div class="text-muted" style="font-size:0.85rem">'+note+'</div>'
+          + acts
+          + '</div>';
       }).join('');
       box.innerHTML = head + (body || '<div style="padding:1.5rem;text-align:center" class="text-muted">No staff found</div>');
       box.querySelectorAll('[data-username]').forEach(function (el) {
@@ -101,6 +129,7 @@
           var reason = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Warn reason', 'Warn @'+u, '') : prompt('Reason');
           if (reason == null) return;
           if (typeof guildoraAlert === 'function') await guildoraAlert('Warned @'+u+(reason?': '+reason:''), 'Warn');
+          else alert('Warned @'+u);
         };
       });
       box.querySelectorAll('.s-ban').forEach(function (b) {
@@ -109,6 +138,7 @@
           var reason = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Ban reason', 'Ban @'+u, '') : prompt('Reason');
           if (reason == null) return;
           if (typeof guildoraAlert === 'function') await guildoraAlert('Ban recorded for @'+u+(reason?': '+reason:''), 'Ban');
+          else alert('Banned @'+u);
         };
       });
     }
@@ -119,5 +149,7 @@
     };
     renderStaff();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

@@ -38,6 +38,7 @@
           <p class="org-page-sub">Audit players · warnings · comments · connection stats · <span id="comm-name"></span></p>
         </div>
       </div>
+
       <div class="lookup-grid">
         <section class="lk-panel">
           <div class="lk-search-row">
@@ -47,6 +48,7 @@
           <div class="lk-section-title">Recently seen in-game</div>
           <div id="lk-recent" class="lk-recent"></div>
         </section>
+
         <section class="lk-panel lk-profile hidden" id="lk-profile">
           <div class="lk-profile-top">
             <img class="lk-av" id="lk-av" alt="">
@@ -56,22 +58,27 @@
               <div class="lk-stats-row" id="lk-conn-stats"></div>
             </div>
           </div>
+
           <div class="lk-actions" id="lk-actions">
             <button type="button" class="btn-lk" data-act="comment">+ Comment</button>
             <button type="button" class="btn-lk warn" data-act="warn">Warn</button>
             <button type="button" class="btn-lk danger" data-act="ban">Ban</button>
             <button type="button" class="btn-lk" data-act="note">Staff note</button>
           </div>
+
           <div class="lk-metrics" id="lk-metrics"></div>
+
           <div class="lk-section-title">Logbook</div>
           <div id="lk-log" class="lk-log"></div>
         </section>
+
         <section class="lk-panel lk-empty" id="lk-empty">
           <p class="muted">Search a player or pick someone recently seen to open their profile, connection stats, and logbook.</p>
         </section>
       </div>
     </main>
   </div>
+
   <div class="overlay" id="lk-modal">
     <div class="modal">
       <h2 id="lk-modal-title">Entry</h2>
@@ -83,9 +90,12 @@
       </div>
     </div>
   </div>
+
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
-  <script src="nav-guard.js?v=29"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script src="lookup-page.js?v=1"></script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

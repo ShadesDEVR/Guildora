@@ -22,7 +22,7 @@
     .q-row{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end}
     .q-row .f{flex:1;min-width:120px}
     .q-row label{display:block;font-size:0.75rem;color:#a1a1aa;margin-bottom:0.25rem}
-    .q-row input,.q-row select{width:100%;padding:0.55rem 0.7rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit}
+    .q-row input,.q-row select,.q-row textarea{width:100%;padding:0.55rem 0.7rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit}
     .sub-item{padding:0.75rem 0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.07);background:#0c0c0c;margin-bottom:0.45rem}
     .sub-item .meta{font-size:0.8rem;color:#a1a1aa}
     .pill{display:inline-block;padding:0.15rem 0.5rem;border-radius:999px;font-size:0.72rem;font-weight:600}
@@ -47,17 +47,19 @@
       <div class="org-page-head">
         <div>
           <h1 class="org-page-title">Quotas</h1>
-          <p class="org-page-sub">Department goals · submit · leads approve · <span id="comm-name"></span></p>
+          <p class="org-page-sub">Department goals · submit progress · leads approve · <span id="comm-name"></span></p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
           <a class="btn btn-ghost" href="staff-hub.html" style="text-decoration:none">Staff Hub</a>
           <a class="btn btn-ghost" href="org-settings.html" style="text-decoration:none">Manage depts</a>
         </div>
       </div>
+
       <div class="q-grid" id="q-cards"></div>
+
       <div class="q-panel">
         <h3>Submit progress</h3>
-        <p class="text-muted" style="font-size:0.85rem;margin:0 0 0.75rem">Only your departments (+ General). Owner approve/deny sends mailbox mail.</p>
+        <p class="text-muted" style="font-size:0.85rem;margin:0 0 0.75rem">Only departments you’re in (plus General). Owners approve or deny — you’ll get a mailbox notice.</p>
         <div class="q-row">
           <div class="f"><label>Department</label><select id="sub-dept"></select></div>
           <div class="f"><label>Amount</label><input type="number" id="sub-amt" min="0.5" step="0.5" value="1"></div>
@@ -66,10 +68,12 @@
         </div>
         <p id="sub-msg" class="text-muted" style="margin-top:0.6rem;font-size:0.85rem"></p>
       </div>
+
       <div class="q-panel" id="review-panel" style="display:none">
         <h3>Pending review</h3>
         <div id="review-list"></div>
       </div>
+
       <div class="q-panel">
         <h3>My submissions</h3>
         <div id="my-subs"></div>
@@ -78,7 +82,8 @@
   </div>
   <script src="app.js"></script>
   <script src="departments.js?v=1"></script>
-  <script src="nav-guard.js?v=17"></script>
+  <script src="avatars.js?v=1"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script>
     if (!requireAuth()) {}
@@ -90,10 +95,13 @@
     document.getElementById('comm-name').textContent = org.name || '';
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+
     function isOwner() {
+      if (typeof canReviewQuotas === 'function') return canReviewQuotas(org, user);
       return (org.ownerUsername || '').toLowerCase() === String(user).toLowerCase()
         || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
     }
+
     function paintCards() {
       var list = typeof quotasForUser === 'function' ? quotasForUser(org.id, user) : [];
       var el = document.getElementById('q-cards');
@@ -107,11 +115,13 @@
           '<div class="val">' + d.current + ' <span style="font-size:0.9rem;color:#a1a1aa">/ ' + d.target + '</span></div>' +
           '<div class="q-bar"><span style="width:' + pct + '%"></span></div></div>';
       }).join('');
+
       var sel = document.getElementById('sub-dept');
       sel.innerHTML = list.map(function (d) {
         return '<option value="' + d.id + '">' + d.name + '</option>';
       }).join('');
     }
+
     function paintMine() {
       var all = typeof loadQuotaSubmissions === 'function' ? loadQuotaSubmissions(org.id) : [];
       var mine = all.filter(function (s) { return String(s.user).toLowerCase() === String(user).toLowerCase(); });
@@ -127,6 +137,7 @@
           (s.reviewNote ? ' · ' + s.reviewNote : '') + '</div></div>';
       }).join('');
     }
+
     function paintReview() {
       var panel = document.getElementById('review-panel');
       if (!isOwner()) { panel.style.display = 'none'; return; }
@@ -148,18 +159,29 @@
       }).join('');
       box.querySelectorAll('[data-sid]').forEach(function (row) {
         row.querySelectorAll('button').forEach(function (btn) {
-          btn.onclick = function () {
+          btn.onclick = async function () {
             var ok = btn.getAttribute('data-ok') === '1';
             try {
-              reviewQuota(org.id, row.getAttribute('data-sid'), ok, user, ok ? '' : 'Denied by lead');
+              var reason = '';
+              if (!ok) {
+                reason = typeof guildoraPrompt === 'function'
+                  ? (await guildoraPrompt('Reason (optional)', 'Deny quota', 'Denied by lead')) || 'Denied by lead'
+                  : 'Denied by lead';
+              }
+              reviewQuota(org.id, row.getAttribute('data-sid'), ok, user, reason);
+              if (typeof guildoraAlert === 'function') {
+                await guildoraAlert(ok ? 'Approved. Progress updated and they were notified.' : 'Denied. They were notified in mailbox.', 'Quota');
+              }
               paintCards(); paintMine(); paintReview();
             } catch (e) {
               if (typeof guildoraAlert === 'function') guildoraAlert(e.message || String(e), 'Quota');
+              else alert(e.message || e);
             }
           };
         });
       });
     }
+
     document.getElementById('sub-btn').onclick = function () {
       var msg = document.getElementById('sub-msg');
       try {
@@ -171,14 +193,24 @@
           source: 'manual'
         });
         msg.style.color = '#4ade80';
-        msg.textContent = 'Submitted — waiting for approval. Mail when reviewed.';
+        msg.textContent = 'Submitted — waiting for approval. You’ll get mail when reviewed.';
         paintMine(); paintReview();
       } catch (e) {
         msg.style.color = '#f87171';
         msg.textContent = e.message || String(e);
       }
     };
-    paintCards(); paintMine(); paintReview();
+
+    (async function () {
+      try {
+        if (typeof syncQuotaFromServer === 'function') await syncQuotaFromServer(org.id);
+      } catch (e) {}
+      paintCards();
+      paintMine();
+      paintReview();
+    })();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

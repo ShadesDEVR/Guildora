@@ -71,7 +71,7 @@
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js?v=17"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script>
     if (!requireAuth()) {}
@@ -84,6 +84,7 @@
     if (cn) cn.textContent = org.name;
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
     function loadAct() {
       try {
         return typeof loadOrgActivity === 'function'
@@ -136,5 +137,7 @@
     };
     if (typeof syncOrgBundle === 'function') syncOrgBundle(org.id).then(renderAct); else renderAct();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

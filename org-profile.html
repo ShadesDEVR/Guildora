@@ -8,18 +8,37 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=17">
+  <link rel="stylesheet" href="orbit-org.css?v=10">
 </head>
 <body>
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
-      <nav class="side-nav" id="side-nav"></nav>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
+        <a class="side-item" href="org-wall.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Wall</span></a>
+        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
+        <a class="side-item" href="org-quotas.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></span><span>Quotas</span></a>
+        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
+        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+        <a class="side-item" href="org-notices.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span><span>Notices</span></a>
+        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
+        <a class="side-item active" href="org-profile.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>My Profile</span></a>
+        <a class="side-item" href="org-alliances.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Alliances</span></a>
+        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
+        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
+        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
+        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Ranking</span></a>
+        <a class="side-item" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
+      </nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
-          <div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
         </div>
         <div class="user-actions">
           <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
@@ -28,6 +47,7 @@
       </div>
     </aside>
     <main class="main">
+
       <p class="org-date-line" id="date-line"></p>
       <div class="org-page-head">
         <div>
@@ -37,7 +57,7 @@
       </div>
       <div class="profile-grid">
         <div class="panel-card profile-side">
-          <div class="avatar" id="prof-avatar" style="width:72px;height:72px;border-radius:16px;margin:0 auto 0.75rem;background-size:cover;background-position:center">?</div>
+          <div class="avatar" id="prof-avatar" style="width:72px;height:72px;border-radius:16px;margin:0 auto 0.75rem">?</div>
           <div style="text-align:center">
             <div id="prof-display" style="font-weight:700;font-size:1.1rem">User</div>
             <div class="text-muted" id="prof-user">@user</div>
@@ -56,34 +76,56 @@
           <div class="detail-row"><span class="text-muted">TIMEZONE</span><strong id="d-tz">—</strong></div>
         </div>
       </div>
+
     </main>
   </div>
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
-  <script src="nav-guard.js?v=19"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script>
     if (!requireAuth()) {}
-    var user = getUser();
-    var org = getCurrentOrg();
+    const user = getUser();
+    let org = getCurrentOrg();
     if (!org) location.href = 'dashboard.html';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
-    if (typeof paintAllAvatars === 'function') paintAllAvatars();
+    else if (typeof paintUserChip === 'function') paintUserChip();
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     var cn = document.getElementById('comm-name');
     if (cn) cn.textContent = org.name || '';
     var dl = document.getElementById('date-line');
     if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
     document.getElementById('prof-user').textContent = '@' + user;
     document.getElementById('d-user').textContent = '@' + user;
-    document.getElementById('prof-display').textContent = user;
     document.getElementById('d-org').textContent = org.name || org.id;
     document.getElementById('d-tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || '—';
-    document.getElementById('d-joined').textContent = new Date().toLocaleDateString();
+    (function(){
+      var p = typeof getUserProfile === 'function' ? getUserProfile() : {};
+      var ts = p.joinedAt || p.accountCreatedAt || null;
+      try {
+        var map = JSON.parse(localStorage.getItem('guildora_account_joined') || '{}');
+        var key = String(user || '').toLowerCase();
+        if (map[key]) ts = map[key];
+      } catch(e){}
+      if (!ts) {
+        // first time seeing profile: stamp now as account create (won't change later)
+        ts = Date.now();
+        try {
+          var map2 = JSON.parse(localStorage.getItem('guildora_account_joined') || '{}');
+          map2[String(user).toLowerCase()] = ts;
+          localStorage.setItem('guildora_account_joined', JSON.stringify(map2));
+          if (typeof setUserProfile === 'function') setUserProfile(Object.assign({}, p, { joinedAt: ts, accountCreatedAt: ts, username: user }));
+        } catch(e){}
+      }
+      document.getElementById('d-joined').textContent = new Date(ts).toLocaleDateString();
+    })();
+    document.getElementById('prof-display').textContent = user;
     (async function(){
       try {
         var av = document.getElementById('prof-avatar');
         if (av && typeof applyRobloxAvatar === 'function') applyRobloxAvatar(av, user, 72);
+        else if (typeof paintAllAvatars === 'function') paintAllAvatars();
       } catch(e){}
       try {
         var p = typeof getUserProfile === 'function' ? getUserProfile() : null;
@@ -112,19 +154,23 @@
           if (url && av3) { av3.style.backgroundImage = 'url('+url+')'; av3.textContent = ''; }
         }
       } catch(e){}
+      // org-only badges
       try {
         var badges = JSON.parse(localStorage.getItem('guildora_org_badges_' + org.id) || '{}');
         var mine = badges[user.toLowerCase()] || badges[user] || null;
         var box = document.getElementById('prof-badges');
-        if (mine && box) {
+        if (mine) {
           var html = '';
           if (mine.verified) html += '<span class="org-badge verified" title="Verified">✓</span>';
-          if (mine.business) html += '<span class="org-badge business" title="Business">B</span>';
+          if (mine.business) html += '<span class="org-badge business" title="Business">🏢</span>';
           if (mine.customUrl) html += '<img class="org-badge-img" src="'+mine.customUrl+'" alt="badge">';
           box.innerHTML = html;
         }
       } catch(e){}
     })();
+
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

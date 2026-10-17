@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=12">
-  <link rel="stylesheet" href="sessions-ui.css?v=5">
-  <link rel="stylesheet" href="sessions-live.css?v=1">
+  <link rel="stylesheet" href="sessions-ui.css?v=6">
+  <link rel="stylesheet" href="sessions-live.css?v=3">
 </head>
 <body>
   <div id="cursor-glow"></div>
@@ -33,25 +33,28 @@
       </div>
     </aside>
     <main class="main sess-main">
+      <!-- CALENDAR VIEW -->
       <div id="view-cal">
         <div class="sess-top">
           <div>
-            <h1 class="sess-title"><span class="sess-icon">&#9638;</span> Sessions</h1>
+            <h1 class="sess-title"><span class="sess-icon">▦</span> Sessions</h1>
             <p class="sess-sub">Host, schedule and run your group sessions.</p>
           </div>
           <div class="sess-top-actions">
             <a class="btn-sess ghost" href="org-leaderboard.html">Leaderboard</a>
-            <button type="button" class="btn-sess primary" id="btn-host"><span style="font-size:0.75rem;opacity:0.9">&#9654;</span> Host</button>
+            <button type="button" class="btn-sess primary" id="btn-host"><span style="font-size:0.75rem;opacity:0.9">▶</span> Host</button>
           </div>
         </div>
+
         <div class="sess-tabs">
           <button type="button" class="sess-tab active" data-tab="calendar">Calendar</button>
           <button type="button" class="sess-tab" data-tab="overview" id="tab-overview">Overview</button>
         </div>
+
         <div class="sess-week-nav">
-          <button type="button" class="btn-sess ghost sm" id="wk-prev">&#8249;</button>
+          <button type="button" class="btn-sess ghost sm" id="wk-prev">‹</button>
           <button type="button" class="btn-sess ghost sm" id="wk-today">Today</button>
-          <button type="button" class="btn-sess ghost sm" id="wk-next">&#8250;</button>
+          <button type="button" class="btn-sess ghost sm" id="wk-next">›</button>
           <span id="week-label" class="week-label"></span>
           <div class="sess-legend">
             <span><i class="dot live"></i> Live</span>
@@ -59,52 +62,61 @@
             <span><i class="dot reserved"></i> Reserved</span>
           </div>
         </div>
+
         <div class="sess-cal" id="sess-cal"></div>
+
         <div class="live-strip" id="live-strip">
           <div class="live-strip-head"><span class="dot live"></span> Live now</div>
           <div id="live-list"></div>
         </div>
       </div>
+
+      <!-- HOST WIZARD -->
       <div id="view-host" class="hidden">
         <div class="sess-top">
           <div>
-            <button type="button" class="btn-sess ghost sm" id="host-back">&#8592; Back</button>
+            <button type="button" class="btn-sess ghost sm" id="host-back">← Back</button>
             <h1 class="sess-title" style="margin-top:0.5rem">Host a session</h1>
           </div>
         </div>
         <div class="host-grid">
           <div class="host-card" id="opt-ondemand">
-            <div class="host-card-title">On-demand</div>
+            <div class="host-card-title">⚡ On-demand</div>
             <div class="host-card-sub">Start now — open slot</div>
           </div>
           <div class="host-card" id="opt-claim">
-            <div class="host-card-title">Claim reserved</div>
+            <div class="host-card-title">📅 Claim reserved</div>
             <div class="host-card-sub">Use a reserved calendar slot</div>
           </div>
         </div>
         <div class="host-form">
           <label>Session type</label>
           <select id="h-type">
-            <option>Training</option><option>Shift</option><option>Tryout</option><option>Mass Shift</option><option>CTF</option>
+            <option>Training</option>
+            <option>Shift</option>
+            <option>Tryout</option>
+            <option>Mass Shift</option>
+            <option>CTF</option>
           </select>
-          <label>Place ID <span class="muted">(optional)</span></label>
-          <input type="text" id="h-place" placeholder="Roblox place id">
+          <label>Place / game ID <span class="muted">(optional — from Roblox game URL)</span></label>
+          <input type="text" id="h-place" placeholder="e.g. 1234567890" autocomplete="off">
+          <div id="place-hints" class="place-hints"></div>
           <div class="admin-section">
             <h3>Administration</h3>
             <div class="role-grid">
               <div class="role-box">
                 <div class="role-head">Co-host <span class="muted" id="co-count">0 selected</span></div>
-                <input type="text" class="role-search" id="co-search" placeholder="Search players…">
+                <input type="text" class="role-search" id="co-search" placeholder="Type full name, press Enter">
                 <div class="role-picked" id="co-picked"></div>
               </div>
               <div class="role-box">
                 <div class="role-head">Supervisor <span class="muted" id="sup-count">0 selected</span></div>
-                <input type="text" class="role-search" id="sup-search" placeholder="Search players…">
+                <input type="text" class="role-search" id="sup-search" placeholder="Type full name, press Enter">
                 <div class="role-picked" id="sup-picked"></div>
               </div>
               <div class="role-box">
                 <div class="role-head">Helpers <span class="muted" id="help-count">0 selected</span></div>
-                <input type="text" class="role-search" id="help-search" placeholder="Search players…">
+                <input type="text" class="role-search" id="help-search" placeholder="Type full name, press Enter">
                 <div class="role-picked" id="help-picked"></div>
               </div>
             </div>
@@ -112,6 +124,8 @@
           <button type="button" class="btn-sess primary full" id="h-go">Continue →</button>
         </div>
       </div>
+
+      <!-- READY / LIVE -->
       <div id="view-live" class="hidden">
         <div class="live-topbar">
           <button type="button" class="btn-sess ghost sm" id="live-back">←</button>
@@ -124,12 +138,16 @@
             </div>
           </div>
           <div class="live-actions">
+            <button type="button" class="btn-sess join" id="btn-join-sess">Join Session</button>
+            <button type="button" class="btn-sess ghost" id="btn-replay">Guild Replay</button>
             <button type="button" class="btn-sess ghost" id="btn-add-att">+ Add attendees</button>
             <button type="button" class="btn-sess primary" id="btn-start-sess">▶ Start</button>
             <button type="button" class="btn-sess danger hidden" id="btn-end-sess">End & grade</button>
           </div>
         </div>
+
         <div class="phases-row" id="phases-row"></div>
+
         <div class="live-body">
           <div class="att-panel">
             <div class="att-head">
@@ -148,6 +166,20 @@
           </aside>
         </div>
       </div>
+
+      <!-- GUILD REPLAY -->
+      <div class="overlay" id="replay-overlay">
+        <div class="modal" style="max-width:520px">
+          <h2>Guild Replay</h2>
+          <p class="muted" id="replay-meta">Review session events and attendee progress.</p>
+          <div id="replay-timeline" class="replay-timeline"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-sess ghost" id="replay-close">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRADE MODAL -->
       <div class="overlay" id="grade-overlay">
         <div class="modal grade-modal">
           <h2>Grade your team</h2>
@@ -155,37 +187,50 @@
           <button type="button" class="btn-sess primary full" id="btn-submit-grades">✓ Submit grades</button>
         </div>
       </div>
+
+      <!-- RESERVE MODAL -->
       <div class="overlay" id="reserve-overlay">
         <div class="modal">
           <h2>Reserve session slot</h2>
           <p class="muted" id="reserve-when"></p>
           <label>Session type</label>
-          <select id="r-type"><option>Training</option><option>Shift</option><option>Tryout</option><option>Mass Shift</option></select>
+          <select id="r-type">
+            <option>Training</option>
+            <option>Shift</option>
+            <option>Tryout</option>
+            <option>Mass Shift</option>
+          </select>
           <div class="modal-actions">
             <button type="button" class="btn-sess ghost" id="r-cancel">Cancel</button>
             <button type="button" class="btn-sess primary" id="r-save">Reserve</button>
           </div>
         </div>
       </div>
+
+      <!-- ADD ATTENDEES -->
       <div class="overlay" id="add-att-overlay">
-        <div class="modal">
+        <div class="modal" style="max-width:440px">
           <h2>Add attendees</h2>
-          <p class="muted">From live servers or type a username</p>
-          <input type="text" id="add-att-search" placeholder="Search or type username…">
+          <p class="muted">Pick from online players, or type a full username and press <strong>Enter</strong>.</p>
+          <input type="text" id="add-att-search" placeholder="Type username… then Enter" autocomplete="off" spellcheck="false">
+          <div id="add-att-chips" class="role-picked" style="min-height:28px;margin:0.45rem 0 0.55rem"></div>
           <div id="add-att-list" class="add-att-list"></div>
           <div class="modal-actions">
             <button type="button" class="btn-sess ghost" id="add-att-cancel">Cancel</button>
-            <button type="button" class="btn-sess primary" id="add-att-go">+ Add</button>
+            <button type="button" class="btn-sess primary" id="add-att-go">Add selected</button>
           </div>
         </div>
       </div>
     </main>
   </div>
+
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
   <script src="game-connector.js?v=3"></script>
-  <script src="nav-guard.js?v=28"></script>
-  <script src="sessions-page.js?v=8"></script>
+  <script src="nav-guard.js?v=30"></script>
+  <script src="sessions-page.js?v=12"></script>
   <script src="sessions-pfp.js?v=1"></script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

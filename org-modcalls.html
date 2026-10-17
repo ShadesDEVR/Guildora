@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=6">
+  <link rel="stylesheet" href="orbit-org.css?v=9">
   <style>
     .mc-layout { display: grid; grid-template-columns: 1fr minmax(280px, 360px); gap: 1rem; align-items: start; }
     @media (max-width: 900px) { .mc-layout { grid-template-columns: 1fr; } }
@@ -29,12 +29,12 @@
       position: sticky; top: 1rem; background: #121212; border: 1px solid rgba(255,255,255,0.07);
       border-radius: 16px; padding: 1.15rem; min-height: 200px;
     }
+    .mc-detail.hidden-empty { display: none; }
     .mc-toast {
       position: fixed; top: 1rem; right: 1rem; background: #38bdf8; color: #0c0c0c;
       font-weight: 700; padding: 0.65rem 1rem; border-radius: 12px; z-index: 50;
     }
     .mc-toast.hidden { display: none; }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -48,7 +48,7 @@
         <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
         <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
         <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item active" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
+        <a class="side-item" href="org-modcalls.html" class="side-item active"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
         <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
         <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
         <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
@@ -85,7 +85,7 @@
       <div id="mc-toast" class="mc-toast hidden">New modcall</div>
       <div class="mc-layout">
         <div>
-          <h3 style="font-size:0.85rem;color:#a1a1aa;margin:0 0 0.5rem">Open and active</h3>
+          <h3 style="font-size:0.85rem;color:#a1a1aa;margin:0 0 0.5rem">Open & active</h3>
           <div class="mc-list" id="mc-list"></div>
           <h3 style="font-size:0.85rem;color:#a1a1aa;margin:1.25rem 0 0.5rem">Resolved</h3>
           <div class="mc-list" id="mc-resolved"></div>
@@ -114,7 +114,7 @@
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script src="orbit-ui.js?v=6"></script>
   <script>
     if (!requireAuth()) {}
@@ -127,6 +127,7 @@
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     if (typeof syncOrgBundle === 'function') syncOrgBundle(org.id).then(function () { render(); });
+
     let selectedId = null;
     function loadMC() {
       return typeof loadOrgModcalls === 'function' ? loadOrgModcalls(org.id) : JSON.parse(localStorage.getItem('guildora_modcalls_' + org.id) || '[]');
@@ -157,7 +158,9 @@
       clearTimeout(showToast._t);
       showToast._t = setTimeout(function () { el.classList.add('hidden'); }, 4000);
     }
-    function getCall(id) { return loadMC().find(function (c) { return String(c.id) === String(id); }); }
+    function getCall(id) {
+      return loadMC().find(function (c) { return String(c.id) === String(id); });
+    }
     function patchCall(id, fn) {
       var all = loadMC();
       var i = all.findIndex(function (c) { return String(c.id) === String(id); });
@@ -172,7 +175,11 @@
       var c = getCall(id);
       var body = document.getElementById('mc-body');
       var empty = document.getElementById('mc-empty');
-      if (!c) { body.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+      if (!c) {
+        body.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
       empty.classList.add('hidden');
       body.classList.remove('hidden');
       document.getElementById('mc-face').innerHTML = faceHtml(c);
@@ -185,7 +192,8 @@
       });
     }
     function rowHtml(c) {
-      return '<button type="button" class="mc-item" data-id="' + c.id + '">' + faceHtml(c) +
+      return '<button type="button" class="mc-item" data-id="' + c.id + '">' +
+        faceHtml(c) +
         '<div style="flex:1;min-width:0"><strong style="display:block">@' + (c.by || '?') + '</strong>' +
         '<span class="text-muted" style="font-size:0.8rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
         (c.reason || '') + '</span></div>' + statusPill(c.status) + '</button>';
@@ -198,26 +206,41 @@
       var res = document.getElementById('mc-resolved');
       list.innerHTML = open.length ? open.map(rowHtml).join('') : '<p class="text-muted" style="font-size:0.88rem">No open calls.</p>';
       res.innerHTML = done.length ? done.map(rowHtml).join('') : '<p class="text-muted" style="font-size:0.88rem">Nothing resolved yet.</p>';
-      list.querySelectorAll('[data-id]').forEach(function (el) { el.onclick = function () { openDetail(el.getAttribute('data-id')); }; });
-      res.querySelectorAll('[data-id]').forEach(function (el) { el.onclick = function () { openDetail(el.getAttribute('data-id')); }; });
+      list.querySelectorAll('[data-id]').forEach(function (el) {
+        el.onclick = function () { openDetail(el.getAttribute('data-id')); };
+      });
+      res.querySelectorAll('[data-id]').forEach(function (el) {
+        el.onclick = function () { openDetail(el.getAttribute('data-id')); };
+      });
       var openCount = open.filter(function (c) { return c.status === 'open'; }).length;
       if (openCount > (render._lastOpen || 0)) showToast('New modcall');
       render._lastOpen = openCount;
     }
     document.getElementById('mc-claim').onclick = function () {
       if (!selectedId) return;
-      patchCall(selectedId, function (c) { c.status = 'claimed'; c.claimedBy = user; c.claimedAt = Date.now(); });
+      patchCall(selectedId, function (c) {
+        c.status = 'claimed';
+        c.claimedBy = user;
+        c.claimedAt = Date.now();
+      });
     };
     document.getElementById('mc-resolve').onclick = function () {
       if (!selectedId) return;
       patchCall(selectedId, function (c) {
-        c.status = 'resolved'; c.resolvedAt = Date.now(); c.resolvedBy = user;
+        c.status = 'resolved';
+        c.resolvedAt = Date.now();
+        c.resolvedBy = user;
         if (typeof logOrgActivity === 'function') logOrgActivity(org.id, { user: c.by || 'Unknown', type: 'Modcall resolved', detail: c.reason || '', by: user });
       });
     };
     document.getElementById('mc-flag').onclick = function () {
       if (!selectedId) return;
-      patchCall(selectedId, function (c) { c.status = 'resolved'; c.flagged = true; c.resolvedAt = Date.now(); c.resolvedBy = user; });
+      patchCall(selectedId, function (c) {
+        c.status = 'resolved';
+        c.flagged = true;
+        c.resolvedAt = Date.now();
+        c.resolvedBy = user;
+      });
     };
     document.getElementById('mc-join').onclick = function () {
       var c = getCall(selectedId);
@@ -244,8 +267,14 @@
     document.getElementById('btn-demo-mc').onclick = function () {
       var all = loadMC();
       var p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-      all.unshift({ id: String(Date.now()), status: 'open', reason: 'Admin abuser (demo)', by: user, byUserId: p.userId || null, avatarUrl: p.avatarUrl || '', placeId: null, jobId: null, createdAt: Date.now() });
-      saveMC(all); showToast('New modcall'); render();
+      all.unshift({
+        id: String(Date.now()), status: 'open', reason: 'Admin abuser (demo)',
+        by: user, byUserId: p.userId || null, avatarUrl: p.avatarUrl || '',
+        placeId: null, jobId: null, createdAt: Date.now()
+      });
+      saveMC(all);
+      showToast('New modcall');
+      render();
     };
     setInterval(async function () {
       try {
@@ -257,5 +286,7 @@
     }, 4000);
     render();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

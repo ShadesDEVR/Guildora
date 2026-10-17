@@ -8,212 +8,274 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050510;
-      --card: rgba(18, 18, 40, 0.85);
-      --accent: #00e5ff;
+      --bg: #04040f;
+      --surface: rgba(14, 14, 32, 0.82);
+      --card: rgba(20, 20, 48, 0.9);
+      --accent: #22d3ee;
       --accent2: #a78bfa;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: rgba(0, 229, 255, 0.14);
+      --pink: #f472b6;
       --ok: #4ade80;
+      --warn: #fbbf24;
       --danger: #f87171;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(34, 211, 238, 0.14);
+      --radius: 18px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
     body {
       font-family: Inter, system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
       overflow-x: hidden;
     }
-    /* Hide any injected account gear */
     #fixed-settings-btn, .fixed-settings-btn { display: none !important; }
 
-    body::before {
-      content: "";
+    .bg {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(0,229,255,0.22), transparent 55%),
-        radial-gradient(ellipse 50% 40% at 100% 100%, rgba(167,139,250,0.18), transparent 50%),
-        radial-gradient(ellipse 40% 30% at 0% 80%, rgba(59,130,246,0.12), transparent 45%);
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(34,211,238,0.28), transparent 55%),
+        radial-gradient(ellipse 60% 45% at 100% 0%, rgba(167,139,250,0.22), transparent 50%),
+        radial-gradient(ellipse 50% 40% at 50% 110%, rgba(244,114,182,0.12), transparent 55%);
+      animation: drift 14s ease-in-out infinite alternate;
     }
-    body::after {
-      content: "";
-      position: fixed; left: 0; right: 0; bottom: -20%; height: 55%;
-      z-index: 0; pointer-events: none;
-      background: radial-gradient(ellipse 80% 60% at 50% 100%, #0a0a1a 0%, transparent 70%);
-      opacity: 0.9;
+    @keyframes drift {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.06) translateY(-12px); }
     }
+    .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 1rem 1rem 3rem; }
 
-    .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
-
-    .top {
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    /* Top bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
       flex-wrap: wrap; margin-bottom: 1.25rem;
     }
-    .top a.link {
-      color: var(--muted); text-decoration: none; font-size: 0.88rem;
-      padding: 0.4rem 0.75rem; border-radius: 999px; border: 1px solid var(--border);
+    .pill-link {
+      color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600;
+      padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(10px);
       transition: color .15s, border-color .15s, background .15s;
     }
-    .top a.link:hover { color: var(--accent); border-color: rgba(0,229,255,0.4); background: rgba(0,229,255,0.06); }
+    .pill-link:hover { color: var(--accent); border-color: rgba(34,211,238,0.45); }
 
-    .brand { text-align: center; flex: 1; min-width: 200px; }
+    .brand { text-align: center; flex: 1; min-width: 180px; }
     .brand h1 {
-      font-size: clamp(1.75rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em;
-      color: var(--accent);
-      text-shadow: 0 0 48px rgba(0,229,255,0.35);
-      animation: rise 0.6s ease;
+      font-size: clamp(1.55rem, 4.5vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--pink));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 28px rgba(34,211,238,0.25));
+      animation: in 0.55s ease;
     }
-    .brand .tag {
-      margin-top: 0.3rem; font-size: 0.75rem; letter-spacing: 0.14em;
+    .brand .sub {
+      margin-top: 0.25rem; font-size: 0.72rem; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--muted);
     }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes in {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: none; }
     }
 
     .userchip {
-      display: flex; align-items: center; gap: 0.65rem;
-      padding: 0.4rem 0.65rem 0.4rem 0.4rem;
-      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
-      backdrop-filter: blur(10px);
+      display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      backdrop-filter: blur(12px);
     }
     .userchip .av {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      background-size: cover; background-position: center;
-      display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; color: var(--accent);
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #111827 center/cover; display: grid; place-items: center;
+      font-weight: 700; font-size: 0.8rem; color: var(--accent);
+      border: 2px solid rgba(34,211,238,0.35);
     }
-    .userchip .meta { line-height: 1.2; }
-    .userchip .name { font-weight: 650; font-size: 0.88rem; }
-    .userchip .role { font-size: 0.72rem; color: var(--muted); }
+    .userchip .name { font-weight: 650; font-size: 0.85rem; line-height: 1.15; }
+    .userchip .role { font-size: 0.7rem; color: var(--muted); }
 
+    /* Nav */
     .nav {
-      display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center;
-      padding: 0.35rem; margin: 0 auto 1.5rem;
-      background: rgba(12,12,28,0.7); border: 1px solid var(--border);
-      border-radius: 999px; max-width: 100%; width: fit-content;
-      backdrop-filter: blur(12px);
+      display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center;
+      padding: 0.35rem; margin: 0 auto 1.35rem; width: fit-content; max-width: 100%;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      backdrop-filter: blur(14px);
     }
     .nav button {
       border: 0; background: transparent; color: var(--muted);
-      font: inherit; font-size: 0.85rem; font-weight: 600;
-      padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer;
-      transition: background .15s, color .15s, box-shadow .15s;
+      font: inherit; font-size: 0.82rem; font-weight: 650;
+      padding: 0.48rem 0.95rem; border-radius: 999px; cursor: pointer;
+      transition: all .15s;
     }
     .nav button:hover { color: var(--text); }
     .nav button.active {
-      background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(167,139,250,0.18));
-      color: var(--text);
-      box-shadow: 0 0 20px rgba(0,229,255,0.12);
+      color: #041018;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 6px 24px rgba(34,211,238,0.25);
     }
 
-    .panel { display: none; animation: rise 0.35s ease; }
+    .panel { display: none; animation: in 0.35s ease; }
     .panel.active { display: block; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 0.85rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 1.15rem 1.2rem; backdrop-filter: blur(10px);
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.1rem 1.15rem; backdrop-filter: blur(12px);
       transition: transform .15s, border-color .15s, box-shadow .15s;
     }
     .card:hover {
       transform: translateY(-2px);
-      border-color: rgba(0,229,255,0.28);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      border-color: rgba(34,211,238,0.3);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
     }
-    .card h3 { font-size: 0.95rem; margin-bottom: 0.35rem; color: var(--accent); }
-    .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin-bottom: 0.85rem; }
-    .card .plan {
-      font-size: 1.6rem; font-weight: 800; color: var(--accent);
-      text-shadow: 0 0 24px rgba(0,229,255,0.25);
+    .card h3 { font-size: 0.95rem; margin-bottom: 0.3rem; color: var(--accent); }
+    .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin-bottom: 0.75rem; }
+    .stat {
+      font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; }
+    .tile {
+      display: flex; flex-direction: column; gap: 0.2rem;
+      text-decoration: none; color: inherit;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 14px; padding: 0.9rem 0.95rem;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34,211,238,0.4);
+      background: rgba(34,211,238,0.06);
+    }
+    .tile .ico {
+      width: 32px; height: 32px; border-radius: 10px; margin-bottom: 0.35rem;
+      display: grid; place-items: center; font-size: 1rem;
+      background: linear-gradient(135deg, rgba(34,211,238,0.2), rgba(167,139,250,0.2));
+    }
+    .tile h4 { font-size: 0.88rem; font-weight: 700; }
+    .tile span { font-size: 0.72rem; color: var(--muted); }
+
+    .section-label {
+      font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); margin: 1.35rem 0 0.65rem;
     }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
       border: 1px solid var(--border); background: rgba(255,255,255,0.04);
-      color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 600;
-      padding: 0.45rem 0.9rem; border-radius: 12px; cursor: pointer;
-      text-decoration: none; transition: background .15s, border-color .15s, transform .12s;
+      color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 650;
+      padding: 0.5rem 0.95rem; border-radius: 12px; cursor: pointer;
+      text-decoration: none; transition: all .15s;
     }
-    .btn:hover { border-color: rgba(0,229,255,0.4); background: rgba(0,229,255,0.08); }
-    .btn-accent {
-      background: linear-gradient(135deg, #00c6e0, #7c3aed);
-      border: 0; color: #fff;
-      box-shadow: 0 4px 20px rgba(0,229,255,0.2);
+    .btn:hover { border-color: rgba(34,211,238,0.45); background: rgba(34,211,238,0.08); }
+    .btn-primary {
+      border: 0; color: #041018; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 6px 22px rgba(34,211,238,0.22);
     }
-    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-danger {
+      border-color: rgba(248,113,113,0.4); color: #fecaca;
+      background: rgba(248,113,113,0.1);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
-    .section-title {
-      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--muted); margin: 1.5rem 0 0.75rem;
+    .field { margin-bottom: 0.8rem; }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.28rem; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 0.58rem 0.8rem; border-radius: 12px;
+      border: 1px solid var(--border); background: #090914; color: var(--text);
+      font: inherit; outline: none; transition: border-color .15s;
     }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: rgba(34,211,238,0.5);
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
 
-    .tile {
-      display: block; text-decoration: none; color: inherit;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 1rem 1.05rem; transition: transform .15s, border-color .15s;
-    }
-    .tile:hover { transform: translateY(-2px); border-color: rgba(0,229,255,0.35); }
-    .tile h4 { font-size: 0.92rem; color: var(--accent); margin-bottom: 0.25rem; }
-    .tile p { font-size: 0.8rem; color: var(--muted); margin: 0; }
-
-    .form-row { margin-bottom: 0.85rem; }
-    .form-row label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
-    .form-row input, .form-row select, .form-row textarea {
-      width: 100%; padding: 0.55rem 0.75rem; border-radius: 12px;
-      border: 1px solid var(--border); background: #0a0a18; color: var(--text);
-      font: inherit; outline: none;
-    }
-    .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
-      border-color: rgba(0,229,255,0.45);
-    }
-    .msg { font-size: 0.85rem; margin-top: 0.6rem; color: var(--muted); }
+    .msg { font-size: 0.84rem; margin-top: 0.55rem; color: var(--muted); }
     .msg.ok { color: var(--ok); }
     .msg.err { color: var(--danger); }
 
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    @media (max-width: 720px) { .split { grid-template-columns: 1fr; } }
+
+    .action-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .action-chips button {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+      color: var(--text); font: inherit; font-size: 0.8rem; font-weight: 650;
+      padding: 0.55rem 0.9rem; border-radius: 999px; cursor: pointer;
+      transition: all .15s;
+    }
+    .action-chips button:hover, .action-chips button.on {
+      border-color: transparent;
+      background: linear-gradient(135deg, rgba(34,211,238,0.25), rgba(167,139,250,0.25));
+    }
+    .action-chips button.warn.on { background: rgba(251,191,36,0.25); }
+    .action-chips button.danger.on { background: rgba(248,113,113,0.25); }
+
+    .log-item {
+      display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start;
+      padding: 0.65rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.84rem;
+    }
+    .log-item:last-child { border-bottom: 0; }
+    .log-item .who { font-weight: 650; }
+    .log-item .meta { color: var(--muted); font-size: 0.75rem; }
+
     .gate {
-      max-width: 420px; margin: 5rem auto; text-align: center;
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      max-width: 440px; margin: 4.5rem auto; text-align: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
       padding: 2rem 1.5rem;
     }
-    .gate h1 { color: var(--accent); margin-bottom: 0.5rem; }
-    .gate p { color: var(--muted); margin-bottom: 1.25rem; font-size: 0.9rem; }
-
-    .pending-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
-      flex-wrap: wrap; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    .gate h1 { margin-bottom: 0.5rem; font-size: 1.6rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .pending-item:last-child { border-bottom: 0; }
+    .gate p { color: var(--muted); margin-bottom: 1.2rem; font-size: 0.9rem; line-height: 1.45; }
 
-    @media (max-width: 600px) {
-      .brand h1 { font-size: 1.6rem; }
-      .nav { border-radius: 16px; }
+    .domain-box {
+      border: 1px dashed rgba(34,211,238,0.35);
+      background: rgba(34,211,238,0.05);
+      border-radius: 14px; padding: 0.9rem 1rem; margin-top: 0.75rem;
+      font-size: 0.82rem; color: var(--muted); line-height: 1.5;
     }
+    .domain-box code {
+      display: inline-block; margin: 0.15rem 0;
+      padding: 0.15rem 0.45rem; border-radius: 6px;
+      background: rgba(0,0,0,0.35); color: var(--accent); font-size: 0.78rem;
+    }
+    .toast {
+      position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 0.7rem 1.1rem; border-radius: 12px; font-size: 0.88rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all .25s; z-index: 50;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  <div class="bg"></div>
   <div class="wrap">
     <div id="gate" class="gate" style="display:none">
       <h1>Staff Hub</h1>
-      <p>Sign in on Guildora, open an organization, then come back here.</p>
-      <a class="btn btn-accent" href="login.html">Sign in</a>
+      <p>Sign in on Guildora, open your organization, then come back. Or open this hub from your custom staff subdomain.</p>
+      <a class="btn btn-primary" href="login.html">Sign in</a>
       <a class="btn" href="dashboard.html" style="margin-left:0.4rem">Dashboard</a>
     </div>
 
     <div id="hub" style="display:none">
-      <div class="top">
-        <a class="link" href="dashboard.html">← Orgs</a>
+      <div class="topbar">
+        <a class="pill-link" href="dashboard.html">← Orgs</a>
         <div class="brand">
           <h1 id="hub-title">Staff Hub</h1>
-          <div class="tag" id="hub-tag">Staff Hub</div>
+          <div class="sub" id="hub-tag">Staff Hub</div>
         </div>
         <div class="userchip">
           <div class="av" id="hub-av">?</div>
-          <div class="meta">
+          <div>
             <div class="name" id="hub-uname">@user</div>
             <div class="role" id="hub-role">Staff</div>
           </div>
@@ -222,336 +284,467 @@
 
       <nav class="nav" id="hub-nav">
         <button type="button" class="active" data-tab="home">Home</button>
-        <button type="button" data-tab="quotas">Quotas</button>
-        <button type="button" data-tab="ranks">Ranks</button>
         <button type="button" data-tab="mod">Moderate</button>
+        <button type="button" data-tab="ranks">Ranks</button>
+        <button type="button" data-tab="quotas">Quotas</button>
+        <button type="button" data-tab="domain">Domain</button>
         <button type="button" data-tab="theme">Theme</button>
       </nav>
 
+      <!-- HOME -->
       <section class="panel active" id="tab-home">
-        <div class="grid">
+        <div class="hero-grid">
           <div class="card">
-            <h3>Welcome</h3>
-            <p id="welcome-line">Staff tools for your community.</p>
-            <div class="plan" id="plan-label">—</div>
-            <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem">Plan</div>
-          </div>
-          <div class="card">
-            <h3>Quick actions</h3>
-            <p>Jump to tools you use most.</p>
-            <div class="btn-row">
-              <button type="button" class="btn btn-accent" data-goto="mod">Ban / Kick</button>
-              <a class="btn" href="org-notices.html">Request LOA</a>
-              <a class="btn" href="org-ranks.html">Rank binds</a>
+            <h3>Hey <span id="greet-name">staff</span></h3>
+            <p id="welcome-line">Everything you need for your community — fast.</p>
+            <div class="stat" id="plan-label">—</div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:0.15rem">Plan</div>
+            <div class="btn-row" style="margin-top:0.9rem">
+              <button type="button" class="btn btn-primary" data-goto="mod">Moderate someone</button>
+              <a class="btn" href="org-sessions.html">Live sessions</a>
             </div>
           </div>
           <div class="card">
-            <h3>Full dashboard</h3>
-            <p>Sessions, mod calls, wall, settings.</p>
-            <a class="btn btn-accent" href="org-home.html">Open org →</a>
+            <h3>Quick tools</h3>
+            <p>One tap into the jobs you do most.</p>
+            <div class="btn-row">
+              <button type="button" class="btn" data-goto="ranks">Force rank</button>
+              <button type="button" class="btn" data-goto="quotas">Review quotas</button>
+              <a class="btn" href="org-modcalls.html">Mod calls</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Full org</h3>
+            <p>Wall, settings, appeals, history.</p>
+            <a class="btn btn-primary" href="org-home.html">Open org dashboard</a>
           </div>
         </div>
 
-        <div class="section-title">Management</div>
+        <div class="section-label">Jump in</div>
         <div class="grid">
-          <a class="tile" href="org-quotas.html"><h4>Quotas</h4><p>Review submissions</p></a>
-          <a class="tile" href="org-sessions.html"><h4>Sessions</h4><p>Host · grade · rank</p></a>
-          <a class="tile" href="org-modcalls.html"><h4>Mod calls</h4><p>Respond · resolve</p></a>
-          <a class="tile" href="org-users.html"><h4>Staff</h4><p>Warn · ban · list</p></a>
-          <a class="tile" href="org-ranks.html"><h4>Ranking</h4><p>Binds · force rank</p></a>
-          <a class="tile" href="org-settings.html"><h4>Settings</h4><p>Rank bot · connector</p></a>
-          <a class="tile" href="org-wall.html"><h4>Wall</h4><p>Posts · announcements</p></a>
-          <a class="tile" href="org-appeals.html"><h4>Appeals</h4><p>Ban appeals</p></a>
+          <a class="tile" href="org-sessions.html"><div class="ico">▶</div><h4>Sessions</h4><span>Host · grade</span></a>
+          <a class="tile" href="org-modcalls.html"><div class="ico">!</div><h4>Mod calls</h4><span>Claim · resolve</span></a>
+          <a class="tile" href="org-users.html"><div class="ico">👥</div><h4>Staff list</h4><span>Warn · ban</span></a>
+          <a class="tile" href="org-quotas.html"><div class="ico">◎</div><h4>Quotas</h4><span>Approve</span></a>
+          <a class="tile" href="org-ranks.html"><div class="ico">★</div><h4>Ranking</h4><span>Binds · promote</span></a>
+          <a class="tile" href="org-notices.html"><div class="ico">⏱</div><h4>LOA / Resign</h4><span>Time off</span></a>
+          <a class="tile" href="org-appeals.html"><div class="ico">✉</div><h4>Appeals</h4><span>Ban reviews</span></a>
+          <a class="tile" href="org-settings.html"><div class="ico">⚙</div><h4>Settings</h4><span>Rank bot</span></a>
         </div>
 
-        <div class="card" id="pending-box" style="margin-top:1.25rem;display:none">
+        <div class="card" style="margin-top:1.1rem;display:none" id="pending-box">
           <h3>Pending quota reviews</h3>
           <div id="pending-list"></div>
         </div>
       </section>
 
+      <!-- MODERATE -->
+      <section class="panel" id="tab-mod">
+        <div class="split">
+          <div class="card">
+            <h3>Moderate a player</h3>
+            <p>Pick an action, type the username, done. Logs stay on this hub.</p>
+            <div class="action-chips" id="mod-chips">
+              <button type="button" class="on" data-act="warn">Warn</button>
+              <button type="button" data-act="kick">Kick</button>
+              <button type="button" class="warn" data-act="timeout">Timeout</button>
+              <button type="button" class="danger" data-act="ban">Ban</button>
+            </div>
+            <div class="field"><label>Username</label><input id="mod-user" placeholder="Roblox username" autocomplete="off"></div>
+            <div class="field" id="mod-dur-wrap" style="display:none"><label>Timeout (minutes)</label><input id="mod-dur" type="number" value="10" min="1" max="10080"></div>
+            <div class="field"><label>Reason</label><input id="mod-reason" placeholder="Short reason"></div>
+            <button type="button" class="btn btn-primary" id="mod-run">Apply action</button>
+            <p class="msg" id="mod-msg"></p>
+          </div>
+          <div class="card">
+            <h3>Recent actions</h3>
+            <p>Last moderation from this hub.</p>
+            <div id="mod-log"><div class="meta" style="color:var(--muted);font-size:0.85rem">Nothing yet.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RANKS -->
+      <section class="panel" id="tab-ranks">
+        <div class="card">
+          <h3>Force rank</h3>
+          <p>Uses your rank bot. Type the <strong>exact</strong> Roblox rank name (e.g. Lieutenant).</p>
+          <div class="split">
+            <div class="field"><label>Username</label><input id="rk-user" placeholder="Who to rank"></div>
+            <div class="field"><label>To rank</label><input id="rk-rank" placeholder="Exact rank name"></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="rk-go">Force rank now</button>
+          <a class="btn" href="org-ranks.html" style="margin-left:0.35rem">Full ranking page</a>
+          <p class="msg" id="rk-msg"></p>
+        </div>
+      </section>
+
+      <!-- QUOTAS -->
       <section class="panel" id="tab-quotas">
         <div class="card">
           <h3>Quotas</h3>
-          <p>Submit progress or approve pending reviews (owners).</p>
-          <a class="btn btn-accent" href="org-quotas.html">Open Quotas page</a>
+          <p>Approve or deny submissions. Owners / high ranks review here.</p>
+          <a class="btn btn-primary" href="org-quotas.html">Open full Quotas</a>
           <div id="q-pending" style="margin-top:1rem"></div>
         </div>
       </section>
 
-      <section class="panel" id="tab-ranks">
+      <!-- DOMAIN -->
+      <section class="panel" id="tab-domain">
         <div class="card">
-          <h3>Force rank (rank bot)</h3>
-          <p>Exact Roblox rank name. Uses force hop if Roblox says already ranked.</p>
-          <div class="form-row">
-            <label>Username</label>
-            <input id="rk-user" placeholder="Roblox username">
+          <h3>Custom staff subdomain</h3>
+          <p>Point your own domain at this hub — e.g. <code style="color:var(--accent)">staffhub.aquaspringslake.xyz</code></p>
+          <div class="field">
+            <label>Staff hub hostname (no https://)</label>
+            <input id="dom-host" placeholder="staffhub.aquaspringslake.xyz">
           </div>
-          <div class="form-row">
-            <label>To rank (exact name from group)</label>
-            <input id="rk-rank" placeholder="e.g. Lieutenant">
+          <button type="button" class="btn btn-primary" id="dom-save">Save domain</button>
+          <p class="msg" id="dom-msg"></p>
+          <div class="domain-box">
+            <strong style="color:var(--text)">Setup (Cloudflare)</strong><br>
+            1. In your domain’s DNS (e.g. aquaspringslake.xyz) add a <strong>CNAME</strong>:<br>
+            <code>staffhub</code> → your Guildora Pages host (e.g. <code>guildora.app</code> or <code>your-project.pages.dev</code>)<br>
+            2. In <strong>Cloudflare Pages → Custom domains</strong> add <code>staffhub.aquaspringslake.xyz</code><br>
+            3. Save the hostname here, wait for SSL (~1–5 min)<br>
+            4. Open <code>https://staffhub.aquaspringslake.xyz</code> — it loads this org’s Staff Hub
           </div>
-          <button type="button" class="btn btn-accent" id="rk-go">Force rank now</button>
-          <p class="msg" id="rk-msg"></p>
-          <a class="btn" href="org-settings.html" style="margin-top:0.75rem">Rank bot settings →</a>
         </div>
       </section>
 
-      <section class="panel" id="tab-mod">
-        <div class="card">
-          <h3>Moderate</h3>
-          <p>Record a ban, kick, warn, or timeout (synced for game connector when available).</p>
-          <div class="form-row">
-            <label>Username</label>
-            <input id="mod-user" placeholder="Roblox username">
-          </div>
-          <div class="form-row">
-            <label>Action</label>
-            <select id="mod-action">
-              <option value="warn">Warn</option>
-              <option value="kick">Kick</option>
-              <option value="ban">Ban</option>
-              <option value="timeout">Timeout</option>
-            </select>
-          </div>
-          <div class="form-row" id="mod-dur-wrap" style="display:none">
-            <label>Timeout minutes</label>
-            <input id="mod-dur" type="number" value="10" min="1">
-          </div>
-          <div class="form-row">
-            <label>Reason</label>
-            <input id="mod-reason" placeholder="Reason">
-          </div>
-          <button type="button" class="btn btn-accent" id="mod-run">Run</button>
-          <p class="msg" id="mod-msg"></p>
-        </div>
-      </section>
-
+      <!-- THEME -->
       <section class="panel" id="tab-theme">
         <div class="card" id="theme-card">
-          <h3>Hub theme</h3>
-          <p>Customize colors for this org’s Staff Hub (Pro / Guild+).</p>
-          <div class="form-row"><label>Title</label><input id="th-title"></div>
-          <div class="form-row"><label>Tagline</label><input id="th-tag"></div>
-          <div class="form-row"><label>Accent</label><input id="th-accent" type="color" value="#00e5ff"></div>
-          <div class="form-row"><label>Accent 2</label><input id="th-accent2" type="color" value="#a78bfa"></div>
-          <div class="form-row"><label>Background</label><input id="th-bg" type="color" value="#050510"></div>
+          <h3>Make it yours</h3>
+          <p>Colors & title for this Staff Hub (Pro / Guild+).</p>
+          <div class="split">
+            <div class="field"><label>Title</label><input id="th-title"></div>
+            <div class="field"><label>Tagline</label><input id="th-tag"></div>
+          </div>
+          <div class="split">
+            <div class="field"><label>Accent</label><input id="th-accent" type="color" value="#22d3ee"></div>
+            <div class="field"><label>Accent 2</label><input id="th-accent2" type="color" value="#a78bfa"></div>
+          </div>
+          <div class="field"><label>Background</label><input id="th-bg" type="color" value="#04040f"></div>
           <div class="btn-row">
-            <button type="button" class="btn btn-accent" id="th-save">Save theme</button>
+            <button type="button" class="btn btn-primary" id="th-save">Save theme</button>
             <button type="button" class="btn" id="th-reset">Reset</button>
           </div>
           <p class="msg" id="th-msg"></p>
         </div>
         <div class="card" id="theme-lock" style="display:none">
           <h3>Theme locked</h3>
-          <p>Custom Staff Hub themes need Pro or Guild+.</p>
-          <a class="btn btn-accent" href="pricing.html">View plans</a>
+          <p>Custom hub themes need Pro or Guild+.</p>
+          <a class="btn btn-primary" href="pricing.html">View plans</a>
         </div>
       </section>
     </div>
   </div>
+  <div class="toast" id="toast"></div>
 
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
   <script src="departments.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
+  <script src="role-owner-fix.js?v=1"></script>
   <script>
-    (function () {
-      // Always kill account settings gear on this page
-      function killGear() {
-        document.querySelectorAll('#fixed-settings-btn,.fixed-settings-btn').forEach(function (el) { el.remove(); });
-      }
-      killGear();
-      setInterval(killGear, 800);
+(function () {
+  function killGear() {
+    document.querySelectorAll('#fixed-settings-btn,.fixed-settings-btn').forEach(function (el) { el.remove(); });
+  }
+  killGear();
+  setInterval(killGear, 1000);
 
-      var user = typeof getUser === 'function' ? getUser() : null;
-      var params = new URLSearchParams(location.search);
-      var orgId = params.get('org') || localStorage.getItem('guildora_current_org') || '';
-      var org = null;
-      try {
-        if (orgId && typeof getOrgById === 'function') org = getOrgById(orgId);
-        if (!org && typeof getCurrentOrg === 'function') org = getCurrentOrg();
-      } catch (e) {}
+  function toast(text, ok) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.style.borderColor = ok === false ? 'rgba(248,113,113,0.5)' : 'rgba(34,211,238,0.4)';
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
 
-      if (!user) {
-        document.getElementById('gate').style.display = 'block';
-        return;
-      }
-      document.getElementById('gate').style.display = 'none';
-      document.getElementById('hub').style.display = 'block';
+  var user = typeof getUser === 'function' ? getUser() : null;
+  var params = new URLSearchParams(location.search);
+  var orgId = params.get('org') || localStorage.getItem('guildora_current_org') || '';
+  var host = (location.hostname || '').toLowerCase();
 
-      if (!org) {
-        document.getElementById('hub').innerHTML =
-          '<div class="gate"><h1>No organization</h1><p>Open an org from the dashboard first.</p>' +
-          '<a class="btn btn-accent" href="dashboard.html">Dashboard</a></div>';
-        return;
-      }
-
-      document.getElementById('hub-uname').textContent = '@' + user;
-      document.getElementById('welcome-line').textContent = 'Welcome to ' + (org.name || 'your org') + ' staff tools.';
-      var plan = 'Free';
-      try {
-        if (typeof effectiveOrgPlan === 'function') plan = effectiveOrgPlan(org, user) || org.plan || 'Free';
-        else plan = org.plan || 'Free';
-      } catch (e) { plan = org.plan || 'Free'; }
-      if (plan === 'Plus') plan = 'Guild+';
-      document.getElementById('plan-label').textContent = plan;
-      var isOwner = (org.ownerUsername || '').toLowerCase() === String(user).toLowerCase();
-      document.getElementById('hub-role').textContent = isOwner ? 'Owner' : 'Staff';
-
-      function loadHub() {
-        try { return JSON.parse(localStorage.getItem('guildora_staff_hub_' + org.id) || '{}'); } catch (e) { return {}; }
-      }
-      function saveHub(cfg) {
-        localStorage.setItem('guildora_staff_hub_' + org.id, JSON.stringify(cfg || {}));
-        try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'staff_hub', cfg); } catch (e) {}
-      }
-      function applyTheme(cfg) {
-        cfg = cfg || {};
-        if (cfg.accent) document.documentElement.style.setProperty('--accent', cfg.accent);
-        if (cfg.accent2) document.documentElement.style.setProperty('--accent2', cfg.accent2);
-        if (cfg.bg) document.documentElement.style.setProperty('--bg', cfg.bg);
-        document.getElementById('hub-title').textContent = cfg.title || org.name || 'Staff Hub';
-        document.getElementById('hub-tag').textContent = cfg.tag || 'Staff Hub';
-      }
-      var hubCfg = loadHub();
-      applyTheme(hubCfg);
-
-      // Avatar
-      try {
-        var hav = document.getElementById('hub-av');
-        if (typeof applyRobloxAvatar === 'function') applyRobloxAvatar(hav, user, 36);
-        else if (typeof paintAllAvatars === 'function') paintAllAvatars();
-      } catch (e) {}
-
-      // Tabs
-      document.querySelectorAll('#hub-nav button').forEach(function (btn) {
-        btn.onclick = function () {
-          document.querySelectorAll('#hub-nav button').forEach(function (b) { b.classList.remove('active'); });
-          document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-          btn.classList.add('active');
-          var tab = document.getElementById('tab-' + btn.getAttribute('data-tab'));
-          if (tab) tab.classList.add('active');
-        };
-      });
-      document.querySelectorAll('[data-goto]').forEach(function (b) {
-        b.onclick = function () {
-          var t = b.getAttribute('data-goto');
-          var navBtn = document.querySelector('#hub-nav button[data-tab="' + t + '"]');
-          if (navBtn) navBtn.click();
-        };
-      });
-
-      // Pending quotas
-      try {
-        if (typeof pendingQuotaReviews === 'function') {
-          var pending = pendingQuotaReviews(org.id) || [];
-          var box = document.getElementById('pending-box');
-          var list = document.getElementById('pending-list');
-          var qPending = document.getElementById('q-pending');
-          if (pending.length && (isOwner || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)))) {
-            box.style.display = 'block';
-            var html = pending.slice(0, 12).map(function (s) {
-              return '<div class="pending-item"><span><strong>@' + s.user + '</strong> · ' +
-                (s.deptName || s.deptId) + ' · ' + s.amount + '</span><span>' +
-                '<button type="button" class="btn btn-accent" data-sid="' + s.id + '" data-ok="1">Approve</button> ' +
-                '<button type="button" class="btn" data-sid="' + s.id + '" data-ok="0">Deny</button></span></div>';
-            }).join('');
-            list.innerHTML = html;
-            if (qPending) qPending.innerHTML = html;
-            document.querySelectorAll('button[data-sid]').forEach(function (btn) {
-              btn.onclick = function () {
-                try {
-                  reviewQuota(org.id, btn.getAttribute('data-sid'), btn.getAttribute('data-ok') === '1', user, '');
-                  location.reload();
-                } catch (err) { alert(err.message || err); }
-              };
-            });
-          }
-        }
-      } catch (e) {}
-
-      // Force rank
-      document.getElementById('rk-user').value = user;
-      document.getElementById('rk-go').onclick = async function () {
-        var msg = document.getElementById('rk-msg');
-        var u = document.getElementById('rk-user').value.trim() || user;
-        var rank = document.getElementById('rk-rank').value.trim();
-        if (!rank) { msg.className = 'msg err'; msg.textContent = 'Enter exact rank name.'; return; }
-        msg.className = 'msg'; msg.textContent = 'Ranking…';
+  function findOrgByDomain(hostname) {
+    if (!hostname || hostname === 'localhost' || hostname.indexOf('guildora') >= 0 && hostname.indexOf('.') < 0) return null;
+    // skip main product hosts
+    if (/^(www\.)?guildora\.(app|dev)$/i.test(hostname)) return null;
+    if (/\.pages\.dev$/i.test(hostname) && hostname.indexOf('guildora') >= 0) return null;
+    try {
+      var orgs = typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : [];
+      for (var i = 0; i < orgs.length; i++) {
+        var o = orgs[i];
+        var d = (o.staffDomain || o.staffHubDomain || '').toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+        if (d && (hostname === d || hostname.endsWith('.' + d))) return o;
         try {
-          if (typeof executeOrgRank !== 'function') throw new Error('Rank API missing — check app.js / Worker');
-          var bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
-          var r = await executeOrgRank(org.id, {
-            username: u,
-            toRank: rank,
-            force: true,
-            apiKey: bot.apiKey || bot.openCloudKey || undefined,
-            groupId: bot.groupId || undefined
-          });
-          msg.className = 'msg ok';
-          msg.textContent = (r && r.message) || ('Ranked @' + u + ' → ' + rank);
-          if (r && r.forceNote) msg.textContent += ' · ' + r.forceNote;
-        } catch (e) {
-          msg.className = 'msg err';
-          msg.textContent = e.message || String(e);
-        }
-      };
-
-      // Moderate
-      document.getElementById('mod-action').onchange = function () {
-        document.getElementById('mod-dur-wrap').style.display =
-          document.getElementById('mod-action').value === 'timeout' ? 'block' : 'none';
-      };
-      document.getElementById('mod-run').onclick = function () {
-        var msg = document.getElementById('mod-msg');
-        var target = document.getElementById('mod-user').value.trim();
-        var action = document.getElementById('mod-action').value;
-        var reason = document.getElementById('mod-reason').value.trim() || action;
-        if (!target) { msg.className = 'msg err'; msg.textContent = 'Enter a username.'; return; }
-        var key = 'guildora_hub_mod_' + org.id;
-        var list = [];
-        try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-        list.unshift({
-          target: target, action: action, reason: reason, by: user, at: Date.now(),
-          durationMin: action === 'timeout' ? Number(document.getElementById('mod-dur').value) || 10 : null
-        });
-        localStorage.setItem(key, JSON.stringify(list.slice(0, 200)));
-        msg.className = 'msg ok';
-        msg.textContent = action + ' recorded for @' + target;
-      };
-
-      // Theme
-      var isPro = plan === 'Pro' || plan === 'Guild+' ||
-        (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
-      if (!isPro) {
-        document.getElementById('theme-card').style.display = 'none';
-        document.getElementById('theme-lock').style.display = 'block';
-      } else {
-        document.getElementById('th-title').value = hubCfg.title || org.name || '';
-        document.getElementById('th-tag').value = hubCfg.tag || 'Staff Hub';
-        document.getElementById('th-accent').value = hubCfg.accent || '#00e5ff';
-        document.getElementById('th-accent2').value = hubCfg.accent2 || '#a78bfa';
-        document.getElementById('th-bg').value = hubCfg.bg || '#050510';
-        document.getElementById('th-save').onclick = function () {
-          var cfg = {
-            title: document.getElementById('th-title').value.trim() || org.name,
-            tag: document.getElementById('th-tag').value.trim() || 'Staff Hub',
-            accent: document.getElementById('th-accent').value,
-            accent2: document.getElementById('th-accent2').value,
-            bg: document.getElementById('th-bg').value
-          };
-          saveHub(cfg); applyTheme(cfg);
-          document.getElementById('th-msg').className = 'msg ok';
-          document.getElementById('th-msg').textContent = 'Theme saved.';
-        };
-        document.getElementById('th-reset').onclick = function () {
-          saveHub({}); applyTheme({});
-          document.getElementById('th-msg').className = 'msg ok';
-          document.getElementById('th-msg').textContent = 'Reset.';
-        };
+          var cfg = JSON.parse(localStorage.getItem('guildora_staff_hub_' + o.id) || '{}');
+          var hd = (cfg.domain || '').toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+          if (hd && hostname === hd) return o;
+        } catch (e) {}
       }
-    })();
+    } catch (e) {}
+    return null;
+  }
+
+  var org = null;
+  try {
+    if (orgId && typeof getOrgById === 'function') org = getOrgById(orgId);
+    if (!org && typeof getCurrentOrg === 'function') org = getCurrentOrg();
+    if (!org) org = findOrgByDomain(host);
+  } catch (e) {}
+
+  if (!user) {
+    document.getElementById('gate').style.display = 'block';
+    return;
+  }
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('hub').style.display = 'block';
+
+  if (!org) {
+    document.getElementById('hub').innerHTML =
+      '<div class="gate"><h1>Pick an org</h1><p>Open an organization from the dashboard, or set a custom staff domain in Staff Hub → Domain.</p>' +
+      '<a class="btn btn-primary" href="dashboard.html">Dashboard</a></div>';
+    return;
+  }
+  try { localStorage.setItem('guildora_current_org', org.id); } catch (e) {}
+
+  document.getElementById('hub-uname').textContent = '@' + user;
+  document.getElementById('greet-name').textContent = user;
+  document.getElementById('welcome-line').textContent = 'Staff tools for ' + (org.name || 'your community') + '.';
+
+  var plan = 'Free';
+  try {
+    if (typeof effectiveOrgPlan === 'function') plan = effectiveOrgPlan(org, user) || org.plan || 'Free';
+    else plan = org.plan || 'Free';
+  } catch (e) { plan = org.plan || 'Free'; }
+  if (plan === 'Plus') plan = 'Guild+';
+  document.getElementById('plan-label').textContent = plan;
+
+  var trueOwner = String(org.ownerUsername || org.owner || '').toLowerCase() === String(user).toLowerCase();
+  var roleLabel = 'Staff';
+  try {
+    if (typeof getOrgMemberRole === 'function') roleLabel = getOrgMemberRole(org, user) || 'Staff';
+    else if (trueOwner) roleLabel = 'Owner';
+  } catch (e) { if (trueOwner) roleLabel = 'Owner'; }
+  document.getElementById('hub-role').textContent = roleLabel.charAt(0).toUpperCase() + roleLabel.slice(1);
+
+  function loadHub() {
+    try { return JSON.parse(localStorage.getItem('guildora_staff_hub_' + org.id) || '{}'); } catch (e) { return {}; }
+  }
+  function saveHub(cfg) {
+    localStorage.setItem('guildora_staff_hub_' + org.id, JSON.stringify(cfg || {}));
+    try { if (typeof orgStorePut === 'function') orgStorePut(org.id, 'staff_hub', cfg); } catch (e) {}
+    // mirror domain onto org object for hostname lookup
+    if (cfg && cfg.domain) {
+      org.staffDomain = cfg.domain;
+      try {
+        if (typeof updateOrg === 'function') updateOrg(org);
+        else if (typeof savePlatformOrgs === 'function' && typeof loadPlatformOrgs === 'function') {
+          var all = loadPlatformOrgs();
+          for (var i = 0; i < all.length; i++) {
+            if (String(all[i].id) === String(org.id)) { all[i].staffDomain = cfg.domain; break; }
+          }
+          savePlatformOrgs(all);
+        }
+      } catch (e2) {}
+    }
+  }
+  function applyTheme(cfg) {
+    cfg = cfg || {};
+    if (cfg.accent) document.documentElement.style.setProperty('--accent', cfg.accent);
+    if (cfg.accent2) document.documentElement.style.setProperty('--accent2', cfg.accent2);
+    if (cfg.bg) document.documentElement.style.setProperty('--bg', cfg.bg);
+    document.getElementById('hub-title').textContent = cfg.title || org.name || 'Staff Hub';
+    document.getElementById('hub-tag').textContent = cfg.tag || 'Staff Hub';
+    document.title = (cfg.title || org.name || 'Staff Hub') + ' | Guildora';
+  }
+  var hubCfg = loadHub();
+  applyTheme(hubCfg);
+
+  try {
+    var hav = document.getElementById('hub-av');
+    if (typeof applyRobloxAvatar === 'function') applyRobloxAvatar(hav, user, 36);
+    else if (typeof paintAllAvatars === 'function') paintAllAvatars();
+  } catch (e) {}
+
+  // Tabs
+  document.querySelectorAll('#hub-nav button').forEach(function (btn) {
+    btn.onclick = function () {
+      document.querySelectorAll('#hub-nav button').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      var tab = document.getElementById('tab-' + btn.getAttribute('data-tab'));
+      if (tab) tab.classList.add('active');
+    };
+  });
+  document.querySelectorAll('[data-goto]').forEach(function (b) {
+    b.onclick = function () {
+      var t = b.getAttribute('data-goto');
+      var navBtn = document.querySelector('#hub-nav button[data-tab="' + t + '"]');
+      if (navBtn) navBtn.click();
+    };
+  });
+
+  // Pending quotas
+  try {
+    if (typeof pendingQuotaReviews === 'function') {
+      var pending = pendingQuotaReviews(org.id) || [];
+      if (pending.length && (trueOwner || roleLabel === 'owner' || roleLabel === 'admin' ||
+          (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)))) {
+        document.getElementById('pending-box').style.display = 'block';
+        var html = pending.slice(0, 15).map(function (s) {
+          return '<div class="log-item"><div><span class="who">@' + s.user + '</span> · ' +
+            (s.deptName || s.deptId || 'Quota') + ' · ' + s.amount +
+            '<div class="meta">' + (s.note || '') + '</div></div><div class="btn-row">' +
+            '<button type="button" class="btn btn-primary" data-sid="' + s.id + '" data-ok="1">Approve</button>' +
+            '<button type="button" class="btn" data-sid="' + s.id + '" data-ok="0">Deny</button></div></div>';
+        }).join('');
+        document.getElementById('pending-list').innerHTML = html;
+        document.getElementById('q-pending').innerHTML = html || '<div style="color:var(--muted)">No pending reviews.</div>';
+        document.querySelectorAll('button[data-sid]').forEach(function (btn) {
+          btn.onclick = function () {
+            try {
+              reviewQuota(org.id, btn.getAttribute('data-sid'), btn.getAttribute('data-ok') === '1', user, '');
+              toast(btn.getAttribute('data-ok') === '1' ? 'Approved' : 'Denied', true);
+              setTimeout(function () { location.reload(); }, 600);
+            } catch (err) { toast(err.message || String(err), false); }
+          };
+        });
+      } else {
+        document.getElementById('q-pending').innerHTML = '<div style="color:var(--muted);margin-top:0.75rem">No pending reviews.</div>';
+      }
+    }
+  } catch (e) {}
+
+  // Moderate
+  var modAct = 'warn';
+  document.querySelectorAll('#mod-chips button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#mod-chips button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      modAct = b.getAttribute('data-act');
+      document.getElementById('mod-dur-wrap').style.display = modAct === 'timeout' ? 'block' : 'none';
+    };
+  });
+  function modKey() { return 'guildora_hub_mod_' + org.id; }
+  function paintModLog() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(modKey()) || '[]'); } catch (e) {}
+    var el = document.getElementById('mod-log');
+    if (!list.length) { el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Nothing yet.</div>'; return; }
+    el.innerHTML = list.slice(0, 12).map(function (x) {
+      return '<div class="log-item"><div><span class="who">@' + x.target + '</span> · ' + x.action +
+        '<div class="meta">' + (x.reason || '') + ' · by @' + x.by + '</div></div></div>';
+    }).join('');
+  }
+  paintModLog();
+  document.getElementById('mod-run').onclick = function () {
+    var msg = document.getElementById('mod-msg');
+    var target = document.getElementById('mod-user').value.trim();
+    var reason = document.getElementById('mod-reason').value.trim() || modAct;
+    if (!target) { msg.className = 'msg err'; msg.textContent = 'Enter a username.'; return; }
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(modKey()) || '[]'); } catch (e) {}
+    var entry = {
+      target: target, action: modAct, reason: reason, by: user, at: Date.now(),
+      durationMin: modAct === 'timeout' ? Number(document.getElementById('mod-dur').value) || 10 : null
+    };
+    list.unshift(entry);
+    localStorage.setItem(modKey(), JSON.stringify(list.slice(0, 200)));
+    // standing for bans (game connector)
+    try {
+      if (modAct === 'ban' && typeof orgStorePut === 'function') {
+        var bans = [];
+        try { bans = JSON.parse(localStorage.getItem('guildora_bans_' + org.id) || '[]'); } catch (e) {}
+        bans.unshift({ username: target, reason: reason, by: user, at: Date.now(), permanent: true });
+        localStorage.setItem('guildora_bans_' + org.id, JSON.stringify(bans.slice(0, 500)));
+        orgStorePut(org.id, 'bans', bans.slice(0, 500));
+      }
+    } catch (e) {}
+    msg.className = 'msg ok';
+    msg.textContent = modAct + ' applied to @' + target;
+    toast(modAct + ' → @' + target, true);
+    paintModLog();
+    document.getElementById('mod-user').value = '';
+    document.getElementById('mod-reason').value = '';
+  };
+
+  // Force rank
+  document.getElementById('rk-user').value = user;
+  document.getElementById('rk-go').onclick = async function () {
+    var msg = document.getElementById('rk-msg');
+    var u = document.getElementById('rk-user').value.trim() || user;
+    var rank = document.getElementById('rk-rank').value.trim();
+    if (!rank) { msg.className = 'msg err'; msg.textContent = 'Enter exact rank name.'; return; }
+    msg.className = 'msg'; msg.textContent = 'Ranking…';
+    try {
+      if (typeof executeOrgRank !== 'function') throw new Error('Rank API missing — redeploy worker + hard refresh');
+      var bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
+      var r = await executeOrgRank(org.id, {
+        username: u, toRank: rank, force: true,
+        apiKey: bot.apiKey || bot.openCloudKey || undefined,
+        groupId: bot.groupId || undefined
+      });
+      msg.className = 'msg ok';
+      msg.textContent = (r && r.message) || ('Ranked @' + u + ' → ' + rank);
+      if (r && r.forceNote) msg.textContent += ' · ' + r.forceNote;
+      toast('Ranked @' + u, true);
+    } catch (e) {
+      msg.className = 'msg err';
+      msg.textContent = e.message || String(e);
+      toast(e.message || 'Rank failed', false);
+    }
+  };
+
+  // Domain
+  document.getElementById('dom-host').value = hubCfg.domain || org.staffDomain || '';
+  document.getElementById('dom-save').onclick = function () {
+    var hostVal = document.getElementById('dom-host').value.trim().toLowerCase()
+      .replace(/^https?:\/\//, '').replace(/\/$/, '');
+    hubCfg.domain = hostVal;
+    saveHub(hubCfg);
+    document.getElementById('dom-msg').className = 'msg ok';
+    document.getElementById('dom-msg').textContent = hostVal
+      ? ('Saved. After DNS + Pages custom domain, open https://' + hostVal)
+      : 'Domain cleared.';
+    toast('Domain saved', true);
+  };
+
+  // Theme
+  var isPro = plan === 'Pro' || plan === 'Guild+' ||
+    (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
+  if (!isPro) {
+    document.getElementById('theme-card').style.display = 'none';
+    document.getElementById('theme-lock').style.display = 'block';
+  } else {
+    document.getElementById('th-title').value = hubCfg.title || org.name || '';
+    document.getElementById('th-tag').value = hubCfg.tag || 'Staff Hub';
+    document.getElementById('th-accent').value = hubCfg.accent || '#22d3ee';
+    document.getElementById('th-accent2').value = hubCfg.accent2 || '#a78bfa';
+    document.getElementById('th-bg').value = hubCfg.bg || '#04040f';
+    document.getElementById('th-save').onclick = function () {
+      hubCfg.title = document.getElementById('th-title').value.trim() || org.name;
+      hubCfg.tag = document.getElementById('th-tag').value.trim() || 'Staff Hub';
+      hubCfg.accent = document.getElementById('th-accent').value;
+      hubCfg.accent2 = document.getElementById('th-accent2').value;
+      hubCfg.bg = document.getElementById('th-bg').value;
+      saveHub(hubCfg); applyTheme(hubCfg);
+      document.getElementById('th-msg').className = 'msg ok';
+      document.getElementById('th-msg').textContent = 'Theme saved.';
+      toast('Theme saved', true);
+    };
+    document.getElementById('th-reset').onclick = function () {
+      hubCfg = { domain: hubCfg.domain };
+      saveHub(hubCfg); applyTheme({});
+      document.getElementById('th-msg').className = 'msg ok';
+      document.getElementById('th-msg').textContent = 'Reset.';
+    };
+  }
+})();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

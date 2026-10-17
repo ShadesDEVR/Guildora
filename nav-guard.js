@@ -10,6 +10,7 @@
     'org-sessions.html': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     'org-modcalls.html': '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
     'org-notices.html': '<svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>',
+    'org-lookup.html': '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
     'org-users.html': '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
     'org-profile.html': '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
     'org-alliances.html': '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -25,7 +26,7 @@
     ['org-home.html', 'Home'], ['org-wall.html', 'Wall'], ['org-activity.html', 'Activity'],
     ['org-quotas.html', 'Quotas'], ['org-leaderboard.html', 'Leaderboard'], ['org-servers.html', 'Servers'],
     ['org-sessions.html', 'Sessions'], ['org-modcalls.html', 'Mod Calls'], ['org-notices.html', 'Notices'],
-    ['org-users.html', 'Staff'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
+    ['org-users.html', 'Staff'], ['org-lookup.html', 'Lookup'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
     ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-rules.html', 'Rules'],
     ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-settings.html', 'Settings'],
     ['staff-hub.html', 'Staff Hub']
@@ -73,7 +74,7 @@
       html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v28');
+    nav.setAttribute('data-guildora-nav', 'v26');
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -94,10 +95,11 @@
     injectScript('role-owner-fix.js?v=1', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
     injectScript('dashboard-nav-fix.js?v=2', 'dashboard-nav-fix-js');
+    injectScript('guildora-assistant.js?v=3', 'guildora-assistant-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
-    injectScript('game-connector.js?v=3', 'game-connector-js');
+    injectScript('game-connector.js?v=2', 'game-connector-js');
     injectScript('rankbot-fix.js?v=1', 'rankbot-fix-js');
     injectScript('settings-rankbot.js?v=1', 'settings-rankbot-js');
     injectScript('rank-execute-fix.js?v=1', 'rank-execute-fix-js');
@@ -107,7 +109,7 @@
     injectScript('departments.js?v=2', 'departments-js');
     injectScript('settings-departments.js?v=1', 'settings-departments-js');
     injectScript('avatars.js?v=1', 'avatars-js');
-    injectScript('sessions-fix.js?v=4', 'sessions-fix-js');
+    injectScript('sessions-fix.js?v=2', 'sessions-fix-js');
     injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');

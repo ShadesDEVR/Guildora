@@ -8,10 +8,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css">
 </head>
 <body>
   <div id="cursor-glow"></div>
-  <div class="dashboard">
+  <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
@@ -48,6 +49,7 @@
         <span id="comm-icon"></span>
         <strong id="comm-name">Community</strong>
       </div>
+
       <p class="text-muted" id="date-line" style="font-size:0.85rem;margin-bottom:0.35rem"></p>
       <div class="home-hero">
         <div id="profile-pic"><div class="home-avatar-fallback" id="avatar-fallback">?</div></div>
@@ -57,19 +59,23 @@
           <div id="standing-pill" class="standing-pill standing-good">Standing: Good</div>
         </div>
       </div>
+
       <div class="stats-grid">
         <div class="stat-card"><div class="label">Playtime</div><div class="value yellow" id="stat-play">0 min</div></div>
         <div class="stat-card"><div class="label">AFK</div><div class="value" id="stat-afk">0</div></div>
         <div class="stat-card"><div class="label">Total</div><div class="value" id="stat-total">0</div></div>
         <div class="stat-card"><div class="label">Punishments</div><div class="value" id="stat-punish">0</div></div>
       </div>
+
       <div class="orbit-home-grid">
         <div class="orbit-panel">
           <h3>This week</h3>
           <p class="panel-sub">People around the community</p>
-          <div class="avatar-strip" id="member-strip"></div>
+          <div class="avatar-strip" id="member-strip">
+            <div class="text-muted" style="font-size:0.85rem;padding:0.5rem 0">Members show up here as the group is used.</div>
+          </div>
           <h3 style="margin-top:0.5rem">About</h3>
-          <p class="panel-sub" style="margin-bottom:0">Sessions, mod calls, ranks, and history for this group.</p>
+          <p class="panel-sub" id="org-blurb" style="margin-bottom:0">Sessions, mod calls, ranks, and history for this group — all in one place.</p>
         </div>
         <div>
           <div class="orbit-panel" style="margin-bottom:1rem">
@@ -77,7 +83,7 @@
               <h3 style="margin:0">Sessions</h3>
               <a class="link-accent" href="org-sessions.html">Schedule →</a>
             </div>
-            <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Nothing on the calendar for today.</p>
+            <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem" id="session-hint">Nothing on the calendar for today.</p>
             <a class="btn btn-primary" href="org-sessions.html" style="text-decoration:none;display:inline-block">View schedule</a>
           </div>
           <div class="orbit-panel">
@@ -94,7 +100,8 @@
     </main>
   </div>
   <script src="app.js"></script>
-  <script src="nav-guard.js"></script>
+  <script src="nav-guard.js?v=30"></script>
+  <script src="orbit-ui.js?v=4"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -103,22 +110,37 @@
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     else if (typeof paintUserChip === 'function') paintUserChip();
+
     document.getElementById('comm-name').textContent = org.name;
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined, {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
+
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
-    if (org.banned || org.removed) {
-      if (!(typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) location.href = 'dashboard.html';
+    if (typeof syncOrgBundle === 'function' && org) {
+      syncOrgBundle(org.id).then(function () {
+        try { if (typeof afterOrgSync === 'function') afterOrgSync(); } catch (e) {}
+      });
     }
+
+    if (org.banned || org.removed) {
+      if (!(typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) {
+        location.href = 'dashboard.html';
+      }
+    }
+    try { checkOrgCelebration(org, user); } catch (e) {}
+    try { checkUserCelebration(user); } catch (e) {}
+
     (async function () {
       org = await ensureOrgIcon(org);
       document.getElementById('comm-icon').innerHTML = orgIconHtml(org, 32);
     })();
+
     document.getElementById('org-title').innerHTML =
       (org.name || 'community') + (typeof orgBadgeHtml === 'function' ? ' ' + orgBadgeHtml(org) : '');
     document.getElementById('greeting-line').innerHTML =
       timeGreeting() + ', ' + user + (typeof userBadgeHtml === 'function' ? ' ' + userBadgeHtml(user) : '');
+
     const standing = loadUserStanding(org.id, user);
     document.getElementById('stat-play').textContent = (standing.playtime || 0) + ' min';
     document.getElementById('stat-afk').textContent = standing.afk || 0;
@@ -126,19 +148,35 @@
     const aw = (standing.warns || []).filter(function (w) { return w.active !== false; }).length;
     const ab = (standing.bans || []).filter(function (b) { return b.active !== false; }).length;
     document.getElementById('stat-punish').textContent = aw + ab;
+
+    // Light member strip from activity / local hints
     try {
       const strip = document.getElementById('member-strip');
-      const names = [user];
+      const names = [];
+      names.push(user);
       if (org.ownerUsername) names.push(org.ownerUsername);
       const uniq = [];
       names.forEach(function (n) {
-        if (uniq.every(function (x) { return x.toLowerCase() !== String(n).toLowerCase(); })) uniq.push(n);
+        const k = String(n).toLowerCase();
+        if (uniq.every(function (x) { return x.toLowerCase() !== k; })) uniq.push(n);
       });
-      strip.innerHTML = uniq.slice(0, 12).map(function (n) {
-        return '<div class="av-meta"><div class="av">' + String(n).slice(0, 2).toUpperCase() +
-          '</div><span>@' + n + '</span></div>';
-      }).join('') || '<p class="text-muted" style="font-size:0.85rem">Members show up here as the group is used.</p>';
+      if (uniq.length) {
+        strip.innerHTML = uniq.slice(0, 12).map(function (n) {
+          const av = (typeof robloxAvatarUrl === 'function' ? '' : '');
+          return (
+            '<div class="av-meta">' +
+            '<div class="av" style="display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.7rem">' +
+            String(n).slice(0, 2).toUpperCase() +
+            '</div><span>@' + n + '</span></div>'
+          );
+        }).join('');
+      }
     } catch (e) {}
+
+    if (typeof paintAllUserAvatars === 'function') paintAllUserAvatars();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>

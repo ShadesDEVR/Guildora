@@ -14,7 +14,8 @@
     .wall-compose-row{display:flex;gap:0.75rem;align-items:flex-start}
     .wall-compose-row textarea{flex:1;min-height:72px;resize:vertical;padding:0.7rem 0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#f4f4f5;font-family:inherit;font-size:0.95rem}
     .wall-compose-actions{display:flex;justify-content:space-between;align-items:center;margin-top:0.65rem;gap:0.5rem;flex-wrap:wrap}
-    .wall-post{background:#121212;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:1rem 1.1rem;margin-bottom:0.75rem}
+    .wall-post{background:#121212;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:1rem 1.1rem;margin-bottom:0.75rem;transition:border-color .15s}
+    .wall-post:hover{border-color:rgba(59,130,246,0.25)}
     .wall-post.announcement{border-color:rgba(59,130,246,0.4);background:linear-gradient(180deg,rgba(59,130,246,0.1),#121212)}
     .wall-post-head{display:flex;align-items:center;gap:0.65rem;margin-bottom:0.55rem}
     .wall-post-head .meta{flex:1;min-width:0}
@@ -25,6 +26,7 @@
     .wall-actions button{font-size:0.78rem;padding:0.28rem 0.65rem}
     .wall-replies{margin-top:0.75rem;padding-left:0.5rem;border-left:2px solid rgba(255,255,255,0.08)}
     .wall-reply{display:flex;gap:0.55rem;padding:0.5rem 0;font-size:0.9rem}
+    .wall-reply .r-body{flex:1}
     .ann-badge{display:inline-block;font-size:0.68rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#93c5fd;background:rgba(59,130,246,0.18);border-radius:999px;padding:0.15rem 0.5rem;margin-left:0.35rem}
     .av{width:40px;height:40px;border-radius:50%;background:#1a1a1a;flex-shrink:0;background-size:cover;background-position:center;display:grid;place-items:center;font-weight:700;font-size:0.85rem;color:#93c5fd}
     .av.sm{width:28px;height:28px;font-size:0.7rem}
@@ -37,23 +39,37 @@
       <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
-        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
-        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Online</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a>
+        </div>
       </div>
     </aside>
     <main class="main">
       <p class="org-date-line" id="date-line"></p>
       <div class="org-page-head">
-        <div><h1 class="org-page-title">Group Wall</h1><p class="org-page-sub">Updates & announcements · <span id="comm-name"></span></p></div>
+        <div>
+          <h1 class="org-page-title">Group Wall</h1>
+          <p class="org-page-sub">Updates &amp; announcements · <span id="comm-name"></span></p>
+        </div>
         <a class="btn btn-ghost" href="staff-hub.html" style="text-decoration:none">Staff Hub</a>
       </div>
       <div class="wall-composer" id="wall-composer">
         <div class="wall-compose-row">
           <div class="av" id="composer-avatar">?</div>
-          <textarea id="wall-text" placeholder="Share something with the team\u2026" rows="3"></textarea>
+          <textarea id="wall-text" placeholder="Share something with the team…" rows="3"></textarea>
         </div>
         <div class="wall-compose-actions">
-          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:#9aa3b5;cursor:pointer"><input type="checkbox" id="wall-announce"> Announcement</label>
+          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:#9aa3b5;cursor:pointer">
+            <input type="checkbox" id="wall-announce"> Announcement
+          </label>
           <button type="button" class="btn btn-primary" id="wall-post">Post</button>
         </div>
       </div>
@@ -62,7 +78,7 @@
   </div>
   <script src="app.js"></script>
   <script src="avatars.js?v=1"></script>
-  <script src="nav-guard.js?v=18"></script>
+  <script src="nav-guard.js?v=30"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
@@ -74,11 +90,18 @@
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     document.getElementById('comm-name').textContent = org.name || '';
     document.getElementById('date-line').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-    function esc(s) { return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>'); }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
     function wallKey(){ return 'guildora_wall_' + org.id; }
     function loadWall(){ try { return JSON.parse(localStorage.getItem(wallKey())||'[]'); } catch(e){ return []; } }
     function saveWall(list){ localStorage.setItem(wallKey(), JSON.stringify(list||[])); }
-    function can(action) { return typeof wallRoleCan === 'function' ? wallRoleCan(org, user, action) : true; }
+    function can(action) {
+      if (typeof wallRoleCan === 'function') return wallRoleCan(org, user, action);
+      return true;
+    }
+
     function renderWall() {
       var list = loadWall();
       var el = document.getElementById('wall-feed');
@@ -95,20 +118,25 @@
         var replies = (p.replies||[]).map(function(r){
           return '<div class="wall-reply"><div class="av sm" data-username="'+esc(r.user||'')+'">'+(r.user||'?')[0].toUpperCase()+'</div><div class="r-body"><strong>@'+esc(r.user||'?')+'</strong> <span class="text-muted" style="font-size:0.75rem">'+(r.at?new Date(r.at).toLocaleString():'')+'</span><div>'+esc(r.text||'')+'</div></div></div>';
         }).join('');
-        return '<div class="wall-post'+(p.announcement?' announcement':'')+'">' +
-          '<div class="wall-post-head"><div class="av" data-username="'+esc(p.user||'')+'">'+(p.user||'?')[0].toUpperCase()+'</div>' +
-          '<div class="meta"><div class="name">@'+esc(p.user||'?')+(p.announcement?'<span class="ann-badge">Announcement</span>':'')+'</div>' +
-          '<div class="when">'+(p.at?new Date(p.at).toLocaleString():'')+(p.edited?' \u00b7 edited':'')+'</div></div></div>' +
-          '<p class="wall-body">'+esc(p.text||'')+'</p>' +
-          (actions?'<div class="wall-actions">'+actions+'</div>':'') +
-          (replies?'<div class="wall-replies">'+replies+'</div>':'') + '</div>';
+        return '<div class="wall-post'+(p.announcement?' announcement':'')+'">'
+          + '<div class="wall-post-head">'
+          + '<div class="av" data-username="'+esc(p.user||'')+'">'+(p.user||'?')[0].toUpperCase()+'</div>'
+          + '<div class="meta"><div class="name">@'+esc(p.user||'?')+(p.announcement?'<span class="ann-badge">Announcement</span>':'')+'</div>'
+          + '<div class="when">'+(p.at?new Date(p.at).toLocaleString():'')+(p.edited?' · edited':'')+'</div></div></div>'
+          + '<p class="wall-body">'+esc(p.text||'')+'</p>'
+          + (actions?'<div class="wall-actions">'+actions+'</div>':'')
+          + (replies?'<div class="wall-replies">'+replies+'</div>':'')
+          + '</div>';
       }).join('');
+
+      if (typeof paintAllAvatars === 'function') paintAllAvatars();
       el.querySelectorAll('[data-username]').forEach(function(av) {
         if (typeof applyRobloxAvatar === 'function') applyRobloxAvatar(av, av.getAttribute('data-username'), av.classList.contains('sm') ? 28 : 40);
       });
+
       el.querySelectorAll('.w-del').forEach(function(b){
         b.onclick = async function(){
-          var ok = typeof guildoraConfirm === 'function' ? await guildoraConfirm('Delete this post?', 'Delete') : confirm('Delete?');
+          var ok = typeof guildoraConfirm === 'function' ? await guildoraConfirm('Delete this post?', 'Delete post') : confirm('Delete?');
           if (!ok) return;
           saveWall(loadWall().filter(function(x){ return String(x.id) !== String(b.getAttribute('data-id')); }));
           renderWall();
@@ -116,8 +144,9 @@
       });
       el.querySelectorAll('.w-edit').forEach(function(b){
         b.onclick = async function(){
+          var id = b.getAttribute('data-id');
           var list = loadWall();
-          var p = list.find(function(x){ return String(x.id)===String(b.getAttribute('data-id')); });
+          var p = list.find(function(x){ return String(x.id)===String(id); });
           if (!p) return;
           var next = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Edit your post', 'Edit', p.text || '') : prompt('Edit', p.text || '');
           if (next == null) return;
@@ -129,12 +158,13 @@
       });
       el.querySelectorAll('.w-reply').forEach(function(b){
         b.onclick = async function(){
+          var id = b.getAttribute('data-id');
           var text = typeof guildoraPrompt === 'function' ? await guildoraPrompt('Your reply', 'Reply', '') : prompt('Reply');
           if (text == null) return;
           text = String(text).trim();
           if (!text) return;
           var list = loadWall();
-          var p = list.find(function(x){ return String(x.id)===String(b.getAttribute('data-id')); });
+          var p = list.find(function(x){ return String(x.id)===String(id); });
           if (!p) return;
           p.replies = p.replies || [];
           p.replies.push({ user: user, text: text, at: Date.now() });
@@ -142,10 +172,17 @@
         };
       });
     }
+
     document.getElementById('wall-post').onclick = function(){
+      if (!can('post') && !can('create')) return;
       var text = document.getElementById('wall-text').value.trim();
       if (!text) return;
       var ann = document.getElementById('wall-announce').checked;
+      if (ann && !can('announce') && !can('announcement')) {
+        /* allow owners */
+        var isOwn = (org.ownerUsername||'').toLowerCase() === String(user).toLowerCase();
+        if (!isOwn) { document.getElementById('wall-announce').checked = false; ann = false; }
+      }
       var list = loadWall();
       list.unshift({ id: String(Date.now()), user: user, text: text, announcement: ann, at: Date.now(), replies: [] });
       saveWall(list);
@@ -153,7 +190,10 @@
       document.getElementById('wall-announce').checked = false;
       renderWall();
     };
+
     renderWall();
   </script>
+
+  <script src="guildora-assistant.js?v=3"></script>
 </body>
 </html>
