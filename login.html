@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign in | Guildora</title>
@@ -80,10 +81,10 @@
   </nav>
   <div class="login-wrap">
     <div class="saved-panel hidden" id="saved-panel">
-      <h2>Previous accounts on this browser</h2>
-      <p class="sub">Tap an account to sign in instantly, or remove ones you do not use.</p>
+      <h2>Continue with this account?</h2>
+      <p class="sub">You have signed in on this browser before. Continue with one of these, or use another account.</p>
       <div class="saved-list" id="saved-list"></div>
-      <button class="btn-ghost-full" type="button" id="btn-use-new">Use a different account</button>
+      <button class="btn-ghost-full" type="button" id="btn-use-new">Continue with another account</button>
     </div>
 
     <div class="login-card" id="step-agree">
@@ -180,7 +181,7 @@
         localStorage.setItem('guildora_profile', JSON.stringify(acct));
       }
       rememberAccount(acct);
-      location.href = 'dashboard.html';
+      location.href = '/menu';
     }
 
     function paintSaved() {
@@ -189,9 +190,11 @@
       var list = loadSaved();
       if (!list.length) {
         panel.classList.add('hidden');
+        document.getElementById('step-agree').classList.remove('hidden');
         return;
       }
       panel.classList.remove('hidden');
+      document.getElementById('step-agree').classList.add('hidden');
       box.innerHTML = list.map(function (a) {
         var name = a.username || '';
         var display = a.displayName || name;
@@ -201,7 +204,7 @@
         return (
           '<div class="saved-row" data-user="' + String(name).replace(/"/g, '') + '">' +
           av +
-          '<div class="meta"><strong>' + display + '</strong><span>@' + name + '</span></div>' +
+          '<div class="meta"><strong>Continue with ' + display + '</strong><span>@' + name + ' · signs you in</span></div>' +
           '<button type="button" class="rm" data-rm="' + String(name).replace(/"/g, '') + '">Remove</button>' +
           '</div>'
         );
@@ -235,7 +238,7 @@
     }
 
     if (typeof getUser === 'function' && getUser()) {
-      location.href = 'dashboard.html';
+      location.href = '/menu';
     }
 
     paintSaved();
@@ -334,7 +337,7 @@
 
     function finishLogin() {
       rememberAccount(pendingProfile);
-      location.href = 'dashboard.html';
+      location.href = '/menu';
     }
     document.getElementById('btn-finish').onclick = function () {
       setUserKey(document.getElementById('user-apikey').value);
@@ -342,5 +345,6 @@
     };
     document.getElementById('btn-skip-key').onclick = function () { finishLogin(); };
   </script>
+  <script src="/site-shell.js"></script>
 </body>
 </html>

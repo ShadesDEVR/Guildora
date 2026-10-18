@@ -1942,15 +1942,6 @@ async function fetchGroupRoles(orgId) {
     return [];
   }
 }
-function orgHasPro(org) {
-  try {
-    const u = (org && org.ownerUsername) || getUser();
-    const p = typeof effectiveOrgPlan === 'function' ? effectiveOrgPlan(org, u) : (org && org.plan);
-    return p === 'Pro' || p === 'Guild+' || p === 'Plus';
-  } catch (e) {
-    return false;
-  }
-}
 /** Promote in Roblox: always queue + try Open Cloud */
 async function promoteInRoblox(orgId, username, toRank, reason) {
   const payload = {

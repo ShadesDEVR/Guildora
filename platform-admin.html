@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Platform Admin | Guildora</title>
@@ -43,6 +44,7 @@
         <button type="button" class="pa-tile" data-sec="users"><h3>User badges</h3><p>Verified, owner, alliance, icon, hammer</p></button>
         <button type="button" class="pa-tile" data-sec="appeals"><h3>Appeals</h3><p>Approve or deny org appeals</p></button>
         <button type="button" class="pa-tile" data-sec="status"><h3>Server status</h3><p>Client-sided / down mode</p></button>
+        <button type="button" class="pa-tile" data-sec="support"><h3>Support</h3><p>Reply to members</p></button>
         <button type="button" class="pa-tile" data-sec="stats"><h3>Overview</h3><p>Counts</p></button>
       </div>
 
@@ -102,6 +104,13 @@
         </div>
       </div>
 
+
+      <div class="pa-section" id="sec-support">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Support inbox</h3></div>
+          <div class="set-window-body" id="support-admin-list"><p class="text-muted">No tickets.</p></div>
+        </div>
+      </div>
       <div class="pa-section" id="sec-stats">
         <div class="stats-grid">
           <div class="stat-card"><div class="label">Communities</div><div class="value yellow" id="st-orgs">0</div></div>
@@ -397,5 +406,46 @@
       refresh();
     })();
   </script>
+<script>
+    (function () {
+      var box = document.getElementById('support-admin-list');
+      if (!box) return;
+      function load() {
+        try { return JSON.parse(localStorage.getItem('guildora_support_tickets') || '[]'); } catch (e) { return []; }
+      }
+      function save(list) { localStorage.setItem('guildora_support_tickets', JSON.stringify(list)); }
+      function paint() {
+        var list = load();
+        if (!list.length) { box.innerHTML = '<p class="text-muted">No tickets yet. They show up when someone messages Support.</p>'; return; }
+        box.innerHTML = list.map(function (t) {
+          var replies = (t.replies || []).map(function (r) { return '<div style="color:#86efac;margin-top:0.3rem">@' + (r.from || 'admin') + ': ' + (r.text || '') + '</div>'; }).join('');
+          return '<div class="set-card" style="margin-bottom:0.6rem" data-id="' + t.id + '"><strong>@' + (t.from || '?') + '</strong><p style="margin:0.35rem 0">' + (t.text || '') + '</p>' + replies +
+            '<input data-reply placeholder="Reply" style="width:100%;margin-top:0.4rem;padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#0c0e14;color:#fff">' +
+            '<button type="button" class="btn btn-primary" data-send style="margin-top:0.4rem">Send reply</button></div>';
+        }).join('');
+        box.querySelectorAll('[data-send]').forEach(function (btn) {
+          btn.onclick = function () {
+            var card = btn.closest('[data-id]');
+            var id = card.getAttribute('data-id');
+            var text = (card.querySelector('[data-reply]').value || '').trim();
+            if (!text) return;
+            var list = load();
+            list.forEach(function (t) {
+              if (t.id === id) {
+                t.replies = t.replies || [];
+                t.replies.push({ from: (typeof getUser === 'function' ? getUser() : 'admin'), text: text, at: Date.now() });
+                t.status = 'replied';
+              }
+            });
+            save(list);
+            try { localStorage.setItem('guildora_support_unread', '0'); } catch (e) {}
+            paint();
+          };
+        });
+      }
+      paint();
+    })();
+</script>
+  <script src="/site-shell.js"></script>
 </body>
 </html>

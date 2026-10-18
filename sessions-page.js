@@ -128,6 +128,26 @@
     });
   }
 
+
+  function applySessionPlaces() {
+    var sel = document.getElementById('h-type');
+    var place = document.getElementById('h-place');
+    if (!sel || !org) return;
+    var list = org.sessionPlaces || [];
+    if (list.length) {
+      sel.innerHTML = list.map(function (p) {
+        return '<option value="' + String(p.type).replace(/"/g, '') + '" data-pid="' + (p.placeId || '') + '">' + p.type + (p.name ? ' · ' + p.name : '') + '</option>';
+      }).join('');
+    }
+    function fill() {
+      var opt = sel.options[sel.selectedIndex];
+      var pid = opt && opt.getAttribute('data-pid');
+      if (place && pid) place.value = pid;
+    }
+    sel.onchange = fill;
+    fill();
+  }
+
   function openHost() {
     state.hostMode = 'ondemand'; state.cohosts = []; state.supervisors = []; state.helpers = [];
     document.getElementById('opt-ondemand').classList.add('selected');

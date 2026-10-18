@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings | Guildora</title>
@@ -107,6 +108,7 @@
           <a href="#" data-panel="permissions">Permissions</a>
           <a href="#" data-panel="billing">Billing</a>
           <a href="#" data-panel="features">Features</a>
+          <a href="#" data-panel="places">Session places</a>
           <a href="#" data-panel="theme">Theme</a>
           <a href="#" data-panel="roblox">Roblox Integration</a>
           <a href="#" data-panel="progression">Time promotions <span class="pill">Pro</span></a>
@@ -172,6 +174,19 @@
             </div>
           </div>
 
+
+          <div class="set-panel" id="panel-places">
+            <div class="set-card">
+              <h2>Session places</h2>
+              <p class="sub">Send each session type to a game. Training can open your training center. Free plans save 4 places. Pro and Guild+ can save 12.</p>
+              <div id="place-rows"></div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem">
+                <button type="button" class="btn btn-ghost" id="place-add">Add place</button>
+                <button type="button" class="btn btn-primary" id="place-save">Save places</button>
+              </div>
+              <p id="place-msg" class="text-muted" style="margin-top:0.65rem;font-size:0.85rem"></p>
+            </div>
+          </div>
           <div class="set-panel" id="panel-features">
             <div class="set-card">
               <h2>Features</h2>
@@ -514,5 +529,69 @@
   </script>
 
   <script src="guildora-assistant.js?v=3"></script>
+
+  <script>
+    (function () {
+      var org = typeof getCurrentOrg === "function" ? getCurrentOrg() : null;
+      if (!org) return;
+      var box = document.getElementById("place-rows");
+      if (!box) return;
+      function limit() {
+        var plan = "Free";
+        try {
+          if (typeof getEffectiveOrgPlan === "function") plan = getEffectiveOrgPlan(org) || plan;
+          else if (typeof orgHasPro === "function" && orgHasPro(org)) plan = "Pro";
+          else plan = org.plan || "Free";
+        } catch (e) {}
+        return (plan === "Pro" || plan === "Guild+" || plan === "Plus") ? 12 : 4;
+      }
+      function rows() {
+        return Array.prototype.slice.call(box.querySelectorAll(".place-row"));
+      }
+      function addRow(item) {
+        item = item || { type: "Training", name: "", placeId: "" };
+        if (rows().length >= limit()) {
+          var msg = document.getElementById("place-msg");
+          if (msg) msg.textContent = "Free includes 4 places. Pro and Guild+ raise that to 12.";
+          return;
+        }
+        var row = document.createElement("div");
+        row.className = "place-row";
+        row.style.cssText = "display:grid;grid-template-columns:1fr 1.2fr 1fr auto;gap:0.4rem;margin-bottom:0.45rem";
+        row.innerHTML = '<input class="pt" placeholder="Session type" value="' + String(item.type || "").replace(/"/g, "") + '">' +
+          '<input class="pn" placeholder="Place name" value="' + String(item.name || "").replace(/"/g, "") + '">' +
+          '<input class="pp" placeholder="Place ID" value="' + String(item.placeId || "").replace(/"/g, "") + '">' +
+          '<button type="button" class="btn btn-ghost pr">Remove</button>';
+        row.querySelector(".pr").onclick = function () { row.remove(); };
+        box.appendChild(row);
+      }
+      var saved = org.sessionPlaces || [];
+      if (!saved.length) {
+        ["Training", "Shift", "Tryout", "Mass Shift"].forEach(function (n) { addRow({ type: n, name: "", placeId: "" }); });
+      } else saved.forEach(addRow);
+      document.getElementById("place-add").onclick = function () { addRow({ type: "", name: "", placeId: "" }); };
+      document.getElementById("place-save").onclick = function () {
+        var max = limit();
+        var list = rows().slice(0, max).map(function (row) {
+          return {
+            type: (row.querySelector(".pt").value || "").trim(),
+            name: (row.querySelector(".pn").value || "").trim(),
+            placeId: (row.querySelector(".pp").value || "").replace(/\D/g, "")
+          };
+        }).filter(function (x) { return x.type; });
+        var all = loadPlatformOrgs();
+        var o = all.find(function (x) { return String(x.id) === String(org.id); });
+        if (o) {
+          o.sessionPlaces = list;
+          if (!o.slug && typeof guildoraSlug === "function") o.slug = guildoraSlug(o);
+          savePlatformOrgs(all);
+        }
+        var msg = document.getElementById("place-msg");
+        if (msg) msg.textContent = "Saved " + list.length + " of " + max + " places. Host a session and the type fills the game.";
+      };
+    })();
+  </script>
+
+  <script src="/site-shell.js"></script>
 </body>
 </html>

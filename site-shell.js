@@ -1,0 +1,154 @@
+/* Cookies, pretty URLs, solid background, domain guildora.online */
+(function () {
+  window.GUILDORA_ORIGIN = 'https://guildora.online';
+
+  var SIMPLE = {
+    'index.html': '/',
+    'login.html': '/login',
+    'dashboard.html': '/menu',
+    'pricing.html': '/pricing',
+    'terms.html': '/terms',
+    'privacy.html': '/privacy',
+    'platform-admin.html': '/admin',
+    'user-settings.html': '/account'
+  };
+  var ORG_PAGES = {
+    'org-home.html': '',
+    'org-sessions.html': 'sessions',
+    'org-settings.html': 'settings',
+    'org-modcalls.html': 'modcalls',
+    'org-ranks.html': 'ranks',
+    'org-rules.html': 'rules',
+    'org-users.html': 'staff',
+    'org-lookup.html': 'lookup',
+    'org-wall.html': 'wall',
+    'org-activity.html': 'activity',
+    'org-leaderboard.html': 'leaderboard',
+    'org-servers.html': 'servers',
+    'org-appeals.html': 'appeals',
+    'org-history.html': 'history',
+    'org-notices.html': 'notices',
+    'org-profile.html': 'profile',
+    'org-quotas.html': 'quotas',
+    'org-badges.html': 'badges',
+    'org-alliances.html': 'alliances',
+    'org-admin.html': 'manage'
+  };
+  var RESERVED = { login: 1, menu: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1 };
+
+  function slugify(name) {
+    var s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return s.slice(0, 40);
+  }
+  window.guildoraSlug = function (org) {
+    if (!org) return '';
+    if (org.slug) return String(org.slug).toLowerCase();
+    return slugify(org.name) || 'org';
+  };
+
+  function fileOf(href) {
+    var clean = String(href || '').split('#')[0].split('?')[0];
+    return clean.split('/').pop() || '';
+  }
+
+  window.guildoraPretty = function (href) {
+    if (!href || href.indexOf('://') >= 0 || href.charAt(0) === '#') return null;
+    var file = fileOf(href);
+    var extra = '';
+    var q = href.indexOf('?');
+    var h = href.indexOf('#');
+    if (q >= 0) extra += href.slice(q, h >= 0 && h > q ? h : undefined);
+    if (h >= 0) extra += href.slice(h);
+    if (SIMPLE[file]) return SIMPLE[file] + extra;
+    if (file === 'staff-hub.html') {
+      var orgS = (typeof getCurrentOrg === 'function' && getCurrentOrg()) || null;
+      var slugS = window.guildoraSlug(orgS) || 'org';
+      if (location.hostname.indexOf('staff.') === 0) return '/' + slugS + extra;
+      return '/staff/' + slugS + extra;
+    }
+    if (ORG_PAGES[file] === undefined) return null;
+    var org = (typeof getCurrentOrg === 'function' && getCurrentOrg()) || null;
+    var slug = window.guildoraSlug(org);
+    if (!slug) return null;
+    var sub = ORG_PAGES[file];
+    return '/' + slug + (sub ? '/' + sub : '') + extra;
+  };
+
+  function bindClicks() {
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+      var href = a.getAttribute('href');
+      var pretty = window.guildoraPretty(href);
+      if (!pretty) return;
+      e.preventDefault();
+      location.href = pretty;
+    });
+  }
+
+  function applySlug() {
+    var parts = location.pathname.split('/').filter(Boolean);
+    if (!parts.length || typeof loadPlatformOrgs !== 'function' || typeof setCurrentOrgId !== 'function') return;
+    var staffHost = location.hostname.indexOf('staff.') === 0;
+    var slug = staffHost ? parts[0] : (parts[0] === 'staff' ? parts[1] : parts[0]);
+    if (!slug || slug.indexOf('.') >= 0) return;
+    if (!staffHost && parts[0] !== 'staff' && RESERVED[slug]) return;
+    var all = loadPlatformOrgs() || [];
+    var org = null;
+    for (var i = 0; i < all.length; i++) {
+      if (window.guildoraSlug(all[i]) === String(slug).toLowerCase()) { org = all[i]; break; }
+    }
+    if (org) setCurrentOrgId(org.id);
+  }
+
+  function solidBg() {
+    var bg = '#0c0e14';
+    document.documentElement.style.background = bg;
+    if (document.body) document.body.style.background = bg;
+    var glow = document.getElementById('cursor-glow');
+    if (glow) glow.style.display = 'none';
+  }
+
+  function cookies() {
+    try { if (localStorage.getItem('guildora_cookie_ok') === '1') return; } catch (e) { return; }
+    if (document.getElementById('g-cookies')) return;
+    var bar = document.createElement('div');
+    bar.id = 'g-cookies';
+    bar.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483600;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;background:#12141c;color:#e4e4e7;border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.45);font:500 14px/1.4 Inter,system-ui,sans-serif';
+    bar.innerHTML = '<span style="flex:1;min-width:200px">Guildora uses cookies on <strong>guildora.online</strong> to keep you signed in and remember this browser. <a href="/privacy" style="color:#93c5fd">Privacy</a></span><button type="button" id="g-cookie-ok" style="border:0;background:#2563eb;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Accept</button>';
+    document.body.appendChild(bar);
+    document.getElementById('g-cookie-ok').onclick = function () {
+      try { localStorage.setItem('guildora_cookie_ok', '1'); } catch (e) {}
+      bar.remove();
+    };
+  }
+
+  function staffSwap() {
+    if (location.hostname.indexOf('staff.') !== 0) return;
+    if (document.body && document.body.id === 'page-staff-hub') return;
+    var parts = location.pathname.split('/').filter(Boolean);
+    if (parts.length !== 1 || parts[0].indexOf('.') >= 0 || RESERVED[parts[0]]) return;
+    if (sessionStorage.getItem('guildora_staff_swap') === '1') return;
+    sessionStorage.setItem('guildora_staff_swap', '1');
+    fetch('/staff-hub.html', { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+      document.open();
+      document.write(html);
+      document.close();
+    }).catch(function () {});
+  }
+
+  function boot() {
+    solidBg();
+    applySlug();
+    bindClicks();
+    cookies();
+    staffSwap();
+    var copy = document.querySelector('.footer-copy');
+    if (copy && copy.textContent.indexOf('guildora.online') < 0) {
+      copy.insertAdjacentHTML('beforeend', ' · guildora.online');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

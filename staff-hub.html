@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Staff Hub | Guildora</title>
@@ -256,7 +257,7 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body>
+<body id="page-staff-hub">
   <div class="bg"></div>
   <div class="wrap">
     <div id="gate" class="gate" style="display:none">
@@ -402,11 +403,9 @@
           <p class="msg" id="dom-msg"></p>
           <div class="domain-box">
             <strong style="color:var(--text)">Setup (Cloudflare)</strong><br>
-            1. In your domain’s DNS (e.g. aquaspringslake.xyz) add a <strong>CNAME</strong>:<br>
-            <code>staffhub</code> → your Guildora Pages host (e.g. <code>guildora.app</code> or <code>your-project.pages.dev</code>)<br>
-            2. In <strong>Cloudflare Pages → Custom domains</strong> add <code>staffhub.aquaspringslake.xyz</code><br>
-            3. Save the hostname here, wait for SSL (~1–5 min)<br>
-            4. Open <code>https://staffhub.aquaspringslake.xyz</code> — it loads this org’s Staff Hub
+            1. Built-in: <code>https://staff.guildora.online/yourgroup</code> after you add DNS name <code>staff</code> on guildora.online<br>
+            2. Or open <code>https://guildora.online/staff/yourgroup</code><br>
+            3. Optional custom hostname: CNAME it to this site and add it under Custom domains<br>
           </div>
         </div>
       </section>
@@ -746,5 +745,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=3"></script>
+  <script src="/site-shell.js"></script>
 </body>
 </html>

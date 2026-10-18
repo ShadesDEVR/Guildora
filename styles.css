@@ -17,10 +17,11 @@
 html, body { min-height: 100%; }
 body {
   font-family: var(--font);
-  background: var(--bg);
+  background: #0c0e14;
   color: var(--text);
   line-height: 1.5;
 }
+#cursor-glow { display: none !important; }
 a { color: var(--blue); }
 #cursor-glow {
   pointer-events: none;

@@ -12,10 +12,8 @@
   --radius: 14px;
   --radius-lg: 18px;
 }
-body { background: #050505 !important; -webkit-font-smoothing: antialiased; }
-#cursor-glow {
-  background: radial-gradient(circle, rgba(244,63,94,0.08), transparent 70%) !important;
-}
+body { background: #0c0e14 !important; -webkit-font-smoothing: antialiased; }
+#cursor-glow { display: none !important; }
 /* Buttons: pink · blue · green only */
 .btn {
   border-radius: 999px !important;
