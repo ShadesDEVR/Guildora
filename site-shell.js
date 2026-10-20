@@ -115,7 +115,7 @@
     if (document.getElementById('g-cookies')) return;
     var bar = document.createElement('div');
     bar.id = 'g-cookies';
-    bar.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483600;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;background:#12141c;color:#e4e4e7;border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.45);font:500 14px/1.4 Inter,system-ui,sans-serif';
+    bar.style.cssText = 'position:fixed;left:16px;right:84px;bottom:16px;z-index:2147483000;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;background:#12141c;color:#e4e4e7;border:1px solid rgba(255,255,255,0.08);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.45);font:500 14px/1.4 Inter,system-ui,sans-serif';
     bar.innerHTML = '<span style="flex:1;min-width:200px">Guildora uses cookies on <strong>guildora.online</strong> to keep you signed in and remember this browser. <a href="/privacy" style="color:#93c5fd">Privacy</a></span><button type="button" id="g-cookie-ok" style="border:0;background:#2563eb;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Accept</button>';
     document.body.appendChild(bar);
     document.getElementById('g-cookie-ok').onclick = function () {
@@ -138,11 +138,26 @@
     }).catch(function () {});
   }
 
+  function ensureAssistant() {
+    if (document.querySelector('script[src*="guildora-assistant"]')) {
+      if (window.GuildoraSupport && window.GuildoraSupport.mount) window.GuildoraSupport.mount();
+      return;
+    }
+    var s = document.createElement('script');
+    s.id = 'guildora-assistant-js';
+    s.src = '/guildora-assistant.js?v=5';
+    s.onload = function () {
+      if (window.GuildoraSupport && window.GuildoraSupport.mount) window.GuildoraSupport.mount();
+    };
+    document.body.appendChild(s);
+  }
+
   function boot() {
     solidBg();
     applySlug();
     bindClicks();
     cookies();
+    ensureAssistant();
     staffSwap();
     var copy = document.querySelector('.footer-copy');
     if (copy && copy.textContent.indexOf('guildora.online') < 0) {

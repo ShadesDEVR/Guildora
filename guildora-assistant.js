@@ -126,7 +126,7 @@
     var list = loadTickets();
     var t = {
       id: 't_' + Date.now(),
-      from: getUserName() || 'anonymous',
+      from: getUserName() || 'Guest',
       orgId: orgId() || null,
       text: String(text || '').trim(),
       status: 'open',
@@ -166,9 +166,9 @@
       '.g-ai-suggest a{display:flex;align-items:center;gap:0.5rem;padding:0.65rem 0.85rem;color:#e2e8f0;text-decoration:none;font-size:0.86rem;border-bottom:1px solid rgba(255,255,255,0.04)}',
       '.g-ai-suggest a:hover{background:rgba(59,130,246,0.12)}',
       '.g-ai-wrap{position:relative;flex:1;display:flex}',
-      '.g-support-btn{position:fixed !important;right:16px !important;bottom:16px !important;z-index:2147483000 !important;width:52px;height:52px;padding:0;border-radius:50%;border:none;cursor:pointer;background:#2563eb;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.4);display:flex !important;align-items:center;justify-content:center;visibility:visible !important;opacity:1 !important}',
+      '.g-support-btn{position:fixed !important;right:16px !important;bottom:16px !important;z-index:2147483646 !important;width:52px;height:52px;padding:0;border-radius:50%;border:none;cursor:pointer;background:#2563eb;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.4);display:flex !important;align-items:center;justify-content:center;visibility:visible !important;opacity:1 !important;pointer-events:auto !important}',
       '.g-support-btn:hover{transform:scale(1.06)}',
-      '.g-support-panel{position:fixed !important;right:16px !important;bottom:76px !important;z-index:2147483001 !important;width:min(360px,calc(100vw - 1.5rem));max-height:min(480px,70vh);background:#0e1219;border:1px solid rgba(255,255,255,0.1);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.5);display:none;flex-direction:column;overflow:hidden}',
+      '.g-support-panel{position:fixed !important;right:16px !important;bottom:78px !important;z-index:2147483646 !important;width:min(360px,calc(100vw - 1.5rem));max-height:min(480px,70vh);background:#0e1219;border:1px solid rgba(255,255,255,0.1);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.5);display:none;flex-direction:column;overflow:hidden}',
       '.g-support-panel.open{display:flex}',
       '.g-support-hd{padding:0.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between}',
       '.g-support-hd strong{color:#f1f5f9;font-size:0.92rem}',
@@ -265,7 +265,11 @@
   }
 
   function mountSupport() {
-    if (document.getElementById('g-support-btn')) return;
+    if (document.getElementById('g-support-btn') && document.getElementById('g-support-panel')) return;
+    var stale = document.getElementById('g-support-btn');
+    if (stale) stale.remove();
+    var stalePanel = document.getElementById('g-support-panel');
+    if (stalePanel) stalePanel.remove();
     var btn = document.createElement('button');
     btn.id = 'g-support-btn';
     btn.className = 'g-support-btn';
@@ -305,7 +309,7 @@
           pushBot('AI mode — ask to find a tab or how something works.');
         } else if (mode === 'human') {
           var mine = loadTickets().filter(function (t) {
-            return String(t.from || '').toLowerCase() === String(getUserName() || '').toLowerCase();
+            return String(t.from || '').toLowerCase() === String(getUserName() || 'Guest').toLowerCase();
           });
           if (!mine.length) pushBot('Describe your issue. GSDobie and Bixqen can reply from Platform Admin.');
           else {
@@ -398,6 +402,7 @@
     }
   }
 
+  window.GuildoraSupport = { open: openSupport, mount: mountSupport };
   function boot() {
     if (!document.body) return;
     css();
