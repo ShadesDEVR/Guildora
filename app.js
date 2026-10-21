@@ -171,23 +171,28 @@ async function apiDeleteOrg(id) {
 
 /* Guildora core — static frontend, backend later */
 const ADMINS = ['GSDobie', 'bixqen', 'gsdobie', 'Bixqen'];
-const CREATE_LIMITS = { Free: 3, Pro: 5, 'Guild+': 15, Plus: 15 };
+const CREATE_LIMITS = { Free: 3, Pro: 5, Premium: 5, 'Guild+': 15, Plus: 15 };
+function normalizeOrgPlan(p) {
+  if (!p || p === 'Free') return 'Free';
+  if (p === 'Plus' || p === 'Guild Plus' || p === 'Guild+') return 'Guild+';
+  if (p === 'Pro' || p === 'Premium') return 'Premium';
+  return String(p);
+}
 function getEffectiveOrgPlan(org, username) {
   if (!org) return 'Free';
   // Prefer account-level subscription for the owner
   if (typeof effectiveOrgPlan === 'function') {
     try {
       const p = effectiveOrgPlan(org, username || (typeof getUser === 'function' ? getUser() : null) || org.ownerUsername);
-      if (p) return p === 'Plus' ? 'Guild+' : p;
+      if (p) return normalizeOrgPlan(p);
     } catch (e) {}
   }
   const p = org.plan || 'Free';
-  if (p === 'Plus') return 'Guild+';
-  return p;
+  return normalizeOrgPlan(p);
 }
 function orgHasPro(org, username) {
   const p = getEffectiveOrgPlan(org, username);
-  return p === 'Pro' || p === 'Guild+' || p === 'Plus';
+  return p === 'Premium' || p === 'Pro' || p === 'Guild+' || p === 'Plus';
 }
 
 const EMOJI_POOL = ['🌟','🔥','💎','🚀'];
@@ -719,7 +724,7 @@ function applyUserTheme() {
     }
     const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default' };
     const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
-    const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+    const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
     const isGuild = plan === 'Guild+' || plan === 'Plus';
     let theme = (prefs && prefs.theme) || 'default';
     if (!isPro && (theme === 'gradient' || theme === 'glass' || theme === 'wave')) theme = 'default';
@@ -776,16 +781,15 @@ function userPlanLabel(username) {
     return 'Free';
   }
   const p = acct.plan || 'Free';
-  if (p === 'Plus') return 'Guild+';
-  return p;
+  return normalizeOrgPlan(p);
 }
 function planBadgeHtml(plan, show) {
   if (!show || !plan || plan === 'Free') return '';
   if (plan === 'Guild+' || plan === 'Plus') {
     return '<span class="plan-badge guild" title="Guild+"><span class="g-icon">★</span> Guild+</span>';
   }
-  if (plan === 'Pro') {
-    return '<span class="plan-badge pro" title="Pro">Pro</span>';
+  if (plan === 'Premium' || plan === 'Pro') {
+    return '<span class="plan-badge pro" title="Premium">Premium</span>';
   }
   return '';
 }
@@ -824,6 +828,7 @@ function paintUserSettingsPanel() {
   const profile = typeof getUserProfile === 'function' ? getUserProfile() : {};
   const display = profile.displayName || profile.username || u;
   const plan = userPlanLabel(u);
+  const perk = typeof getUserPerk === 'function' ? getUserPerk(u) : 'Free';
   const prefs = getUserPrefs();
   const av = document.getElementById('usp-avatar');
   const chipAv = document.getElementById('user-avatar');
@@ -837,7 +842,7 @@ function paintUserSettingsPanel() {
   if (dn) dn.textContent = display;
   if (un) un.textContent = '@' + u;
   const badgeRow = document.getElementById('usp-badge-row');
-  if (badgeRow) badgeRow.innerHTML = planBadgeHtml(plan, true);
+  if (badgeRow) badgeRow.innerHTML = planBadgeHtml(plan, plan !== 'Free') + (perk === 'Pro' ? '<span class="plan-badge pro" title="Pro">Pro</span>' : '');
 
   const themes = [
     { id: 'default', label: 'Default', need: 'free' },
@@ -848,8 +853,8 @@ function paintUserSettingsPanel() {
     { id: 'wave', label: 'Wave', need: 'pro' },
     { id: 'aura', label: 'Aura', need: 'guild' },
   ];
-  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
-  const isGuild = plan === 'Guild+' || plan === 'Plus';
+  const isPro = perk === 'Pro' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u));
+  const isGuild = isPro;
   const box = document.getElementById('usp-themes');
   if (box) {
     box.innerHTML = themes.map(function (t) {
@@ -870,7 +875,7 @@ function paintUserSettingsPanel() {
   const showBadges = document.getElementById('usp-show-badges');
   if (showBadges) {
     showBadges.checked = prefs.showBadges !== false;
-    showBadges.disabled = plan === 'Free';
+    showBadges.disabled = plan === 'Free' && perk !== 'Pro';
     showBadges.onchange = function () {
       setUserPrefs({ showBadges: !!showBadges.checked });
       paintUserChipBadges();
@@ -893,17 +898,19 @@ function paintUserChipBadges() {
   const profile = typeof getUserProfile === 'function' ? getUserProfile() : {};
   const display = profile.displayName || u;
   const plan = userPlanLabel(u);
+  const perk = typeof getUserPerk === 'function' ? getUserPerk(u) : 'Free';
   const prefs = getUserPrefs();
-  const show = prefs.showBadges !== false && plan !== 'Free';
+  const show = prefs.showBadges !== false && (plan !== 'Free' || perk === 'Pro');
 
   if (chip) {
     chip.classList.remove('nameplate-pro-wrap', 'nameplate-guild-wrap');
     if (show && (plan === 'Guild+' || plan === 'Plus')) chip.classList.add('nameplate-guild-wrap');
-    else if (show && plan === 'Pro') chip.classList.add('nameplate-pro-wrap');
+    else if (show && (plan === 'Premium' || plan === 'Pro' || perk === 'Pro')) chip.classList.add('nameplate-pro-wrap');
   }
 
-  const nameClass = show && (plan === 'Guild+' || plan === 'Plus') ? 'nameplate-guild' : (show && plan === 'Pro' ? 'nameplate-pro' : '');
-  nameEl.innerHTML = '<span class="' + nameClass + '">' + (display || u) + '</span>' + planBadgeHtml(plan, show);
+  const nameClass = show && (plan === 'Guild+' || plan === 'Plus') ? 'nameplate-guild' : (show && (plan === 'Premium' || plan === 'Pro' || perk === 'Pro') ? 'nameplate-pro' : '');
+  const perkHtml = perk === 'Pro' ? '<span class="plan-badge pro" title="Pro">Pro</span>' : '';
+  nameEl.innerHTML = '<span class="' + nameClass + '">' + (display || u) + '</span>' + planBadgeHtml(plan, show && plan !== 'Free') + perkHtml;
 }
 
 function paintUserChip() {
@@ -1341,7 +1348,7 @@ function applyOrgTheme(org) {
   const plan = (org && typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, org.ownerUsername) : ((org && org.plan) || 'Free');
   const settings = org && org.id ? loadOrgSettings(org.id) : {};
   let theme = settings.theme || 'default';
-  const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+  const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
   const isPlus = plan === 'Guild+' || plan === 'Plus';
   if (!isPro) theme = 'default';
   if ((theme === 'custom' || theme === 'aura') && !isPlus) theme = isPro ? 'gradient' : 'default';
@@ -1615,20 +1622,49 @@ async function setBillingSettings(settings) {
   return api('/billing/settings', { method: 'PUT', body: JSON.stringify(settings || {}) });
 }
 async function claimFreePlan(plan, billing) {
+  if (billing === 'forever') throw new Error('Permanent plans are no longer sold.');
+  const apiPlan = plan === 'Premium' ? 'Pro' : plan;
   return api('/billing/claim-free', {
     method: 'POST',
-    body: JSON.stringify({ plan: plan, billing: billing || 'monthly' }),
+    body: JSON.stringify({ plan: apiPlan, billing: billing || 'monthly', product: plan }),
   });
 }
 async function startCheckout(plan, billing) {
+  if (billing === 'forever') throw new Error('Permanent plans are no longer sold.');
   if (!apiEnabled()) throw new Error('API offline');
+  try { sessionStorage.setItem('guildora_checkout_plan', plan); } catch (e) {}
   const origin = location.origin;
+  const apiPlan = plan === 'Premium' ? 'Pro' : plan;
   const data = await api('/billing/checkout', {
     method: 'POST',
-    body: JSON.stringify({ plan: plan, billing: billing, origin: origin }),
+    body: JSON.stringify({ plan: apiPlan, billing: billing, origin: origin, product: plan }),
   });
   if (!data || !data.url) throw new Error('No checkout URL');
   return data.url;
+}
+
+function applyPurchasedPlan(username, requestedPlan, serverPlan) {
+  const who = username || getUser();
+  const want = requestedPlan || (serverPlan && (serverPlan.product || serverPlan.plan)) || '';
+  if (want === 'Pro' || want === 'UserPro') {
+    setUserPerk(who, {
+      plan: 'Pro',
+      active: true,
+      billing: (serverPlan && serverPlan.billing) || 'monthly',
+      source: (serverPlan && serverPlan.source) || 'paid'
+    });
+    return getUserPerk(who);
+  }
+  const orgPlan = (want === 'Guild+' || want === 'Plus' || want === 'Guild Plus') ? 'Guild+' : 'Premium';
+  setAccountPlan(who, Object.assign({}, serverPlan || {}, {
+    plan: orgPlan,
+    active: true,
+    source: (serverPlan && serverPlan.source) || 'paid',
+    billing: (serverPlan && serverPlan.billing) || 'monthly',
+    foreverOrgId: null
+  }));
+  if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(who);
+  return getAccountPlan(who);
 }
 
 async function confirmCheckoutSession(sessionId) {
@@ -1711,16 +1747,14 @@ function effectiveOrgPlan(org, username) {
   // Only paid / gifted / admin source upgrades apply
   const allowed = typeof accountPlanIsPaidOrGranted === 'function' ? accountPlanIsPaidOrGranted(acct) : false;
   if (allowed && acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && acct.plan && acct.plan !== 'Free') {
-    return acct.plan === 'Plus' ? 'Guild+' : acct.plan;
+    return normalizeOrgPlan(acct.plan);
   }
   if (allowed && acct.active && acct.plan && acct.plan !== 'Free' &&
       (org.ownerUsername || '').toLowerCase() === String(who || '').toLowerCase()) {
-    return acct.plan === 'Plus' ? 'Guild+' : acct.plan;
+    return normalizeOrgPlan(acct.plan);
   }
-  // Org record may still say Pro if previously set — trust only if source was granted server-side later
   const p = org.plan || 'Free';
-  if (p === 'Plus') return 'Guild+';
-  return p;
+  return normalizeOrgPlan(p);
 }
 function syncOwnedOrgsToAccountPlan(username) {
   const acct = getAccountPlan(username);
@@ -1827,10 +1861,23 @@ function saveOrgServers(orgId, list) {
 
 
 function rankBindLimit(plan) {
-  plan = plan || 'Free';
-  if (plan === 'Guild+' || plan === 'Plus') return 244;
-  if (plan === 'Pro') return 40;
+  plan = normalizeOrgPlan(plan || 'Free');
+  if (plan === 'Guild+') return 244;
+  if (plan === 'Premium') return 40;
   return 15;
+}
+function getUserPerk(username) {
+  const u = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'Pro';
+  try {
+    const p = JSON.parse(localStorage.getItem('guildora_user_perk_' + u) || '{}');
+    if (p && p.active && p.plan === 'Pro') return 'Pro';
+  } catch (e) {}
+  return 'Free';
+}
+function setUserPerk(username, data) {
+  const u = String(username || '').toLowerCase();
+  localStorage.setItem('guildora_user_perk_' + u, JSON.stringify(Object.assign({ plan: 'Free', active: false }, data, { updatedAt: Date.now() })));
 }
 function loadRankBinds(orgId) {
   try {

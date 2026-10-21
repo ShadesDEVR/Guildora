@@ -124,12 +124,13 @@
       <div class="set-window" style="margin-top:1.5rem">
         <div class="set-window-head"><h3><span class="dot"></span> Grant plan</h3></div>
         <div class="set-window-body">
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Gift Pro or Guild+ to a user (no payment). Only platform admins.</p>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Gift a personal Pro, or Premium / Guild Plus for every org they own. No charge.</p>
           <div class="search-row">
             <input type="text" id="grant-user" placeholder="Roblox username">
-            <select id="grant-plan" style="min-width:120px">
-              <option value="Pro">Pro</option>
-              <option value="Guild+">Guild+</option>
+            <select id="grant-plan" style="min-width:140px">
+              <option value="UserPro">User Pro</option>
+              <option value="Premium">Premium (org)</option>
+              <option value="Guild+">Guild Plus (org)</option>
               <option value="Free">Free (revoke)</option>
             </select>
             <button class="btn btn-primary" type="button" id="btn-grant-plan">Grant</button>
@@ -152,38 +153,7 @@
 
     </main>
   </div>
-  <script src="app.js">
-    (async function () {
-      const statusEl = document.getElementById('free-mode-status');
-      const btn = document.getElementById('btn-free-mode');
-      if (!btn) return;
-      let freeMode = false;
-      async function refresh() {
-        try {
-          const s = await fetchBillingSettings();
-          freeMode = !!(s && s.freeMode);
-          if (statusEl) {
-            statusEl.innerHTML = freeMode
-              ? '<strong style="color:#4ade80">Free mode: ON</strong> — users get plans without paying.'
-              : '<strong>Free mode: OFF</strong> — users must pay via Stripe.';
-          }
-          btn.textContent = freeMode ? 'Turn free mode OFF (require payment)' : 'Turn free mode ON (everyone free)';
-        } catch (e) {
-          if (statusEl) statusEl.textContent = 'Could not load billing settings (deploy worker?).';
-        }
-      }
-      btn.onclick = async function () {
-        try {
-          await setBillingSettings({ freeMode: !freeMode });
-          await refresh();
-          guildoraAlert(freeMode ? 'Free mode is ON' : 'Free mode is OFF — payments required', 'Payment mode');
-        } catch (e) {
-          guildoraAlert(String(e && e.message ? e.message : e), 'Payment mode');
-        }
-      };
-      refresh();
-    })();
-  </script>
+  <script src="app.js"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
@@ -374,6 +344,31 @@
 
     renderOrgs();
     renderStats();
+
+    var grantBtn = document.getElementById('btn-grant-plan');
+    if (grantBtn) grantBtn.onclick = function () {
+      var name = (document.getElementById('grant-user').value || '').trim();
+      var plan = document.getElementById('grant-plan').value;
+      if (!name) { guildoraAlert('Type a username.', 'Plans'); return; }
+      if (plan === 'UserPro') {
+        setUserPerk(name, { plan: 'Pro', active: true, billing: 'gifted', source: 'gifted' });
+        guildoraAlert('User Pro is on for @' + name + '. It does not change their organizations.', 'Plans');
+        return;
+      }
+      if (plan === 'Free') {
+        setUserPerk(name, { plan: 'Free', active: false, source: 'free' });
+        setAccountPlan(name, { plan: 'Free', active: true, source: 'free', billing: 'none', foreverOrgId: null });
+        var owned = loadPlatformOrgs();
+        owned.forEach(function (o) {
+          if (String(o.ownerUsername || '').toLowerCase() === name.toLowerCase()) o.plan = 'Free';
+        });
+        savePlatformOrgs(owned);
+        guildoraAlert('Plans removed for @' + name + '.', 'Plans');
+        return;
+      }
+      grantAccountPlan(name, plan, { billing: 'gifted' });
+      guildoraAlert(plan + ' is on for @' + name + '. Organizations they own pick it up.', 'Plans');
+    };
   
     (async function () {
       const statusEl = document.getElementById('free-mode-status');
@@ -435,6 +430,9 @@
                 t.replies = t.replies || [];
                 t.replies.push({ from: (typeof getUser === 'function' ? getUser() : 'admin'), text: text, at: Date.now() });
                 t.status = 'replied';
+                if (t.from && typeof pushMail === 'function') {
+                  pushMail(t.from, { id: 'sup' + Date.now(), type: 'support', title: 'Support replied', body: text, from: (typeof getUser === 'function' ? getUser() : 'Guildora'), at: Date.now(), read: false });
+                }
               }
             });
             save(list);

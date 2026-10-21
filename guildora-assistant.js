@@ -21,6 +21,7 @@
     { href: 'org-rules.html', name: 'Rules', keys: 'rules guidelines handbook' },
     { href: 'org-ranks.html', name: 'Ranking', keys: 'ranking ranks roles permissions binds promote demote' },
     { href: 'org-badges.html', name: 'Badges', keys: 'badge badges verified business icons' },
+    { href: 'org-plans.html', name: 'Plans', keys: 'plans pricing premium guild plus pro buy upgrade billing checkout' },
     { href: 'org-settings.html', name: 'Settings', keys: 'settings theme plan rankbot connector integration' },
     { href: 'staff-hub.html', name: 'Staff Hub', keys: 'staff hub admin panel quotas moderation' }
   ];
@@ -142,14 +143,103 @@
   }
   function replyTicket(id, text) {
     var list = loadTickets();
+    var hit = null;
     for (var i = 0; i < list.length; i++) {
       if (list[i].id === id) {
         list[i].replies = list[i].replies || [];
         list[i].replies.push({ from: getUserName() || 'admin', text: text, at: Date.now() });
         list[i].status = 'replied';
+        hit = list[i];
       }
     }
     saveTickets(list);
+    if (hit && hit.from && typeof pushMail === 'function') {
+      pushMail(hit.from, {
+        id: 'sup' + Date.now(),
+        type: 'support',
+        title: 'Support replied',
+        body: text,
+        from: getUserName() || 'Guildora',
+        at: Date.now(),
+        read: false
+      });
+    }
+    try {
+      if (window.Notification && Notification.permission === 'granted') {
+        var me = String(getUserName() || '').toLowerCase();
+        if (hit && String(hit.from || '').toLowerCase() === me) {
+          new Notification('Guildora support', { body: text });
+        }
+      }
+    } catch (e) {}
+    return hit;
+  }
+  function cannedList() {
+    var base = [
+      'Thanks for writing in. What org is this, and what were you trying to do?',
+      'Can you hard refresh (Ctrl+Shift+R) and tell me if it still happens?',
+      'That feature is on Premium or Guild Plus. Open Plans inside the org to upgrade.',
+      'I closed this on our side. Reply here if it comes back.'
+    ];
+    try {
+      var extra = JSON.parse(localStorage.getItem('guildora_support_canned') || '[]');
+      if (extra && extra.length) return base.concat(extra);
+    } catch (e) {}
+    return base;
+  }
+  function saveCustomCanned(text) {
+    var extra = [];
+    try { extra = JSON.parse(localStorage.getItem('guildora_support_canned') || '[]'); } catch (e) {}
+    extra.unshift(text);
+    localStorage.setItem('guildora_support_canned', JSON.stringify(extra.slice(0, 12)));
+  }
+  function askText(title, placeholder) {
+    return new Promise(function (resolve) {
+      var ov = document.createElement('div');
+      ov.className = 'overlay active';
+      ov.style.zIndex = '2147483647';
+      ov.innerHTML = '<div class="modal" style="max-width:420px"><h2>' + title + '</h2><input id="g-ask" style="width:100%;margin:0.8rem 0 1rem;padding:0.6rem 0.7rem;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#12161f;color:#fff" placeholder="' + (placeholder || '') + '"><div class="modal-actions"><button class="btn btn-ghost" type="button" data-no>Cancel</button><button class="btn btn-primary" type="button" data-yes>Save</button></div></div>';
+      document.body.appendChild(ov);
+      var input = ov.querySelector('#g-ask');
+      input.focus();
+      function done(val) { ov.remove(); resolve(val); }
+      ov.querySelector('[data-no]').onclick = function () { done(''); };
+      ov.querySelector('[data-yes]').onclick = function () { done((input.value || '').trim()); };
+      input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); done((input.value || '').trim()); } };
+    });
+  }
+  function toast(text) {
+    var el = document.getElementById('g-support-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'g-support-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.style.display = 'block';
+    el.onclick = function () { openSupport(); el.style.display = 'none'; };
+    setTimeout(function () { if (el) el.style.display = 'none'; }, 7000);
+  }
+  function checkMailNotice() {
+    var me = getUserName();
+    if (!me || typeof loadMailbox !== 'function') return;
+    var unread = loadMailbox(me).filter(function (m) { return !m.read && (m.type === 'support' || (m.title || '').indexOf('Support') >= 0); });
+    if (!unread.length) return;
+    var seenKey = 'guildora_support_seen_' + me.toLowerCase();
+    var seen = [];
+    try { seen = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (e) { seen = []; }
+    var fresh = unread.filter(function (m) { return seen.indexOf(String(m.id)) < 0; });
+    if (!fresh.length) return;
+    fresh.forEach(function (m) { seen.push(String(m.id)); });
+    try { localStorage.setItem(seenKey, JSON.stringify(seen.slice(-40))); } catch (e2) {}
+    var btn = document.getElementById('g-support-btn');
+    if (btn) btn.style.boxShadow = '0 0 0 3px #fbbf24, 0 8px 28px rgba(37,99,235,0.45)';
+    toast('New support reply in your mailbox: ' + (fresh[0].body || fresh[0].title || 'Open support'));
+    try {
+      if (window.Notification && Notification.permission === 'granted') {
+        new Notification('Guildora support', { body: fresh[0].body || 'You have a new reply.' });
+      }
+    } catch (e3) {}
   }
 
   function css() {
@@ -168,25 +258,31 @@
       '.g-ai-wrap{position:relative;flex:1;display:flex}',
       '.g-support-btn{position:fixed !important;right:16px !important;bottom:16px !important;z-index:2147483646 !important;width:52px;height:52px;padding:0;border-radius:50%;border:none;cursor:pointer;background:#2563eb;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.4);display:flex !important;align-items:center;justify-content:center;visibility:visible !important;opacity:1 !important;pointer-events:auto !important}',
       '.g-support-btn:hover{transform:scale(1.06)}',
-      '.g-support-panel{position:fixed !important;right:16px !important;bottom:78px !important;z-index:2147483646 !important;width:min(360px,calc(100vw - 1.5rem));max-height:min(480px,70vh);background:#0e1219;border:1px solid rgba(255,255,255,0.1);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.5);display:none;flex-direction:column;overflow:hidden}',
+      '.g-support-panel{position:fixed !important;right:16px !important;bottom:78px !important;z-index:2147483646 !important;width:min(400px,calc(100vw - 1.5rem));height:min(560px,72vh);background:#0e1219;border:1px solid rgba(255,255,255,0.1);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.5);display:none;flex-direction:column;overflow:hidden}',
       '.g-support-panel.open{display:flex}',
-      '.g-support-hd{padding:0.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between}',
+      '.g-support-panel.full{position:fixed !important;inset:0 !important;width:100% !important;height:100% !important;max-height:none !important;border-radius:0 !important;bottom:0 !important;right:0 !important}',
+      '.g-support-hd{padding:0.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;gap:0.4rem}',
       '.g-support-hd strong{color:#f1f5f9;font-size:0.92rem}',
-      '.g-support-hd button{background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:1.1rem}',
-      '.g-support-body{flex:1;overflow:auto;padding:0.85rem 1rem;display:flex;flex-direction:column;gap:0.55rem}',
-      '.g-msg{padding:0.55rem 0.7rem;border-radius:12px;font-size:0.82rem;line-height:1.4;max-width:92%}',
-      '.g-msg.bot{background:rgba(59,130,246,0.12);color:#cbd5e1;align-self:flex-start}',
-      '.g-msg.me{background:rgba(34,197,94,0.15);color:#d1fae5;align-self:flex-end}',
-      '.g-msg a{color:#93c5fd;font-weight:600}',
-      '.g-support-ft{padding:0.65rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:0.4rem}',
+      '.g-support-hd .hd-actions{display:flex;gap:0.25rem}',
+      '.g-support-hd button{background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:0.95rem;padding:0.2rem 0.4rem}',
+      '.g-support-body{flex:1;overflow:auto;padding:0.85rem 1rem;display:flex;flex-direction:column;gap:0.45rem;background:#0b0e14}',
+      '.g-msg{padding:0.55rem 0.75rem;font-size:0.84rem;line-height:1.4;max-width:78%;word-wrap:break-word}',
+      '.g-msg.them,.g-msg.bot{align-self:flex-start;background:#3a4150;color:#e7e9ee;border-radius:16px 16px 16px 4px}',
+      '.g-msg.me{align-self:flex-end;background:#2563eb;color:#fff;border-radius:16px 16px 4px 16px}',
+      '.g-msg a{color:#dbeafe;font-weight:700}',
+      '.g-support-ft{padding:0.65rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:0.4rem;background:#0e1219}',
       '.g-support-ft input{flex:1;padding:0.55rem 0.7rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:#12161f;color:#e2e8f0;font-size:0.84rem}',
-      '.g-support-ft button{padding:0.55rem 0.75rem;border-radius:10px;border:none;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer;font-size:0.8rem}',
-      '.g-support-tabs{display:flex;gap:0.35rem;padding:0.5rem 0.85rem 0}',
+      '.g-support-ft button{padding:0.55rem 0.75rem;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:0.8rem}',
+      '.g-support-tabs{display:flex;gap:0.35rem;padding:0.5rem 0.85rem 0;background:#0e1219}',
       '.g-support-tabs button{flex:1;padding:0.35rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:#94a3b8;font-size:0.75rem;cursor:pointer}',
-      '.g-support-tabs button.on{background:rgba(59,130,246,0.15);color:#93c5fd;border-color:rgba(59,130,246,0.3)}',
-      '.g-ticket{padding:0.55rem 0.65rem;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);margin-bottom:0.4rem;font-size:0.78rem;color:#cbd5e1}',
-      '.g-ticket strong{display:block;color:#e2e8f0;margin-bottom:0.2rem}',
-      '@media(max-width:720px){.g-ai-bar{padding:0.45rem 0.65rem}.g-support-btn{right:0.75rem;bottom:0.75rem}}'
+      '.g-support-tabs button.on{background:rgba(37,99,235,0.2);color:#bfdbfe;border-color:rgba(37,99,235,0.45)}',
+      '.g-canned{display:flex;flex-wrap:wrap;gap:0.3rem;padding:0.35rem 0.7rem 0}',
+      '.g-canned button{border:1px solid rgba(255,255,255,0.1);background:#161b26;color:#cbd5e1;border-radius:999px;padding:0.25rem 0.55rem;font-size:0.7rem;cursor:pointer}',
+      '.g-ticket{display:flex;flex-direction:column;align-items:stretch;gap:0.35rem;padding:0.45rem 0;margin-bottom:0.6rem;border-bottom:1px solid rgba(255,255,255,0.06)}',
+      '.g-mini{display:flex;gap:0.3rem;margin-top:0.3rem}',
+      '.g-mini button{border:0;background:#1e293b;color:#e2e8f0;border-radius:8px;padding:0.28rem 0.5rem;font-size:0.72rem;cursor:pointer}',
+      '#g-support-toast{position:fixed;right:16px;bottom:78px;z-index:2147483645;background:#12141c;color:#e4e4e7;border:1px solid rgba(37,99,235,0.45);border-radius:12px;padding:0.7rem 0.85rem;max-width:280px;box-shadow:0 12px 30px rgba(0,0,0,0.4);display:none}',
+      '@media(max-width:720px){.g-ai-bar{padding:0.45rem 0.65rem}.g-support-btn{right:0.75rem;bottom:0.75rem}.g-support-panel{width:calc(100vw - 1rem);right:0.5rem}}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -283,21 +379,125 @@
     panel.id = 'g-support-panel';
     panel.className = 'g-support-panel';
     panel.innerHTML =
-      '<div class="g-support-hd"><strong>Guildora Support</strong><button type="button" id="g-support-x">×</button></div>' +
+      '<div class="g-support-hd"><strong>Guildora Support</strong><div class="hd-actions">' +
+      '<button type="button" id="g-support-full" title="Full screen">Full</button>' +
+      '<button type="button" id="g-support-x" title="Close">×</button></div></div>' +
       '<div class="g-support-tabs">' +
-      '<button type="button" class="on" data-tab="ai">AI Assistant</button>' +
-      '<button type="button" data-tab="human">Message Admins</button>' +
-      (isPlatformAdmin() ? '<button type="button" data-tab="inbox">Admin Inbox</button>' : '') +
+      '<button type="button" class="on" data-tab="ai">Assistant</button>' +
+      '<button type="button" data-tab="human">Messages</button>' +
+      (isPlatformAdmin() ? '<button type="button" data-tab="inbox">Inbox</button>' : '') +
       '</div>' +
+      '<div class="g-canned" id="g-canned" style="display:none"></div>' +
       '<div class="g-support-body" id="g-support-body"></div>' +
       '<div class="g-support-ft">' +
-      '<input id="g-support-input" type="text" placeholder="Ask anything…" autocomplete="off" />' +
+      '<input id="g-support-input" type="text" placeholder="Message…" autocomplete="off" />' +
       '<button type="button" id="g-support-send">Send</button></div>';
     document.body.appendChild(panel);
     bodyEl = document.getElementById('g-support-body');
 
     var mode = 'ai';
-    pushBot('Hi! Ask me where a feature is (sessions, ranks, modcalls…) or switch to Message Admins for human help.');
+    var activeTicket = null;
+    pushBot('Hey. I can find a tab, explain a feature, or you can switch to Messages and talk to a person. What do you need?');
+
+    function mineTickets() {
+      return loadTickets().filter(function (t) {
+        return String(t.from || '').toLowerCase() === String(getUserName() || 'Guest').toLowerCase();
+      });
+    }
+    function paintCanned() {
+      var box = document.getElementById('g-canned');
+      if (!box) return;
+      if (!isPlatformAdmin() || mode !== 'inbox') { box.style.display = 'none'; return; }
+      box.style.display = 'flex';
+      box.innerHTML = '';
+      cannedList().forEach(function (line) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = line.slice(0, 42);
+        b.title = line;
+        b.onclick = function () {
+          var input = document.getElementById('g-support-input');
+          if (input) input.value = line;
+        };
+        box.appendChild(b);
+      });
+      var add = document.createElement('button');
+      add.type = 'button';
+      add.textContent = '+ Custom';
+      add.onclick = function () {
+        askText('Custom reply', 'Saved starter').then(function (text) {
+          if (!text) return;
+          saveCustomCanned(text);
+          paintCanned();
+        });
+      };
+      box.appendChild(add);
+    }
+    function paintHuman() {
+      bodyEl.innerHTML = '';
+      var mine = mineTickets();
+      if (!mine.length) {
+        pushBot('No messages yet. Tell us what broke and an admin will reply. You will also get it in your mailbox.');
+        return;
+      }
+      mine.slice().reverse().forEach(function (t) {
+        pushMe(t.text || '');
+        (t.replies || []).forEach(function (r) { pushBot((r.from ? r.from + ': ' : '') + (r.text || '')); });
+      });
+    }
+    function renderInbox() {
+      bodyEl.innerHTML = '';
+      activeTicket = null;
+      var list = loadTickets();
+      if (!list.length) { pushBot('No support tickets yet.'); return; }
+      list.forEach(function (t) {
+        var wrap = document.createElement('div');
+        wrap.className = 'g-ticket';
+        var userBubble = document.createElement('div');
+        userBubble.className = 'g-msg them';
+        userBubble.textContent = '@' + (t.from || 'user') + ': ' + (t.text || '');
+        wrap.appendChild(userBubble);
+        (t.replies || []).forEach(function (r) {
+          var mine = String(r.from || '').toLowerCase() === String(getUserName() || '').toLowerCase();
+          var b = document.createElement('div');
+          b.className = 'g-msg ' + (mine ? 'me' : 'them');
+          b.textContent = (r.text || '');
+          wrap.appendChild(b);
+        });
+        var row = document.createElement('div');
+        row.className = 'g-mini';
+        function mini(label, fn) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.onclick = fn;
+          row.appendChild(b);
+        }
+        mini('Copy', function () {
+          var blob = '@' + (t.from || '') + ': ' + (t.text || '');
+          if (navigator.clipboard) navigator.clipboard.writeText(blob).then(function () { toast('Copied'); });
+        });
+        mini('Copy user', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(t.from || '').then(function () { toast('Copied @' + (t.from || '')); });
+        });
+        mini('Reply', function () { activeTicket = t.id; document.getElementById('g-support-input').focus(); });
+        mini('Starter', function () {
+          var line = cannedList()[0] || 'Thanks for writing in.';
+          var input = document.getElementById('g-support-input');
+          if (input) input.value = line;
+          activeTicket = t.id;
+        });
+        mini('Close', function () {
+          var all = loadTickets();
+          all.forEach(function (x) { if (x.id === t.id) x.status = 'closed'; });
+          saveTickets(all);
+          renderInbox();
+        });
+        wrap.appendChild(row);
+        bodyEl.appendChild(wrap);
+      });
+      try { localStorage.setItem('guildora_support_unread', '0'); } catch (e) {}
+    }
 
     panel.querySelectorAll('.g-support-tabs button').forEach(function (b) {
       b.onclick = function () {
@@ -305,101 +505,55 @@
         b.classList.add('on');
         mode = b.getAttribute('data-tab');
         bodyEl.innerHTML = '';
-        if (mode === 'ai') {
-          pushBot('AI mode — ask to find a tab or how something works.');
-        } else if (mode === 'human') {
-          var mine = loadTickets().filter(function (t) {
-            return String(t.from || '').toLowerCase() === String(getUserName() || 'Guest').toLowerCase();
-          });
-          if (!mine.length) pushBot('Describe your issue. GSDobie and Bixqen can reply from Platform Admin.');
-          else {
-            pushBot('Your tickets:');
-            mine.slice(0, 6).forEach(function (t) {
-              var reply = (t.replies && t.replies.length) ? ' Reply: ' + t.replies[t.replies.length - 1].text : ' Waiting on an admin.';
-              pushBot((t.text || '') + ' — ' + reply);
-            });
-          }
-        } else {
-          renderInbox();
-        }
+        paintCanned();
+        if (mode === 'ai') pushBot('Ask for a tab or how something works. Sessions, ranks, mod calls, plans.');
+        else if (mode === 'human') paintHuman();
+        else renderInbox();
       };
     });
-
-    function renderInbox() {
-      bodyEl.innerHTML = '';
-      var list = loadTickets();
-      if (!list.length) {
-        pushBot('No support tickets yet.');
-        return;
-      }
-      list.forEach(function (t) {
-        var div = document.createElement('div');
-        div.className = 'g-ticket';
-        var replies = (t.replies || []).map(function (r) {
-          return '<div style="margin-top:0.35rem;color:#86efac">@' + (r.from || 'admin') + ': ' + (r.text || '') + '</div>';
-        }).join('');
-        div.innerHTML = '<strong>@' + (t.from || '?') + (t.orgId ? ' · ' + t.orgId : '') + '</strong>' +
-          (t.text || '') + replies +
-          '<div style="margin-top:0.35rem;color:#64748b">' + new Date(t.createdAt).toLocaleString() + ' · ' + (t.status || 'open') + '</div>';
-        if (isPlatformAdmin() && t.status !== 'closed') {
-          var row = document.createElement('div');
-          row.style.marginTop = '0.4rem';
-          row.innerHTML = '<input data-reply style="width:100%;box-sizing:border-box;margin-bottom:0.35rem;padding:0.4rem 0.5rem;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#0c0e14;color:#fff" placeholder="Reply to @' + (t.from || 'user') + '">';
-          var send = document.createElement('button');
-          send.type = 'button';
-          send.textContent = 'Reply';
-          send.style.cssText = 'border:0;background:#2563eb;color:#fff;border-radius:8px;padding:0.35rem 0.6rem;cursor:pointer;font-weight:700';
-          send.onclick = function () {
-            var text = (row.querySelector('[data-reply]').value || '').trim();
-            if (!text) return;
-            replyTicket(t.id, text);
-            renderInbox();
-          };
-          row.appendChild(send);
-          div.appendChild(row);
-        }
-        bodyEl.appendChild(div);
-      });
-      try { localStorage.setItem('guildora_support_unread', '0'); } catch (e) {}
-    }
 
     function send() {
       var input = document.getElementById('g-support-input');
       var text = (input.value || '').trim();
       if (!text) return;
       input.value = '';
+      if (mode === 'inbox' && isPlatformAdmin()) {
+        if (!activeTicket) {
+          var open = loadTickets().filter(function (t) { return t.status !== 'closed'; })[0];
+          activeTicket = open ? open.id : null;
+        }
+        if (!activeTicket) { pushBot('Pick Reply here on a ticket first.'); return; }
+        replyTicket(activeTicket, text);
+        pushMe(text);
+        return;
+      }
       pushMe(text);
       if (mode === 'human') {
         addTicket(text);
-        pushBot('Sent to Guildora admins. They can open Support → Admin Inbox on any page.');
-        return;
-      }
-      if (mode === 'inbox') {
-        pushBot('Use AI or Message Admins to reply workflow — tickets are listed above.');
+        pushBot('Sent. When someone replies it shows here and in your mailbox.');
         return;
       }
       var ans = answerLocal(text);
       pushBot(ans.text, ans.href, ans.label);
-      if (ans.openSupport) {
-        // already in support
-      }
     }
 
     document.getElementById('g-support-send').onclick = send;
     document.getElementById('g-support-input').onkeydown = function (e) {
       if (e.key === 'Enter') { e.preventDefault(); send(); }
     };
-    document.getElementById('g-support-x').onclick = function () { panel.classList.remove('open'); };
-    btn.onclick = function () { panel.classList.toggle('open'); };
-
-    // badge if unread and admin
-    if (isPlatformAdmin()) {
-      try {
-        if (localStorage.getItem('guildora_support_unread') === '1') {
-          btn.style.boxShadow = '0 0 0 3px #fbbf24, 0 8px 28px rgba(59,130,246,0.4)';
-        }
-      } catch (e) {}
-    }
+    document.getElementById('g-support-x').onclick = function () { panel.classList.remove('open'); panel.classList.remove('full'); };
+    document.getElementById('g-support-full').onclick = function () {
+      panel.classList.toggle('full');
+      this.textContent = panel.classList.contains('full') ? 'Exit' : 'Full';
+    };
+    btn.onclick = function () {
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+        if (mode === 'human') paintHuman();
+      }
+    };
+    checkMailNotice();
   }
 
   window.GuildoraSupport = { open: openSupport, mount: mountSupport };

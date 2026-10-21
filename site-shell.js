@@ -31,6 +31,7 @@
     'org-profile.html': 'profile',
     'org-quotas.html': 'quotas',
     'org-badges.html': 'badges',
+    'org-plans.html': 'plans',
     'org-alliances.html': 'alliances',
     'org-admin.html': 'manage'
   };
@@ -138,6 +139,16 @@
     }).catch(function () {});
   }
 
+  function showPrettyUrl() {
+    var file = ((location.pathname || '').split('/').pop() || '').split('?')[0];
+    if (!file || file.indexOf('.html') < 0) return;
+    var pretty = window.guildoraPretty(file);
+    if (!pretty) return;
+    var path = pretty.split('?')[0].split('#')[0];
+    if (location.pathname === path) return;
+    history.replaceState({}, '', pretty);
+  }
+
   function ensureAssistant() {
     if (document.querySelector('script[src*="guildora-assistant"]')) {
       if (window.GuildoraSupport && window.GuildoraSupport.mount) window.GuildoraSupport.mount();
@@ -145,7 +156,7 @@
     }
     var s = document.createElement('script');
     s.id = 'guildora-assistant-js';
-    s.src = '/guildora-assistant.js?v=5';
+    s.src = '/guildora-assistant.js?v=6';
     s.onload = function () {
       if (window.GuildoraSupport && window.GuildoraSupport.mount) window.GuildoraSupport.mount();
     };
@@ -155,6 +166,7 @@
   function boot() {
     solidBg();
     applySlug();
+    showPrettyUrl();
     bindClicks();
     cookies();
     ensureAssistant();

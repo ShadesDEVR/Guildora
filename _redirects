@@ -22,6 +22,6 @@
 /:org/notices /org-notices.html 200
 /:org/profile /org-profile.html 200
 /:org/quotas /org-quotas.html 200
-/:org/badges /org-badges.html 200
+/:org/plans /org-plans.html 200
 /:org/alliances /org-alliances.html 200
 /:org/manage /org-admin.html 200

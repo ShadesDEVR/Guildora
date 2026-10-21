@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plans | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=12">
+  <style>
+    .bill-toggle { display:flex; gap:0.35rem; background:#0a0c12; border:1px solid rgba(255,255,255,0.08); border-radius:999px; padding:0.25rem; width:fit-content; margin:0.75rem 0 1rem; }
+    .bill-toggle button { border:0; background:transparent; color:#94a3b8; font-weight:650; padding:0.45rem 0.9rem; border-radius:999px; cursor:pointer; font-family:inherit; }
+    .bill-toggle button.on { background:#2563eb; color:#fff; }
+    .plan-row { display:grid; grid-template-columns:repeat(3,1fr); gap:0.85rem; }
+    .plan-row.two { grid-template-columns:repeat(2,1fr); max-width:720px; }
+    @media (max-width:900px) { .plan-row, .plan-row.two { grid-template-columns:1fr; } }
+    .pcard { background:#10141c; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:1.1rem 1.15rem 1.2rem; display:flex; flex-direction:column; }
+    .pcard.hot { border-color:rgba(37,99,235,0.55); box-shadow:0 0 0 1px rgba(37,99,235,0.25); }
+    .pcard h2 { margin:0 0 0.25rem; font-size:1.15rem; }
+    .pcard .desc { color:#94a3b8; font-size:0.86rem; min-height:2.5em; margin-bottom:0.7rem; }
+    .pcard .price { font-size:1.8rem; font-weight:800; }
+    .pcard .price span { font-size:0.85rem; font-weight:600; color:#94a3b8; }
+    .pcard .note { color:#64748b; font-size:0.78rem; min-height:1.1em; margin:0.15rem 0 0.8rem; }
+    .pcard button.cta { border:0; border-radius:999px; padding:0.65rem 0.9rem; font-weight:700; cursor:pointer; background:#1e293b; color:#e2e8f0; font-family:inherit; }
+    .pcard button.cta.primary { background:#2563eb; color:#fff; }
+    .pcard button.cta:disabled { opacity:0.45; cursor:not-allowed; }
+    .pcard ul { list-style:none; padding:0.75rem 0 0; margin:0; }
+    .pcard li { font-size:0.84rem; color:#cbd5e1; padding:0.28rem 0 0.28rem 1.15rem; position:relative; }
+    .pcard li::before { content:"•"; position:absolute; left:0; color:#60a5fa; }
+    .now { font-size:0.86rem; color:#cbd5e1; margin-bottom:0.4rem; }
+  </style>
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item" href="org-home.html"><span>Home</span></a>
+        <a class="side-item active" href="org-plans.html"><span>Plans</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div><div id="user-name" style="font-weight:600">User</div></div>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <p class="org-date-line" id="date-line"></p>
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Plans</h1>
+          <p class="org-page-sub">Your account and this organization are billed separately. No lifetime unlocks. <span id="comm-name"></span></p>
+        </div>
+      </div>
+      <p class="now" id="plan-now"></p>
+      <div id="free-mode-banner" class="panel-card" style="display:none;margin-bottom:1rem;border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">Free mode is on</strong> — upgrades apply with no charge until a platform admin turns it off.</div>
+
+      <h2 style="font-size:1rem;margin:0.2rem 0 0.35rem">For you</h2>
+      <p class="text-muted" style="font-size:0.84rem;margin-bottom:0.6rem">Personal only. It does not raise this organization's limits.</p>
+      <div class="plan-row two">
+        <div class="pcard">
+          <h2>Free</h2>
+          <p class="desc">Sign in and use whatever this community already unlocked.</p>
+          <div class="price">$0<span>/mo</span></div>
+          <div class="note">&nbsp;</div>
+          <button class="cta" type="button" disabled>Current for most people</button>
+          <ul>
+            <li>Join organizations you are in</li>
+            <li>Mailbox, history, and support</li>
+          </ul>
+        </div>
+        <div class="pcard">
+          <h2>Pro</h2>
+          <p class="desc">A silver Pro tag on your name and personal themes. Only you see the theme change.</p>
+          <div class="price" id="price-user">$3<span>/mo</span></div>
+          <div class="note" id="note-user">Billed monthly</div>
+          <button class="cta primary" type="button" id="buy-user">Get Pro</button>
+          <ul>
+            <li>Pro tag next to your name</li>
+            <li>Personal themes</li>
+            <li>Does not upgrade the org</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 style="font-size:1rem;margin:1.4rem 0 0.35rem">For this organization</h2>
+      <p class="text-muted" style="font-size:0.84rem">Free, Premium, or Guild Plus. Only the owner can change it. Everyone in the org gets the org features.</p>
+      <div class="bill-toggle">
+        <button type="button" class="on" id="tog-month">Monthly</button>
+        <button type="button" id="tog-year">Annual</button>
+      </div>
+      <div class="plan-row">
+        <div class="pcard">
+          <h2>Free</h2>
+          <p class="desc">Enough to run a small community.</p>
+          <div class="price">$0<span>/mo</span></div>
+          <div class="note">&nbsp;</div>
+          <button class="cta" type="button" disabled id="stay-free">Included</button>
+          <ul>
+            <li>3 owned organizations</li>
+            <li>15 rank binds</li>
+            <li>4 session places</li>
+          </ul>
+        </div>
+        <div class="pcard">
+          <h2>Premium</h2>
+          <p class="desc">The organization plan that used to be called Pro.</p>
+          <div class="price" id="price-prem">$5<span>/mo</span></div>
+          <div class="note" id="note-prem">$45 billed annually</div>
+          <button class="cta primary" type="button" id="buy-prem">Get Premium</button>
+          <ul>
+            <li>5 owned organizations</li>
+            <li>40 rank binds</li>
+            <li>12 session places</li>
+            <li>Org themes for everyone</li>
+          </ul>
+        </div>
+        <div class="pcard hot">
+          <h2>Guild Plus</h2>
+          <p class="desc">For communities that host every day.</p>
+          <div class="price" id="price-guild">$10<span>/mo</span></div>
+          <div class="note" id="note-guild">$70 billed annually</div>
+          <button class="cta primary" type="button" id="buy-guild">Get Guild Plus</button>
+          <ul>
+            <li>15 owned organizations</li>
+            <li>244 rank binds</li>
+            <li>Custom org themes</li>
+            <li>Staff hub</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script src="nav-guard.js?v=31"></script>
+  <script>
+    if (!requireAuth()) {}
+    var user = getUser();
+    var org = getCurrentOrg();
+    if (!org) location.href = 'dashboard.html';
+    document.getElementById('user-name').textContent = '@' + user;
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+    var cn = document.getElementById('comm-name');
+    if (cn) cn.textContent = org.name || '';
+    var dl = document.getElementById('date-line');
+    if (dl) dl.textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+    var annual = false;
+    var freeMode = false;
+    var owner = String(org.ownerUsername || '').toLowerCase() === String(user || '').toLowerCase();
+    var admin = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
+
+    function currentLabel() {
+      var orgPlan = typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org) : (org.plan || 'Free');
+      var perk = typeof getUserPerk === 'function' ? getUserPerk(user) : 'Free';
+      document.getElementById('plan-now').textContent = 'You: ' + perk + '  ·  ' + (org.name || 'This org') + ': ' + orgPlan;
+    }
+    function paint() {
+      document.getElementById('tog-month').classList.toggle('on', !annual);
+      document.getElementById('tog-year').classList.toggle('on', annual);
+      if (annual) {
+        document.getElementById('price-user').innerHTML = '$2.50<span>/mo</span>';
+        document.getElementById('note-user').textContent = '$30 billed annually';
+        document.getElementById('price-prem').innerHTML = '$3.75<span>/mo</span>';
+        document.getElementById('note-prem').textContent = '$45 billed annually';
+        document.getElementById('price-guild').innerHTML = '$5.83<span>/mo</span>';
+        document.getElementById('note-guild').textContent = '$70 billed annually';
+      } else {
+        document.getElementById('price-user').innerHTML = '$3<span>/mo</span>';
+        document.getElementById('note-user').textContent = 'Or $30 a year';
+        document.getElementById('price-prem').innerHTML = '$5<span>/mo</span>';
+        document.getElementById('note-prem').textContent = 'Or $45 a year';
+        document.getElementById('price-guild').innerHTML = '$10<span>/mo</span>';
+        document.getElementById('note-guild').textContent = 'Or $70 a year';
+      }
+      document.getElementById('free-mode-banner').style.display = freeMode ? 'block' : 'none';
+      ['buy-prem', 'buy-guild'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (!owner && !admin) {
+          b.disabled = true;
+          b.textContent = 'Owner only';
+        }
+      });
+      currentLabel();
+    }
+    document.getElementById('tog-month').onclick = function () { annual = false; paint(); };
+    document.getElementById('tog-year').onclick = function () { annual = true; paint(); };
+
+    async function pay(plan) {
+      var billing = annual ? 'annual' : 'monthly';
+      if ((plan === 'Premium' || plan === 'Guild+') && !owner && !admin) {
+        guildoraAlert('Only the organization owner can change the org plan.', 'Plans');
+        return;
+      }
+      if (freeMode || admin) {
+        try {
+          if (plan === 'Pro' && typeof setUserPerk === 'function') {
+            setUserPerk(user, { plan: 'Pro', active: true, billing: billing, source: admin && !freeMode ? 'admin' : 'free-mode' });
+          } else if (typeof applyPurchasedPlan === 'function') {
+            var claimed = null;
+            try { claimed = await claimFreePlan(plan, billing); } catch (e) {}
+            applyPurchasedPlan(user, plan, (claimed && claimed.plan) || { billing: billing, source: 'free-mode' });
+          }
+          guildoraAlert(plan + ' is on' + (freeMode ? '. No charge while free mode is on.' : '.'), 'Plans');
+          paint();
+        } catch (e) {
+          guildoraAlert(String(e && e.message ? e.message : e), 'Plans');
+        }
+        return;
+      }
+      try {
+        guildoraAlert('Opening checkout…', 'Plans');
+        location.href = await startCheckout(plan, billing);
+      } catch (e) {
+        guildoraAlert('Checkout failed: ' + (e && e.message ? e.message : e), 'Plans');
+      }
+    }
+
+    (async function () {
+      try {
+        var s = await fetchBillingSettings();
+        freeMode = !!(s && s.freeMode);
+      } catch (e) { freeMode = false; }
+      var params = new URLSearchParams(location.search);
+      if (params.get('paid') === '1' && params.get('session_id')) {
+        try {
+          var wanted = '';
+          try { wanted = sessionStorage.getItem('guildora_checkout_plan') || ''; } catch (e2) {}
+          var res = await confirmCheckoutSession(params.get('session_id'));
+          if (typeof applyPurchasedPlan === 'function') applyPurchasedPlan(user, wanted, res && res.plan);
+          guildoraAlert('Payment received. The plan is active.', 'Plans');
+          history.replaceState({}, '', location.pathname);
+        } catch (e) {
+          guildoraAlert('Could not confirm: ' + (e && e.message ? e.message : e), 'Plans');
+        }
+      }
+      paint();
+      document.getElementById('buy-user').onclick = function () { pay('Pro'); };
+      document.getElementById('buy-prem').onclick = function () { pay('Premium'); };
+      document.getElementById('buy-guild').onclick = function () { pay('Guild+'); };
+    })();
+  </script>
+  <script src="guildora-assistant.js?v=6"></script>
+  <script src="/site-shell.js"></script>
+</body>
+</html>
