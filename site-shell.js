@@ -47,6 +47,29 @@
     return slugify(org.name) || 'org';
   };
 
+  window.guildoraCurrentFile = function () {
+    var parts = (location.pathname || '').split('/').filter(Boolean);
+    var last = (parts[parts.length - 1] || '').split('?')[0];
+    if (last.indexOf('org-') === 0 || last === 'staff-hub.html' || SIMPLE[last]) return last;
+    if (parts[0] === 'staff' && parts[1]) return 'staff-hub.html';
+    if (location.hostname.indexOf('staff.') === 0 && parts.length === 1 && !RESERVED[parts[0]]) return 'staff-hub.html';
+    if (!parts.length || RESERVED[parts[0]]) return last;
+    var sub = parts[1] || '';
+    var file = 'org-home.html';
+    Object.keys(ORG_PAGES).forEach(function (name) {
+      if (ORG_PAGES[name] === sub) file = name;
+    });
+    if (parts.length === 1 || ORG_PAGES[file] === sub) return file;
+    return last;
+  };
+
+  window.guildoraIsOrgPage = function () {
+    var file = window.guildoraCurrentFile();
+    if (file && (file.indexOf('org-') === 0 || file === 'staff-hub.html')) return true;
+    if (document.querySelector && document.querySelector('.org-workspace')) return true;
+    return false;
+  };
+
   function fileOf(href) {
     var clean = String(href || '').split('#')[0].split('?')[0];
     return clean.split('/').pop() || '';
@@ -75,14 +98,29 @@
     return '/' + slug + (sub ? '/' + sub : '') + extra;
   };
 
+  function paintAnchors(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    if (!scope.querySelectorAll) return;
+    scope.querySelectorAll('a[href]').forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#' || href.indexOf('://') >= 0) return;
+      var pretty = window.guildoraPretty(href);
+      if (!pretty || pretty === href) return;
+      if (!a.getAttribute('data-page')) a.setAttribute('data-page', fileOf(href));
+      a.setAttribute('href', pretty);
+    });
+  }
+  window.guildoraPaintLinks = paintAnchors;
+
   function bindClicks() {
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
       var href = a.getAttribute('href');
-      var pretty = window.guildoraPretty(href);
-      if (!pretty) return;
+      var file = a.getAttribute('data-page') || href;
+      var pretty = window.guildoraPretty(file) || window.guildoraPretty(href);
+      if (!pretty || pretty === href) return;
       e.preventDefault();
       location.href = pretty;
     });
@@ -167,6 +205,7 @@
     solidBg();
     applySlug();
     showPrettyUrl();
+    paintAnchors(document);
     bindClicks();
     cookies();
     ensureAssistant();
@@ -176,6 +215,9 @@
       copy.insertAdjacentHTML('beforeend', ' · guildora.online');
     }
   }
+  setTimeout(function () { paintAnchors(document); }, 50);
+  setTimeout(function () { paintAnchors(document); }, 300);
+  setTimeout(function () { paintAnchors(document); }, 900);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

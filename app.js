@@ -375,7 +375,7 @@ function enforceOrgTabAccess(org, tab) {
     if (typeof guildoraAlert === 'function') {
       guildoraAlert('You do not have permission to view this tab. (Your role: ' + getOrgMemberRole(org, u) + ')', 'Access');
     }
-    location.href = 'org-home.html';
+    location.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-home.html')) || 'org-home.html';
   }
 }
 function applySideNavPermissions(org) {
@@ -384,24 +384,26 @@ function applySideNavPermissions(org) {
   const nav = document.querySelector('.side-nav');
   if (nav) {
     // Always ensure Ranking link exists (before Settings)
-    let ranking = nav.querySelector('a[href="org-ranks.html"]');
+    let ranking = nav.querySelector('a[data-page="org-ranks.html"], a[href="org-ranks.html"]');
     if (!ranking) {
       ranking = document.createElement('a');
       ranking.className = 'side-item';
-      ranking.href = 'org-ranks.html';
+      ranking.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-ranks.html')) || 'org-ranks.html';
+      ranking.setAttribute('data-page', 'org-ranks.html');
       ranking.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Ranking</span>';
-      const settings = nav.querySelector('a[href="org-settings.html"]');
+      const settings = nav.querySelector('a[data-page="org-settings.html"], a[href="org-settings.html"]');
       if (settings) nav.insertBefore(ranking, settings);
       else nav.appendChild(ranking);
     }
     // Ensure Appeals exists
-    let appeals = nav.querySelector('a[href="org-appeals.html"]');
+    let appeals = nav.querySelector('a[data-page="org-appeals.html"], a[href="org-appeals.html"]');
     if (!appeals) {
       appeals = document.createElement('a');
       appeals.className = 'side-item';
-      appeals.href = 'org-appeals.html';
+      appeals.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-appeals.html')) || 'org-appeals.html';
+      appeals.setAttribute('data-page', 'org-appeals.html');
       appeals.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span>';
-      const hist = nav.querySelector('a[href="org-history.html"]');
+      const hist = nav.querySelector('a[data-page="org-history.html"], a[href="org-history.html"]');
       if (hist) nav.insertBefore(appeals, hist);
       else nav.appendChild(appeals);
     }
@@ -422,7 +424,7 @@ function applySideNavPermissions(org) {
     'org-settings.html': 'settings'
   };
   document.querySelectorAll('.side-nav a.side-item').forEach(function (a) {
-    const href = (a.getAttribute('href') || '').split('?')[0];
+    const href = (a.getAttribute('data-page') || a.getAttribute('href') || '').split('?')[0].split('/').pop();
     const tab = map[href];
     if (!tab) return;
     if (!canViewOrgTab(org, u, tab)) {
@@ -451,10 +453,11 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function fixActiveSideNav() {
-  const path = (location.pathname || '').split('/').pop() || '';
-  const page = path.split('?')[0];
+  const page = (typeof guildoraCurrentFile === 'function')
+    ? guildoraCurrentFile()
+    : ((location.pathname || '').split('/').pop() || '').split('?')[0];
   document.querySelectorAll('.side-nav a.side-item').forEach(function (a) {
-    const href = (a.getAttribute('href') || '').split('?')[0];
+    const href = (a.getAttribute('data-page') || a.getAttribute('href') || '').split('?')[0].split('/').pop();
     a.classList.toggle('active', href === page);
   });
 }

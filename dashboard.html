@@ -245,7 +245,9 @@
 
   window.openStaffHub = function (id) {
     setCurrentOrgId(id);
-    location.href = 'staff-hub.html?org=' + encodeURIComponent(id);
+    var hub = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
+    var slug = (typeof guildoraSlug === 'function' && hub) ? guildoraSlug(hub) : '';
+    location.href = slug ? '/staff/' + slug : 'staff-hub.html?org=' + encodeURIComponent(id);
   };
 
   window.openOrg = function (id) {
@@ -258,7 +260,8 @@
       return;
     }
     setCurrentOrgId(id);
-    location.href = "org-home.html";
+    var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
+    location.href = slug ? '/' + slug : 'org-home.html';
   };
 
   window.removeOrg = function (id) {
@@ -537,6 +540,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js"></script>
+  <script src="/site-shell.js?v=3"></script>
 </body>
 </html>

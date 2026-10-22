@@ -134,7 +134,8 @@
       return;
     }
     setCurrentOrgId(id);
-    location.href = "org-home.html";
+    var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
+    location.href = slug ? '/' + slug : 'org-home.html';
   };
 
   window.removeOrg = function (id) {

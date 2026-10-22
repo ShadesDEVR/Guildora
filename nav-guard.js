@@ -46,8 +46,12 @@
     s.src = src;
     (document.body || document.documentElement).appendChild(s);
   }
-  function pageName() { return ((location.pathname || '').split('/').pop() || '').split('?')[0]; }
+  function pageName() {
+    if (typeof guildoraCurrentFile === 'function') return guildoraCurrentFile();
+    return ((location.pathname || '').split('/').pop() || '').split('?')[0];
+  }
   function isOrgPage() {
+    if (typeof guildoraIsOrgPage === 'function' && guildoraIsOrgPage()) return true;
     var p = pageName();
     return p.indexOf('org-') === 0 || p === 'staff-hub.html';
   }
@@ -71,8 +75,9 @@
     var page = pageName(), html = '';
     for (var i = 0; i < ORDER.length; i++) {
       var href = ORDER[i][0], label = ORDER[i][1];
+      var shown = (typeof guildoraPretty === 'function' && guildoraPretty(href)) || href;
       var active = page === href ? ' active' : '';
-      html += '<a class="side-item' + active + '" href="' + href + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
+      html += '<a class="side-item' + active + '" data-page="' + href + '" href="' + shown + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
     nav.innerHTML = html;
     nav.setAttribute('data-guildora-nav', 'v26');

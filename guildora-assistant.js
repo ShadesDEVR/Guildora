@@ -311,7 +311,8 @@
         return;
       }
       sug.innerHTML = hits.map(function (h) {
-        return '<a href="' + h.tab.href + '"><strong>' + h.tab.name + '</strong><span style="color:#64748b;font-size:0.75rem;margin-left:auto">Open</span></a>';
+        var shown = (typeof guildoraPretty === 'function' && guildoraPretty(h.tab.href)) || h.tab.href;
+        return '<a href="' + shown + '" data-page="' + h.tab.href + '"><strong>' + h.tab.name + '</strong><span style="color:#64748b;font-size:0.75rem;margin-left:auto">Open</span></a>';
       }).join('');
       sug.classList.add('show');
     }
@@ -320,13 +321,13 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         var hits = findTabs(input.value);
-        if (hits.length) location.href = hits[0].tab.href;
+        if (hits.length) location.href = (typeof guildoraPretty === 'function' && guildoraPretty(hits[0].tab.href)) || hits[0].tab.href;
       }
       if (e.key === 'Escape') sug.classList.remove('show');
     });
     document.getElementById('g-ai-go').onclick = function () {
       var hits = findTabs(input.value);
-      if (hits.length) location.href = hits[0].tab.href;
+      if (hits.length) location.href = (typeof guildoraPretty === 'function' && guildoraPretty(hits[0].tab.href)) || hits[0].tab.href;
       else {
         openSupport();
         pushBot('I could not match a tab for that. Ask here or message a Guildora admin.');

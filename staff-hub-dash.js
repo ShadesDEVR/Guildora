@@ -7,7 +7,13 @@
           if (typeof setCurrentOrgId === 'function') setCurrentOrgId(id);
           else localStorage.setItem('guildora_current_org', id);
         } catch (e) {}
-        location.href = 'staff-hub.html?org=' + encodeURIComponent(id);
+        var org = null;
+        try {
+          var all = (typeof loadPlatformOrgs === 'function') ? loadPlatformOrgs() : [];
+          org = (all || []).filter(function (x) { return String(x.id) === String(id); })[0];
+        } catch (e2) {}
+        var slug = (typeof guildoraSlug === 'function' && org) ? guildoraSlug(org) : '';
+        location.href = slug ? '/staff/' + slug : 'staff-hub.html?org=' + encodeURIComponent(id);
       };
     }
     var list = document.getElementById('orgs-list');
