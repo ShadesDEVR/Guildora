@@ -6,6 +6,7 @@
 /admin /platform-admin.html 200
 /account /user-settings.html 200
 /staff/:org /staff-hub.html 200
+/:org/home /org-home.html 200
 /:org/sessions /org-sessions.html 200
 /:org/settings /org-settings.html 200
 /:org/modcalls /org-modcalls.html 200

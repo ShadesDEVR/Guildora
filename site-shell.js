@@ -13,7 +13,7 @@
     'user-settings.html': '/account'
   };
   var ORG_PAGES = {
-    'org-home.html': '',
+    'org-home.html': 'home',
     'org-sessions.html': 'sessions',
     'org-settings.html': 'settings',
     'org-modcalls.html': 'modcalls',
@@ -43,24 +43,27 @@
   }
   window.guildoraSlug = function (org) {
     if (!org) return '';
-    if (org.slug) return String(org.slug).toLowerCase();
-    return slugify(org.name) || 'org';
+    var fromName = slugify(org.name) || 'org';
+    var s = org.slug ? String(org.slug).toLowerCase() : '';
+    if (!s || s.indexOf('org-') === 0 || s === 'home' || s === 'index') return fromName;
+    return s;
   };
 
   window.guildoraCurrentFile = function () {
     var parts = (location.pathname || '').split('/').filter(Boolean);
     var last = (parts[parts.length - 1] || '').split('?')[0];
-    if (last.indexOf('org-') === 0 || last === 'staff-hub.html' || SIMPLE[last]) return last;
+    if (SIMPLE[last]) return last;
+    if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
+    if (last === 'staff-hub' || last === 'staff-hub.html') return 'staff-hub.html';
     if (parts[0] === 'staff' && parts[1]) return 'staff-hub.html';
     if (location.hostname.indexOf('staff.') === 0 && parts.length === 1 && !RESERVED[parts[0]]) return 'staff-hub.html';
     if (!parts.length || RESERVED[parts[0]]) return last;
-    var sub = parts[1] || '';
+    var sub = parts.length === 1 ? 'home' : (parts[1] || 'home');
     var file = 'org-home.html';
     Object.keys(ORG_PAGES).forEach(function (name) {
       if (ORG_PAGES[name] === sub) file = name;
     });
-    if (parts.length === 1 || ORG_PAGES[file] === sub) return file;
-    return last;
+    return file;
   };
 
   window.guildoraIsOrgPage = function () {
@@ -178,13 +181,13 @@
   }
 
   function showPrettyUrl() {
-    var file = ((location.pathname || '').split('/').pop() || '').split('?')[0];
-    if (!file || file.indexOf('.html') < 0) return;
+    var file = window.guildoraCurrentFile();
+    if (!file) return;
     var pretty = window.guildoraPretty(file);
     if (!pretty) return;
     var path = pretty.split('?')[0].split('#')[0];
     if (location.pathname === path) return;
-    history.replaceState({}, '', pretty);
+    history.replaceState({}, '', pretty + location.search + location.hash);
   }
 
   function ensureAssistant() {

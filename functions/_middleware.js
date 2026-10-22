@@ -11,6 +11,37 @@ export async function onRequest(context) {
   // Real files (css, js, png, html) must never be rewritten.
   if (!last || last.includes(".")) return context.next();
 
+  const bareFiles = {
+    "org-home": "/org-home.html",
+    "org-sessions": "/org-sessions.html",
+    "org-settings": "/org-settings.html",
+    "org-modcalls": "/org-modcalls.html",
+    "org-ranks": "/org-ranks.html",
+    "org-rules": "/org-rules.html",
+    "org-users": "/org-users.html",
+    "org-lookup": "/org-lookup.html",
+    "org-wall": "/org-wall.html",
+    "org-activity": "/org-activity.html",
+    "org-leaderboard": "/org-leaderboard.html",
+    "org-servers": "/org-servers.html",
+    "org-appeals": "/org-appeals.html",
+    "org-history": "/org-history.html",
+    "org-notices": "/org-notices.html",
+    "org-profile": "/org-profile.html",
+    "org-quotas": "/org-quotas.html",
+    "org-badges": "/org-badges.html",
+    "org-plans": "/org-plans.html",
+    "org-alliances": "/org-alliances.html",
+    "org-admin": "/org-admin.html",
+    "staff-hub": "/staff-hub.html"
+  };
+
+  if (parts.length === 1 && bareFiles[last]) {
+    const rewritten = new URL(context.request.url);
+    rewritten.pathname = bareFiles[last];
+    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
+  }
+
   if (host.startsWith("staff.") && parts.length === 1 && !reserved[last]) {
     const rewritten = new URL(context.request.url);
     rewritten.pathname = "/staff-hub.html";
@@ -25,6 +56,7 @@ export async function onRequest(context) {
   }
 
   const orgTabs = {
+    home: "/org-home.html",
     sessions: "/org-sessions.html",
     settings: "/org-settings.html",
     modcalls: "/org-modcalls.html",

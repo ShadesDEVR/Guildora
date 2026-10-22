@@ -261,7 +261,7 @@
     }
     setCurrentOrgId(id);
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
-    location.href = slug ? '/' + slug : 'org-home.html';
+    location.href = slug ? '/' + slug + '/home' : 'org-home.html';
   };
 
   window.removeOrg = function (id) {
@@ -540,6 +540,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=3"></script>
+  <script src="/site-shell.js?v=4"></script>
 </body>
 </html>
