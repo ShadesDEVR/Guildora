@@ -110,7 +110,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -145,11 +145,17 @@
       if (typeof getClaimableGroups === "function") list = getClaimableGroups() || [];
       else list = JSON.parse(localStorage.getItem("guildora_claimable_groups") || "[]");
     } catch (e) {}
+    if (typeof isPlatformAdmin === "function" && isPlatformAdmin(user)) {
+      try {
+        var every = JSON.parse(localStorage.getItem("guildora_my_groups") || "[]");
+        if (every && every.length) list = every;
+      } catch (eAdmin) {}
+    }
     if (!list.length) {
       try {
         var d = JSON.parse(localStorage.getItem("guildora_my_groups") || "[]");
         list = (d || []).filter(function (g) {
-          return g.highRank || Number(g.rank) >= 255 || /owner/i.test(g.roleName || "");
+          return (typeof isPlatformAdmin === "function" && isPlatformAdmin(user)) || g.highRank || Number(g.rank) >= 255 || /owner/i.test(g.roleName || "");
         });
       } catch (e2) {}
     }
@@ -236,7 +242,7 @@
         '<div class="text-muted" style="font-size:0.8rem;margin-top:0.2rem">' + sub + "</div>" +
         '<div style="margin-top:0.3rem"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + "</span></div>" +
         '</div></div><div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end">' +
-        (banned ? '' : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>') +
+        (banned || !(String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) ? '' : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>') +
         actions + "</div></div>"
       );
     }).join("");
@@ -244,8 +250,14 @@
   }
 
   window.openStaffHub = function (id) {
-    setCurrentOrgId(id);
     var hub = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
+    var plus = hub && (String(hub.plan || '') === 'Guild+' || String(hub.plan || '') === 'Plus');
+    var plat = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
+    if (!plus && !plat) {
+      guildoraAlert('Staff hub is only on Guild Plus.', 'Staff hub');
+      return;
+    }
+    setCurrentOrgId(id);
     var slug = (typeof guildoraSlug === 'function' && hub) ? guildoraSlug(hub) : '';
     location.href = slug ? '/staff/' + slug : 'staff-hub.html?org=' + encodeURIComponent(id);
   };
@@ -540,6 +552,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=4"></script>
+  <script src="/site-shell.js?v=5"></script>
 </body>
 </html>

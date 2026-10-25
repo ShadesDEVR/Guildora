@@ -54,6 +54,7 @@
           try {
             var detailed = JSON.parse(localStorage.getItem("guildora_my_groups") || "[]");
             claimable = (detailed || []).filter(function (g) {
+              if (typeof isPlatformAdmin === "function" && isPlatformAdmin(user)) return true;
               return g.highRank || (g.rank != null && Number(g.rank) >= 255) || /owner/i.test(g.roleName || "");
             });
           } catch (e) {}
@@ -74,8 +75,9 @@
         if (!claimable.length) {
           listHtml =
             '<p class="text-muted" style="font-size:0.88rem;line-height:1.5;margin:0.5rem 0 1rem">' +
-            "No groups found where you are <strong>owner / highest rank</strong>. " +
-            "Sign in with the Roblox account that owns the group, then try again." +
+            ((typeof isPlatformAdmin === "function" && isPlatformAdmin(user))
+              ? "Platform admin: pick any group, even if you are not the owner."
+              : "No groups found where you are <strong>owner / highest rank</strong>. Sign in with the Roblox account that owns the group, then try again.") +
             "</p>";
         } else {
           listHtml =
@@ -108,7 +110,9 @@
         m.innerHTML =
           "<h2>Create organization</h2>" +
           '<p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">' +
-          "Pick a Roblox group where you are the <strong>owner or highest rank</strong>." +
+          ((typeof isPlatformAdmin === "function" && isPlatformAdmin(user))
+            ? "Platform admin: you can link a group you do not own."
+            : "Pick a Roblox group where you are the <strong>owner or highest rank</strong>.") +
           "</p>" +
           listHtml +
           '<div class="modal-actions"><button class="btn btn-ghost" type="button" id="c-cancel">Cancel</button></div>';

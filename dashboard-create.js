@@ -29,10 +29,17 @@
       if (typeof getClaimableGroups === "function") list = getClaimableGroups() || [];
       else list = JSON.parse(localStorage.getItem("guildora_claimable_groups") || "[]");
     } catch (e) {}
+    if (typeof isPlatformAdmin === "function" && isPlatformAdmin(user)) {
+      try {
+        var every = JSON.parse(localStorage.getItem("guildora_my_groups") || "[]");
+        if (every && every.length) list = every;
+      } catch (eAdmin) {}
+    }
     if (!list.length) {
       try {
         var d = JSON.parse(localStorage.getItem("guildora_my_groups") || "[]");
         list = (d || []).filter(function (g) {
+          if (typeof isPlatformAdmin === "function" && isPlatformAdmin(user)) return true;
           return g.highRank || Number(g.rank) >= 255 || /owner/i.test(g.roleName || "");
         });
       } catch (e2) {}
@@ -260,7 +267,10 @@
 
       m.innerHTML =
         "<h2>Create organization</h2>" +
-        '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">You must own the group or hold the highest rank.</p>' +
+        '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">' +
+        ((typeof isPlatformAdmin === "function" && isPlatformAdmin(user))
+          ? "Platform admin: you can link a group even if you do not own it."
+          : "You must own the group or hold the highest rank.") + "</p>" +
         '<div class="create-tabs">' +
         '<button type="button" class="' + (draft.mode === "pick" ? "on" : "") + '" data-mode="pick">Pick group</button>' +
         '<button type="button" class="' + (draft.mode === "id" ? "on" : "") + '" data-mode="id">Paste group ID</button>' +

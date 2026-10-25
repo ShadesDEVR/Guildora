@@ -4,7 +4,7 @@ export async function onRequest(context) {
   const parts = url.pathname.split("/").filter(Boolean);
   const last = parts[parts.length - 1] || "";
   const reserved = {
-    login: 1, menu: 1, pricing: 1, terms: 1, privacy: 1,
+    login: 1, menu: 1, orgs: 1, pricing: 1, terms: 1, privacy: 1,
     admin: 1, account: 1, staff: 1, index: 1
   };
 
@@ -39,6 +39,15 @@ export async function onRequest(context) {
   if (parts.length === 1 && bareFiles[last]) {
     const rewritten = new URL(context.request.url);
     rewritten.pathname = bareFiles[last];
+    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
+  }
+
+  if (parts.length === 1 && last === "menu") {
+    return Response.redirect(new URL("/orgs", url), 301);
+  }
+  if (parts.length === 1 && last === "orgs") {
+    const rewritten = new URL(context.request.url);
+    rewritten.pathname = "/dashboard.html";
     return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
   }
 

@@ -5,7 +5,7 @@
   var SIMPLE = {
     'index.html': '/',
     'login.html': '/login',
-    'dashboard.html': '/menu',
+    'dashboard.html': '/orgs',
     'pricing.html': '/pricing',
     'terms.html': '/terms',
     'privacy.html': '/privacy',
@@ -35,7 +35,7 @@
     'org-alliances.html': 'alliances',
     'org-admin.html': 'manage'
   };
-  var RESERVED = { login: 1, menu: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1 };
+  var RESERVED = { login: 1, menu: 1, orgs: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1 };
 
   function slugify(name) {
     var s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -190,6 +190,13 @@
     history.replaceState({}, '', pretty + location.search + location.hash);
   }
 
+  function ensureLock() {
+    if (document.querySelector('script[src*="platform-lock"]')) return;
+    var s = document.createElement('script');
+    s.src = '/platform-lock.js?v=1';
+    document.body.appendChild(s);
+  }
+
   function ensureAssistant() {
     if (document.querySelector('script[src*="guildora-assistant"]')) {
       if (window.GuildoraSupport && window.GuildoraSupport.mount) window.GuildoraSupport.mount();
@@ -212,6 +219,7 @@
     bindClicks();
     cookies();
     ensureAssistant();
+    ensureLock();
     staffSwap();
     var copy = document.querySelector('.footer-copy');
     if (copy && copy.textContent.indexOf('guildora.online') < 0) {

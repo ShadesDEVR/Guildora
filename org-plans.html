@@ -111,7 +111,7 @@
           <h2>Premium</h2>
           <p class="desc">The organization plan that used to be called Pro.</p>
           <div class="price" id="price-prem">$5<span>/mo</span></div>
-          <div class="note" id="note-prem">$45 billed annually</div>
+          <div class="note" id="note-prem">$55 billed annually</div>
           <button class="cta primary" type="button" id="buy-prem">Get Premium</button>
           <ul>
             <li>5 owned organizations</li>
@@ -124,7 +124,7 @@
           <h2>Guild Plus</h2>
           <p class="desc">For communities that host every day.</p>
           <div class="price" id="price-guild">$10<span>/mo</span></div>
-          <div class="note" id="note-guild">$70 billed annually</div>
+          <div class="note" id="note-guild">$110 billed annually</div>
           <button class="cta primary" type="button" id="buy-guild">Get Guild Plus</button>
           <ul>
             <li>15 owned organizations</li>
@@ -136,8 +136,8 @@
       </div>
     </main>
   </div>
-  <script src="app.js"></script>
-  <script src="nav-guard.js?v=32"></script>
+  <script src="app.js?v=8"></script>
+  <script src="nav-guard.js?v=33"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
@@ -164,19 +164,19 @@
       document.getElementById('tog-month').classList.toggle('on', !annual);
       document.getElementById('tog-year').classList.toggle('on', annual);
       if (annual) {
-        document.getElementById('price-user').innerHTML = '$2.50<span>/mo</span>';
-        document.getElementById('note-user').textContent = '$30 billed annually';
-        document.getElementById('price-prem').innerHTML = '$3.75<span>/mo</span>';
-        document.getElementById('note-prem').textContent = '$45 billed annually';
-        document.getElementById('price-guild').innerHTML = '$5.83<span>/mo</span>';
-        document.getElementById('note-guild').textContent = '$70 billed annually';
+        document.getElementById('price-user').innerHTML = '$55<span>/yr</span>';
+        document.getElementById('note-user').textContent = '$55 billed annually';
+        document.getElementById('price-prem').innerHTML = '$55<span>/yr</span>';
+        document.getElementById('note-prem').textContent = '$55 billed annually';
+        document.getElementById('price-guild').innerHTML = '$110<span>/yr</span>';
+        document.getElementById('note-guild').textContent = '$110 billed annually';
       } else {
         document.getElementById('price-user').innerHTML = '$3<span>/mo</span>';
-        document.getElementById('note-user').textContent = 'Or $30 a year';
+        document.getElementById('note-user').textContent = 'Or $55 a year';
         document.getElementById('price-prem').innerHTML = '$5<span>/mo</span>';
-        document.getElementById('note-prem').textContent = 'Or $45 a year';
+        document.getElementById('note-prem').textContent = 'Or $55 a year';
         document.getElementById('price-guild').innerHTML = '$10<span>/mo</span>';
-        document.getElementById('note-guild').textContent = 'Or $70 a year';
+        document.getElementById('note-guild').textContent = 'Or $110 a year';
       }
       document.getElementById('free-mode-banner').style.display = freeMode ? 'block' : 'none';
       ['buy-prem', 'buy-guild'].forEach(function (id) {
@@ -246,6 +246,6 @@
     })();
   </script>
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=4"></script>
+  <script src="/site-shell.js?v=5"></script>
 </body>
 </html>

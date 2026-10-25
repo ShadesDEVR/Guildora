@@ -131,7 +131,7 @@
         <p class="desc">Enough to run a small community.</p>
         <div class="price">$0<span>/mo</span></div>
         <div class="bill-note">&nbsp;</div>
-        <a class="cta" href="/menu">Open your orgs</a>
+        <a class="cta" href="/orgs">Open your orgs</a>
         <ul>
           <li>Up to 3 owned organizations</li>
           <li>Sessions, mod calls, activity</li>
@@ -173,7 +173,7 @@
     <p class="footer-copy">&copy; 2026 Guildora · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Home</a></p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
   <script>
     let annual = false;
     let freeMode = false;
@@ -181,19 +181,19 @@
       document.getElementById('tog-month').classList.toggle('active', !annual);
       document.getElementById('tog-year').classList.toggle('active', annual);
       if (annual) {
-        document.getElementById('price-user').innerHTML = '$2.50<span>/mo</span>';
-        document.getElementById('note-user').textContent = '$30 billed annually';
-        document.getElementById('price-pro').innerHTML = '$3.75<span>/mo</span>';
-        document.getElementById('note-pro').textContent = '$45 billed annually';
-        document.getElementById('price-guild').innerHTML = '$5.83<span>/mo</span>';
-        document.getElementById('note-guild').textContent = '$70 billed annually';
+        document.getElementById('price-user').innerHTML = '$55<span>/yr</span>';
+        document.getElementById('note-user').textContent = '$55 billed annually';
+        document.getElementById('price-pro').innerHTML = '$55<span>/yr</span>';
+        document.getElementById('note-pro').textContent = '$55 billed annually';
+        document.getElementById('price-guild').innerHTML = '$110<span>/yr</span>';
+        document.getElementById('note-guild').textContent = '$110 billed annually';
       } else {
         document.getElementById('price-user').innerHTML = '$3<span>/mo</span>';
-        document.getElementById('note-user').textContent = 'Billed monthly · or $30/year';
+        document.getElementById('note-user').textContent = 'Billed monthly · or $55/year';
         document.getElementById('price-pro').innerHTML = '$5<span>/mo</span>';
-        document.getElementById('note-pro').textContent = 'Billed monthly · or $45/year';
+        document.getElementById('note-pro').textContent = 'Billed monthly · or $55/year';
         document.getElementById('price-guild').innerHTML = '$10<span>/mo</span>';
-        document.getElementById('note-guild').textContent = 'Billed monthly · or $70/year';
+        document.getElementById('note-guild').textContent = 'Billed monthly · or $110/year';
       }
       const banner = document.getElementById('free-mode-banner');
       if (banner) banner.style.display = freeMode ? 'block' : 'none';
@@ -251,7 +251,7 @@
               if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
             }
             guildoraAlert(plan + ' is on. Free mode means no charge.', 'Pricing');
-            setTimeout(function () { location.href = '/menu'; }, 700);
+            setTimeout(function () { location.href = '/orgs'; }, 700);
           } catch (e) {
             guildoraAlert(String(e && e.message ? e.message : e), 'Pricing');
           }
@@ -273,6 +273,6 @@
       if (guild) guild.onclick = function (e) { e.preventDefault(); pay('Guild+'); };
     })();
   </script>
-  <script src="/site-shell.js?v=4"></script>
+  <script src="/site-shell.js?v=5"></script>
 </body>
 </html>

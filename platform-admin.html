@@ -7,16 +7,15 @@
   <title>Platform Admin | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-  <div id="cursor-glow"></div>
   <div class="dashboard">
     <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
-        <a class="side-item active" href="platform-admin.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Platform Admin</span></a>
-        <a class="side-item" href="dashboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>My Organizations</span></a>
+        <a class="side-item active" href="/admin"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Platform Admin</span></a>
+        <a class="side-item" href="/orgs"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Organizations</span></a>
       </nav>
       <div class="user-area">
         <div class="user-chip">
@@ -26,424 +25,166 @@
             <div style="font-size:0.72rem;color:var(--text-muted)">Founder access</div>
           </div>
         </div>
-        <div class="user-actions">
-          <a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a>
-        </div>
       </div>
     </aside>
     <main class="main">
       <div class="page-header">
         <div>
           <h1>Platform Admin</h1>
-          <p class="text-muted" style="font-size:0.88rem">GSDobie &amp; bixqen only</p>
+          <p class="text-muted" style="font-size:0.88rem">Gifts, announcements, shutdown, and communities</p>
         </div>
       </div>
-
+      <div class="hub-status" id="hub-status"></div>
       <div class="pa-grid">
-        <button type="button" class="pa-tile" data-sec="communities"><h3>Manage communities</h3><p>Verify, business, ban, remove</p></button>
-        <button type="button" class="pa-tile" data-sec="users"><h3>User badges</h3><p>Verified, owner, alliance, icon, hammer</p></button>
-        <button type="button" class="pa-tile" data-sec="appeals"><h3>Appeals</h3><p>Approve or deny org appeals</p></button>
-        <button type="button" class="pa-tile" data-sec="status"><h3>Server status</h3><p>Client-sided / down mode</p></button>
+        <button type="button" class="pa-tile" data-sec="communities"><h3>Communities</h3><p>Verify, ban, remove, delete</p></button>
+        <button type="button" class="pa-tile" data-sec="features"><h3>Features</h3><p>Turn tools on or off</p></button>
+        <button type="button" class="pa-tile" data-sec="gifts"><h3>Gifts</h3><p>Plans with no charge</p></button>
+        <button type="button" class="pa-tile" data-sec="users"><h3>Badges</h3><p>Verified, owner, hammer</p></button>
+        <button type="button" class="pa-tile" data-sec="announce"><h3>Announcement</h3><p>Banner on every page</p></button>
+        <button type="button" class="pa-tile" data-sec="shutdown"><h3>Shutdown</h3><p>404 until you turn it off</p></button>
+        <button type="button" class="pa-tile" data-sec="appeals"><h3>Appeals</h3><p>Restore a community</p></button>
         <button type="button" class="pa-tile" data-sec="support"><h3>Support</h3><p>Reply to members</p></button>
+        <button type="button" class="pa-tile" data-sec="billing"><h3>Payments</h3><p>Free mode or Stripe</p></button>
         <button type="button" class="pa-tile" data-sec="stats"><h3>Overview</h3><p>Counts</p></button>
       </div>
 
       <div class="pa-section active" id="sec-communities">
         <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> All communities</h3></div>
+          <div class="set-window-head"><h3><span class="dot"></span> Communities</h3></div>
           <div class="set-window-body">
-            <div class="search-row" style="margin-bottom:0.85rem">
-              <input type="text" id="org-search" placeholder="Search name or owner…">
+            <input type="text" id="org-search" placeholder="Search name or owner">
+            <div id="org-list" style="margin-top:0.8rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-features">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Community features</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">Unchecked tools disappear from that community. Staff hub still needs Guild+.</p>
+            <select id="feat-org" style="margin-bottom:0.75rem"></select>
+            <div id="feat-list" class="feat-grid"></div>
+            <button class="btn btn-primary" type="button" id="btn-save-features" style="margin-top:0.8rem">Save features</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-gifts">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Gift a plan</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">No Stripe charge. User Pro stays on the person. Premium and Guild Plus apply to organizations they own.</p>
+            <div class="search-row">
+              <input type="text" id="grant-user" placeholder="Roblox username">
+              <select id="grant-plan">
+                <option value="UserPro">User Pro</option>
+                <option value="Premium">Premium</option>
+                <option value="Guild+">Guild Plus</option>
+                <option value="Free">Revoke</option>
+              </select>
+              <button class="btn btn-primary" type="button" id="btn-grant-plan">Gift</button>
             </div>
-            <div id="org-list"></div>
+            <div id="gift-log" style="margin-top:1rem"></div>
           </div>
         </div>
       </div>
 
       <div class="pa-section" id="sec-users">
         <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Grant badges</h3></div>
+          <div class="set-window-head"><h3><span class="dot"></span> Badges</h3></div>
           <div class="set-window-body">
-            <div class="search-row">
-              <input type="text" id="vu-name" placeholder="Roblox username">
-            </div>
+            <input type="text" id="vu-name" placeholder="Roblox username">
             <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.65rem">
-              <button class="btn btn-primary" type="button" data-grant="verified">Verified ✓</button>
-              <button class="btn btn-ghost" type="button" data-grant="verified_owner">Verified Owner</button>
+              <button class="btn btn-primary" type="button" data-grant="verified">Verified</button>
+              <button class="btn btn-ghost" type="button" data-grant="verified_owner">Verified owner</button>
               <button class="btn btn-ghost" type="button" data-grant="alliance">Alliance</button>
               <button class="btn btn-ghost" type="button" data-grant="icon">Icon</button>
-              <button class="btn btn-yellow" type="button" data-grant="hammer">Hammer (Founder/Dev)</button>
+              <button class="btn btn-yellow" type="button" data-grant="hammer">Hammer</button>
+              <button class="btn btn-danger" type="button" id="btn-clear-badges">Clear</button>
             </div>
-            <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.5rem">
-              <button class="btn btn-danger" type="button" id="btn-clear-badges">Clear all badges</button>
+            <div id="badge-preview" style="margin-top:0.8rem"></div>
+            <div id="verified-users-list" style="margin-top:0.8rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-announce">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Announcement</h3></div>
+          <div class="set-window-body">
+            <p id="ann-live" class="text-muted" style="margin-bottom:0.6rem">Not showing.</p>
+            <input type="text" id="ann-title" placeholder="Title">
+            <textarea id="ann-text" placeholder="What people should see" style="margin-top:0.55rem;min-height:90px"></textarea>
+            <div class="flex gap-2" style="margin-top:0.7rem">
+              <button class="btn btn-primary" type="button" id="btn-announce">Publish</button>
+              <button class="btn btn-ghost" type="button" id="btn-announce-clear">Take down</button>
             </div>
-            <div id="badge-preview" style="margin-top:0.85rem" class="text-muted"></div>
-            <div id="verified-users-list" style="margin-top:1rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-shutdown">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Server shutdown</h3></div>
+          <div class="set-window-body">
+            <p id="shut-state">Servers are online.</p>
+            <p class="text-muted" style="margin:0.55rem 0">Members get a 404. Platform admins still get in. Code <strong>0929</strong> unlocks one browser only. Everyone else stays locked until you bring the servers back.</p>
+            <textarea id="shut-msg" placeholder="Message on the 404" style="min-height:80px"></textarea>
+            <div class="flex gap-2" style="margin-top:0.7rem">
+              <button class="btn btn-danger" type="button" id="btn-shutdown">Shut down</button>
+              <button class="btn btn-primary" type="button" id="btn-online">Bring servers back</button>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="pa-section" id="sec-appeals">
         <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Open appeals</h3></div>
-          <div class="set-window-body" id="appeal-list"><p class="text-muted">No appeals.</p></div>
+          <div class="set-window-head"><h3><span class="dot"></span> Appeals</h3></div>
+          <div class="set-window-body" id="appeal-list"></div>
         </div>
       </div>
-
-      <div class="pa-section" id="sec-status">
-        <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Guildora servers</h3></div>
-          <div class="set-window-body">
-            <p class="text-muted" style="margin-bottom:0.75rem;font-size:0.88rem">When offline, users see a client-sided notice but can still browse cached public UI.</p>
-            <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem">
-              <input type="checkbox" id="srv-online" style="width:auto" checked> Servers online
-            </label>
-            <input type="text" id="srv-msg" placeholder="Optional status message">
-            <button class="btn btn-yellow" type="button" id="btn-save-status" style="margin-top:0.75rem">Save status</button>
-          </div>
-        </div>
-      </div>
-
 
       <div class="pa-section" id="sec-support">
         <div class="set-window">
-          <div class="set-window-head"><h3><span class="dot"></span> Support inbox</h3></div>
-          <div class="set-window-body" id="support-admin-list"><p class="text-muted">No tickets.</p></div>
+          <div class="set-window-head"><h3><span class="dot"></span> Support</h3></div>
+          <div class="set-window-body" id="support-admin-list"></div>
         </div>
       </div>
-      <div class="pa-section" id="sec-stats">
-        <div class="stats-grid">
-          <div class="stat-card"><div class="label">Communities</div><div class="value yellow" id="st-orgs">0</div></div>
-          <div class="stat-card"><div class="label">Verified orgs</div><div class="value" id="st-vorgs">0</div></div>
-          <div class="stat-card"><div class="label">Business</div><div class="value" id="st-biz">0</div></div>
-          <div class="stat-card"><div class="label">Banned</div><div class="value" id="st-ban">0</div></div>
-          <div class="stat-card"><div class="label">Open appeals</div><div class="value" id="st-appeals">0</div></div>
-        </div>
-      </div>
-    
-      <div class="set-window" style="margin-top:1.5rem">
-        <div class="set-window-head"><h3><span class="dot"></span> Grant plan</h3></div>
-        <div class="set-window-body">
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">Gift a personal Pro, or Premium / Guild Plus for every org they own. No charge.</p>
-          <div class="search-row">
-            <input type="text" id="grant-user" placeholder="Roblox username">
-            <select id="grant-plan" style="min-width:140px">
-              <option value="UserPro">User Pro</option>
-              <option value="Premium">Premium (org)</option>
-              <option value="Guild+">Guild Plus (org)</option>
-              <option value="Free">Free (revoke)</option>
-            </select>
-            <button class="btn btn-primary" type="button" id="btn-grant-plan">Grant</button>
+
+      <div class="pa-section" id="sec-billing">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Payments</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">Free mode gives the plan with no charge. Off means Stripe. Annual Pro is $55. Annual Guild Plus is $110.</p>
+            <p id="free-mode-status">Loading…</p>
+            <button class="btn btn-primary" type="button" id="btn-free-mode" style="margin-top:0.7rem">Toggle free mode</button>
           </div>
         </div>
       </div>
 
-    
-      <div class="set-window" style="margin-top:1.5rem">
-        <div class="set-window-head"><h3><span class="dot"></span> Payment mode</h3></div>
-        <div class="set-window-body">
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.75rem">
-            <strong>Free mode ON</strong> = anyone who clicks Pro/Guild+ gets it with no Stripe charge.<br>
-            <strong>Free mode OFF</strong> = normal users must pay. Platform admins still apply free (use Pricing “Test Stripe” to force payment).
-          </p>
-          <p id="free-mode-status" class="text-muted" style="margin-bottom:0.75rem">Loading…</p>
-          <button class="btn btn-primary" type="button" id="btn-free-mode">Toggle free mode</button>
+      <div class="pa-section" id="sec-stats">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Communities</div><div class="value yellow" id="st-orgs">0</div></div>
+          <div class="stat-card"><div class="label">Verified</div><div class="value" id="st-vorgs">0</div></div>
+          <div class="stat-card"><div class="label">Business</div><div class="value" id="st-biz">0</div></div>
+          <div class="stat-card"><div class="label">Taken down</div><div class="value" id="st-ban">0</div></div>
+          <div class="stat-card"><div class="label">Appeals</div><div class="value" id="st-appeals">0</div></div>
+          <div class="stat-card"><div class="label">Gifts</div><div class="value" id="st-gifts">0</div></div>
         </div>
       </div>
-
     </main>
   </div>
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
+  <script src="platform-hub.js?v=1"></script>
+  <script src="/site-shell.js?v=5"></script>
   <script>
     if (!requireAuth()) {}
-    const user = getUser();
-    if (!isPlatformAdmin(user)) {
-      location.href = 'dashboard.html';
-    }
-    document.getElementById('user-name').textContent = '@' + user;
-    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer(); else if (typeof paintUserChip === 'function') paintUserChip();
-
-    document.querySelectorAll('.pa-tile').forEach(function(t) {
-      t.onclick = function() {
-        document.querySelectorAll('.pa-section').forEach(s => s.classList.remove('active'));
-        document.getElementById('sec-' + t.dataset.sec).classList.add('active');
-        if (t.dataset.sec === 'stats') renderStats();
-        if (t.dataset.sec === 'users') renderBadgeUsers();
-        if (t.dataset.sec === 'appeals') renderAppeals();
-        if (t.dataset.sec === 'status') loadStatusForm();
-      };
-    });
-
-    function renderOrgs() {
-      const q = (document.getElementById('org-search').value || '').toLowerCase();
-      let orgs = loadPlatformOrgs();
-      if (q) orgs = orgs.filter(o => (o.name||'').toLowerCase().includes(q) || (o.ownerUsername||'').toLowerCase().includes(q));
-      const box = document.getElementById('org-list');
-      if (!orgs.length) { box.innerHTML = '<p class="text-muted">No communities found.</p>'; return; }
-      box.innerHTML = orgs.map(function(o) {
-        return '<div class="server-card" style="align-items:flex-start">' +
-          '<div class="server-meta" style="flex:1"><h4>' + (o.name||'Org') + ' ' + orgBadgeHtml(o) + '</h4>' +
-          '<p>@' + (o.ownerUsername||'?') + ' · ' + (o.plan||'Free') +
-          (o.banned ? ' · <span style="color:#f87171">' + (o.banReason||'Banned') + '</span>' : '') +
-          (o.removed ? ' · <span style="color:#f87171">Removed</span>' : '') + '</p></div>' +
-          '<div class="server-actions" style="flex-direction:column">' +
-          '<button class="btn btn-primary" style="font-size:0.75rem" type="button" data-v="' + o.id + '">' + (o.verified?'Unverify':'Verify') + '</button>' +
-          '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-b="' + o.id + '">' + (o.business?'Remove business':'Business') + '</button>' +
-          '<button class="btn btn-ghost" style="font-size:0.75rem" type="button" data-ban="' + o.id + '">' + (o.banned?'Unban':'Ban') + '</button>' +
-          '<button class="btn btn-danger" style="font-size:0.75rem" type="button" data-rm="' + o.id + '">Remove</button></div></div>';
-      }).join('');
-      box.querySelectorAll('[data-v]').forEach(function(btn) {
-        btn.onclick = function() {
-          const o = loadPlatformOrgs().find(x => String(x.id) === btn.getAttribute('data-v'));
-          if (!o) return;
-          setOrgFlags(o.id, { verified: !o.verified });
-          if (!o.verified) {
-            pushMail(o.ownerUsername, { title: 'Community verified', body: (o.name||'Your org') + ' was verified on Guildora.', type: 'verify' });
-          }
-          renderOrgs();
-        };
-      });
-      box.querySelectorAll('[data-b]').forEach(function(btn) {
-        btn.onclick = function() {
-          const o = loadPlatformOrgs().find(x => String(x.id) === btn.getAttribute('data-b'));
-          if (!o) return;
-          setOrgFlags(o.id, { business: !o.business });
-          if (!o.business) {
-            pushMail(o.ownerUsername, { title: 'Business status', body: (o.name||'Your org') + ' received Business status.', type: 'business' });
-          }
-          renderOrgs();
-        };
-      });
-      box.querySelectorAll('[data-ban]').forEach(function(btn) {
-        btn.onclick = function() {
-          const id = btn.getAttribute('data-ban');
-          const o = loadPlatformOrgs().find(x => String(x.id) === id);
-          if (!o) return;
-          if (o.banned) { unbanOrg(id); setOrgFlags(id, { banned: false }); renderOrgs(); return; }
-          const reason = prompt('Ban reason (shown to owners)') || 'Violated platform rules';
-          banOrg(id, reason, user);
-          pushMail(o.ownerUsername, {
-            title: 'Organization banned',
-            body: 'Your organization was taken down for: ' + reason + '. You may appeal from the dashboard.',
-            type: 'ban', orgId: id, reason: reason
-          });
-          renderOrgs();
-        };
-      });
-      box.querySelectorAll('[data-rm]').forEach(function(btn) {
-        btn.onclick = function() {
-          const id = btn.getAttribute('data-rm');
-          const o = loadPlatformOrgs().find(x => String(x.id) === id);
-          guildoraConfirm('Remove this community? Owners can still see a taken-down notice and appeal.', 'Remove').then(function(ok) {
-            if (!ok || !o) return;
-            const reason = prompt('Removal reason') || 'Removed by platform staff';
-            setOrgFlags(id, { removed: true, banned: true, banReason: reason });
-            pushMail(o.ownerUsername, {
-              title: 'Organization removed',
-              body: 'Your organization was taken down for: ' + reason + '. You may appeal from the dashboard.',
-              type: 'remove', orgId: id, reason: reason
-            });
-            renderOrgs();
-          });
-        };
-      });
-    }
-    document.getElementById('org-search').oninput = renderOrgs;
-
-    function renderBadgeUsers() {
-      const meta = loadPlatformMeta();
-      const map = meta.userBadges || {};
-      const keys = Object.keys(map);
-      document.getElementById('verified-users-list').innerHTML = keys.length
-        ? keys.map(function(k) {
-            return '<div class="server-card"><div class="server-meta"><h4>@' + k + ' ' + userBadgeHtml(k) + '</h4><p>' + (map[k]||[]).join(', ') + '</p></div></div>';
-          }).join('')
-        : '<p class="text-muted">No badge holders yet.</p>';
-    }
-    document.querySelectorAll('[data-grant]').forEach(function(btn) {
-      btn.onclick = function() {
-        const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
-        if (!n) return guildoraAlert('Enter a username.', 'Badges');
-        grantUserBadge(n, btn.getAttribute('data-grant'));
-        document.getElementById('badge-preview').innerHTML = '@' + n + ' ' + userBadgeHtml(n);
-        renderBadgeUsers();
-        guildoraAlert('Granted ' + btn.getAttribute('data-grant') + ' to @' + n, 'Badges');
-      };
-    });
-    document.getElementById('btn-clear-badges').onclick = function() {
-      const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
-      if (!n) return guildoraAlert('Enter a username.', 'Badges');
-      setUserBadges(n, []);
-      renderBadgeUsers();
-      document.getElementById('badge-preview').textContent = 'Cleared';
-    };
-    document.getElementById('vu-name').oninput = function() {
-      const n = document.getElementById('vu-name').value.trim().replace(/^@/, '');
-      document.getElementById('badge-preview').innerHTML = n ? ('@' + n + ' ' + userBadgeHtml(n)) : '';
-    };
-
-    function renderAppeals() {
-      const open = loadAppeals().filter(a => a.status === 'open');
-      const box = document.getElementById('appeal-list');
-      if (!open.length) { box.innerHTML = '<p class="text-muted">No open appeals.</p>'; return; }
-      box.innerHTML = open.map(function(a) {
-        return '<div class="server-card" style="flex-direction:column;align-items:stretch;gap:0.5rem">' +
-          '<div><strong>' + (a.orgName||'Org') + '</strong> · @' + a.by +
-          '<p class="text-muted" style="font-size:0.85rem;margin-top:0.25rem">' + (a.reason||'') + '</p>' +
-          '<p style="font-size:0.9rem">' + (a.message||'') + '</p></div>' +
-          '<div class="flex gap-2">' +
-          '<button class="btn btn-primary" type="button" data-ap="' + a.id + '">Approve</button>' +
-          '<button class="btn btn-danger" type="button" data-dn="' + a.id + '">Deny</button></div></div>';
-      }).join('');
-      box.querySelectorAll('[data-ap]').forEach(function(btn) {
-        btn.onclick = function() {
-          const list = loadAppeals();
-          const a = list.find(x => String(x.id) === btn.getAttribute('data-ap'));
-          if (!a) return;
-          a.status = 'approved'; a.reviewedBy = user; a.reviewedAt = Date.now();
-          saveAppeals(list);
-          unbanOrg(a.orgId);
-          setOrgFlags(a.orgId, { banned: false, removed: false, banReason: '' });
-          pushMail(a.by, { title: 'Appeal approved', body: 'Your organization ' + (a.orgName||'') + ' has been restored.', type: 'appeal_ok' });
-          renderAppeals();
-          guildoraAlert('Appeal approved. Org restored.', 'Appeals');
-        };
-      });
-      box.querySelectorAll('[data-dn]').forEach(function(btn) {
-        btn.onclick = function() {
-          const list = loadAppeals();
-          const a = list.find(x => String(x.id) === btn.getAttribute('data-dn'));
-          if (!a) return;
-          a.status = 'denied'; a.reviewedBy = user; a.reviewedAt = Date.now();
-          saveAppeals(list);
-          pushMail(a.by, { title: 'Appeal denied', body: 'Your appeal for ' + (a.orgName||'') + ' was denied.', type: 'appeal_no' });
-          renderAppeals();
-          guildoraAlert('Appeal denied.', 'Appeals');
-        };
-      });
-    }
-
-    function loadStatusForm() {
-      const s = getServerStatus();
-      document.getElementById('srv-online').checked = s.online !== false;
-      document.getElementById('srv-msg').value = s.message || '';
-    }
-    document.getElementById('btn-save-status').onclick = function() {
-      setServerStatus(document.getElementById('srv-online').checked, document.getElementById('srv-msg').value.trim());
-      guildoraAlert('Server status saved.', 'Status');
-    };
-
-    function renderStats() {
-      const orgs = loadPlatformOrgs();
-      document.getElementById('st-orgs').textContent = orgs.length;
-      document.getElementById('st-vorgs').textContent = orgs.filter(o => o.verified).length;
-      document.getElementById('st-biz').textContent = orgs.filter(o => o.business).length;
-      document.getElementById('st-ban').textContent = orgs.filter(o => o.banned || o.removed).length;
-      document.getElementById('st-appeals').textContent = loadAppeals().filter(a => a.status === 'open').length;
-    }
-
-    renderOrgs();
-    renderStats();
-
-    var grantBtn = document.getElementById('btn-grant-plan');
-    if (grantBtn) grantBtn.onclick = function () {
-      var name = (document.getElementById('grant-user').value || '').trim();
-      var plan = document.getElementById('grant-plan').value;
-      if (!name) { guildoraAlert('Type a username.', 'Plans'); return; }
-      if (plan === 'UserPro') {
-        setUserPerk(name, { plan: 'Pro', active: true, billing: 'gifted', source: 'gifted' });
-        guildoraAlert('User Pro is on for @' + name + '. It does not change their organizations.', 'Plans');
-        return;
-      }
-      if (plan === 'Free') {
-        setUserPerk(name, { plan: 'Free', active: false, source: 'free' });
-        setAccountPlan(name, { plan: 'Free', active: true, source: 'free', billing: 'none', foreverOrgId: null });
-        var owned = loadPlatformOrgs();
-        owned.forEach(function (o) {
-          if (String(o.ownerUsername || '').toLowerCase() === name.toLowerCase()) o.plan = 'Free';
-        });
-        savePlatformOrgs(owned);
-        guildoraAlert('Plans removed for @' + name + '.', 'Plans');
-        return;
-      }
-      grantAccountPlan(name, plan, { billing: 'gifted' });
-      guildoraAlert(plan + ' is on for @' + name + '. Organizations they own pick it up.', 'Plans');
-    };
-  
-    (async function () {
-      const statusEl = document.getElementById('free-mode-status');
-      const btn = document.getElementById('btn-free-mode');
-      if (!btn) return;
-      let freeMode = false;
-      async function refresh() {
-        try {
-          const s = await fetchBillingSettings();
-          freeMode = !!(s && s.freeMode);
-          if (statusEl) {
-            statusEl.innerHTML = freeMode
-              ? '<strong style="color:#4ade80">Free mode: ON</strong> — users get plans without paying.'
-              : '<strong>Free mode: OFF</strong> — users must pay via Stripe.';
-          }
-          btn.textContent = freeMode ? 'Turn free mode OFF (require payment)' : 'Turn free mode ON (everyone free)';
-        } catch (e) {
-          if (statusEl) statusEl.textContent = 'Could not load billing settings (deploy worker?).';
-        }
-      }
-      btn.onclick = async function () {
-        try {
-          await setBillingSettings({ freeMode: !freeMode });
-          await refresh();
-          guildoraAlert(freeMode ? 'Free mode is ON' : 'Free mode is OFF — payments required', 'Payment mode');
-        } catch (e) {
-          guildoraAlert(String(e && e.message ? e.message : e), 'Payment mode');
-        }
-      };
-      refresh();
-    })();
+    if (!isPlatformAdmin(getUser())) location.href = '/orgs';
+    var nameEl = document.getElementById('user-name');
+    if (nameEl) nameEl.textContent = '@' + getUser();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
   </script>
-<script>
-    (function () {
-      var box = document.getElementById('support-admin-list');
-      if (!box) return;
-      function load() {
-        try { return JSON.parse(localStorage.getItem('guildora_support_tickets') || '[]'); } catch (e) { return []; }
-      }
-      function save(list) { localStorage.setItem('guildora_support_tickets', JSON.stringify(list)); }
-      function paint() {
-        var list = load();
-        if (!list.length) { box.innerHTML = '<p class="text-muted">No tickets yet. They show up when someone messages Support.</p>'; return; }
-        box.innerHTML = list.map(function (t) {
-          var replies = (t.replies || []).map(function (r) { return '<div style="color:#86efac;margin-top:0.3rem">@' + (r.from || 'admin') + ': ' + (r.text || '') + '</div>'; }).join('');
-          return '<div class="set-card" style="margin-bottom:0.6rem" data-id="' + t.id + '"><strong>@' + (t.from || '?') + '</strong><p style="margin:0.35rem 0">' + (t.text || '') + '</p>' + replies +
-            '<input data-reply placeholder="Reply" style="width:100%;margin-top:0.4rem;padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#0c0e14;color:#fff">' +
-            '<button type="button" class="btn btn-primary" data-send style="margin-top:0.4rem">Send reply</button></div>';
-        }).join('');
-        box.querySelectorAll('[data-send]').forEach(function (btn) {
-          btn.onclick = function () {
-            var card = btn.closest('[data-id]');
-            var id = card.getAttribute('data-id');
-            var text = (card.querySelector('[data-reply]').value || '').trim();
-            if (!text) return;
-            var list = load();
-            list.forEach(function (t) {
-              if (t.id === id) {
-                t.replies = t.replies || [];
-                t.replies.push({ from: (typeof getUser === 'function' ? getUser() : 'admin'), text: text, at: Date.now() });
-                t.status = 'replied';
-                if (t.from && typeof pushMail === 'function') {
-                  pushMail(t.from, { id: 'sup' + Date.now(), type: 'support', title: 'Support replied', body: text, from: (typeof getUser === 'function' ? getUser() : 'Guildora'), at: Date.now(), read: false });
-                }
-              }
-            });
-            save(list);
-            try { localStorage.setItem('guildora_support_unread', '0'); } catch (e) {}
-            paint();
-          };
-        });
-      }
-      paint();
-    })();
-</script>
-  <script src="/site-shell.js?v=4"></script>
 </body>
 </html>

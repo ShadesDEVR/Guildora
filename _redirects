@@ -1,5 +1,6 @@
 /login /login.html 200
-/menu /dashboard.html 200
+/orgs /dashboard.html 200
+/menu /orgs 301
 /pricing /pricing.html 200
 /terms /terms.html 200
 /privacy /privacy.html 200

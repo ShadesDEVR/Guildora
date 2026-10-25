@@ -440,7 +440,7 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
   <script src="avatars.js?v=1"></script>
   <script src="departments.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
@@ -504,7 +504,15 @@
   if (!org) {
     document.getElementById('hub').innerHTML =
       '<div class="gate"><h1>Pick an org</h1><p>Open an organization from the dashboard, or set a custom staff domain in Staff Hub → Domain.</p>' +
-      '<a class="btn btn-primary" href="dashboard.html">Dashboard</a></div>';
+      '<a class="btn btn-primary" href="/orgs">Organizations</a></div>';
+    return;
+  }
+  var plus = String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus';
+  var plat = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
+  if (!plus && !plat) {
+    document.getElementById('hub').innerHTML =
+      '<div class="gate"><h1>Guild Plus only</h1><p>Staff hub is included with Guild Plus. Free and Premium communities do not get this page.</p>' +
+      '<a class="btn btn-primary" href="/orgs">Organizations</a></div>';
     return;
   }
   try { localStorage.setItem('guildora_current_org', org.id); } catch (e) {}
@@ -745,6 +753,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=4"></script>
+  <script src="/site-shell.js?v=5"></script>
 </body>
 </html>
