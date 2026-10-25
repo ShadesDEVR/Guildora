@@ -1,7 +1,7 @@
 (function () {
   requireAuth();
   var org = getCurrentOrg();
-  if (!org) { location.href = 'dashboard.html'; return; }
+  if (!org) { location.href = '/orgs'; return; }
   if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
   if (typeof fixActiveSideNav === 'function') fixActiveSideNav();
   if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'ranks');

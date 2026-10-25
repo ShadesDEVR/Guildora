@@ -35,7 +35,7 @@
     'org-alliances.html': 'alliances',
     'org-admin.html': 'manage'
   };
-  var RESERVED = { login: 1, menu: 1, orgs: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1 };
+  var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, 'platform-admin': 1, 'user-settings': 1 };
 
   function slugify(name) {
     var s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -52,6 +52,9 @@
   window.guildoraCurrentFile = function () {
     var parts = (location.pathname || '').split('/').filter(Boolean);
     var last = (parts[parts.length - 1] || '').split('?')[0];
+    if (last === 'orgs' || last === 'orgs.html' || last === 'dashboard' || last === 'dashboard.html') return 'dashboard.html';
+    if (last === 'admin' || last === 'admin.html' || last === 'platform-admin' || last === 'platform-admin.html') return 'platform-admin.html';
+    if (last === 'account' || last === 'account.html' || last === 'user-settings' || last === 'user-settings.html') return 'user-settings.html';
     if (SIMPLE[last]) return last;
     if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
     if (last === 'staff-hub' || last === 'staff-hub.html') return 'staff-hub.html';

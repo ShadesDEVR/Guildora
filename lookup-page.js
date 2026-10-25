@@ -3,7 +3,7 @@
   if (typeof requireAuth === 'function' && !requireAuth()) return;
   var user = (typeof getUser === 'function' ? getUser() : null) || localStorage.getItem('guildora_user') || 'Staff';
   var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
-  if (!org || !org.id) { location.href = 'dashboard.html'; return; }
+  if (!org || !org.id) { location.href = '/orgs'; return; }
   var API = (typeof GUILDORA_API === 'string' && GUILDORA_API) || 'https://guildora-api.adamjcocolin.workers.dev';
   API = String(API).replace(/\/$/, '');
   var logKey = 'guildora_logbook_' + org.id;

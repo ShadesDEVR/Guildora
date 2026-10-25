@@ -4,12 +4,40 @@ export async function onRequest(context) {
   const parts = url.pathname.split("/").filter(Boolean);
   const last = parts[parts.length - 1] || "";
   const reserved = {
-    login: 1, menu: 1, orgs: 1, pricing: 1, terms: 1, privacy: 1,
-    admin: 1, account: 1, staff: 1, index: 1
+    login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1,
+    admin: 1, account: 1, staff: 1, index: 1,
+    "platform-admin": 1, "user-settings": 1
   };
 
-  // Real files (css, js, png, html) must never be rewritten.
   if (!last || last.includes(".")) return context.next();
+
+  async function serveHtml(filePath) {
+    const headers = new Headers(context.request.headers);
+    const htmlUrl = new URL(context.request.url);
+    htmlUrl.pathname = filePath;
+    let res = await context.env.ASSETS.fetch(new Request(htmlUrl.toString(), { method: "GET", headers }));
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("Location");
+      if (loc) {
+        const next = new URL(loc, context.request.url);
+        if (next.pathname !== url.pathname) {
+          res = await context.env.ASSETS.fetch(new Request(next.toString(), { method: "GET", headers }));
+        }
+      }
+    }
+    const out = new Headers(res.headers);
+    out.delete("Location");
+    const status = res.status >= 300 && res.status < 400 ? 200 : res.status;
+    return new Response(res.body, { status, headers: out });
+  }
+
+  if (parts.length === 1 && last === "menu") {
+    return Response.redirect(new URL("/orgs", url), 301);
+  }
+  if (parts.length === 1 && (last === "dashboard" || last === "platform-admin" || last === "user-settings")) {
+    const dest = last === "dashboard" ? "/orgs" : last === "platform-admin" ? "/admin" : "/account";
+    return Response.redirect(new URL(dest, url), 301);
+  }
 
   const bareFiles = {
     "org-home": "/org-home.html",
@@ -36,32 +64,14 @@ export async function onRequest(context) {
     "staff-hub": "/staff-hub.html"
   };
 
-  if (parts.length === 1 && bareFiles[last]) {
-    const rewritten = new URL(context.request.url);
-    rewritten.pathname = bareFiles[last];
-    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
-  }
-
-  if (parts.length === 1 && last === "menu") {
-    return Response.redirect(new URL("/orgs", url), 301);
-  }
-  if (parts.length === 1 && last === "orgs") {
-    const rewritten = new URL(context.request.url);
-    rewritten.pathname = "/dashboard.html";
-    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
-  }
+  if (parts.length === 1 && bareFiles[last]) return serveHtml(bareFiles[last]);
 
   if (host.startsWith("staff.") && parts.length === 1 && !reserved[last]) {
-    const rewritten = new URL(context.request.url);
-    rewritten.pathname = "/staff-hub.html";
-    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
+    return serveHtml("/staff-hub.html");
   }
 
-  // /aquaspringslake → org home. Only a single segment, no file extension.
   if (!host.startsWith("staff.") && parts.length === 1 && !reserved[last]) {
-    const rewritten = new URL(context.request.url);
-    rewritten.pathname = "/org-home.html";
-    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
+    return serveHtml("/org-home.html");
   }
 
   const orgTabs = {
@@ -89,15 +99,11 @@ export async function onRequest(context) {
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {
-    const rewritten = new URL(context.request.url);
-    rewritten.pathname = orgTabs[parts[1]];
-    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
+    return serveHtml(orgTabs[parts[1]]);
   }
 
   if (parts[0] === "staff" && parts.length === 2 && !parts[1].includes(".")) {
-    const rewritten = new URL(context.request.url);
-    rewritten.pathname = "/staff-hub.html";
-    return context.env.ASSETS.fetch(new Request(rewritten.toString(), context.request));
+    return serveHtml("/staff-hub.html");
   }
 
   return context.next();

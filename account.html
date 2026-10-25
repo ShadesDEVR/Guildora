@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <style>
+    .us-page { max-width: 520px; margin: 0 auto; padding: 5.5rem 1.25rem 3rem; position: relative; z-index: 1; }
+    .us-card {
+      background: #0c0e16; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 1.35rem 1.4rem; margin-bottom: 1rem;
+    }
+    .us-profile { display: flex; gap: 1rem; align-items: center; }
+    .us-profile .avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: #1e293b center/cover no-repeat; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.4rem;
+    }
+    .us-themes { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .us-theme {
+      border: 1px solid rgba(255,255,255,0.12); background: #161a24;
+      color: #e2e8f0; border-radius: 999px; padding: 0.4rem 0.85rem;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .us-theme.active { border-color: #3b82f6; background: rgba(59,130,246,0.22); }
+    .us-theme:disabled { opacity: 0.4; cursor: not-allowed; }
+    .us-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0.5rem 0; }
+    .us-row input { width: auto; }
+  </style>
+</head>
+<body>
+  <div id="cursor-glow"></div>
+
+  <nav class="nav">
+    <div class="logo" onclick="location.href='/orgs'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="/orgs" style="text-decoration:none">Dashboard</a>
+      <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
+      <a href="user-settings.html" class="fixed-settings-btn" title="Account settings" id="fixed-settings-btn" aria-label="Account settings">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </a>
+    </div>
+  </nav>
+
+  <div class="us-page">
+    <h1 style="margin-bottom:0.35rem">Account settings</h1>
+    <p class="text-muted" style="margin-bottom:1.25rem;font-size:0.9rem">Profile, personal theme, and badges.</p>
+
+    <div class="us-card">
+      <div class="us-profile">
+        <div class="avatar" id="us-avatar">?</div>
+        <div>
+          <div style="font-weight:800;font-size:1.1rem" id="us-display">User</div>
+          <div class="text-muted" id="us-username">@user</div>
+          <div id="us-badge" style="margin-top:0.35rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="us-card">
+      <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Your theme</h3>
+      <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.75rem">Only affects you. Dark & White for everyone. Gradient / Glass / Wave need Pro. Aura needs Guild+.</p>
+      <div class="us-themes" id="us-themes"></div>
+    </div>
+
+    <div class="us-card">
+      <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Badges</h3>
+      <label class="us-row">
+        <span>Show plan badge next to my name</span>
+        <span class="badge-toggle">
+          <input type="checkbox" id="us-show-badges">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <p class="text-muted" style="font-size:0.78rem;margin:0">Pro = silver nameplate. Guild+ = gold nameplate. Does nothing if you have no plan.</p>
+    </div>
+
+    <div class="us-card" style="display:flex;gap:0.5rem;flex-wrap:wrap">
+      <a class="btn btn-primary" href="/orgs" style="text-decoration:none">Back to dashboard</a>
+      <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
+      <button type="button" class="btn btn-ghost" id="us-logout">Log out</button>
+    </div>
+  </div>
+
+  
+  <script src="app.js?v=8"></script>
+  <script>
+    if (typeof requireAuth === 'function' && !requireAuth()) {}
+    const user = typeof getUser === 'function' ? getUser() : localStorage.getItem('guildora_user');
+
+    function currentPlan() {
+      if (typeof userPlanLabel === 'function') return userPlanLabel(user);
+      return 'Free';
+    }
+
+    function paint() {
+      const profile = typeof getUserProfile === 'function' ? getUserProfile() : {};
+      const display = profile.displayName || profile.username || user || 'User';
+      const plan = currentPlan();
+      const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default', showBadges: true };
+
+      const av = document.getElementById('us-avatar');
+      if (av) {
+        if (profile.avatarUrl) {
+          av.style.backgroundImage = 'url(' + profile.avatarUrl + ')';
+          av.textContent = '';
+        } else {
+          av.textContent = String(user || '?').charAt(0).toUpperCase();
+        }
+      }
+      document.getElementById('us-display').textContent = display;
+      document.getElementById('us-username').textContent = '@' + (user || '');
+      document.getElementById('us-badge').innerHTML =
+        typeof planBadgeHtml === 'function' ? planBadgeHtml(plan, true) : '';
+
+      const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
+      const isGuild = plan === 'Guild+' || plan === 'Plus';
+      const themes = [
+        { id: 'default', label: 'Default', need: 'free' },
+        { id: 'dark', label: 'Dark', need: 'free' },
+        { id: 'white', label: 'White', need: 'free' },
+        { id: 'gradient', label: 'Gradient', need: 'pro' },
+        { id: 'glass', label: 'Glass', need: 'pro' },
+        { id: 'wave', label: 'Wave', need: 'pro' },
+        { id: 'aura', label: 'Aura', need: 'guild' },
+      ];
+      const box = document.getElementById('us-themes');
+      box.innerHTML = themes.map(function (t) {
+        const locked = (t.need === 'pro' && !isPro) || (t.need === 'guild' && !isGuild);
+        const active = (prefs.theme || 'default') === t.id;
+        return '<button type="button" class="us-theme' + (active ? ' active' : '') + '" data-theme="' + t.id + '"' +
+          (locked ? ' disabled' : '') + '>' + t.label + '</button>';
+      }).join('');
+
+      box.querySelectorAll('button.us-theme').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.disabled) return;
+          const id = b.getAttribute('data-theme');
+          if (typeof setUserPrefs === 'function') setUserPrefs({ theme: id });
+          else {
+            const key = 'guildora_user_prefs_' + String(user || '').toLowerCase();
+            let cur = {};
+            try { cur = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+            cur.theme = id;
+            localStorage.setItem(key, JSON.stringify(cur));
+          }
+          if (typeof applyUserTheme === 'function') applyUserTheme();
+          // Force visible change even if helper missing
+          document.body.className = document.body.className.replace(/theme-\w+/g, '').trim();
+          document.body.classList.add('theme-' + id);
+          paint();
+        });
+      });
+
+      const cb = document.getElementById('us-show-badges');
+      const hasPlan = isPro;
+      cb.disabled = !hasPlan;
+      cb.checked = hasPlan && prefs.showBadges !== false;
+      cb.onchange = function () {
+        if (!hasPlan) { cb.checked = false; return; }
+        if (typeof setUserPrefs === 'function') setUserPrefs({ showBadges: !!cb.checked });
+        if (typeof paintUserChipBadges === 'function') paintUserChipBadges();
+      };
+      const slider = cb.parentElement && cb.parentElement.querySelector('.slider');
+      if (slider) {
+        slider.onclick = function (e) {
+          e.preventDefault();
+          if (cb.disabled) return;
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change'));
+        };
+      }
+
+      if (typeof applyUserTheme === 'function') applyUserTheme();
+    }
+
+    document.getElementById('us-logout').onclick = function () {
+      if (typeof logout === 'function') logout();
+      else { localStorage.removeItem('guildora_user'); location.href = 'login.html'; }
+    };
+
+    if (typeof refreshUserAvatarFromServer === 'function') {
+      refreshUserAvatarFromServer().then(paint).catch(paint);
+    } else {
+      paint();
+    }
+    // Apply theme on every load
+    setTimeout(function () {
+      if (typeof applyUserTheme === 'function') applyUserTheme();
+    }, 50);
+  </script>
+  <script src="/site-shell.js?v=6"></script>
+</body>
+</html>

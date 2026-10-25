@@ -37,7 +37,7 @@
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav">
         <a class="side-item" href="org-home.html"><span>Home</span></a>
         <a class="side-item active" href="org-plans.html"><span>Plans</span></a>
@@ -142,7 +142,7 @@
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = 'dashboard.html';
+    if (!org) location.href = '/orgs';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     var cn = document.getElementById('comm-name');
@@ -246,6 +246,6 @@
     })();
   </script>
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=5"></script>
+  <script src="/site-shell.js?v=6"></script>
 </body>
 </html>

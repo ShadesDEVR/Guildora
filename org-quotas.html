@@ -36,11 +36,11 @@
   <div id="cursor-glow"></div>
   <div class="dashboard org-workspace">
     <aside class="sidebar">
-      <div class="logo" onclick="location.href='dashboard.html'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
       <nav class="side-nav" id="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
-        <div class="user-actions"><a class="btn btn-ghost" href="dashboard.html" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
+        <div class="user-actions"><a class="btn btn-ghost" href="/orgs" style="text-decoration:none;text-align:center">Orgs</a><a class="btn btn-ghost" href="index.html" style="text-decoration:none;text-align:center">Site</a></div>
       </div>
     </aside>
     <main class="main">
@@ -90,7 +90,7 @@
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = 'dashboard.html';
+    if (!org) location.href = '/orgs';
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     document.getElementById('comm-name').textContent = org.name || '';
@@ -213,6 +213,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=5"></script>
+  <script src="/site-shell.js?v=6"></script>
 </body>
 </html>

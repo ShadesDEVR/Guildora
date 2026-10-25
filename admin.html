@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Admin | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">Ora</span></div>
+      <nav class="side-nav">
+        <a class="side-item active" href="/admin"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Platform Admin</span></a>
+        <a class="side-item" href="/orgs"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Organizations</span></a>
+      </nav>
+      <div class="user-area">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">?</div>
+          <div>
+            <div id="user-name" style="font-weight:600">User</div>
+            <div style="font-size:0.72rem;color:var(--text-muted)">Founder access</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1>Platform Admin</h1>
+          <p class="text-muted" style="font-size:0.88rem">Gifts, announcements, shutdown, and communities</p>
+        </div>
+      </div>
+      <div class="hub-status" id="hub-status"></div>
+      <div class="pa-grid">
+        <button type="button" class="pa-tile" data-sec="communities"><h3>Communities</h3><p>Verify, ban, remove, delete</p></button>
+        <button type="button" class="pa-tile" data-sec="features"><h3>Features</h3><p>Turn tools on or off</p></button>
+        <button type="button" class="pa-tile" data-sec="gifts"><h3>Gifts</h3><p>Plans with no charge</p></button>
+        <button type="button" class="pa-tile" data-sec="users"><h3>Badges</h3><p>Verified, owner, hammer</p></button>
+        <button type="button" class="pa-tile" data-sec="announce"><h3>Announcement</h3><p>Banner on every page</p></button>
+        <button type="button" class="pa-tile" data-sec="shutdown"><h3>Shutdown</h3><p>404 until you turn it off</p></button>
+        <button type="button" class="pa-tile" data-sec="appeals"><h3>Appeals</h3><p>Restore a community</p></button>
+        <button type="button" class="pa-tile" data-sec="support"><h3>Support</h3><p>Reply to members</p></button>
+        <button type="button" class="pa-tile" data-sec="billing"><h3>Payments</h3><p>Free mode or Stripe</p></button>
+        <button type="button" class="pa-tile" data-sec="stats"><h3>Overview</h3><p>Counts</p></button>
+      </div>
+
+      <div class="pa-section active" id="sec-communities">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Communities</h3></div>
+          <div class="set-window-body">
+            <input type="text" id="org-search" placeholder="Search name or owner">
+            <div id="org-list" style="margin-top:0.8rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-features">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Community features</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">Unchecked tools disappear from that community. Staff hub still needs Guild+.</p>
+            <select id="feat-org" style="margin-bottom:0.75rem"></select>
+            <div id="feat-list" class="feat-grid"></div>
+            <button class="btn btn-primary" type="button" id="btn-save-features" style="margin-top:0.8rem">Save features</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-gifts">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Gift a plan</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">No Stripe charge. User Pro stays on the person. Premium and Guild Plus apply to organizations they own.</p>
+            <div class="search-row">
+              <input type="text" id="grant-user" placeholder="Roblox username">
+              <select id="grant-plan">
+                <option value="UserPro">User Pro</option>
+                <option value="Premium">Premium</option>
+                <option value="Guild+">Guild Plus</option>
+                <option value="Free">Revoke</option>
+              </select>
+              <button class="btn btn-primary" type="button" id="btn-grant-plan">Gift</button>
+            </div>
+            <div id="gift-log" style="margin-top:1rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-users">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Badges</h3></div>
+          <div class="set-window-body">
+            <input type="text" id="vu-name" placeholder="Roblox username">
+            <div class="flex gap-2" style="flex-wrap:wrap;margin-top:0.65rem">
+              <button class="btn btn-primary" type="button" data-grant="verified">Verified</button>
+              <button class="btn btn-ghost" type="button" data-grant="verified_owner">Verified owner</button>
+              <button class="btn btn-ghost" type="button" data-grant="alliance">Alliance</button>
+              <button class="btn btn-ghost" type="button" data-grant="icon">Icon</button>
+              <button class="btn btn-yellow" type="button" data-grant="hammer">Hammer</button>
+              <button class="btn btn-danger" type="button" id="btn-clear-badges">Clear</button>
+            </div>
+            <div id="badge-preview" style="margin-top:0.8rem"></div>
+            <div id="verified-users-list" style="margin-top:0.8rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-announce">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Announcement</h3></div>
+          <div class="set-window-body">
+            <p id="ann-live" class="text-muted" style="margin-bottom:0.6rem">Not showing.</p>
+            <input type="text" id="ann-title" placeholder="Title">
+            <textarea id="ann-text" placeholder="What people should see" style="margin-top:0.55rem;min-height:90px"></textarea>
+            <div class="flex gap-2" style="margin-top:0.7rem">
+              <button class="btn btn-primary" type="button" id="btn-announce">Publish</button>
+              <button class="btn btn-ghost" type="button" id="btn-announce-clear">Take down</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-shutdown">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Server shutdown</h3></div>
+          <div class="set-window-body">
+            <p id="shut-state">Servers are online.</p>
+            <p class="text-muted" style="margin:0.55rem 0">Members get a 404. Platform admins still get in. Code <strong>0929</strong> unlocks one browser only. Everyone else stays locked until you bring the servers back.</p>
+            <textarea id="shut-msg" placeholder="Message on the 404" style="min-height:80px"></textarea>
+            <div class="flex gap-2" style="margin-top:0.7rem">
+              <button class="btn btn-danger" type="button" id="btn-shutdown">Shut down</button>
+              <button class="btn btn-primary" type="button" id="btn-online">Bring servers back</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-appeals">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Appeals</h3></div>
+          <div class="set-window-body" id="appeal-list"></div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-support">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Support</h3></div>
+          <div class="set-window-body" id="support-admin-list"></div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-billing">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Payments</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">Free mode gives the plan with no charge. Off means Stripe. Annual Pro is $55. Annual Guild Plus is $110.</p>
+            <p id="free-mode-status">Loading…</p>
+            <button class="btn btn-primary" type="button" id="btn-free-mode" style="margin-top:0.7rem">Toggle free mode</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-section" id="sec-stats">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Communities</div><div class="value yellow" id="st-orgs">0</div></div>
+          <div class="stat-card"><div class="label">Verified</div><div class="value" id="st-vorgs">0</div></div>
+          <div class="stat-card"><div class="label">Business</div><div class="value" id="st-biz">0</div></div>
+          <div class="stat-card"><div class="label">Taken down</div><div class="value" id="st-ban">0</div></div>
+          <div class="stat-card"><div class="label">Appeals</div><div class="value" id="st-appeals">0</div></div>
+          <div class="stat-card"><div class="label">Gifts</div><div class="value" id="st-gifts">0</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js?v=8"></script>
+  <script src="platform-hub.js?v=1"></script>
+  <script src="/site-shell.js?v=6"></script>
+  <script>
+    if (!requireAuth()) {}
+    if (!isPlatformAdmin(getUser())) location.href = '/orgs';
+    var nameEl = document.getElementById('user-name');
+    if (nameEl) nameEl.textContent = '@' + getUser();
+    if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
+  </script>
+</body>
+</html>
