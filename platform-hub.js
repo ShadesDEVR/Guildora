@@ -14,6 +14,7 @@
     ['appeals', 'Appeals'],
     ['badges', 'Badges'],
     ['staffhub', 'Staff hub'],
+    ['ai', 'Guild AI'],
     ['themes', 'Custom themes']
   ];
 
@@ -369,8 +370,12 @@
       savePlatformOrgs(owned);
       logGift(state, '@' + name, 'Revoked plans');
     } else {
-      grantAccountPlan(name, plan, { billing: 'gifted' });
-      logGift(state, '@' + name, plan);
+      var label = plan === 'Ultimate' ? 'Guild Ultimate' : plan;
+      grantAccountPlan(name, plan === 'Ultimate' ? 'Ultimate' : plan, { billing: 'gifted' });
+      if (plan === 'Ultimate' && typeof pushMail === 'function') {
+        pushMail(name, { title: 'Guild Ultimate', body: 'A platform admin gifted Guild Ultimate. Open Guild AI inside your organization for scripts, thumbnails, rules, and announcements. This plan is not sold.', type: 'announce' });
+      }
+      logGift(state, '@' + name, label);
     }
     saveState(state).then(function () { renderGifts(); paintStatus(); });
     guildoraAlert('Saved for @' + name + '.', 'Gifts');
@@ -423,7 +428,7 @@
 
   var shutBtn = document.getElementById('btn-shutdown');
   if (shutBtn) shutBtn.onclick = function () {
-    guildoraConfirm('Shut the servers down? Everyone except platform admins will see a 404 until you turn this off. Code 0929 only lets that one browser in.', 'Shut down').then(function (ok) {
+    guildoraConfirm('Shut the servers down? Everyone except platform admins will see a 404 with error 9060, then your reason. Code 0929 only lets that one browser in.', 'Shut down').then(function (ok) {
       if (!ok) return;
       state.lockdown = true;
       state.lockdownMessage = (document.getElementById('shut-msg').value || '').trim() || 'Guildora is unavailable right now.';

@@ -24,7 +24,7 @@
   var selectedRoleId = (roles[0] && roles[0].id) || 'owner';
   var binds = typeof loadRankBinds === 'function' ? loadRankBinds(org.id) : [];
   var plan = typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org) : (org.plan || 'Free');
-  var bindLimit = (plan === 'Guild+' || plan === 'Plus') ? 244 : (plan === 'Pro' ? 40 : 15);
+  var bindLimit = plan === 'Ultimate' ? 500 : ((plan === 'Guild+' || plan === 'Plus') ? 244 : (plan === 'Pro' || plan === 'Premium' ? 40 : 15));
   var lim = document.getElementById('bind-limit');
   if (lim) lim.textContent = String(bindLimit);
 

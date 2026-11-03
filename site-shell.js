@@ -32,6 +32,7 @@
     'org-quotas.html': 'quotas',
     'org-badges.html': 'badges',
     'org-plans.html': 'plans',
+    'org-ai.html': 'ai',
     'org-alliances.html': 'alliances',
     'org-admin.html': 'manage'
   };
@@ -196,7 +197,7 @@
   function ensureLock() {
     if (document.querySelector('script[src*="platform-lock"]')) return;
     var s = document.createElement('script');
-    s.src = '/platform-lock.js?v=1';
+    s.src = '/platform-lock.js?v=2';
     document.body.appendChild(s);
   }
 
@@ -214,6 +215,13 @@
     document.body.appendChild(s);
   }
 
+  function ensureMail() {
+    if (document.querySelector('script[src*="mailbox.js"]')) return;
+    var s = document.createElement('script');
+    s.src = '/mailbox.js?v=1';
+    document.body.appendChild(s);
+  }
+
   function boot() {
     solidBg();
     applySlug();
@@ -223,6 +231,7 @@
     cookies();
     ensureAssistant();
     ensureLock();
+    ensureMail();
     staffSwap();
     var copy = document.querySelector('.footer-copy');
     if (copy && copy.textContent.indexOf('guildora.online') < 0) {

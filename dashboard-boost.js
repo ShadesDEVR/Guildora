@@ -165,7 +165,11 @@
         plans +=
           '<button type="button" class="plan-option pro" data-plan="Pro" style="opacity:0.55"><h3>Pro</h3><p>Requires Pro subscription \u00b7 <a href="pricing.html" style="color:#93c5fd">Pricing</a></p></button>';
       }
-      if (acct === "Guild+" || (typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
+      if (acct === "Ultimate" || (typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
+        plans +=
+          '<button type="button" class="plan-option guild" data-plan="Ultimate"><h3>Guild Ultimate</h3><p>Admin gift only · Guild AI, staff hub, 30 orgs</p></button>';
+      }
+      if (acct === "Guild+" || acct === "Ultimate" || (typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
         plans +=
           '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>Use your Guild+ subscription \u00b7 up to 15 orgs</p></button>';
       } else {
@@ -189,13 +193,16 @@
       m.querySelectorAll("[data-plan]").forEach(function (btn) {
         btn.onclick = async function () {
           var plan = btn.getAttribute("data-plan");
-          if (plan === "Pro" && acct !== "Pro" && acct !== "Guild+" && !(typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
+          if (plan === "Pro" && acct !== "Pro" && acct !== "Guild+" && acct !== "Ultimate" && !(typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
             location.href = "pricing.html";
             return;
           }
-          if (plan === "Guild+" && acct !== "Guild+" && !(typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
+          if (plan === "Guild+" && acct !== "Guild+" && acct !== "Ultimate" && !(typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
             location.href = "pricing.html";
             return;
+          }
+          if (plan === "Ultimate" && acct !== "Ultimate" && !(typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
+            return guildoraAlert("Guild Ultimate is only given by a platform admin.", "Create");
           }
           try {
             btn.disabled = true;

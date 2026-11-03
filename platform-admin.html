@@ -7,7 +7,7 @@
   <title>Platform Admin | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div class="dashboard">
@@ -81,6 +81,7 @@
                 <option value="UserPro">User Pro</option>
                 <option value="Premium">Premium</option>
                 <option value="Guild+">Guild Plus</option>
+                <option value="Ultimate">Guild Ultimate (gift only)</option>
                 <option value="Free">Revoke</option>
               </select>
               <button class="btn btn-primary" type="button" id="btn-grant-plan">Gift</button>
@@ -129,8 +130,8 @@
           <div class="set-window-head"><h3><span class="dot"></span> Server shutdown</h3></div>
           <div class="set-window-body">
             <p id="shut-state">Servers are online.</p>
-            <p class="text-muted" style="margin:0.55rem 0">Members get a 404. Platform admins still get in. Code <strong>0929</strong> unlocks one browser only. Everyone else stays locked until you bring the servers back.</p>
-            <textarea id="shut-msg" placeholder="Message on the 404" style="min-height:80px"></textarea>
+            <p class="text-muted" style="margin:0.55rem 0">Members get a 404 that says error 9060, servers are down, then your reason. Platform admins still get in. Code <strong>0929</strong> unlocks one browser only.</p>
+            <textarea id="shut-msg" placeholder="Admin reason shown under error 9060" style="min-height:80px"></textarea>
             <div class="flex gap-2" style="margin-top:0.7rem">
               <button class="btn btn-danger" type="button" id="btn-shutdown">Shut down</button>
               <button class="btn btn-primary" type="button" id="btn-online">Bring servers back</button>
@@ -176,9 +177,9 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
   <script src="platform-hub.js?v=1"></script>
-  <script src="/site-shell.js?v=6"></script>
+  <script src="/site-shell.js?v=8"></script>
   <script>
     if (!requireAuth()) {}
     if (!isPlatformAdmin(getUser())) location.href = '/orgs';

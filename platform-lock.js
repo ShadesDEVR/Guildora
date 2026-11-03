@@ -35,17 +35,26 @@
     el.textContent = (a.title ? a.title + ' — ' : 'Guildora — ') + (a.text || '');
   }
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c];
+    });
+  }
+
   function lock(state) {
     if (document.getElementById('g-lock-screen')) return;
-    var msg = (state && state.lockdownMessage) || 'Guildora is unavailable right now.';
+    var reason = (state && state.lockdownMessage) || 'No reason was given.';
     var wrap = document.createElement('div');
     wrap.id = 'g-lock-screen';
     wrap.innerHTML =
-      '<div class="g-lock-card">' +
-        '<div class="g-lock-code">404</div>' +
-        '<h1>This page is not available</h1>' +
-        '<p>' + msg.replace(/[&<>]/g, function (c) { return { '&': '&', '<': '<', '>': '>' }[c]; }) + '</p>' +
-        '<p class="g-lock-sub">You stay on this screen until a platform admin brings the servers back.</p>' +
+      '<div class="g-404">' +
+        '<p class="g-404-brand">Guildora</p>' +
+        '<div class="g-404-num">404</div>' +
+        '<p class="g-9060">Error 9060</p>' +
+        '<h1>Servers are down</h1>' +
+        '<p class="g-lock-label">Admin reason</p>' +
+        '<p class="g-lock-reason">' + esc(reason) + '</p>' +
+        '<p class="g-lock-sub">You stay on this page until a platform admin brings the servers back.</p>' +
         '<form id="g-lock-form">' +
           '<input id="g-lock-input" type="password" autocomplete="off" placeholder="Access code" maxlength="12">' +
           '<button type="submit">Enter</button>' +
@@ -53,8 +62,7 @@
         '<p id="g-lock-err" class="g-lock-err"></p>' +
       '</div>';
     document.body.appendChild(wrap);
-    var form = document.getElementById('g-lock-form');
-    form.onsubmit = function (e) {
+    document.getElementById('g-lock-form').onsubmit = function (e) {
       e.preventDefault();
       var v = (document.getElementById('g-lock-input').value || '').trim();
       if (v === CODE) {
@@ -62,7 +70,7 @@
         wrap.remove();
         return;
       }
-      document.getElementById('g-lock-err').textContent = 'That code is not valid. You stay locked until a platform admin fixes this.';
+      document.getElementById('g-lock-err').textContent = 'That code is not valid.';
     };
   }
 
