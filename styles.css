@@ -1369,6 +1369,33 @@ body:has(#g-cookies) #g-support-panel { bottom: 154px !important; }
 .g-mail-view-top { display:flex; justify-content:space-between; align-items:center; }
 .g-mail-view-actions { margin-top:1rem; }
 .g-mail-empty { color:#a1a1aa; padding:0.9rem; margin:0; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+textarea, select {
+  font-family: inherit;
+  color: var(--text);
+  background: #0c0e14;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus, select:focus {
+  outline: none;
+  border-color: rgba(59,130,246,0.7);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.18);
+}
+::selection { background: rgba(59,130,246,0.35); }
+.btn-green { background: #16a34a; border-color: transparent; color: #fff; }
+.btn-green:hover { filter: brightness(1.08); }
+.btn-pink { background: #db2777; border-color: transparent; color: #fff; }
+.btn-pink:hover { filter: brightness(1.08); }
+.main h1, .org-page-title, .sess-title { letter-spacing: -0.03em; }
+@media (max-width: 720px) {
+  .nav { padding: 0.75rem 0.9rem; }
+  .hero { padding: 2.2rem 1rem 1.4rem; }
+  .hero h1 { font-size: 1.7rem; }
+  .features { padding: 0.5rem 0.9rem 1.5rem; }
+}
 @media (max-width: 720px) {
   .g-mail-body { grid-template-columns:1fr; }
   #g-mail-list { max-height:180px; border-right:0; border-bottom:1px solid rgba(255,255,255,0.08); }

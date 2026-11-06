@@ -1218,11 +1218,16 @@ function orgIconHtml(org, size) {
 }
 
 /* Modals */
+function guildoraText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+    return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c];
+  });
+}
 function guildoraAlert(message, title) {
   return new Promise(resolve => {
     const ov = document.createElement('div');
     ov.className = 'overlay active';
-    ov.innerHTML = '<div class="modal" style="max-width:360px"><h2>' + (title || 'Guildora') + '</h2><p style="margin:0.75rem 0 1.25rem;color:var(--text-muted)">' + message + '</p><div class="modal-actions"><button class="btn btn-primary" type="button">OK</button></div></div>';
+    ov.innerHTML = '<div class="modal" style="max-width:380px"><h2>' + guildoraText(title || 'Guildora') + '</h2><p style="margin:0.75rem 0 1.25rem;color:var(--text-muted);white-space:pre-wrap">' + guildoraText(message) + '</p><div class="modal-actions"><button class="btn btn-primary" type="button">OK</button></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('button').onclick = () => { ov.remove(); resolve(); };
     ov.addEventListener('click', e => { if (e.target === ov) { ov.remove(); resolve(); } });
@@ -1232,11 +1237,17 @@ function guildoraConfirm(message, title) {
   return new Promise(resolve => {
     const ov = document.createElement('div');
     ov.className = 'overlay active';
-    ov.innerHTML = '<div class="modal" style="max-width:360px"><h2>' + (title || 'Confirm') + '</h2><p style="margin:0.75rem 0 1.25rem;color:var(--text-muted)">' + message + '</p><div class="modal-actions"><button class="btn btn-ghost" type="button" data-no>Cancel</button><button class="btn btn-primary" type="button" data-yes>Confirm</button></div></div>';
+    ov.innerHTML = '<div class="modal" style="max-width:380px"><h2>' + guildoraText(title || 'Confirm') + '</h2><p style="margin:0.75rem 0 1.25rem;color:var(--text-muted);white-space:pre-wrap">' + guildoraText(message) + '</p><div class="modal-actions"><button class="btn btn-ghost" type="button" data-no>Cancel</button><button class="btn btn-primary" type="button" data-yes>Confirm</button></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('[data-no]').onclick = () => { ov.remove(); resolve(false); };
     ov.querySelector('[data-yes]').onclick = () => { ov.remove(); resolve(true); };
   });
+}
+if (!window.__guildoraDialogs) {
+  window.__guildoraDialogs = true;
+  window.alert = function (message) {
+    try { guildoraAlert(message, 'Guildora'); } catch (e) {}
+  };
 }
 
 /* Standing / activity helpers */
