@@ -141,8 +141,9 @@
       return;
     }
     setCurrentOrgId(id);
+    try { sessionStorage.setItem('guildora_current_org', String(id)); } catch (e) {}
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
-    location.href = slug ? '/' + slug + '/home' : 'org-home.html';
+    location.href = slug ? '/' + slug + '/home' : '/org-home';
   };
 
   window.removeOrg = function (id) {

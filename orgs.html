@@ -242,7 +242,7 @@
         '<div class="text-muted" style="font-size:0.8rem;margin-top:0.2rem">' + sub + "</div>" +
         '<div style="margin-top:0.3rem"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + "</span></div>" +
         '</div></div><div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end">' +
-        (banned || !(String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) ? '' : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>') +
+        (banned || !(String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus' || String(org.plan || '') === 'Ultimate' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) ? '' : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>') +
         actions + "</div></div>"
       );
     }).join("");
@@ -251,7 +251,7 @@
 
   window.openStaffHub = function (id) {
     var hub = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
-    var plus = hub && (String(hub.plan || '') === 'Guild+' || String(hub.plan || '') === 'Plus');
+    var plus = hub && (String(hub.plan || '') === 'Guild+' || String(hub.plan || '') === 'Plus' || String(hub.plan || '') === 'Ultimate');
     var plat = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
     if (!plus && !plat) {
       guildoraAlert('Staff hub is only on Guild Plus.', 'Staff hub');
@@ -272,8 +272,9 @@
       return;
     }
     setCurrentOrgId(id);
+    try { sessionStorage.setItem('guildora_current_org', String(id)); } catch (e) {}
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
-    location.href = slug ? '/' + slug + '/home' : 'org-home.html';
+    location.href = slug ? '/' + slug + '/home' : '/org-home';
   };
 
   window.removeOrg = function (id) {

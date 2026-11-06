@@ -1,0 +1,77 @@
+const RESERVED = {
+  login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1,
+  admin: 1, account: 1, staff: 1, index: 1, "platform-admin": 1, "user-settings": 1
+};
+
+const TABS = {
+  home: "/org-home.html",
+  sessions: "/org-sessions.html",
+  settings: "/org-settings.html",
+  modcalls: "/org-modcalls.html",
+  ranks: "/org-ranks.html",
+  rules: "/org-rules.html",
+  staff: "/org-users.html",
+  lookup: "/org-lookup.html",
+  wall: "/org-wall.html",
+  activity: "/org-activity.html",
+  leaderboard: "/org-leaderboard.html",
+  servers: "/org-servers.html",
+  appeals: "/org-appeals.html",
+  history: "/org-history.html",
+  notices: "/org-notices.html",
+  profile: "/org-profile.html",
+  quotas: "/org-quotas.html",
+  badges: "/org-badges.html",
+  plans: "/org-plans.html",
+  ai: "/org-ai.html",
+  alliances: "/org-alliances.html",
+  manage: "/org-admin.html"
+};
+
+async function serve(env, request, filePath) {
+  const url = new URL(request.url);
+  url.pathname = filePath;
+  const headers = new Headers(request.headers);
+  let res = await env.ASSETS.fetch(new Request(url.toString(), { method: "GET", headers }));
+  if (res.status >= 300 && res.status < 400) {
+    const loc = res.headers.get("Location");
+    if (loc) {
+      const next = new URL(loc, request.url);
+      if (next.pathname !== url.pathname) {
+        res = await env.ASSETS.fetch(new Request(next.toString(), { method: "GET", headers }));
+      }
+    }
+  }
+  const out = new Headers(res.headers);
+  out.delete("Location");
+  const status = res.status >= 300 && res.status < 400 ? 200 : res.status;
+  return new Response(res.body, { status, headers: out });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const parts = url.pathname.split("/").filter(Boolean);
+    const last = parts[parts.length - 1] || "";
+    if (!last || last.includes(".")) return env.ASSETS.fetch(request);
+
+    if (parts.length === 1 && parts[0] === "menu") return Response.redirect(new URL("/orgs", url), 301);
+    if (parts.length === 1 && parts[0] === "dashboard") return Response.redirect(new URL("/orgs", url), 301);
+    if (parts.length === 1 && parts[0] === "platform-admin") return Response.redirect(new URL("/admin", url), 301);
+    if (parts.length === 1 && parts[0] === "user-settings") return Response.redirect(new URL("/account", url), 301);
+
+    if (parts[0] === "staff" && parts.length === 2 && !parts[1].includes(".")) {
+      return serve(env, request, "/staff-hub.html");
+    }
+    if (!url.hostname.startsWith("staff.") && parts.length === 2 && !RESERVED[parts[0]] && TABS[parts[1]]) {
+      return serve(env, request, TABS[parts[1]]);
+    }
+    if (url.hostname.startsWith("staff.") && parts.length === 1 && !RESERVED[parts[0]]) {
+      return serve(env, request, "/staff-hub.html");
+    }
+    if (!url.hostname.startsWith("staff.") && parts.length === 1 && !RESERVED[parts[0]]) {
+      return serve(env, request, "/org-home.html");
+    }
+    return env.ASSETS.fetch(request);
+  }
+};

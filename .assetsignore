@@ -1,0 +1,5 @@
+.git
+worker
+node_modules
+functions
+*.md
