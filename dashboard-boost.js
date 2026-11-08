@@ -167,7 +167,7 @@
       }
       if (acct === "Ultimate" || (typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
         plans +=
-          '<button type="button" class="plan-option guild" data-plan="Ultimate"><h3>Guild Ultimate</h3><p>Admin gift only · Guild AI, staff hub, 30 orgs</p></button>';
+          '<button type="button" class="plan-option guild" data-plan="Ultimate"><h3>Guild Ultimate</h3><p>Admin gift only · staff hub, 30 orgs</p></button>';
       }
       if (acct === "Guild+" || acct === "Ultimate" || (typeof isPlatformAdmin === "function" && isPlatformAdmin(user))) {
         plans +=

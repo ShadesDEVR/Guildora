@@ -23,7 +23,6 @@ const TABS = {
   quotas: "/org-quotas.html",
   badges: "/org-badges.html",
   plans: "/org-plans.html",
-  ai: "/org-ai.html",
   alliances: "/org-alliances.html",
   manage: "/org-admin.html"
 };

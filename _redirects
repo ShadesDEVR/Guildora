@@ -21,7 +21,6 @@
 /:org/quotas /org-quotas.html 200
 /:org/badges /org-badges.html 200
 /:org/plans /org-plans.html 200
-/:org/ai /org-ai.html 200
 /:org/alliances /org-alliances.html 200
 /:org/manage /org-admin.html 200
 /staff/:org /staff-hub.html 200

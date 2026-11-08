@@ -14,7 +14,6 @@
     ['appeals', 'Appeals'],
     ['badges', 'Badges'],
     ['staffhub', 'Staff hub'],
-    ['ai', 'Guild AI'],
     ['themes', 'Custom themes']
   ];
 
@@ -373,7 +372,7 @@
       var label = plan === 'Ultimate' ? 'Guild Ultimate' : plan;
       grantAccountPlan(name, plan === 'Ultimate' ? 'Ultimate' : plan, { billing: 'gifted' });
       if (plan === 'Ultimate' && typeof pushMail === 'function') {
-        pushMail(name, { title: 'Guild Ultimate', body: 'A platform admin gifted Guild Ultimate. Open Guild AI inside your organization for scripts, thumbnails, rules, and announcements. This plan is not sold.', type: 'announce' });
+        pushMail(name, { title: 'Guild Ultimate', body: 'A platform admin gifted Guild Ultimate. Staff hub is included. This plan is not sold.', type: 'announce' });
       }
       logGift(state, '@' + name, label);
     }

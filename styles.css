@@ -1343,11 +1343,36 @@ body:has(#g-cookies) #g-support-panel { bottom: 154px !important; }
   border-radius:99px; background:#ef4444; color:#fff; font-size:0.68rem; font-weight:800;
   align-items:center; justify-content:center;
 }
+#g-mail-back {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483638;
+  background: rgba(0,0,0,0.45);
+}
+#g-mail-back.open { display: block; }
 #g-mail-panel {
-  position:fixed; right:16px; bottom:204px; z-index:2147483641;
-  width:min(760px, calc(100vw - 24px)); height:min(520px, calc(100vh - 230px));
-  background:#101218; color:#e8eaef; border:1px solid rgba(255,255,255,0.1);
-  border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,0.45); display:flex; flex-direction:column; overflow:hidden;
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483641;
+  width: min(760px, calc(100vw - 32px));
+  height: min(520px, calc(100vh - 32px));
+  background: #101218;
+  color: #e8eaef;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  flex-direction: column;
+  overflow: hidden;
+}
+#g-mail-panel.open { display: flex; }
+#g-mail-x {
+  background: #ef4444 !important;
+  color: #fff !important;
+  border: 0 !important;
+  font-weight: 700 !important;
 }
 .g-mail-head { display:flex; justify-content:space-between; gap:0.6rem; align-items:center; padding:0.75rem 0.9rem; border-bottom:1px solid rgba(255,255,255,0.08); }
 .g-mail-head strong { display:block; }

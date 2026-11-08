@@ -59,7 +59,6 @@ export async function onRequest(context) {
     "org-quotas": "/org-quotas.html",
     "org-badges": "/org-badges.html",
     "org-plans": "/org-plans.html",
-    "org-ai": "/org-ai.html",
     "org-alliances": "/org-alliances.html",
     "org-admin": "/org-admin.html",
     "staff-hub": "/staff-hub.html"
@@ -95,7 +94,6 @@ export async function onRequest(context) {
     quotas: "/org-quotas.html",
     badges: "/org-badges.html",
     plans: "/org-plans.html",
-    ai: "/org-ai.html",
     alliances: "/org-alliances.html",
     manage: "/org-admin.html"
   };

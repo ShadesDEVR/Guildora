@@ -20,7 +20,6 @@
     'org-ranks.html': '<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>',
     'org-badges.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2"/></svg>',
     'org-plans.html': '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
-    'org-ai.html': '<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>',
     'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>',
     'staff-hub.html': '<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>'
   };
@@ -30,7 +29,7 @@
     ['org-sessions.html', 'Sessions'], ['org-modcalls.html', 'Mod Calls'], ['org-notices.html', 'Notices'],
     ['org-users.html', 'Staff'], ['org-lookup.html', 'Lookup'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
     ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-rules.html', 'Rules'],
-    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-ai.html', 'Guild AI'], ['org-settings.html', 'Settings'],
+    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-settings.html', 'Settings'],
     ['staff-hub.html', 'Staff Hub']
   ];
   function inject(href, id) {

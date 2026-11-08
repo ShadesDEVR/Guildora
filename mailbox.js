@@ -1,9 +1,12 @@
 /* Guildora mailbox. Works on every page once you are signed in. */
 (function () {
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c];
-    });
+    return String(s == null ? '' : s)
+      .replace(/&/g, '\u0026amp;')
+      .replace(/</g, '\u0026lt;')
+      .replace(/>/g, '\u0026gt;')
+      .replace(/"/g, '\u0026quot;')
+      .replace(/'/g, '\u0026#39;');
   }
   function user() {
     try { return (typeof getUser === 'function' && getUser()) || ''; } catch (e) { return ''; }
@@ -59,11 +62,12 @@
     var root = document.createElement('div');
     root.id = 'g-mail';
     root.innerHTML =
+      '<div id="g-mail-back"></div>' +
       '<button type="button" id="g-mail-btn" aria-label="Mailbox">' +
         '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>' +
         '<span id="g-mail-count"></span>' +
       '</button>' +
-      '<div id="g-mail-panel" hidden>' +
+      '<div id="g-mail-panel">' +
         '<div class="g-mail-head">' +
           '<div><strong>Mailbox</strong><span id="g-mail-sub"></span></div>' +
           '<div class="g-mail-actions">' +
@@ -78,8 +82,12 @@
         '</div>' +
       '</div>';
     document.body.appendChild(root);
-    document.getElementById('g-mail-btn').onclick = toggle;
-    document.getElementById('g-mail-x').onclick = close;
+    document.getElementById('g-mail-btn').onclick = function (e) { e.stopPropagation(); toggle(); };
+    document.getElementById('g-mail-x').onclick = function (e) { e.stopPropagation(); close(); };
+    document.getElementById('g-mail-back').onclick = close;
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
     document.getElementById('g-mail-read').onclick = function () {
       if (typeof markAllMailRead === 'function') markAllMailRead(user());
       else if (typeof saveMailbox === 'function') saveMailbox(user(), list().map(function (m) { m.read = true; return m; }));
@@ -97,21 +105,33 @@
       var floating = document.getElementById('g-mail-btn');
       if (floating) floating.style.display = 'none';
     }
+    var oldBox = document.getElementById('mail-overlay');
+    if (oldBox && !oldBox.dataset.bound) {
+      oldBox.dataset.bound = '1';
+      oldBox.addEventListener('click', function (e) { if (e.target === oldBox) close(); });
+      var oldX = document.getElementById('mail-close');
+      if (oldX) oldX.onclick = function (e) { e.preventDefault(); close(); };
+    }
     paintDot();
   }
 
+  function setOpen(on) {
+    var panel = document.getElementById('g-mail-panel');
+    var back = document.getElementById('g-mail-back');
+    if (panel) panel.classList.toggle('open', !!on);
+    if (back) back.classList.toggle('open', !!on);
+    var old = document.getElementById('mail-overlay');
+    if (old && !on) old.classList.remove('active');
+  }
   function toggle(force) {
     ensure();
     var panel = document.getElementById('g-mail-panel');
     if (!panel) return;
-    var show = force === true ? true : panel.hidden;
-    panel.hidden = !show;
+    var show = force === true ? true : !panel.classList.contains('open');
+    setOpen(show);
     if (show) render();
   }
-  function close() {
-    var panel = document.getElementById('g-mail-panel');
-    if (panel) panel.hidden = true;
-  }
+  function close() { setOpen(false); }
 
   function render() {
     var rows = list();
@@ -163,7 +183,7 @@
     paintDot();
   }
 
-  window.GuildoraMail = { open: function () { toggle(true); }, refresh: paintDot };
+  window.GuildoraMail = { open: function () { toggle(true); }, close: close, refresh: paintDot };
   function start() {
     if (!user()) return;
     ensure();

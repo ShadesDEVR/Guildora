@@ -32,7 +32,6 @@
     'org-quotas.html': 'quotas',
     'org-badges.html': 'badges',
     'org-plans.html': 'plans',
-    'org-ai.html': 'ai',
     'org-alliances.html': 'alliances',
     'org-admin.html': 'manage'
   };
@@ -218,7 +217,7 @@
   function ensureMail() {
     if (document.querySelector('script[src*="mailbox.js"]')) return;
     var s = document.createElement('script');
-    s.src = '/mailbox.js?v=1';
+    s.src = '/mailbox.js?v=2';
     document.body.appendChild(s);
   }
 

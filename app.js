@@ -253,7 +253,6 @@ var GUILDORA_PERM_KEYS = [
   { id: 'view_badges', label: 'View Badges', group: 'Tabs' },
   { id: 'view_plans', label: 'View Plans', group: 'Tabs' },
   { id: 'view_staffhub', label: 'View Staff Hub', group: 'Tabs' },
-  { id: 'view_ai', label: 'View Guild AI', group: 'Tabs' },
   { id: 'view_home', label: 'View Home', group: 'Tabs' },
   { id: 'view_activity', label: 'View Activity', group: 'Tabs' },
   { id: 'view_leaderboard', label: 'View Leaderboard', group: 'Tabs' },
@@ -284,7 +283,7 @@ function defaultRolePresets() {
     'view_sessions','view_notices','view_lookup','view_profile','view_history','view_rules'
   ];
   var admin = member.concat([
-    'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub','view_ai',
+    'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub',
     'action_rank','action_ban','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_manage_rules','action_manage_binds'
   ]);
   return [
@@ -317,7 +316,6 @@ function loadOrgRoles(orgId) {
               if (r.perms.indexOf(id) < 0) { r.perms.push(id); changed = true; }
             });
           }
-          if (r.id === 'admin' && r.perms.indexOf('view_ai') < 0) { r.perms.push('view_ai'); changed = true; }
         });
         if (changed) saveOrgRoles(orgId, roles);
         return roles;
@@ -425,7 +423,7 @@ function tabPermMap() {
     notices: 'view_notices', lookup: 'view_lookup', profile: 'view_profile',
     users: 'view_users', history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
     alliances: 'view_alliances', badges: 'view_badges', plans: 'view_plans',
-    modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub', ai: 'view_ai'
+    modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub'
   };
 }
 function canViewOrgTab(org, username, tab) {
@@ -501,7 +499,6 @@ function applySideNavPermissions(org) {
     'org-ranks.html': 'ranks',
     'org-admin.html': 'settings',
     'org-settings.html': 'settings',
-    'org-ai.html': 'ai',
     'staff-hub.html': 'staffhub'
   };
   var pageNow = (typeof guildoraCurrentFile === 'function')
@@ -510,14 +507,12 @@ function applySideNavPermissions(org) {
   var planName = normalizeOrgPlan(org.plan || '');
   var guildPlus = planName === 'Guild+' || planName === 'Ultimate' || (typeof orgHasGuildPlus === 'function' && orgHasGuildPlus(org, u));
   var staffOk = guildPlus || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u));
-  var ultimateOk = planName === 'Ultimate' || (typeof orgHasUltimate === 'function' && orgHasUltimate(org, u)) || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u));
   document.querySelectorAll('.side-nav a.side-item').forEach(function (a) {
     const href = (a.getAttribute('data-page') || a.getAttribute('href') || '').split('?')[0].split('/').pop();
     const file = href.indexOf('org-') === 0 || href === 'staff-hub.html' ? href : '';
     const tab = map[file || href];
     var hide = false;
     if (file === 'staff-hub.html' && !staffOk) hide = true;
-    if (file === 'org-ai.html' && !ultimateOk) hide = true;
     if (org.features && map[file] && org.features[map[file]] === false && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) hide = true;
     if (tab && !canViewOrgTab(org, u, tab)) hide = true;
     a.style.display = hide ? 'none' : '';
@@ -526,7 +521,6 @@ function applySideNavPermissions(org) {
   if (here && pageNow !== 'org-home.html') {
     var blocked = !canViewOrgTab(org, u, here);
     if (pageNow === 'staff-hub.html' && !staffOk) blocked = true;
-    if (pageNow === 'org-ai.html' && !ultimateOk) blocked = true;
     if (org.features && org.features[here] === false && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) blocked = true;
     if (blocked) {
       location.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-home.html')) || 'org-home.html';
