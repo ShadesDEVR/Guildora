@@ -221,6 +221,28 @@
     document.body.appendChild(s);
   }
 
+  function confirmPaid() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    if (params.get('canceled') === '1') {
+      if (typeof guildoraAlert === 'function') guildoraAlert('Checkout canceled. No charge.', 'Billing');
+      history.replaceState({}, '', location.pathname);
+      return;
+    }
+    if (params.get('paid') !== '1' || !params.get('session_id')) return;
+    if (typeof getUser !== 'function' || !getUser() || typeof confirmCheckoutSession !== 'function') return;
+    confirmCheckoutSession(params.get('session_id')).then(function (res) {
+      var wanted = '';
+      try { wanted = sessionStorage.getItem('guildora_checkout_plan') || ''; } catch (e2) {}
+      if (typeof applyPurchasedPlan === 'function') applyPurchasedPlan(getUser(), wanted, res && res.plan);
+      if (typeof syncAccountPlanFromServer === 'function') syncAccountPlanFromServer(getUser());
+      if (typeof guildoraAlert === 'function') guildoraAlert('Payment received. Your plan is active.', 'Billing');
+      history.replaceState({}, '', location.pathname);
+    }).catch(function (e) {
+      if (typeof guildoraAlert === 'function') guildoraAlert('Could not confirm the payment: ' + (e && e.message ? e.message : e), 'Billing');
+    });
+  }
+
   function boot() {
     solidBg();
     applySlug();
@@ -231,6 +253,7 @@
     ensureAssistant();
     ensureLock();
     ensureMail();
+    confirmPaid();
     staffSwap();
     var copy = document.querySelector('.footer-copy');
     if (copy && copy.textContent.indexOf('guildora.online') < 0) {

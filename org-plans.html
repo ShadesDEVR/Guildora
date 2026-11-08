@@ -148,7 +148,7 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
   <script src="nav-guard.js?v=35"></script>
   <script>
     if (!requireAuth()) {}
@@ -209,7 +209,7 @@
         guildoraAlert('Only the organization owner can change the org plan.', 'Plans');
         return;
       }
-      if (freeMode || admin) {
+      if (freeMode) {
         try {
           if (plan === 'Pro' && typeof setUserPerk === 'function') {
             setUserPerk(user, { plan: 'Pro', active: true, billing: billing, source: admin && !freeMode ? 'admin' : 'free-mode' });
@@ -238,19 +238,6 @@
         var s = await fetchBillingSettings();
         freeMode = !!(s && s.freeMode);
       } catch (e) { freeMode = false; }
-      var params = new URLSearchParams(location.search);
-      if (params.get('paid') === '1' && params.get('session_id')) {
-        try {
-          var wanted = '';
-          try { wanted = sessionStorage.getItem('guildora_checkout_plan') || ''; } catch (e2) {}
-          var res = await confirmCheckoutSession(params.get('session_id'));
-          if (typeof applyPurchasedPlan === 'function') applyPurchasedPlan(user, wanted, res && res.plan);
-          guildoraAlert('Payment received. The plan is active.', 'Plans');
-          history.replaceState({}, '', location.pathname);
-        } catch (e) {
-          guildoraAlert('Could not confirm: ' + (e && e.message ? e.message : e), 'Plans');
-        }
-      }
       paint();
       document.getElementById('buy-user').onclick = function () { pay('Pro'); };
       document.getElementById('buy-prem').onclick = function () { pay('Premium'); };
@@ -258,6 +245,6 @@
     })();
   </script>
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=9"></script>
+  <script src="/site-shell.js?v=10"></script>
 </body>
 </html>

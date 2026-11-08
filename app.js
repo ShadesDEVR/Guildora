@@ -1748,17 +1748,31 @@ async function startCheckout(plan, billing) {
   if (plan === 'Ultimate' || plan === 'Guild Ultimate') throw new Error('Guild Ultimate is only given by a platform admin.');
   if (!apiEnabled()) throw new Error('API offline');
   try { sessionStorage.setItem('guildora_checkout_plan', plan); } catch (e) {}
-  const origin = location.origin;
+  const origin = (location.hostname === 'guildora.online' || location.hostname.endsWith('.guildora.online'))
+    ? 'https://guildora.online'
+    : location.origin;
   const apiPlan = plan === 'Premium' ? 'Pro' : plan;
   var annual = billing === 'annual';
   var amount = annual
     ? (plan === 'Guild+' || plan === 'Plus' ? 11000 : 5500)
     : (plan === 'Guild+' || plan === 'Plus' ? 1000 : (plan === 'Pro' || plan === 'UserPro' ? 300 : 500));
+  const successUrl = origin + '/pricing?paid=1&session_id={CHECKOUT_SESSION_ID}';
+  const cancelUrl = origin + '/pricing?canceled=1';
   const data = await api('/billing/checkout', {
     method: 'POST',
-    body: JSON.stringify({ plan: apiPlan, billing: billing, origin: origin, product: plan, amount: amount }),
+    body: JSON.stringify({
+      plan: apiPlan,
+      billing: billing,
+      origin: origin,
+      product: plan,
+      amount: amount,
+      successUrl: successUrl,
+      cancelUrl: cancelUrl,
+      success_url: successUrl,
+      cancel_url: cancelUrl
+    }),
   });
-  if (!data || !data.url) throw new Error('No checkout URL');
+  if (!data || !data.url) throw new Error((data && data.error) || 'No checkout URL');
   return data.url;
 }
 
