@@ -229,7 +229,10 @@
         guildoraAlert('Opening checkout…', 'Plans');
         location.href = await startCheckout(plan, billing);
       } catch (e) {
-        guildoraAlert('Checkout failed: ' + (e && e.message ? e.message : e), 'Plans');
+        var msg = e && e.message ? e.message : String(e);
+        if (msg.indexOf('Test Stripe') >= 0) {
+          guildoraAlert('Stripe did not open. The key on the server is still a test key. Turn off Test mode in Stripe and save the sk_live_ secret.', 'Plans');
+        } else guildoraAlert(msg, 'Plans');
       }
     }
 

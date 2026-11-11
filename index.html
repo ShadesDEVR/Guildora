@@ -8,88 +8,141 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=6">
-  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="home.css?v=1">
 </head>
-<body>
-  <div id="cursor-glow"></div>
+<body class="home">
   <nav class="nav">
-    <div class="logo" onclick="location.href='index.html'">
+    <div class="logo" onclick="location.href='/'">
       <img class="logo-img" src="logo.png" alt="Guildora">
       <span class="g">Guild</span><span class="o">Ora</span>
     </div>
     <div class="nav-actions">
-      <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
-      <a class="btn btn-ghost" href="login.html" style="text-decoration:none">Log in</a>
-      <a class="btn btn-primary" href="login.html" style="text-decoration:none">Get started</a>
+      <a class="btn btn-ghost" href="/pricing">Pricing</a>
+      <a class="btn btn-ghost" href="/login">Log in</a>
+      <a class="btn btn-primary" href="/login">Get started</a>
     </div>
   </nav>
-  <section class="hero">
-    <h1>One place for your Roblox community</h1>
-    <p class="sub">Sessions, mod calls, ranks, rules, and history. Built for groups that outgrew a spreadsheet and a Discord channel.</p>
-    <a class="btn btn-yellow" href="login.html" style="font-size:1.05rem;padding:0.85rem 2rem;text-decoration:none;display:inline-block">Get started</a>
-  </section>
-  <div class="features">
-    <div class="feature-card">
-      <div class="icon-wrap"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <h3>Sessions</h3>
-      <p>Run trainings and shifts with phases, hosts, and rank-ups when people pass.</p>
-    </div>
-    <div class="feature-card">
-      <div class="icon-wrap"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-      <h3>Moderation</h3>
-      <p>Mod calls from in-game, warns, bans, and a clear history for every user.</p>
-    </div>
-    <div class="feature-card">
-      <div class="icon-wrap"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></div>
-      <h3>Activity</h3>
-      <p>See who is active, leaderboards, and standing without opening five different tabs.</p>
-    </div>
-    <div class="feature-card">
-      <div class="icon-wrap"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></div>
-      <h3>Ranks & rules</h3>
-      <p>Import group ranks, set permissions, and keep rules where staff can actually find them.</p>
-    </div>
-  </div>
-  </div>
-  <section class="features" style="padding-top:0">
-    <div class="feature-card">
-      <h3>Free</h3>
-      <p>3 organizations, sessions, rules, and a mailbox. Enough to start.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Premium · $5/mo</h3>
-      <p>$55 a year. More rank binds, org themes, and room to grow.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Guild Plus · $10/mo</h3>
-      <p>$110 a year. Staff hub, custom themes, and the tools a busy group actually uses.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Guild Ultimate</h3>
-      <p>Not for sale. A platform admin gifts it. Staff hub, 30 organizations, and 500 rank binds.</p>
+
+  <section class="home-hero">
+    <div class="home-kicker">Built for Roblox groups</div>
+    <h1>Run the whole community from <span>one dashboard</span></h1>
+    <p>Sessions, mod calls, ranks, activity, and rules. Less Discord juggling. More of the group actually getting run.</p>
+    <div class="home-cta">
+      <a class="go" href="/login">Get started</a>
+      <a class="alt" href="/pricing">See pricing</a>
     </div>
   </section>
+
+  <div class="stage-wrap">
+    <div class="stage">
+      <div class="stage-bar"><i></i><i></i><i></i><strong id="slide-title">Sessions</strong></div>
+      <div class="viewport">
+        <div class="track" id="track">
+          <section class="slide">
+            <aside><span class="on">Sessions</span><span>Mod calls</span><span>Ranking</span><span>Activity</span></aside>
+            <div class="panel">
+              <h3>Live and upcoming</h3>
+              <div class="row"><span>Patrol · Hosted by Alex</span><span class="pill live">Live</span></div>
+              <div class="row"><span>Training · Tonight 7:00</span><span class="pill wait">Upcoming</span></div>
+              <div class="row"><span>Tryout · Saturday</span><span class="pill wait">Scheduled</span></div>
+            </div>
+          </section>
+          <section class="slide">
+            <aside><span>Sessions</span><span class="on">Mod calls</span><span>Ranking</span><span>Activity</span></aside>
+            <div class="panel">
+              <h3>Mod calls</h3>
+              <div class="row"><span>@player · RDM in the lobby</span><span class="pill warn">Open</span></div>
+              <div class="row"><span>@staff · Need a supervisor</span><span class="pill live">Claimed</span></div>
+              <div class="row"><span>@guest · Stuck at spawn</span><span class="pill wait">New</span></div>
+            </div>
+          </section>
+          <section class="slide">
+            <aside><span>Sessions</span><span>Mod calls</span><span class="on">Ranking</span><span>Activity</span></aside>
+            <div class="panel">
+              <h3>Rank binds</h3>
+              <div class="row"><span>Member → Regular</span><span class="pill wait">2 weeks</span></div>
+              <div class="row"><span>Passed training</span><span class="pill live">Promote</span></div>
+              <div class="row"><span>Cooldown bypass</span><span class="pill warn">Staff only</span></div>
+            </div>
+          </section>
+          <section class="slide">
+            <aside><span>Sessions</span><span>Mod calls</span><span>Ranking</span><span class="on">Activity</span></aside>
+            <div class="panel">
+              <h3>This week</h3>
+              <div class="row"><span>Playtime</span><span>4h 12m</span></div>
+              <div class="row"><span>Sessions attended</span><span>6</span></div>
+              <div class="row"><span>Standing</span><span class="pill live">Good</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="stage-nav">
+        <div class="dots" id="dots"></div>
+        <div class="arrows">
+          <button type="button" id="prev" aria-label="Previous">‹</button>
+          <button type="button" id="next" aria-label="Next">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="home-features">
+    <article><h3>Sessions</h3><p>Host, grade, and close a session without a spreadsheet.</p></article>
+    <article><h3>Mod calls</h3><p>In-game calls land in the dashboard with a reason and a place.</p></article>
+    <article><h3>Ranks</h3><p>Permissions per role, and a rank bot when the group is on a paid plan.</p></article>
+    <article><h3>Activity</h3><p>Playtime, standing, and who actually showed up.</p></article>
+    <article><h3>Rules and history</h3><p>One rules page, and a record of warns, bans, and promotions.</p></article>
+    <article><h3>Staff hub</h3><p>Guild Plus gets a staff panel for quotas, LOA, and moderation.</p></article>
+  </section>
+
+  <section class="home-plans">
+    <article><h3>Free</h3><p>3 organizations. Sessions, rules, mailbox.</p><strong>$0</strong></article>
+    <article><h3>Premium</h3><p>More binds, org themes, room to grow.</p><strong>$5/mo · $55/yr</strong></article>
+    <article><h3>Guild Plus</h3><p>Staff hub and the tools a busy group uses.</p><strong>$10/mo · $110/yr</strong></article>
+  </section>
+
   <footer class="footer">
-    <p class="footer-tagline">Discord + Roblox, less juggling</p>
+    <p class="footer-tagline">Discord and Roblox, one place</p>
     <div class="integrations">
       <img src="https://cdn.simpleicons.org/discord/5865F2" alt="Discord" width="28" height="28">
       <img src="logo.png" alt="Guildora" width="28" height="28" style="height:28px;border-radius:6px">
       <img src="https://cdn.simpleicons.org/roblox/E2231A" alt="Roblox" width="28" height="28">
     </div>
-    <p class="footer-copy">&copy; 2026 Guildora · guildora.online · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+    <p class="footer-copy">&copy; 2026 Guildora · guildora.online · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
   </footer>
+
   <script src="app.js?v=12"></script>
-  <script src="nav-guard.js?v=35"></script>
   <script>
-    // Stay on homepage when logged in — do not force dashboard
     (function () {
+      var titles = ['Sessions', 'Mod calls', 'Ranking', 'Activity'];
+      var i = 0;
+      var track = document.getElementById('track');
+      var title = document.getElementById('slide-title');
+      var dots = document.getElementById('dots');
+      function paint() {
+        track.style.transform = 'translateX(' + (-i * 100) + '%)';
+        title.textContent = titles[i];
+        Array.prototype.forEach.call(dots.children, function (d, n) {
+          d.className = n === i ? 'on' : '';
+        });
+      }
+      titles.forEach(function (_, n) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', titles[n]);
+        b.onclick = function () { i = n; paint(); };
+        dots.appendChild(b);
+      });
+      document.getElementById('next').onclick = function () { i = (i + 1) % titles.length; paint(); };
+      document.getElementById('prev').onclick = function () { i = (i + titles.length - 1) % titles.length; paint(); };
+      paint();
+      setInterval(function () { i = (i + 1) % titles.length; paint(); }, 4200);
+
       var u = typeof getUser === 'function' ? getUser() : null;
       if (!u) return;
       var actions = document.querySelector('.nav-actions');
       if (!actions) return;
-      actions.innerHTML =
-        '<a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>' +
-        '<a class="btn btn-primary" href="/orgs" style="text-decoration:none">Dashboard</a>';
+      actions.innerHTML = '<a class="btn btn-ghost" href="/pricing">Pricing</a><a class="btn btn-primary" href="/orgs">Dashboard</a>';
     })();
   </script>
   <script src="/site-shell.js?v=10"></script>
