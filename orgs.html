@@ -31,8 +31,19 @@
     #create-modal { max-width:440px; }
     .org-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-flow: dense;
       gap: 1rem;
+    }
+    .org-tile { grid-column: span 4; }
+    .org-tile.featured { grid-column: span 8; min-height: 300px; background: linear-gradient(145deg, #1c2140, #0c0e14 62%); }
+    .org-tile-new { grid-column: span 4; }
+    .org-tile-new:only-child { grid-column: span 6; min-height: 280px; }
+    @media (max-width: 980px) {
+      .org-tile, .org-tile.featured, .org-tile-new { grid-column: span 6; }
+    }
+    @media (max-width: 680px) {
+      .org-tile, .org-tile.featured, .org-tile-new { grid-column: span 12; }
     }
     .org-tile {
       min-height: 240px;
@@ -249,7 +260,7 @@
       st.textContent = orgs.length + (orgs.length === 1 ? " community" : " communities");
     }
     empty.style.display = "none";
-    var cards = orgs.map(function (org) {
+    var cards = orgs.map(function (org, idx) {
       var isOwner = (org.ownerUsername || "").toLowerCase() === user.toLowerCase();
       var badges = typeof orgBadgeHtml === "function" ? orgBadgeHtml(org) : "";
       var banned = !!(org.banned || org.removed);
@@ -259,7 +270,7 @@
       } else if (isOwner) {
         actions = '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg(\'' + org.id + '\')">Delete</button>';
       }
-      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, 64) : "";
+      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, idx === 0 ? 84 : 64) : "";
       var sub = banned
         ? '<span style="color:#f87171">Banned / removed</span>'
         : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
@@ -267,7 +278,7 @@
         ? ''
         : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>';
       return (
-        '<div class="org-tile" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
+        '<div class="org-tile' + (idx === 0 ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
         icon +
         '<h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
         '<div class="meta">' + sub + '</div>' +
