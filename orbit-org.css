@@ -207,6 +207,37 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 .org-workspace .sess-row h3 { margin: 0 0 0.25rem; font-size: 0.95rem; color: #fff; }
 .org-workspace .sess-row p { margin: 0; font-size: 0.85rem; color: #9aa3b5; }
 
+/* Shared org look: darker sidebar, gray active pill, colored stat cards */
+.org-workspace .sidebar {
+  background: #07080c !important;
+  width: 228px !important;
+}
+.org-workspace .side-item.active {
+  background: #1c1c21 !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.org-workspace .stats-grid { gap: 0.7rem !important; }
+.org-workspace .stat-card {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  background: linear-gradient(160deg, #312e81, #0f172a 72%) !important;
+  min-height: 92px;
+}
+.org-workspace .stat-card:nth-child(2) { background: linear-gradient(160deg, #134e4a, #0f172a 74%) !important; }
+.org-workspace .stat-card:nth-child(3) { background: linear-gradient(160deg, #1e3a8a, #0f172a 74%) !important; }
+.org-workspace .stat-card:nth-child(4) { background: linear-gradient(160deg, #4c1d95, #1e1b4b 74%) !important; }
+.org-workspace .stat-card .value,
+.org-workspace .stat-card .value.yellow { color: #fff !important; }
+.org-workspace .home-hero h1 { letter-spacing: -0.03em; }
+.org-workspace .card,
+.org-workspace .orbit-panel,
+.org-workspace .panel-card {
+  background: #101218 !important;
+  border-radius: 16px !important;
+}
+
+
 /* Wall */
 .wall-composer { margin-bottom: 1rem; }
 .wall-compose-row { display: flex; gap: 0.75rem; align-items: flex-start; }

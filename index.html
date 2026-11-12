@@ -8,7 +8,7 @@
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=6">
-  <link rel="stylesheet" href="home.css?v=2">
+  <link rel="stylesheet" href="home.css?v=3">
 </head>
 <body class="home">
   <nav class="nav">
@@ -36,26 +36,54 @@
     </div>
 
     <div class="mocks">
-      <div class="desk">
-        <aside class="side" id="side"></aside>
-        <div class="desk-main">
-          <div class="who">
-            <img id="av" alt="" hidden>
-            <div class="av" id="av-fallback">G</div>
-            <div>
-              <strong id="greet">Good evening</strong>
-              <em id="org-line">Guildora</em>
+      <div class="win11">
+        <div class="win-wallpaper">
+          <div class="browser">
+            <div class="browser-tab">
+              <img src="logo.png" alt="">
+              <span>Guildora</span>
+              <div class="win-btns"><span>_</span><span>□</span><span>×</span></div>
+            </div>
+            <div class="omnibar">
+              <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <span id="url">guildora.online</span>
+            </div>
+            <div class="browser-body">
+              <aside class="side" id="side"></aside>
+              <div class="desk-main">
+                <div class="who">
+                  <img id="av" alt="" hidden>
+                  <div class="av" id="av-fallback">G</div>
+                  <div>
+                    <strong id="greet">Good evening</strong>
+                    <em id="org-line">Organization</em>
+                  </div>
+                </div>
+                <div class="stats" id="stats"></div>
+                <div class="list" id="desk-list"></div>
+              </div>
             </div>
           </div>
-          <div class="stats" id="stats"></div>
-          <div class="list" id="desk-list"></div>
+        </div>
+        <div class="taskbar">
+          <div class="task-ico" title="Start">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#60a5fa"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>
+          </div>
+          <div class="task-ico on" title="Guildora"><img src="logo.png" alt=""></div>
+          <div class="tray"><div id="clock-time">9:41</div><div>11/12/2026</div></div>
         </div>
       </div>
-      <div class="phone">
-        <div class="phone-top"><i></i></div>
-        <div class="phone-body">
-          <h3 id="phone-title">Sessions</h3>
-          <div id="phone-list"></div>
+      <div class="iphone" aria-label="iPhone 15 Pro">
+        <i class="ip-side vol"></i><i class="ip-side vol2"></i><i class="ip-side power"></i>
+        <div class="ip-screen">
+          <div class="island"></div>
+          <div class="ip-status"><span>9:41</span><span>5G</span></div>
+          <div class="ip-url">guildora.online</div>
+          <div class="ip-app">
+            <h3 id="phone-title">Home</h3>
+            <div id="phone-list"></div>
+          </div>
+          <div class="home-ind"><i></i></div>
         </div>
       </div>
     </div>
@@ -202,6 +230,9 @@
           return '<div><span>' + r[0] + '</span>' + r[1] + '</div>';
         }).join('');
         document.getElementById('phone-title').textContent = s.phoneTitle;
+        var paths = { home: 'guildora.online', sessions: 'guildora.online/sessions', mod: 'guildora.online/modcalls', activity: 'guildora.online/activity', ranks: 'guildora.online/ranking' };
+        var url = document.getElementById('url');
+        if (url) url.textContent = paths[key] || 'guildora.online';
         document.getElementById('phone-list').innerHTML = s.phone.map(function (r) {
           return '<div class="chip"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
         }).join('');
