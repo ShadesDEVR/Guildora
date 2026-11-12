@@ -29,6 +29,41 @@
     }
     .create-tabs button.on { background:#2563eb; color:#fff; border-color:transparent; }
     #create-modal { max-width:440px; }
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .org-tile {
+      min-height: 240px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, #161822, #0c0e14);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      color: inherit;
+      transition: border-color .15s, transform .15s;
+    }
+    .org-tile:hover { border-color: rgba(96,165,250,0.55); transform: translateY(-3px); }
+    .org-tile-new {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: transparent;
+      border-style: dashed;
+      border-color: rgba(96,165,250,0.45);
+    }
+    .org-plus {
+      width: 64px; height: 64px; border-radius: 18px;
+      display: grid; place-items: center;
+      background: #2563eb; color: #fff; font-size: 2rem; font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+    .org-tile h3 { margin: 0.85rem 0 0.3rem; font-size: 1.05rem; }
+    .org-tile .meta { color: #a1a1aa; font-size: 0.82rem; }
+    .org-tile-foot { margin-top: auto; padding-top: 0.9rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -76,7 +111,7 @@
         </div>
       </div>
       <p id="sync-status" class="text-muted" style="font-size:0.85rem;margin-bottom:0.75rem">Loading…</p>
-      <div id="orgs-list"></div>
+      <div id="orgs-list" class="org-grid"></div>
       <div class="empty-state orbit-panel" id="orgs-empty" style="display:none;max-width:480px;margin:1.75rem auto;text-align:center;padding:2rem 1.5rem">
         <h3 style="margin-bottom:0.4rem">No organizations yet</h3>
         <p style="margin-bottom:1.1rem;color:var(--text-muted);font-size:0.9rem;line-height:1.5">
@@ -206,20 +241,15 @@
     var list = document.getElementById("orgs-list");
     var empty = document.getElementById("orgs-empty");
     var st = document.getElementById("sync-status");
-    if (!orgs.length) {
-      list.innerHTML = "";
-      empty.style.display = "block";
-      if (st) {
-        var n = 0;
-        try { n = (getMyGroupIds() || []).length; } catch (e) {}
-        st.textContent = n ? n + " Roblox groups on your account · no Guildora orgs yet" : "No communities yet";
-      }
-      refreshAppealsNav();
-      return;
+    if (!orgs.length && st) {
+      var n = 0;
+      try { n = (getMyGroupIds() || []).length; } catch (e) {}
+      st.textContent = n ? n + " Roblox groups on your account · no Guildora orgs yet" : "No communities yet";
+    } else if (st) {
+      st.textContent = orgs.length + (orgs.length === 1 ? " community" : " communities");
     }
     empty.style.display = "none";
-    if (st) st.textContent = orgs.length + (orgs.length === 1 ? " community" : " communities");
-    list.innerHTML = orgs.map(function (org) {
+    var cards = orgs.map(function (org) {
       var isOwner = (org.ownerUsername || "").toLowerCase() === user.toLowerCase();
       var badges = typeof orgBadgeHtml === "function" ? orgBadgeHtml(org) : "";
       var banned = !!(org.banned || org.removed);
@@ -229,23 +259,27 @@
       } else if (isOwner) {
         actions = '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg(\'' + org.id + '\')">Delete</button>';
       }
-      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, 44) : "";
+      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, 64) : "";
       var sub = banned
         ? '<span style="color:#f87171">Banned / removed</span>'
         : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
+      var staff = (banned || !(String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus' || String(org.plan || '') === 'Ultimate' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))))
+        ? ''
+        : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>';
       return (
-        '<div class="org-card" onclick="openOrg(\'' + org.id + '\')" style="justify-content:space-between;' +
-        (banned ? "border-color:rgba(248,113,113,0.35)" : "") + '">' +
-        '<div style="display:flex;align-items:center;gap:0.85rem;min-width:0">' +
-        '<div style="flex-shrink:0">' + icon + '</div><div style="min-width:0">' +
-        '<div style="font-weight:650">' + (org.name || "Organization") + " " + badges + "</div>" +
-        '<div class="text-muted" style="font-size:0.8rem;margin-top:0.2rem">' + sub + "</div>" +
-        '<div style="margin-top:0.3rem"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + "</span></div>" +
-        '</div></div><div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end">' +
-        (banned || !(String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus' || String(org.plan || '') === 'Ultimate' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))) ? '' : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>') +
-        actions + "</div></div>"
+        '<div class="org-tile" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
+        icon +
+        '<h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
+        '<div class="meta">' + sub + '</div>' +
+        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + staff + actions + '</div></div>'
       );
     }).join("");
+    list.innerHTML = cards +
+      '<button type="button" class="org-tile org-tile-new" id="tile-create">' +
+      '<span class="org-plus">+</span><h3 style="margin:0">Create organization</h3>' +
+      '<div class="meta">A Roblox group you own</div></button>';
+    var tile = document.getElementById("tile-create");
+    if (tile) tile.onclick = function () { if (typeof openCreate === "function") openCreate(); };
     refreshAppealsNav();
   }
 
