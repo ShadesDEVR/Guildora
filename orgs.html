@@ -28,7 +28,7 @@
       background:transparent; color:#93c5fd; font-weight:600; font-family:inherit; cursor:pointer;
     }
     .create-tabs button.on { background:#2563eb; color:#fff; border-color:transparent; }
-    #create-modal { max-width:440px; }
+    #create-modal { max-width:560px; }
     .org-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -156,7 +156,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -222,17 +222,34 @@
     window.createOrganization = async function (opts) {
       opts = opts || {};
       var name = String(opts.name || "").trim();
-      var plan = opts.plan === "Guild+" ? "Guild+" : opts.plan === "Pro" ? "Pro" : "Free";
+      var plan = opts.plan === "Guild+" ? "Guild+" : (opts.plan === "Premium" || opts.plan === "Pro") ? "Premium" : "Free";
       var gid = String(opts.groupId || "").replace(/\D/g, "");
       if (!name) throw new Error("Enter an organization name");
       if (!gid || gid.length < 5) throw new Error("Enter a valid Roblox Group ID");
       if (typeof canCreateOrg === "function" && !canCreateOrg(user, plan)) {
         throw new Error("You hit the owned-org limit for this plan.");
       }
-      var org = { name: name, groupId: gid, plan: plan, ownerUsername: user, members: [user], createdAt: Date.now() };
+      var org = {
+        name: name,
+        groupId: gid,
+        plan: plan === "Premium" ? "Premium" : plan,
+        ownerUsername: user,
+        members: [user],
+        createdAt: Date.now(),
+        bio: opts.bio || "",
+        tags: opts.tags || [],
+        ageRating: opts.ageRating || "13+",
+        openCloudKey: opts.openCloudKey || "",
+        primary: !!opts.primary
+      };
       if (typeof apiCreateOrg === "function") org = await apiCreateOrg(org);
       else org.id = String(Date.now());
       if (!org || !org.id) throw new Error("Create failed");
+      org.bio = opts.bio || org.bio || "";
+      org.tags = opts.tags || org.tags || [];
+      org.ageRating = opts.ageRating || org.ageRating || "13+";
+      if (opts.openCloudKey) org.openCloudKey = opts.openCloudKey;
+      if (opts.primary && typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, org.id);
       try {
         var all = loadPlatformOrgs().filter(function (o) { return String(o.id) !== String(org.id); });
         all.unshift(org);
@@ -249,6 +266,12 @@
       try { orgs[i] = await ensureOrgIcon(orgs[i]); } catch (e) {}
     }
     orgs = orgsForUser(user);
+    var primaryId = typeof getPrimaryOrgId === "function" ? String(getPrimaryOrgId(user)) : "";
+    orgs.sort(function (a, b) {
+      if (String(a.id) === primaryId) return -1;
+      if (String(b.id) === primaryId) return 1;
+      return 0;
+    });
     var list = document.getElementById("orgs-list");
     var empty = document.getElementById("orgs-empty");
     var st = document.getElementById("sync-status");
@@ -274,15 +297,19 @@
       var sub = banned
         ? '<span style="color:#f87171">Banned / removed</span>'
         : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
-      var staff = (banned || !(String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus' || String(org.plan || '') === 'Ultimate' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))))
-        ? ''
-        : '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();openStaffHub(\'' + org.id + '\')">Staff Hub</button>';
+      var isPrimary = typeof getPrimaryOrgId === "function" && String(getPrimaryOrgId(user)) === String(org.id);
+      var primaryBtn = isOwner
+        ? (isPrimary
+          ? '<span class="chip" style="cursor:default">Primary</span>'
+          : '<button type="button" class="btn btn-ghost make-primary" data-pid="' + org.id + '" style="padding:0.3rem 0.55rem;font-size:0.75rem">Make primary</button>')
+        : '';
+      var staff = '';
       return (
         '<div class="org-tile' + (idx === 0 ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
         icon +
         '<h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
         '<div class="meta">' + sub + '</div>' +
-        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + staff + actions + '</div></div>'
+        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + primaryBtn + staff + actions + '</div></div>'
       );
     }).join("");
     list.innerHTML = cards +
@@ -291,6 +318,13 @@
       '<div class="meta">A Roblox group you own</div></button>';
     var tile = document.getElementById("tile-create");
     if (tile) tile.onclick = function () { if (typeof openCreate === "function") openCreate(); };
+    list.querySelectorAll(".make-primary").forEach(function (btn) {
+      btn.onclick = function (ev) {
+        ev.stopPropagation();
+        if (typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, btn.getAttribute("data-pid"));
+        renderOrgs();
+      };
+    });
     refreshAppealsNav();
   }
 
@@ -500,71 +534,135 @@
     }
 
     if (createStep === 1) {
+      var ages = ["9+", "13+", "16+", "18+"];
+      var ageOpts = ages.map(function (a) {
+        return '<option value="' + a + '"' + (draft.ageRating === a ? " selected" : "") + ">" + a + "</option>";
+      }).join("") + '<option value="custom"' + (draft.ageRating && ages.indexOf(draft.ageRating) < 0 ? " selected" : "") + ">Custom</option>";
       m.innerHTML =
-        "<h2>Name your organization</h2>" +
+        "<h2>Organization profile</h2>" +
         '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">Group ' + draft.groupId +
         (draft.groupName ? " · " + draft.groupName : "") + "</p>" +
-        "<label>Organization name</label>" +
-        '<input type="text" id="org-name" placeholder="My community" value="' +
-        String(draft.name || "").replace(/"/g, "") + '">' +
+        "<label>Name</label>" +
+        '<input type="text" id="org-name" placeholder="My community" value="' + String(draft.name || "").replace(/"/g, "") + '">' +
+        "<label>Bio</label>" +
+        '<textarea id="org-bio" rows="3" placeholder="What this community is" style="width:100%;padding:0.65rem;background:#0c0c0c;border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#f4f4f5;font-family:inherit">' +
+        String(draft.bio || "").replace(/</g, "") + "</textarea>" +
+        "<label>Tags</label>" +
+        '<input type="text" id="org-tags" placeholder="military, roleplay, training" value="' + String(draft.tags || "").replace(/"/g, "") + '">' +
+        "<label>Age rating</label>" +
+        '<select id="org-age">' + ageOpts + "</select>" +
+        '<input type="text" id="org-age-custom" placeholder="Custom rating" value="' + String(draft.ageCustom || "").replace(/"/g, "") + '" style="margin-top:0.45rem">' +
         '<div class="modal-actions">' +
         '<button class="btn btn-ghost" type="button" id="c-back">Back</button>' +
-        '<button class="btn btn-primary" type="button" id="c-next">Continue</button></div>';
+        '<button class="btn btn-primary" type="button" id="c-next">Next</button></div>';
       document.getElementById("c-back").onclick = function () { createStep = 0; renderCreate(); };
       document.getElementById("c-next").onclick = function () {
         draft.name = document.getElementById("org-name").value.trim();
+        draft.bio = document.getElementById("org-bio").value.trim();
+        draft.tags = document.getElementById("org-tags").value.trim();
+        var age = document.getElementById("org-age").value;
+        draft.ageCustom = document.getElementById("org-age-custom").value.trim();
+        draft.ageRating = age === "custom" ? (draft.ageCustom || "Custom") : age;
         if (!draft.name) return guildoraAlert("Enter a name.", "Create");
+        if (age === "custom" && !draft.ageCustom) return guildoraAlert("Type a custom age rating.", "Create");
         createStep = 2;
         renderCreate();
       };
       return;
     }
 
-    // plan
-    var acct = acctPlan();
-    var admin = typeof isPlatformAdmin === "function" && isPlatformAdmin(user);
-    var plans =
-      '<button type="button" class="plan-option" data-plan="Free"><h3>Free</h3><p>Up to 3 owned orgs</p></button>';
-    if (acct === "Pro" || acct === "Guild+" || admin) {
-      plans += '<button type="button" class="plan-option pro" data-plan="Pro"><h3>Pro</h3><p>Use your subscription · up to 5 orgs</p></button>';
-    } else {
-      plans += '<button type="button" class="plan-option pro" data-plan="need-Pro"><h3>Pro</h3><p>Needs subscription · open Pricing</p></button>';
-    }
-    if (acct === "Guild+" || admin) {
-      plans += '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>Use your subscription · up to 15 orgs</p></button>';
-    } else {
-      plans += '<button type="button" class="plan-option guild" data-plan="need-Guild+"><h3>Guild+</h3><p>Needs subscription · open Pricing</p></button>';
+    if (createStep === 2) {
+      var seats = typeof listPlanSeats === "function" ? listPlanSeats(user) : [];
+      var plans = seats.map(function (s) {
+        return '<button type="button" class="plan-option guild" data-seat="' + s.id + '" data-plan="' + s.plan + '"><h3>Apply ' + s.plan + '</h3><p>Not used yet. One purchase covers one organization.</p></button>';
+      }).join("");
+      plans += '<button type="button" class="plan-option" data-plan="Free"><h3>Free</h3><p>No paid plan on this group</p></button>';
+      plans += '<button type="button" class="plan-option pro" data-plan="buy-Premium"><h3>Buy Premium</h3><p>$5/mo for this organization only</p></button>';
+      plans += '<button type="button" class="plan-option guild" data-plan="buy-Guild+"><h3>Buy Guild+</h3><p>$10/mo for this organization only</p></button>';
+      m.innerHTML =
+        "<h2>Plan for this group</h2>" +
+        '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">Premium and Guild+ are bought per organization. A plan that is not on a group yet can be applied here.</p>' +
+        '<div class="plan-pick">' + plans + "</div>" +
+        '<div class="modal-actions"><button class="btn btn-ghost" type="button" id="c-back">Back</button></div>';
+      document.getElementById("c-back").onclick = function () { createStep = 1; renderCreate(); };
+      m.querySelectorAll("[data-plan]").forEach(function (btn) {
+        btn.onclick = function () {
+          var plan = btn.getAttribute("data-plan");
+          if (plan.indexOf("buy-") === 0) {
+            draft.plan = plan.slice(4);
+            try {
+              sessionStorage.setItem("guildora_create_draft", JSON.stringify(draft));
+              sessionStorage.setItem("guildora_resume_create", "1");
+              sessionStorage.removeItem("guildora_checkout_org");
+            } catch (e) {}
+            location.href = "/pricing?buy=" + encodeURIComponent(draft.plan);
+            return;
+          }
+          draft.plan = plan;
+          draft.seatId = btn.getAttribute("data-seat") || "";
+          createStep = 3;
+          renderCreate();
+        };
+      });
+      return;
     }
 
     m.innerHTML =
-      "<h2>Choose a plan</h2>" +
-      '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem">Account plan: <strong>' + acct + "</strong></p>" +
-      '<div class="plan-pick">' + plans + "</div>" +
-      '<div class="modal-actions"><button class="btn btn-ghost" type="button" id="c-back">Back</button></div>';
-    document.getElementById("c-back").onclick = function () { createStep = 1; renderCreate(); };
-    m.querySelectorAll("[data-plan]").forEach(function (btn) {
-      btn.onclick = async function () {
-        var plan = btn.getAttribute("data-plan");
-        if (plan.indexOf("need-") === 0) {
-          location.href = "pricing.html";
-          return;
-        }
-        try {
-          btn.disabled = true;
-          await ensureCreate();
-          await createOrganization({ name: draft.name, groupId: draft.groupId, plan: plan });
-          closeCreate();
-          await renderOrgs();
-          guildoraAlert("Organization created.", "Done");
-        } catch (e) {
-          btn.disabled = false;
-          guildoraAlert(e.message || String(e), "Create failed");
-        }
-      };
-    });
+      "<h2>Optional</h2>" +
+      '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem"><strong>Open Cloud API key. Highly recommended.</strong> Ranking and the game connector use it. You can skip and add it in settings.</p>' +
+      "<label>API key</label>" +
+      '<input type="password" id="api-key" placeholder="Paste your Open Cloud key" autocomplete="off" value="' + String(draft.apiKey || "").replace(/"/g, "") + '">' +
+      '<label style="display:flex;gap:0.45rem;align-items:center;margin-top:0.75rem"><input type="checkbox" id="make-primary"' + (draft.primary === false ? "" : " checked") + "> Make this my primary group</label>" +
+      '<div class="modal-actions">' +
+      '<button class="btn btn-ghost" type="button" id="c-back">Back</button>' +
+      '<button class="btn btn-ghost" type="button" id="c-skip">Skip</button>' +
+      '<button class="btn btn-primary" type="button" id="c-next">Create</button></div>';
+    document.getElementById("c-back").onclick = function () { createStep = 2; renderCreate(); };
+    async function finish(withKey) {
+      if (withKey) draft.apiKey = document.getElementById("api-key").value.trim();
+      draft.primary = document.getElementById("make-primary").checked;
+      var tags = String(draft.tags || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean);
+      try {
+        document.getElementById("c-next").disabled = true;
+        if (draft.seatId && typeof takePlanSeat === "function") takePlanSeat(user, draft.seatId);
+        await ensureCreate();
+        var made = await createOrganization({
+          name: draft.name,
+          groupId: draft.groupId,
+          plan: draft.plan || "Free",
+          bio: draft.bio || "",
+          tags: tags,
+          ageRating: draft.ageRating || "13+",
+          openCloudKey: draft.apiKey || "",
+          primary: draft.primary
+        });
+        if (draft.primary && made && made.id && typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, made.id);
+        try { sessionStorage.removeItem("guildora_create_draft"); sessionStorage.removeItem("guildora_resume_create"); } catch (e) {}
+        closeCreate();
+        await renderOrgs();
+        guildoraAlert("Organization created.", "Done");
+      } catch (e) {
+        var next = document.getElementById("c-next");
+        if (next) next.disabled = false;
+        guildoraAlert(e.message || String(e), "Create failed");
+      }
+    }
+    document.getElementById("c-skip").onclick = function () { draft.apiKey = ""; finish(false); };
+    document.getElementById("c-next").onclick = function () { finish(true); };
   }
 
   // boot
+  try {
+    if (sessionStorage.getItem("guildora_resume_create") === "1") {
+      var saved = JSON.parse(sessionStorage.getItem("guildora_create_draft") || "null");
+      if (saved && saved.groupId) {
+        draft = saved;
+        createStep = 2;
+        document.getElementById("create-overlay").classList.add("active");
+        renderCreate();
+      }
+    }
+  } catch (e) {}
   var st = document.getElementById("sync-status");
   if (typeof apiSyncOrgsFromServer === "function") {
     apiSyncOrgsFromServer(user)

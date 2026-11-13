@@ -121,7 +121,7 @@
     </div>
 
     <h2 style="margin:0 0 0.35rem;font-size:1.05rem">For an organization</h2>
-    <p class="pricing-sub" style="margin-bottom:1rem">Buy this inside the org on the Plans tab, or start it here. It applies to organizations you own.</p>
+    <p class="pricing-sub" style="margin-bottom:1rem">Each organization needs its own plan. Pick the group when you pay.</p>
     <div class="billing-toggle">
       <button type="button" class="active" id="tog-month">Monthly</button>
       <button type="button" id="tog-year">Annual</button>
@@ -174,7 +174,7 @@
     <p class="footer-copy">&copy; 2026 Guildora · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Home</a></p>
   </footer>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
   <script>
     let annual = false;
     let freeMode = false;
@@ -216,15 +216,24 @@
           location.href = '/login?plan=' + encodeURIComponent(plan);
           return;
         }
+        if ((plan === 'Premium' || plan === 'Guild+') && !sessionStorage.getItem('guildora_checkout_ready')) {
+          pickOrg(plan, billing);
+          return;
+        }
+        try { sessionStorage.removeItem('guildora_checkout_ready'); } catch (e0) {}
         if (freeMode) {
           try {
             if (plan === 'Pro' && typeof setUserPerk === 'function') {
               setUserPerk(u, { plan: 'Pro', active: true, billing: billing, source: 'free-mode' });
+            } else if (plan === 'Premium' || plan === 'Guild+') {
+              var chosen = '';
+              try { chosen = sessionStorage.getItem('guildora_checkout_org') || ''; } catch (e1) {}
+              if (typeof assignPurchasedOrgPlan === 'function') assignPurchasedOrgPlan(u, plan, billing, chosen);
+              try { sessionStorage.removeItem('guildora_checkout_org'); } catch (e2) {}
             } else {
               const res = await claimFreePlan(plan, billing);
               if (res && res.plan) setAccountPlan(u, Object.assign({}, res.plan, { plan: plan === 'Premium' ? 'Premium' : plan }));
               else setAccountPlan(u, { plan: plan, active: true, source: 'free-mode', billing: billing });
-              if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(u);
             }
             guildoraAlert(plan + ' is on. Free mode means no charge.', 'Pricing');
             setTimeout(function () { location.href = '/orgs'; }, 700);
@@ -244,6 +253,37 @@
             guildoraAlert(msg, 'Billing');
           }
         }
+      }
+
+      function pickOrg(plan, billing) {
+        var owned = [];
+        try {
+          owned = (typeof orgsForUser === 'function' ? orgsForUser(u) : []).filter(function (o) {
+            return (o.ownerUsername || '').toLowerCase() === String(u).toLowerCase();
+          });
+        } catch (e) {}
+        var box = document.createElement('div');
+        box.className = 'overlay active';
+        var buttons = owned.map(function (o) {
+          return '<button type="button" class="plan-option" data-oid="' + o.id + '" style="width:100%;margin-bottom:0.45rem;text-align:left"><h3 style="margin:0">' +
+            (o.name || 'Organization') + '</h3><p style="margin:0.2rem 0 0;color:#a1a1aa">Group ' + (o.groupId || '') + ' · ' + (o.plan || 'Free') + '</p></button>';
+        }).join('');
+        buttons += '<button type="button" class="plan-option" data-oid="" style="width:100%;text-align:left"><h3 style="margin:0">Buy a seat</h3><p style="margin:0.2rem 0 0;color:#a1a1aa">Not applied yet. Use it when you create an organization.</p></button>';
+        box.innerHTML = '<div class="modal" style="max-width:440px"><h2>Which organization?</h2><p class="text-muted" style="font-size:0.85rem">' + plan + ' covers one group.</p><div style="margin:0.75rem 0">' + buttons + '</div><button type="button" class="btn btn-ghost" id="pick-cancel">Cancel</button></div>';
+        document.body.appendChild(box);
+        box.querySelector('#pick-cancel').onclick = function () { box.remove(); };
+        box.querySelectorAll('[data-oid]').forEach(function (btn) {
+          btn.onclick = function () {
+            try {
+              var id = btn.getAttribute('data-oid') || '';
+              if (id) sessionStorage.setItem('guildora_checkout_org', id);
+              else sessionStorage.removeItem('guildora_checkout_org');
+              sessionStorage.setItem('guildora_checkout_ready', '1');
+            } catch (e) {}
+            box.remove();
+            pay(plan);
+          };
+        });
       }
 
       var userBtn = document.getElementById('cta-user');

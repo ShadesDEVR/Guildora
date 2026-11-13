@@ -1081,12 +1081,15 @@ function ownedOrgCount(username) {
 }
 function canCreateOrg(username, plan) {
   try {
-    const acct = typeof getAccountPlan === 'function' ? getAccountPlan(username) : null;
-    let usePlan = plan || 'Free';
-    if (acct && acct.active && acct.plan && acct.plan !== 'Free' && !acct.foreverOrgId) {
-      usePlan = acct.plan;
-    }
-    const limit = CREATE_LIMITS[usePlan] || CREATE_LIMITS[plan] || CREATE_LIMITS.Free || 3;
+    if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(username)) return true;
+    var rank = { Free: 0, Premium: 1, 'Guild+': 2, Ultimate: 3 };
+    var best = normalizeOrgPlan(plan || 'Free');
+    loadPlatformOrgs().forEach(function (o) {
+      if ((o.ownerUsername || '').toLowerCase() !== String(username || '').toLowerCase()) return;
+      var p = normalizeOrgPlan(o.plan || 'Free');
+      if ((rank[p] || 0) > (rank[best] || 0)) best = p;
+    });
+    var limit = CREATE_LIMITS[best] || CREATE_LIMITS.Free || 3;
     return ownedOrgCount(username) < limit;
   } catch (e) {
     return ownedOrgCount(username) < 3;
@@ -1758,6 +1761,8 @@ async function startCheckout(plan, billing) {
     : (plan === 'Guild+' || plan === 'Plus' ? 1000 : (plan === 'Pro' || plan === 'UserPro' ? 300 : 500));
   const successUrl = origin + '/pricing?paid=1&session_id={CHECKOUT_SESSION_ID}';
   const cancelUrl = origin + '/pricing?canceled=1';
+  var orgId = '';
+  try { orgId = sessionStorage.getItem('guildora_checkout_org') || ''; } catch (e1) {}
   const data = await api('/billing/checkout', {
     method: 'POST',
     body: JSON.stringify({
@@ -1766,6 +1771,7 @@ async function startCheckout(plan, billing) {
       origin: origin,
       product: plan,
       amount: amount,
+      orgId: orgId,
       successUrl: successUrl,
       cancelUrl: cancelUrl,
       success_url: successUrl,
@@ -1790,15 +1796,11 @@ function applyPurchasedPlan(username, requestedPlan, serverPlan) {
   }
   const orgPlan = (want === 'Ultimate' || want === 'Guild Ultimate') ? 'Ultimate'
     : (want === 'Guild+' || want === 'Plus' || want === 'Guild Plus') ? 'Guild+' : 'Premium';
-  setAccountPlan(who, Object.assign({}, serverPlan || {}, {
-    plan: orgPlan,
-    active: true,
-    source: (serverPlan && serverPlan.source) || 'paid',
-    billing: (serverPlan && serverPlan.billing) || 'monthly',
-    foreverOrgId: null
-  }));
-  if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(who);
-  return getAccountPlan(who);
+  var target = '';
+  try { target = sessionStorage.getItem('guildora_checkout_org') || ''; } catch (e) {}
+  assignPurchasedOrgPlan(who, orgPlan, (serverPlan && serverPlan.billing) || 'monthly', target);
+  try { sessionStorage.removeItem('guildora_checkout_org'); } catch (e2) {}
+  return { plan: orgPlan };
 }
 
 async function confirmCheckoutSession(sessionId) {
@@ -1885,22 +1887,73 @@ function effectiveOrgPlan(org, username) {
   if (allowed && acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && acct.plan && acct.plan !== 'Free') {
     return normalizeOrgPlan(acct.plan);
   }
-  if (allowed && acct.active && acct.plan && acct.plan !== 'Free' &&
-      (org.ownerUsername || '').toLowerCase() === String(who || '').toLowerCase()) {
-    return normalizeOrgPlan(acct.plan);
-  }
   const p = org.plan || 'Free';
   return normalizeOrgPlan(p);
 }
+function planSeatKey(username) {
+  return 'guildora_plan_seats_' + String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
+}
+function listPlanSeats(username) {
+  try { return JSON.parse(localStorage.getItem(planSeatKey(username)) || '[]'); } catch (e) { return []; }
+}
+function savePlanSeats(username, seats) {
+  localStorage.setItem(planSeatKey(username), JSON.stringify(seats || []));
+}
+function addPlanSeat(username, plan, billing) {
+  var seats = listPlanSeats(username);
+  var seat = { id: 'seat_' + Date.now(), plan: normalizeOrgPlan(plan), billing: billing || 'monthly', createdAt: Date.now() };
+  seats.push(seat);
+  savePlanSeats(username, seats);
+  return seat;
+}
+function takePlanSeat(username, seatId) {
+  var seats = listPlanSeats(username);
+  var found = null;
+  var next = seats.filter(function (s) {
+    if (!found && String(s.id) === String(seatId)) { found = s; return false; }
+    return true;
+  });
+  if (found) savePlanSeats(username, next);
+  return found;
+}
+function assignPurchasedOrgPlan(username, plan, billing, orgId) {
+  plan = normalizeOrgPlan(plan);
+  if (orgId) {
+    var all = loadPlatformOrgs();
+    var hit = false;
+    all.forEach(function (o) {
+      if (String(o.id) === String(orgId)) {
+        o.plan = plan;
+        o.planBilling = billing || 'monthly';
+        hit = true;
+      }
+    });
+    if (hit) {
+      savePlatformOrgs(all);
+      return { applied: true, plan: plan };
+    }
+  }
+  addPlanSeat(username, plan, billing);
+  return { applied: false, plan: plan };
+}
+function primaryOrgKey(username) {
+  return 'guildora_primary_org_' + String(username || '').toLowerCase();
+}
+function getPrimaryOrgId(username) {
+  return localStorage.getItem(primaryOrgKey(username || (typeof getUser === 'function' ? getUser() : ''))) || '';
+}
+function setPrimaryOrgId(username, orgId) {
+  localStorage.setItem(primaryOrgKey(username), String(orgId || ''));
+}
 function syncOwnedOrgsToAccountPlan(username) {
   const acct = getAccountPlan(username);
-  if (!acct.active || !acct.plan || acct.plan === 'Free') return;
-  if (acct.foreverOrgId) return;
+  if (!acct || !acct.foreverOrgId || !acct.plan || acct.plan === 'Free') return;
   const all = loadPlatformOrgs();
   let changed = false;
-  all.forEach(function(o) {
-    if ((o.ownerUsername || '').toLowerCase() === String(username).toLowerCase()) {
-      if (o.plan !== acct.plan) { o.plan = acct.plan; changed = true; }
+  all.forEach(function (o) {
+    if (String(o.id) === String(acct.foreverOrgId) && o.plan !== acct.plan) {
+      o.plan = normalizeOrgPlan(acct.plan);
+      changed = true;
     }
   });
   if (changed) savePlatformOrgs(all);
