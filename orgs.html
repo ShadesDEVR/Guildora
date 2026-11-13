@@ -115,6 +115,9 @@
           <h1 style="margin-bottom:0.25rem">My Organizations</h1>
           <p class="text-muted" style="font-size:0.85rem;margin:0">Communities you own or belong to</p>
         </div>
+        <label class="text-muted" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.25rem">Big card
+          <select id="primary-pick" style="min-width:180px;background:#0c0e16;color:#fff;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.45rem 0.6rem"></select>
+        </label>
         <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
           <button type="button" class="mail-btn" id="btn-mailbox">Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
           <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
@@ -260,13 +263,25 @@
     return window.createOrganization;
   }
 
+  function readPrimary() {
+    try {
+      if (typeof getPrimaryOrgId === "function") return String(getPrimaryOrgId(user) || "");
+    } catch (e) {}
+    return localStorage.getItem("guildora_primary_org_" + String(user).toLowerCase()) || "";
+  }
+  function rememberPrimary(id) {
+    try {
+      if (typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, id);
+      else localStorage.setItem("guildora_primary_org_" + String(user).toLowerCase(), String(id || ""));
+    } catch (e) {}
+  }
   async function renderOrgs() {
     var orgs = orgsForUser(user);
     for (var i = 0; i < orgs.length; i++) {
       try { orgs[i] = await ensureOrgIcon(orgs[i]); } catch (e) {}
     }
     orgs = orgsForUser(user);
-    var primaryId = typeof getPrimaryOrgId === "function" ? String(getPrimaryOrgId(user)) : "";
+    var primaryId = readPrimary();
     orgs.sort(function (a, b) {
       if (String(a.id) === primaryId) return -1;
       if (String(b.id) === primaryId) return 1;
@@ -297,15 +312,13 @@
       var sub = banned
         ? '<span style="color:#f87171">Banned / removed</span>'
         : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
-      var isPrimary = typeof getPrimaryOrgId === "function" && String(getPrimaryOrgId(user)) === String(org.id);
-      var primaryBtn = isOwner
-        ? (isPrimary
-          ? '<span class="chip" style="cursor:default">Primary</span>'
-          : '<button type="button" class="btn btn-ghost make-primary" data-pid="' + org.id + '" style="padding:0.3rem 0.55rem;font-size:0.75rem">Make primary</button>')
-        : '';
+      var isPrimary = primaryId ? String(org.id) === primaryId : idx === 0;
+      var primaryBtn = isPrimary
+        ? '<span class="chip" style="cursor:default">Big card</span>'
+        : '<button type="button" class="btn btn-ghost make-primary" data-pid="' + org.id + '" style="padding:0.3rem 0.55rem;font-size:0.75rem">Make this the big one</button>';
       var staff = '';
       return (
-        '<div class="org-tile' + (idx === 0 ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
+        '<div class="org-tile' + (isPrimary ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
         icon +
         '<h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
         '<div class="meta">' + sub + '</div>' +
@@ -321,10 +334,21 @@
     list.querySelectorAll(".make-primary").forEach(function (btn) {
       btn.onclick = function (ev) {
         ev.stopPropagation();
-        if (typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, btn.getAttribute("data-pid"));
+        rememberPrimary(btn.getAttribute("data-pid"));
         renderOrgs();
       };
     });
+    var pick = document.getElementById("primary-pick");
+    if (pick) {
+      pick.innerHTML = orgs.map(function (org) {
+        var on = String(org.id) === (primaryId || (orgs[0] && String(orgs[0].id)));
+        return '<option value="' + org.id + '"' + (on ? " selected" : "") + ">" + (org.name || "Organization") + "</option>";
+      }).join("");
+      pick.onchange = function () {
+        rememberPrimary(pick.value);
+        renderOrgs();
+      };
+    }
     refreshAppealsNav();
   }
 
