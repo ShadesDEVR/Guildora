@@ -46,7 +46,19 @@
   }
   function pageName() {
     if (typeof guildoraCurrentFile === 'function') return guildoraCurrentFile();
-    return ((location.pathname || '').split('/').pop() || '').split('?')[0];
+    var parts = (location.pathname || '').split('/').filter(Boolean);
+    var last = ((parts[parts.length - 1] || '').split('?')[0]);
+    var map = {
+      home: 'org-home.html', wall: 'org-wall.html', activity: 'org-activity.html', quotas: 'org-quotas.html',
+      leaderboard: 'org-leaderboard.html', servers: 'org-servers.html', sessions: 'org-sessions.html',
+      modcalls: 'org-modcalls.html', notices: 'org-notices.html', staff: 'org-users.html', lookup: 'org-lookup.html',
+      profile: 'org-profile.html', alliances: 'org-alliances.html', appeals: 'org-appeals.html', history: 'org-history.html',
+      rules: 'org-rules.html', ranks: 'org-ranks.html', badges: 'org-badges.html', plans: 'org-plans.html',
+      settings: 'org-settings.html', manage: 'org-admin.html'
+    };
+    if (map[last]) return map[last];
+    if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
+    return last;
   }
   function isOrgPage() {
     if (typeof guildoraIsOrgPage === 'function' && guildoraIsOrgPage()) return true;
@@ -77,8 +89,14 @@
       var active = page === href ? ' active' : '';
       html += '<a class="side-item' + active + '" data-page="' + href + '" href="' + shown + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
     }
+    if (nav.getAttribute('data-guildora-nav') === 'stable-' + page) {
+      nav.querySelectorAll('a.side-item').forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('data-page') === page);
+      });
+      return;
+    }
     nav.innerHTML = html;
-    nav.setAttribute('data-guildora-nav', 'v26');
+    nav.setAttribute('data-guildora-nav', 'stable-' + page);
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -98,7 +116,7 @@
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
     injectScript('role-owner-fix.js?v=1', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
-    injectScript('dashboard-nav-fix.js?v=2', 'dashboard-nav-fix-js');
+    injectScript('dashboard-nav-fix.js?v=3', 'dashboard-nav-fix-js');
     injectScript('guildora-assistant.js?v=6', 'guildora-assistant-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
@@ -118,10 +136,18 @@
   }
   inject('orbit-theme.css?v=5');
   inject('orbit-org.css?v=12', 'orbit-org-css');
-  clean(); load(); stripOrgLinksFromGlobal();
+  clean();
+  load();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { clean(); load(); stripOrgLinksFromGlobal(); });
+    document.addEventListener('DOMContentLoaded', function () { clean(); });
   }
-  setTimeout(clean, 50); setTimeout(clean, 250); setTimeout(clean, 600); setTimeout(load, 100);
-  setTimeout(stripOrgLinksFromGlobal, 100); setTimeout(stripOrgLinksFromGlobal, 400); setTimeout(stripOrgLinksFromGlobal, 900);
+  setTimeout(function () {
+    try {
+      if (!isOrgPage()) return;
+      if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
+        var org = getCurrentOrg();
+        if (org) applySideNavPermissions(org);
+      }
+    } catch (e) {}
+  }, 200);
 })();

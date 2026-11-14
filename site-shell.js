@@ -266,3 +266,70 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+(function () {
+  var COLORS = {
+    blue: '#3b82f6',
+    yellow: '#fbbf24',
+    white: '#f8fafc'
+  };
+  function cursorKey() {
+    var u = '';
+    try { u = (typeof getUser === 'function' && getUser()) || localStorage.getItem('guildora_user') || ''; } catch (e) {}
+    return 'guildora_cursor_' + String(u || 'guest').toLowerCase();
+  }
+  function isPro() {
+    try {
+      var u = (typeof getUser === 'function' && getUser()) || '';
+      if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return true;
+      var perk = typeof getUserPerk === 'function' ? getUserPerk(u) : null;
+      if (perk && perk.active && (perk.plan === 'Pro' || perk.plan === 'Guild+')) return true;
+      var acct = typeof getAccountPlan === 'function' ? getAccountPlan(u) : null;
+      var p = acct && acct.plan;
+      return p === 'Pro' || p === 'Guild+' || p === 'Ultimate' || p === 'Premium';
+    } catch (e) { return false; }
+  }
+  window.guildoraCursorChoice = function () {
+    var c = 'blue';
+    try { c = localStorage.getItem(cursorKey()) || 'blue'; } catch (e) {}
+    if (c === 'gradient' && !isPro()) c = 'blue';
+    if (c !== 'gradient' && !COLORS[c]) c = 'blue';
+    return c;
+  };
+  window.guildoraSetCursor = function (choice) {
+    if (choice === 'gradient' && !isPro()) choice = 'blue';
+    if (choice !== 'gradient' && !COLORS[choice]) choice = 'blue';
+    try { localStorage.setItem(cursorKey(), choice); } catch (e) {}
+    apply();
+  };
+  function apply() {
+    var choice = window.guildoraCursorChoice();
+    var dot = document.getElementById('g-pointer');
+    if (!dot) {
+      dot = document.createElement('div');
+      dot.id = 'g-pointer';
+      document.body.appendChild(dot);
+      document.addEventListener('mousemove', function (ev) {
+        dot.style.left = ev.clientX + 'px';
+        dot.style.top = ev.clientY + 'px';
+      });
+    }
+    document.documentElement.classList.add('g-cursor');
+    dot.className = choice === 'gradient' ? 'gradient' : '';
+    if (choice !== 'gradient') {
+      dot.style.background = COLORS[choice];
+      dot.style.boxShadow = '0 0 0 6px ' + (choice === 'white' ? 'rgba(248,250,252,0.25)' : choice === 'yellow' ? 'rgba(251,191,36,0.28)' : 'rgba(59,130,246,0.28)');
+    } else {
+      dot.style.background = '';
+      dot.style.boxShadow = '';
+    }
+  }
+  if (!document.getElementById('g-cursor-style')) {
+    var css = document.createElement('style');
+    css.id = 'g-cursor-style';
+    css.textContent = 'html.g-cursor,html.g-cursor body,html.g-cursor a,html.g-cursor button{cursor:none!important}html.g-cursor input,html.g-cursor textarea,html.g-cursor select{cursor:text!important}#g-pointer{position:fixed;z-index:100000;width:14px;height:14px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);left:-40px;top:-40px}#g-pointer.gradient{width:18px;height:18px;background:conic-gradient(#3b82f6,#fbbf24,#ffffff,#a78bfa,#3b82f6)!important;box-shadow:0 0 0 5px rgba(255,255,255,0.15)}';
+    document.head.appendChild(css);
+  }
+  if (document.body) apply();
+  else document.addEventListener('DOMContentLoaded', apply);
+})();

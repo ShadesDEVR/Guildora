@@ -4,6 +4,7 @@
     return ((location.pathname || '').split('/').pop() || '').split('?')[0];
   }
   function isOrg() {
+    if (typeof guildoraIsOrgPage === 'function' && guildoraIsOrgPage()) return true;
     var p = page();
     return p.indexOf('org-') === 0 || p === 'staff-hub.html';
   }
@@ -24,5 +25,4 @@
   }
   strip();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', strip);
-  setInterval(strip, 400);
 })();

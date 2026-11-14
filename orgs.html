@@ -74,7 +74,21 @@
     }
     .org-tile h3 { margin: 0.85rem 0 0.3rem; font-size: 1.05rem; }
     .org-tile .meta { color: #a1a1aa; font-size: 0.82rem; }
-    .org-tile-foot { margin-top: auto; padding-top: 0.9rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .org-more {
+      margin-left: auto; width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12); background: #12141c; color: #fff;
+      cursor: pointer; font-size: 1.1rem; line-height: 1;
+    }
+    .org-menu {
+      position: fixed; z-index: 80; min-width: 180px;
+      background: #12141c; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 0.35rem; box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+    .org-menu button {
+      display: block; width: 100%; text-align: left; border: 0; background: transparent;
+      color: #f4f4f5; border-radius: 8px; padding: 0.5rem 0.65rem; font: 600 0.85rem/1.2 Inter, system-ui, sans-serif;
+    }
+    .org-menu button:hover { background: rgba(59,130,246,0.18); }
   </style>
 </head>
 <body>
@@ -115,7 +129,7 @@
           <h1 style="margin-bottom:0.25rem">My Organizations</h1>
           <p class="text-muted" style="font-size:0.85rem;margin:0">Communities you own or belong to</p>
         </div>
-        <label class="text-muted" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.25rem">Big card
+        <label class="text-muted" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.25rem">Primary card
           <select id="primary-pick" style="min-width:180px;background:#0c0e16;color:#fff;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.45rem 0.6rem"></select>
         </label>
         <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
@@ -314,15 +328,16 @@
         : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
       var isPrimary = primaryId ? String(org.id) === primaryId : idx === 0;
       var primaryBtn = isPrimary
-        ? '<span class="chip" style="cursor:default">Big card</span>'
-        : '<button type="button" class="btn btn-ghost make-primary" data-pid="' + org.id + '" style="padding:0.3rem 0.55rem;font-size:0.75rem">Make this the big one</button>';
+        ? '<span class="chip" style="cursor:default">Primary</span>'
+        : '<button type="button" class="btn btn-ghost make-primary" data-pid="' + org.id + '" style="padding:0.3rem 0.55rem;font-size:0.75rem">Make primary</button>';
       var staff = '';
       return (
         '<div class="org-tile' + (isPrimary ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
         icon +
         '<h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
         '<div class="meta">' + sub + '</div>' +
-        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + primaryBtn + staff + actions + '</div></div>'
+        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + primaryBtn + actions +
+        '<button type="button" class="org-more" data-pid="' + org.id + '" aria-label="More">⋯</button></div></div>'
       );
     }).join("");
     list.innerHTML = cards +
@@ -331,11 +346,49 @@
       '<div class="meta">A Roblox group you own</div></button>';
     var tile = document.getElementById("tile-create");
     if (tile) tile.onclick = function () { if (typeof openCreate === "function") openCreate(); };
-    list.querySelectorAll(".make-primary").forEach(function (btn) {
-      btn.onclick = function (ev) {
+    function openOrgMenu(id, x, y) {
+      var old = document.getElementById("org-menu");
+      if (old) old.remove();
+      var menu = document.createElement("div");
+      menu.id = "org-menu";
+      menu.className = "org-menu";
+      menu.innerHTML = '<button type="button" data-act="big">Make primary card</button><button type="button" data-act="open">Open</button>';
+      document.body.appendChild(menu);
+      var left = Math.min(x, window.innerWidth - 200);
+      var top = Math.min(y, window.innerHeight - 90);
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+      menu.querySelector('[data-act="big"]').onclick = function (ev) {
         ev.stopPropagation();
-        rememberPrimary(btn.getAttribute("data-pid"));
+        rememberPrimary(id);
+        menu.remove();
         renderOrgs();
+      };
+      menu.querySelector('[data-act="open"]').onclick = function (ev) {
+        ev.stopPropagation();
+        menu.remove();
+        openOrg(id);
+      };
+      setTimeout(function () {
+        document.addEventListener("click", function close() {
+          var m = document.getElementById("org-menu");
+          if (m) m.remove();
+          document.removeEventListener("click", close);
+        });
+      }, 0);
+    }
+    list.querySelectorAll(".org-tile").forEach(function (card) {
+      var more = card.querySelector(".org-more");
+      var id = more && more.getAttribute("data-pid");
+      if (!id) return;
+      card.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        openOrgMenu(id, ev.clientX, ev.clientY);
+      });
+      more.onclick = function (ev) {
+        ev.stopPropagation();
+        var r = more.getBoundingClientRect();
+        openOrgMenu(id, r.left, r.bottom + 6);
       };
     });
     var pick = document.getElementById("primary-pick");
@@ -720,6 +773,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=10"></script>
+  <script src="/site-shell.js?v=11"></script>
 </body>
 </html>

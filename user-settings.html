@@ -69,6 +69,12 @@
     </div>
 
     <div class="us-card">
+      <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Cursor</h3>
+      <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.75rem">Blue, yellow, or white. Gradient needs Pro.</p>
+      <div class="us-themes" id="us-cursors"></div>
+    </div>
+
+    <div class="us-card">
       <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Badges</h3>
       <label class="us-row">
         <span>Show plan badge next to my name</span>
@@ -177,9 +183,28 @@
       }
 
       if (typeof applyUserTheme === 'function') applyUserTheme();
+      var cursors = [
+        { id: 'blue', label: 'Blue' },
+        { id: 'yellow', label: 'Yellow' },
+        { id: 'white', label: 'White' },
+        { id: 'gradient', label: 'Gradient', pro: true }
+      ];
+      var chosen = typeof guildoraCursorChoice === 'function' ? guildoraCursorChoice() : 'blue';
+      var cbox = document.getElementById('us-cursors');
+      if (cbox) {
+        cbox.innerHTML = cursors.map(function (c) {
+          var locked = c.pro && !isPro;
+          return '<button type="button" class="us-theme' + (chosen === c.id ? ' active' : '') + '" data-cursor="' + c.id + '"' + (locked ? ' disabled' : '') + '>' + c.label + (locked ? ' · Pro' : '') + '</button>';
+        }).join('');
+        cbox.querySelectorAll('[data-cursor]').forEach(function (b) {
+          b.onclick = function () {
+            if (b.disabled) return;
+            if (typeof guildoraSetCursor === 'function') guildoraSetCursor(b.getAttribute('data-cursor'));
+            paint();
+          };
+        });
+      }
     }
-
-    document.getElementById('us-logout').onclick = function () {
       if (typeof logout === 'function') logout();
       else { localStorage.removeItem('guildora_user'); location.href = 'login.html'; }
     };
@@ -194,6 +219,6 @@
       if (typeof applyUserTheme === 'function') applyUserTheme();
     }, 50);
   </script>
-  <script src="/site-shell.js?v=10"></script>
+  <script src="/site-shell.js?v=11"></script>
 </body>
 </html>
