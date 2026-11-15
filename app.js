@@ -893,7 +893,7 @@ function planBadgeHtml(plan, show) {
 function ensureUserSettingsUI() {
   if (document.getElementById('fixed-settings-btn')) return;
   const a = document.createElement('a');
-  a.href = 'user-settings.html';
+  a.href = '/account';
   a.className = 'fixed-settings-btn';
   a.id = 'fixed-settings-btn';
   a.title = 'Account settings';

@@ -61,7 +61,14 @@ export async function onRequest(context) {
     "org-plans": "/org-plans.html",
     "org-alliances": "/org-alliances.html",
     "org-admin": "/org-admin.html",
-    "staff-hub": "/staff-hub.html"
+    "staff-hub": "/staff-hub.html",
+    "account": "/user-settings.html",
+    "pricing": "/pricing.html",
+    "login": "/login.html",
+    "terms": "/terms.html",
+    "privacy": "/privacy.html",
+    "admin": "/platform-admin.html",
+    "orgs": "/orgs.html"
   };
 
   if (parts.length === 1 && bareFiles[last]) return serveHtml(bareFiles[last]);

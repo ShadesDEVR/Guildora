@@ -94,7 +94,8 @@
   </div>
 
   
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
+  <script src="/site-shell.js?v=11"></script>
   <script>
     if (typeof requireAuth === 'function' && !requireAuth()) {}
     const user = typeof getUser === 'function' ? getUser() : localStorage.getItem('guildora_user');
@@ -205,6 +206,8 @@
         });
       }
     }
+
+    document.getElementById('us-logout').onclick = function () {
       if (typeof logout === 'function') logout();
       else { localStorage.removeItem('guildora_user'); location.href = 'login.html'; }
     };
@@ -219,6 +222,5 @@
       if (typeof applyUserTheme === 'function') applyUserTheme();
     }, 50);
   </script>
-  <script src="/site-shell.js?v=11"></script>
 </body>
 </html>
