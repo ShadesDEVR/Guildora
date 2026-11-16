@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Hub | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=21">
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
+      <nav class="side-nav"></nav>
+    </aside>
+    <main class="main">
+      <div class="orbit-panel" style="max-width:560px;margin:4rem auto;text-align:center;padding:2.5rem 1.5rem">
+        <h1 style="margin-bottom:0.5rem">Creator Hub</h1>
+        <p class="text-muted">This is being built. Come back later.</p>
+      </div>
+    </main>
+  </div>
+  <script src="app.js?v=13"></script>
+  <script src="nav-guard.js?v=38"></script>
+  <script src="/site-shell.js?v=12"></script>
+  <script>
+    if (typeof requireAuth === 'function' && !requireAuth()) {}
+    var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+    if (!org) location.href = '/orgs';
+  </script>
+</body>
+</html>

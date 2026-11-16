@@ -102,7 +102,8 @@ export async function onRequest(context) {
     badges: "/org-badges.html",
     plans: "/org-plans.html",
     alliances: "/org-alliances.html",
-    manage: "/org-admin.html"
+    manage: "/org-admin.html",
+    creator: "/org-creator.html"
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {

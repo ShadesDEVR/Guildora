@@ -33,7 +33,8 @@
     'org-badges.html': 'badges',
     'org-plans.html': 'plans',
     'org-alliances.html': 'alliances',
-    'org-admin.html': 'manage'
+    'org-admin.html': 'manage',
+    'org-creator.html': 'creator'
   };
   var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, 'platform-admin': 1, 'user-settings': 1 };
 
@@ -310,6 +311,7 @@
       dot.id = 'g-pointer';
       document.body.appendChild(dot);
       document.addEventListener('mousemove', function (ev) {
+        if (dot.parentNode !== document.body) document.body.appendChild(dot);
         dot.style.left = ev.clientX + 'px';
         dot.style.top = ev.clientY + 'px';
       });
@@ -327,7 +329,7 @@
   if (!document.getElementById('g-cursor-style')) {
     var css = document.createElement('style');
     css.id = 'g-cursor-style';
-    css.textContent = 'html.g-cursor,html.g-cursor body,html.g-cursor a,html.g-cursor button{cursor:none!important}html.g-cursor input,html.g-cursor textarea,html.g-cursor select{cursor:text!important}#g-pointer{position:fixed;z-index:100000;width:14px;height:14px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);left:-40px;top:-40px}#g-pointer.gradient{width:18px;height:18px;background:conic-gradient(#3b82f6,#fbbf24,#ffffff,#a78bfa,#3b82f6)!important;box-shadow:0 0 0 5px rgba(255,255,255,0.15)}';
+    css.textContent = 'html.g-cursor,html.g-cursor body,html.g-cursor a,html.g-cursor button{cursor:none!important}html.g-cursor input,html.g-cursor textarea,html.g-cursor select{cursor:text!important}#g-pointer{position:fixed;z-index:2147483647;width:14px;height:14px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);left:-40px;top:-40px}#g-pointer.gradient{width:18px;height:18px;background:conic-gradient(#3b82f6,#fbbf24,#ffffff,#a78bfa,#3b82f6)!important;box-shadow:0 0 0 5px rgba(255,255,255,0.15)}.logo-dot{font-size:0.62em;font-weight:600;color:#94a3b8;margin-left:1px;align-self:flex-end;letter-spacing:0}';
     document.head.appendChild(css);
   }
   if (document.body) apply();

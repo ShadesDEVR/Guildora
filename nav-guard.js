@@ -20,7 +20,8 @@
     'org-ranks.html': '<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>',
     'org-badges.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2"/></svg>',
     'org-plans.html': '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
-    'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>'
+    'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>',
+    'org-creator.html': '<svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.6H21l-5.4 4 2.1 6.4L12 15.8 6.3 19l2.1-6.4L3 8.6h6.8z"/></svg>'
   };
   var ORDER = [
     ['org-home.html', 'Home'], ['org-wall.html', 'Wall'], ['org-activity.html', 'Activity'],
@@ -28,7 +29,8 @@
     ['org-sessions.html', 'Sessions'], ['org-modcalls.html', 'Mod Calls'], ['org-notices.html', 'Notices'],
     ['org-users.html', 'Staff'], ['org-lookup.html', 'Lookup'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
     ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-rules.html', 'Rules'],
-    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-settings.html', 'Settings']
+    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-settings.html', 'Settings'],
+    ['org-creator.html', 'Creator Hub']
   ];
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
@@ -54,7 +56,7 @@
       modcalls: 'org-modcalls.html', notices: 'org-notices.html', staff: 'org-users.html', lookup: 'org-lookup.html',
       profile: 'org-profile.html', alliances: 'org-alliances.html', appeals: 'org-appeals.html', history: 'org-history.html',
       rules: 'org-rules.html', ranks: 'org-ranks.html', badges: 'org-badges.html', plans: 'org-plans.html',
-      settings: 'org-settings.html', manage: 'org-admin.html'
+      settings: 'org-settings.html', manage: 'org-admin.html', creator: 'org-creator.html'
     };
     if (map[last]) return map[last];
     if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
@@ -117,7 +119,7 @@
     injectScript('role-owner-fix.js?v=1', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
     injectScript('dashboard-nav-fix.js?v=3', 'dashboard-nav-fix-js');
-    injectScript('guildora-assistant.js?v=6', 'guildora-assistant-js');
+    injectScript('guildora-assistant.js?v=7', 'guildora-assistant-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');

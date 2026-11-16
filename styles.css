@@ -47,6 +47,7 @@ a { color: var(--blue); }
 .logo-img.sm { width: 28px; height: 28px; }
 .logo .g { color: var(--blue); }
 .logo .o { color: var(--yellow); }
+.logo-dot { font-size: 0.62em; font-weight: 600; color: #94a3b8; margin-left: 1px; align-self: flex-end; }
 .nav-actions {
   display: flex;
   align-items: center;

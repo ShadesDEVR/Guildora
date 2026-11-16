@@ -715,7 +715,21 @@ function buildGameConnectorScript(orgId) {
 }
 window.buildGameConnectorScript = buildGameConnectorScript;
 
-function setUser(name) { localStorage.setItem('guildora_user', name); }
+function rememberGuildoraJoined(username) {
+  var key = String(username || '').toLowerCase();
+  if (!key) return null;
+  var map = {};
+  try { map = JSON.parse(localStorage.getItem('guildora_account_joined') || '{}'); } catch (e) {}
+  if (!map[key]) {
+    map[key] = Date.now();
+    localStorage.setItem('guildora_account_joined', JSON.stringify(map));
+  }
+  return map[key];
+}
+function setUser(name) {
+  localStorage.setItem('guildora_user', name);
+  rememberGuildoraJoined(name);
+}
 function setUserProfile(profile) {
   localStorage.setItem('guildora_profile', JSON.stringify(profile || {}));
   if (profile && profile.username) localStorage.setItem('guildora_user', profile.username);

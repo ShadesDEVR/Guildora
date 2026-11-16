@@ -380,7 +380,9 @@
     panel.id = 'g-support-panel';
     panel.className = 'g-support-panel';
     panel.innerHTML =
-      '<div class="g-support-hd"><strong>Guildora Support</strong><div class="hd-actions">' +
+      '<div class="g-support-hd"><div><strong>Guildora Support</strong><div style="font-size:0.72rem;color:#94a3b8;margin-top:0.15rem">Owners · <span style="color:#93c5fd">GSDobie</span> · <span style="color:#fbbf24">Bixqen</span>' +
+      (isPlatformAdmin() ? ' · <span style="color:#4ade80">You</span>' : '') +
+      '</div></div><div class="hd-actions">' +
       '<button type="button" id="g-support-full" title="Full screen">Full</button>' +
       '<button type="button" id="g-support-x" title="Close">×</button></div></div>' +
       '<div class="g-support-tabs">' +
