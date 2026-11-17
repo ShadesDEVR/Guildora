@@ -50,6 +50,7 @@
         <div>
           <h1>Creator Hub</h1>
           <div class="pts" id="pts">Guild points: 0</div>
+          <p class="text-muted" style="margin:0.2rem 0 0;font-size:0.82rem">Its own page. Not inside an organization.</p>
         </div>
         <input id="q" class="hub-search" type="search" placeholder="Search models, maps, scripts, pictures">
         <button class="btn btn-primary" type="button" id="btn-upload">Upload</button>
@@ -87,7 +88,7 @@
   </div>
 
   <script src="app.js?v=14"></script>
-  <script src="/site-shell.js?v=13"></script>
+  <script src="/site-shell.js?v=14"></script>
   <script>
     if (typeof requireAuth === 'function' && !requireAuth()) {}
     var me = (typeof getUser === 'function' && getUser()) || '';
@@ -105,6 +106,7 @@
         return { '&': '&', '<': '<', '>': '>', '"': '"' }[c];
       });
     }
+    function read(k, fallback) {
       try { return JSON.parse(localStorage.getItem(k) || ''); } catch (e) { return fallback; }
     }
     function write(k, v) { localStorage.setItem(k, JSON.stringify(v)); }

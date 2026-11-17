@@ -1,6 +1,17 @@
 const RESERVED = {
-  login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1,
+  login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
   admin: 1, account: 1, staff: 1, index: 1, "platform-admin": 1, "user-settings": 1
+};
+
+const PAGES = {
+  pricing: "/pricing.html",
+  creator: "/creator.html",
+  login: "/login.html",
+  orgs: "/orgs.html",
+  terms: "/terms.html",
+  privacy: "/privacy.html",
+  admin: "/platform-admin.html",
+  account: "/user-settings.html"
 };
 
 const TABS = {
@@ -58,6 +69,7 @@ export default {
     if (parts.length === 1 && parts[0] === "dashboard") return Response.redirect(new URL("/orgs", url), 301);
     if (parts.length === 1 && parts[0] === "platform-admin") return Response.redirect(new URL("/admin", url), 301);
     if (parts.length === 1 && parts[0] === "user-settings") return Response.redirect(new URL("/account", url), 301);
+    if (parts.length === 1 && PAGES[parts[0]]) return serve(env, request, PAGES[parts[0]]);
 
     if (parts[0] === "staff" && parts.length === 2 && !parts[1].includes(".")) {
       return serve(env, request, "/staff-hub.html");
