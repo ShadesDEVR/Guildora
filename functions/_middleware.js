@@ -4,7 +4,7 @@ export async function onRequest(context) {
   const parts = url.pathname.split("/").filter(Boolean);
   const last = parts[parts.length - 1] || "";
   const reserved = {
-    login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1,
+    login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
     admin: 1, account: 1, staff: 1, index: 1,
     "platform-admin": 1, "user-settings": 1
   };
@@ -64,6 +64,7 @@ export async function onRequest(context) {
     "staff-hub": "/staff-hub.html",
     "account": "/user-settings.html",
     "pricing": "/pricing.html",
+    "creator": "/creator.html",
     "login": "/login.html",
     "terms": "/terms.html",
     "privacy": "/privacy.html",
@@ -102,8 +103,7 @@ export async function onRequest(context) {
     badges: "/org-badges.html",
     plans: "/org-plans.html",
     alliances: "/org-alliances.html",
-    manage: "/org-admin.html",
-    creator: "/org-creator.html"
+    manage: "/org-admin.html"
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {

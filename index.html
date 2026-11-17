@@ -17,6 +17,7 @@
       <span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span>
     </div>
     <div class="nav-actions">
+      <a class="btn btn-ghost" href="/creator">Creator Hub</a>
       <a class="btn btn-ghost" href="/pricing">Pricing</a>
       <a class="btn btn-ghost" href="/login">Log in</a>
       <a class="btn btn-primary" href="/login">Get started</a>
@@ -30,6 +31,7 @@
       <p class="lead">Sessions, mod calls, ranks, and activity. A sidebar, a desktop view, and the same tools on a phone.</p>
       <div class="home-cta">
         <a class="go" href="/login">Get started</a>
+        <a class="alt" href="/creator">Creator Hub</a>
         <a class="alt" href="/pricing">Pricing</a>
       </div>
       <div class="dots" id="dots"></div>
@@ -259,10 +261,10 @@
       document.getElementById('greet').textContent = hello + ', ' + name;
       if (name !== 'there') {
         var actions = document.querySelector('.nav-actions');
-        if (actions) actions.innerHTML = '<a class="btn btn-ghost" href="/pricing">Pricing</a><a class="btn btn-primary" href="/orgs">Dashboard</a>';
+        if (actions) actions.innerHTML = '<a class="btn btn-ghost" href="/creator">Creator Hub</a><a class="btn btn-ghost" href="/pricing">Pricing</a><a class="btn btn-primary" href="/orgs">Dashboard</a>';
       }
     })();
   </script>
-  <script src="/site-shell.js?v=12"></script>
+  <script src="/site-shell.js?v=13"></script>
 </body>
 </html>

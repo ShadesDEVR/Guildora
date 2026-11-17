@@ -37,12 +37,15 @@
 </head>
 <body>
   <div id="cursor-glow"></div>
-  <div class="dashboard org-workspace">
-    <aside class="sidebar">
-      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
-      <nav class="side-nav"></nav>
-    </aside>
-    <main class="main">
+  <nav class="nav">
+    <div class="logo" onclick="location.href='/'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a>
+      <a class="btn btn-ghost" href="/pricing" style="text-decoration:none">Pricing</a>
+      <a class="btn btn-ghost" href="/orgs" style="text-decoration:none">Dashboard</a>
+    </div>
+  </nav>
+  <main class="main" style="max-width:1100px;margin:0 auto">
       <div class="hub-top">
         <div>
           <h1>Creator Hub</h1>
@@ -54,8 +57,7 @@
       <div class="hub-filters" id="filters"></div>
       <div id="review" style="display:none;margin-bottom:0.8rem"></div>
       <div class="hub-grid" id="grid"></div>
-    </main>
-  </div>
+  </main>
 
   <div class="hub-modal" id="upload-modal">
     <div class="hub-box">
@@ -85,8 +87,7 @@
   </div>
 
   <script src="app.js?v=13"></script>
-  <script src="nav-guard.js?v=38"></script>
-  <script src="/site-shell.js?v=12"></script>
+  <script src="/site-shell.js?v=13"></script>
   <script>
     if (typeof requireAuth === 'function' && !requireAuth()) {}
     var me = (typeof getUser === 'function' && getUser()) || '';

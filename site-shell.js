@@ -10,7 +10,8 @@
     'terms.html': '/terms',
     'privacy.html': '/privacy',
     'platform-admin.html': '/admin',
-    'user-settings.html': '/account'
+    'user-settings.html': '/account',
+    'creator.html': '/creator'
   };
   var ORG_PAGES = {
     'org-home.html': 'home',
@@ -33,10 +34,9 @@
     'org-badges.html': 'badges',
     'org-plans.html': 'plans',
     'org-alliances.html': 'alliances',
-    'org-admin.html': 'manage',
-    'org-creator.html': 'creator'
+    'org-admin.html': 'manage'
   };
-  var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, 'platform-admin': 1, 'user-settings': 1 };
+  var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, 'platform-admin': 1, 'user-settings': 1 };
 
   function slugify(name) {
     var s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
