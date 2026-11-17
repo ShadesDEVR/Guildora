@@ -129,6 +129,18 @@
                 <div class="set-row"><label>Owner</label><input type="text" id="set-owner" readonly></div>
                 <div class="set-row"><label>Org key</label><input type="text" id="set-orgkey" readonly></div>
               </div>
+              <div class="set-row">
+                <label>How functional</label>
+                <div style="display:flex;gap:0.4rem;flex-wrap:wrap" id="run-picks">
+                  <button type="button" class="btn btn-ghost" data-run="green">Green · Running</button>
+                  <button type="button" class="btn btn-ghost" data-run="yellow">Yellow · Limited</button>
+                  <button type="button" class="btn btn-ghost" data-run="red">Red · Down</button>
+                </div>
+                <p class="text-muted" style="font-size:0.8rem;margin:0.45rem 0 0">People see this next to the organization.</p>
+              </div>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin:0.75rem 0">
+                <input type="checkbox" id="run-restrict"> Restrict it. Only you can open it. Everyone else just sees the color.
+              </label>
               <button class="btn btn-cyan" type="button" id="btn-save-general">Save</button>
             </div>
             <div class="set-card" style="border-color:rgba(248,113,113,0.35)">
@@ -321,12 +333,12 @@
     </main>
   </div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=14"></script>
   <script src="game-connector.js?v=2"></script>
   <script src="rankbot-fix.js?v=2"></script>
   <script src="settings-rankbot.js?v=2"></script>
   <script src="guildora-ui.js?v=2"></script>
-  <script src="nav-guard.js?v=39"></script>
+  <script src="nav-guard.js?v=40"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script src="progression.js"></script>
   <script>
@@ -364,13 +376,27 @@
     if (so) so.value = '@' + (org.ownerUsername || '');
     var sk = document.getElementById('set-orgkey');
     if (sk) sk.value = org.id || '';
+    var pickedRun = typeof orgRunStatus === 'function' ? orgRunStatus(org) : 'green';
+    document.querySelectorAll('#run-picks [data-run]').forEach(function (b) {
+      if (b.getAttribute('data-run') === pickedRun) b.classList.add('btn-primary');
+      b.onclick = function () {
+        pickedRun = b.getAttribute('data-run');
+        document.querySelectorAll('#run-picks [data-run]').forEach(function (x) { x.classList.remove('btn-primary'); });
+        b.classList.add('btn-primary');
+      };
+    });
+    var rr = document.getElementById('run-restrict');
+    if (rr) rr.checked = !!org.restricted;
 
     var bsg = document.getElementById('btn-save-general');
     if (bsg) bsg.onclick = async function () {
       var name = (document.getElementById('set-name').value || '').trim();
       if (!name) return;
       org.name = name;
+      org.runStatus = pickedRun;
+      org.restricted = !!(rr && rr.checked);
       if (typeof updateOrg === 'function') await updateOrg(org.id, { name: name });
+      if (typeof setOrgRun === 'function') setOrgRun(org.id, pickedRun, org.restricted);
       if (typeof setCurrentOrg === 'function') setCurrentOrg(org);
       if (cn) cn.textContent = name;
       if (typeof guildoraAlert === 'function') guildoraAlert('Saved', 'Settings');

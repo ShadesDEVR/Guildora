@@ -1089,6 +1089,38 @@ function loadPlatformOrgs() {
 function savePlatformOrgs(all) {
   localStorage.setItem('guildora_all_orgs', JSON.stringify(all));
 }
+function orgRunStatus(org) {
+  var s = org && org.runStatus;
+  return s === 'red' || s === 'yellow' ? s : 'green';
+}
+function orgRunLabel(status) {
+  return status === 'red' ? 'Down' : status === 'yellow' ? 'Limited' : 'Running';
+}
+function orgRunBadge(org) {
+  var s = orgRunStatus(org);
+  var color = s === 'red' ? '#ef4444' : s === 'yellow' ? '#eab308' : '#22c55e';
+  var lock = org && org.restricted ? ' · Restricted' : '';
+  return '<span class="run-pill" style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:' + color + '"><span style="width:9px;height:9px;border-radius:50%;background:' + color + ';display:inline-block"></span>' + orgRunLabel(s) + lock + '</span>';
+}
+function setOrgRun(orgId, status, restricted) {
+  var org = typeof getOrgById === 'function' ? getOrgById(orgId) : null;
+  var fields = {
+    runStatus: status || orgRunStatus(org),
+    restricted: typeof restricted === 'boolean' ? restricted : !!(org && org.restricted)
+  };
+  updateOrgFields(orgId, fields);
+  try { apiPatchOrg(orgId, fields); } catch (e) {}
+  try { orgStorePut(orgId, 'run', fields); } catch (e2) {}
+  return fields;
+}
+function orgIsRestrictedFor(org, username) {
+  if (!org || !org.restricted) return false;
+  var me = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
+  var owner = String(org.ownerUsername || '').toLowerCase();
+  if (me && me === owner) return false;
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(me)) return false;
+  return true;
+}
 function ownedOrgCount(username) {
   const u = (username || '').toLowerCase();
   return loadPlatformOrgs().filter(o => (o.ownerUsername || '').toLowerCase() === u).length;

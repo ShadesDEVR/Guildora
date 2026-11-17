@@ -111,6 +111,38 @@
         if (org) applySideNavPermissions(org);
       }
     } catch (e) {}
+    paintHubBar();
+    paintRunStatus();
+  }
+  function paintHubBar() {
+    if (!isOrgPage() || document.getElementById('hub-links')) return;
+    var header = document.querySelector('.comm-header, .page-header');
+    if (!header) return;
+    var bar = document.createElement('div');
+    bar.id = 'hub-links';
+    bar.style.cssText = 'margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center';
+    bar.innerHTML = '<a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a><a class="btn btn-ghost" href="/pricing" style="text-decoration:none">Pricing</a><a class="btn btn-primary" href="/orgs" style="text-decoration:none">Dashboard</a>';
+    header.appendChild(bar);
+    header.style.display = 'flex';
+    header.style.alignItems = 'center';
+    header.style.gap = '0.65rem';
+    header.style.flexWrap = 'wrap';
+  }
+  function paintRunStatus() {
+    if (!isOrgPage() || typeof getCurrentOrg !== 'function') return;
+    var org = getCurrentOrg();
+    var name = document.getElementById('comm-name');
+    if (!org || !name) return;
+    var old = name.querySelector('.run-pill');
+    if (old) old.remove();
+    if (typeof orgRunBadge === 'function') name.insertAdjacentHTML('beforeend', ' ' + orgRunBadge(org));
+    if (typeof orgIsRestrictedFor === 'function' && orgIsRestrictedFor(org) && !document.getElementById('run-lock')) {
+      var main = document.querySelector('main');
+      if (main) {
+        var label = typeof orgRunLabel === 'function' ? orgRunLabel(org.runStatus) : 'Limited';
+        main.innerHTML = '<div class="orbit-panel" id="run-lock" style="max-width:480px;margin:3rem auto;text-align:center;padding:2rem"><h2>Restricted</h2><p class="text-muted">The owner closed this organization. Status: ' + label + '.</p><a class="btn btn-primary" href="/orgs" style="text-decoration:none;display:inline-block;margin-top:0.8rem">Dashboard</a></div>';
+      }
+    }
   }
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
@@ -142,12 +174,6 @@
     document.addEventListener('DOMContentLoaded', function () { clean(); });
   }
   setTimeout(function () {
-    try {
-      if (!isOrgPage()) return;
-      if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
-        var org = getCurrentOrg();
-        if (org) applySideNavPermissions(org);
-      }
-    } catch (e) {}
-  }, 200);
+    try { paintHubBar(); paintRunStatus(); } catch (e) {}
+  }, 500);
 })();

@@ -117,6 +117,7 @@
         </div>
         <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
           <button type="button" class="mail-btn" id="btn-mailbox">Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
+          <a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a>
           <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
           <button class="btn btn-primary" type="button" id="btn-create-top">Create organization</button>
         </div>
@@ -156,7 +157,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=14"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -314,6 +315,10 @@
     var staff = typeof isPlatformAdmin === "function" && isPlatformAdmin(user);
     if ((o.banned || o.removed) && !staff) {
       if (isOwner) openAppeal(o);
+      return;
+    }
+    if (typeof orgIsRestrictedFor === 'function' && orgIsRestrictedFor(o, user)) {
+      guildoraAlert('The owner restricted this organization. Status: ' + (typeof orgRunLabel === 'function' ? orgRunLabel(o.runStatus) : 'Limited') + '.', 'Restricted');
       return;
     }
     setCurrentOrgId(id);

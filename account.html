@@ -39,6 +39,7 @@
   <nav class="nav">
     <div class="logo" onclick="location.href='/orgs'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
     <div class="nav-actions">
+      <a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a>
       <a class="btn btn-ghost" href="/orgs" style="text-decoration:none">Dashboard</a>
       <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
       <a href="user-settings.html" class="fixed-settings-btn" title="Account settings" id="fixed-settings-btn" aria-label="Account settings">
@@ -88,7 +89,7 @@
   </div>
 
   
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=14"></script>
   <script>
     if (typeof requireAuth === 'function' && !requireAuth()) {}
     const user = typeof getUser === 'function' ? getUser() : localStorage.getItem('guildora_user');

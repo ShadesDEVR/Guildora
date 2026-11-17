@@ -140,6 +140,10 @@
       if (isOwner) openAppeal(o);
       return;
     }
+    if (typeof orgIsRestrictedFor === 'function' && orgIsRestrictedFor(o, user)) {
+      guildoraAlert('The owner restricted this organization. Status: ' + (typeof orgRunLabel === 'function' ? orgRunLabel(o.runStatus) : 'Limited') + '.', 'Restricted');
+      return;
+    }
     setCurrentOrgId(id);
     try { sessionStorage.setItem('guildora_current_org', String(id)); } catch (e) {}
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';

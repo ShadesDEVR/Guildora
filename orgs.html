@@ -134,7 +134,9 @@
         </label>
         <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
           <button type="button" class="mail-btn" id="btn-mailbox">Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
+          <a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a>
           <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
+          <a class="btn btn-primary" href="/orgs" style="text-decoration:none">Dashboard</a>
           <button class="btn btn-primary" type="button" id="btn-create-top">Create organization</button>
         </div>
       </div>
@@ -173,7 +175,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -334,7 +336,7 @@
       return (
         '<div class="org-tile' + (isPrimary ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
         icon +
-        '<h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
+        '<h3>' + (org.name || "Organization") + " " + badges + " " + (typeof orgRunBadge === "function" ? orgRunBadge(org) : "") + '</h3>' +
         '<div class="meta">' + sub + '</div>' +
         '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + primaryBtn + actions +
         '<button type="button" class="org-more" data-pid="' + org.id + '" aria-label="More">⋯</button></div></div>'
@@ -346,13 +348,28 @@
       '<div class="meta">A Roblox group you own</div></button>';
     var tile = document.getElementById("tile-create");
     if (tile) tile.onclick = function () { if (typeof openCreate === "function") openCreate(); };
+    if (typeof orgStoreGet === "function" && !window.__runSync) {
+      window.__runSync = true;
+      orgs.forEach(function (org) {
+        orgStoreGet(org.id, "run").then(function (v) {
+          if (!v || !v.runStatus) return;
+          if (org.runStatus === v.runStatus && !!org.restricted === !!v.restricted) return;
+          if (typeof updateOrgFields === "function") updateOrgFields(org.id, { runStatus: v.runStatus, restricted: !!v.restricted });
+          window.__runSync = false;
+          renderOrgs();
+        }).catch(function () {});
+      });
+    }
     function openOrgMenu(id, x, y) {
       var old = document.getElementById("org-menu");
       if (old) old.remove();
       var menu = document.createElement("div");
       menu.id = "org-menu";
       menu.className = "org-menu";
-      menu.innerHTML = '<button type="button" data-act="big">Make primary card</button><button type="button" data-act="open">Open</button>';
+      var orgNow = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
+      var canSet = orgNow && ((orgNow.ownerUsername || '').toLowerCase() === user.toLowerCase() || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)));
+      menu.innerHTML = '<button type="button" data-act="big">Make primary card</button><button type="button" data-act="open">Open</button>' +
+        (canSet ? '<button type="button" data-act="green">Set green · Running</button><button type="button" data-act="yellow">Set yellow · Limited</button><button type="button" data-act="red">Set red · Down</button><button type="button" data-act="lock">Restrict / open</button>' : '');
       document.body.appendChild(menu);
       var left = Math.min(x, window.innerWidth - 200);
       var top = Math.min(y, window.innerHeight - 90);
@@ -368,6 +385,31 @@
         ev.stopPropagation();
         menu.remove();
         openOrg(id);
+      };
+      ['green', 'yellow', 'red'].forEach(function (color) {
+        var btn = menu.querySelector('[data-act="' + color + '"]');
+        if (!btn) return;
+        btn.onclick = function (ev) {
+          ev.stopPropagation();
+          if (typeof setOrgRun === 'function') setOrgRun(id, color);
+          menu.remove();
+          renderOrgs();
+        };
+      });
+      var lockBtn = menu.querySelector('[data-act="lock"]');
+      if (lockBtn) lockBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        var org = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
+        var owner = org && (org.ownerUsername || '').toLowerCase() === user.toLowerCase();
+        var staff = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
+        if (!owner && !staff) {
+          guildoraAlert('Only the owner can restrict this organization.', 'Status');
+          menu.remove();
+          return;
+        }
+        if (typeof setOrgRun === 'function') setOrgRun(id, org && org.runStatus, !(org && org.restricted));
+        menu.remove();
+        renderOrgs();
       };
       setTimeout(function () {
         document.addEventListener("click", function close() {
@@ -425,6 +467,10 @@
     var staff = typeof isPlatformAdmin === "function" && isPlatformAdmin(user);
     if ((o.banned || o.removed) && !staff) {
       if (isOwner) openAppeal(o);
+      return;
+    }
+    if (typeof orgIsRestrictedFor === 'function' && orgIsRestrictedFor(o, user)) {
+      guildoraAlert('The owner restricted this organization. Status: ' + (typeof orgRunLabel === 'function' ? orgRunLabel(o.runStatus) : 'Limited') + '.', 'Restricted');
       return;
     }
     setCurrentOrgId(id);
