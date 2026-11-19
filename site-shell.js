@@ -245,7 +245,32 @@
     });
   }
 
+  function clickPop() {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button, .btn, a.btn, a.side-item') : null;
+      if (!t) return;
+      try {
+        var ctx = window.__gAudio || new (window.AudioContext || window.webkitAudioContext)();
+        window.__gAudio = ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(640, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.07);
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.1);
+      } catch (err) {}
+    }, true);
+  }
+
   function boot() {
+    clickPop();
     solidBg();
     applySlug();
     showPrettyUrl();

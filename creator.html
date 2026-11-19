@@ -7,374 +7,65 @@
   <title>Creator Hub | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=21">
   <style>
-    .hub-top { display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
-    .hub-top h1 { margin:0; font-size:1.45rem; }
-    .hub-search { flex:1; min-width:200px; background:#0c0e16; border:1px solid rgba(255,255,255,0.1); color:#fff; border-radius:12px; padding:0.7rem 0.85rem; }
-    .hub-filters { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:1rem; }
-    .hub-filters button, .kind-pick button { border:1px solid rgba(255,255,255,0.12); background:#12141c; color:#e2e8f0; border-radius:999px; padding:0.35rem 0.75rem; font-weight:600; font-size:0.8rem; }
-    .hub-filters button.on, .kind-pick button.on { background:#2563eb; border-color:#2563eb; }
-    .hub-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:0.85rem; }
-    .hub-card { background:#12141c; border:1px solid rgba(255,255,255,0.08); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
-    .hub-card img, .hub-ph { width:100%; height:140px; object-fit:cover; background:#0c1018; display:block; }
-    .hub-ph { display:flex; align-items:center; justify-content:center; color:#64748b; font-weight:700; letter-spacing:0.04em; }
-    .hub-card .body { padding:0.85rem; display:flex; flex-direction:column; gap:0.35rem; flex:1; }
-    .hub-card h3 { margin:0; font-size:1rem; }
-    .price { color:#fbbf24; font-weight:800; }
-    .pending { color:#fb923c; font-size:0.75rem; font-weight:700; }
-    .hub-modal { position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
-    .hub-modal.open { display:flex; }
-    .hub-box { width:min(640px,100%); max-height:86vh; overflow:auto; background:#0e1219; border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:1.1rem 1.15rem; }
-    .hub-box label { display:block; font-size:0.78rem; color:#94a3b8; margin:0.55rem 0 0.25rem; }
-    .hub-box input, .hub-box textarea, .hub-box select { width:100%; background:#0c0e16; color:#fff; border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:0.6rem 0.7rem; }
-    .row-actions { display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.75rem; }
-    .comment { border-top:1px solid rgba(255,255,255,0.06); padding:0.45rem 0; font-size:0.85rem; }
-    .pts { font-size:0.8rem; color:#93c5fd; font-weight:700; }
+    .hub { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.2rem 3rem; }
+    .hub-top, .tabs, .row-actions, .links, .people { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .hub-top { margin-bottom: 0.8rem; }
+    .hub-top h1 { margin: 0; font-size: 1.5rem; }
+    .search, .field, textarea.field { width: 100%; background: #0c0e16; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0.65rem 0.75rem; }
+    .tabs { margin-bottom: 0.9rem; }
+    .tabs button.on { background: #2563eb; color: #fff; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.85rem; }
+    .card { background: #12141c; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; }
+    .card .body, .panel { padding: 0.9rem; }
+    .panel { background: #12141c; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; margin-bottom: 0.8rem; }
+    .banner { height: 92px; background: linear-gradient(90deg, #1d4ed8, #fbbf24); }
+    .price { color: #fbbf24; font-weight: 800; }
+    .muted { color: #94a3b8; font-size: 0.82rem; }
+    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.12rem 0.45rem; font-size: 0.72rem; font-weight: 800; background: #1e293b; margin-right: 0.25rem; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 80; }
+    .modal.open { display: flex; }
+    .box { width: min(680px, 100%); max-height: 86vh; overflow: auto; background: #0e1219; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1rem; }
+    .hide { display: none; }
+    label { display: block; font-size: 0.75rem; color: #94a3b8; margin: 0.45rem 0 0.2rem; }
   </style>
 </head>
 <body>
-  <div id="cursor-glow"></div>
   <nav class="nav">
     <div class="logo" onclick="location.href='/'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
     <div class="nav-actions">
-      <a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a>
-      <a class="btn btn-ghost" href="/pricing" style="text-decoration:none">Pricing</a>
-      <a class="btn btn-ghost" href="/orgs" style="text-decoration:none">Dashboard</a>
+      <a class="btn btn-ghost" href="/creator">Creator Hub</a>
+      <a class="btn btn-ghost" href="/pricing">Pricing</a>
+      <a class="btn btn-primary" href="/orgs">Dashboard</a>
     </div>
   </nav>
-  <main class="main" style="max-width:1100px;margin:0 auto">
-      <div class="hub-top">
-        <div>
-          <h1>Creator Hub</h1>
-          <div class="pts" id="pts">Guild points: 0</div>
-          <p class="text-muted" style="margin:0.2rem 0 0;font-size:0.82rem">Its own page. Not inside an organization.</p>
-        </div>
-        <input id="q" class="hub-search" type="search" placeholder="Search models, maps, scripts, pictures">
-        <button class="btn btn-primary" type="button" id="btn-upload">Upload</button>
+  <main class="hub">
+    <div class="hub-top">
+      <div>
+        <h1>Creator Hub</h1>
+        <div class="muted" id="who">Sign in to upload, buy, and message.</div>
       </div>
-      <div class="hub-filters" id="filters"></div>
-      <div id="review" style="display:none;margin-bottom:0.8rem"></div>
-      <div class="hub-grid" id="grid"></div>
+      <input id="q" class="search" style="flex:1;min-width:220px" type="search" placeholder="Search items or people">
+      <button class="btn btn-primary" type="button" id="btn-upload">Upload</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="btn btn-ghost on" type="button" data-tab="items">Items</button>
+      <button class="btn btn-ghost" type="button" data-tab="people">People</button>
+      <button class="btn btn-ghost" type="button" data-tab="profile">My profile</button>
+      <button class="btn btn-ghost" type="button" data-tab="mail">Messages</button>
+    </div>
+    <div id="view-items"><div class="grid" id="grid"></div></div>
+    <div id="view-people" class="hide"><div class="people" id="people"></div></div>
+    <div id="view-profile" class="hide"></div>
+    <div id="view-mail" class="hide"></div>
   </main>
 
-  <div class="hub-modal" id="upload-modal">
-    <div class="hub-box">
-      <h2>Upload</h2>
-      <p class="text-muted" style="font-size:0.82rem">Models, Blender files, maps, scripts, and pictures. Over 100 Robux waits for GSDobie or Bixqen to allow it.</p>
-      <label>Name</label>
-      <input id="up-name" type="text" maxlength="80" placeholder="Name">
-      <label>Type</label>
-      <div class="kind-pick" id="up-kinds"></div>
-      <label>Price in Robux</label>
-      <input id="up-price" type="number" min="0" value="0">
-      <label>About it</label>
-      <textarea id="up-about" rows="3" placeholder="What it is"></textarea>
-      <label>Picture</label>
-      <input id="up-pic" type="file" accept="image/*">
-      <label>File</label>
-      <input id="up-file" type="file">
-      <div class="row-actions">
-        <button class="btn btn-ghost" type="button" id="up-cancel">Cancel</button>
-        <button class="btn btn-primary" type="button" id="up-save">Post</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="hub-modal" id="item-modal">
-    <div class="hub-box" id="item-box"></div>
-  </div>
-
+  <div class="modal" id="upload-modal"><div class="box" id="upload-box"></div></div>
+  <div class="modal" id="item-modal"><div class="box" id="item-box"></div></div>
   <script src="app.js?v=14"></script>
-  <script src="/site-shell.js?v=14"></script>
-  <script>
-    var me = (typeof getUser === 'function' && getUser()) || '';
-    var KINDS = ['All', 'Model', 'Blender', 'Map', 'Script', 'Picture'];
-    var kind = 'All';
-    var upKind = 'Model';
-    var KEY = 'guildora_creator_items';
-    var BAN = 'guildora_creator_bans';
-    var BUY = 'guildora_creator_buys';
-    var PTS = 'guildora_creator_points';
-    var OWED = 'guildora_creator_robux';
-
-    function esc(s) {
-      return String(s || '').replace(/[&<>"]/g, function (c) {
-        return { '&': '&', '<': '<', '>': '>', '"': '"' }[c];
-      });
-    }
-    function read(k, fallback) {
-      try { return JSON.parse(localStorage.getItem(k) || ''); } catch (e) { return fallback; }
-    }
-    function write(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
-    function items() { var list = read(KEY, []); return Array.isArray(list) ? list : []; }
-    function saveItems(list) { write(KEY, list); }
-    function bans() { return read(BAN, []); }
-    function isBanned(name) { return bans().map(function (n) { return String(n).toLowerCase(); }).indexOf(String(name || '').toLowerCase()) >= 0; }
-    function admin() { return typeof isPlatformAdmin === 'function' && isPlatformAdmin(me); }
-    function owns(id) {
-      var map = read(BUY, {});
-      return ((map[String(me).toLowerCase()] || []).indexOf(id) >= 0);
-    }
-    function db() {
-      return new Promise(function (resolve, reject) {
-        var req = indexedDB.open('guildora-creator', 1);
-        req.onupgradeneeded = function () { req.result.createObjectStore('files'); };
-        req.onsuccess = function () { resolve(req.result); };
-        req.onerror = function () { reject(req.error); };
-      });
-    }
-    function putFile(id, blob) {
-      return db().then(function (d) {
-        return new Promise(function (resolve, reject) {
-          var tx = d.transaction('files', 'readwrite');
-          tx.objectStore('files').put(blob, id);
-          tx.oncomplete = function () { resolve(); };
-          tx.onerror = function () { reject(tx.error); };
-        });
-      });
-    }
-    function getFile(id) {
-      return db().then(function (d) {
-        return new Promise(function (resolve, reject) {
-          var tx = d.transaction('files', 'readonly');
-          var rq = tx.objectStore('files').get(id);
-          rq.onsuccess = function () { resolve(rq.result || null); };
-          rq.onerror = function () { reject(rq.error); };
-        });
-      });
-    }
-    function pointsOf(name) {
-      var map = read(PTS, {});
-      return map[String(name || '').toLowerCase()] || 0;
-    }
-    function addPoints(name, n) {
-      var map = read(PTS, {});
-      var k = String(name || '').toLowerCase();
-      map[k] = (map[k] || 0) + n;
-      write(PTS, map);
-    }
-    function addRobux(name, n) {
-      var map = read(OWED, {});
-      var k = String(name || '').toLowerCase();
-      map[k] = (map[k] || 0) + n;
-      write(OWED, map);
-    }
-
-    function paintFilters() {
-      document.getElementById('filters').innerHTML = KINDS.map(function (k) {
-        return '<button type="button" data-k="' + k + '"' + (k === kind ? ' class="on"' : '') + '>' + k + '</button>';
-      }).join('');
-      document.getElementById('filters').querySelectorAll('button').forEach(function (b) {
-        b.onclick = function () { kind = b.getAttribute('data-k'); paint(); };
-      });
-    }
-    function paintPoints() {
-      var owed = (read(OWED, {})[String(me).toLowerCase()] || 0);
-      document.getElementById('pts').textContent = 'Guild points: ' + pointsOf(me) + (owed ? ' · Robux owed to you: ' + owed : '');
-    }
-    function paintReview() {
-      var box = document.getElementById('review');
-      if (!admin()) { box.style.display = 'none'; return; }
-      var wait = items().filter(function (it) { return it.status === 'pending'; });
-      if (!wait.length) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      box.innerHTML = '<div class="orbit-panel" style="padding:0.8rem 1rem"><strong>' + wait.length + ' waiting for review</strong> (over 100 Robux)</div>';
-    }
-    function card(it) {
-      var img = it.pic ? '<img alt="" src="' + it.pic + '">' : '<div class="hub-ph">' + it.kind + '</div>';
-      var flag = it.status === 'pending' ? '<div class="pending">Waiting for an owner</div>' : '';
-      return '<article class="hub-card" data-id="' + it.id + '">' + img +
-        '<div class="body"><h3>' + esc(it.name) + '</h3><div class="text-muted" style="font-size:0.78rem">' + esc(it.kind) + ' · @' + esc(it.owner) + '</div>' +
-        flag + '<div class="price">' + (it.price > 0 ? it.price + ' Robux' : 'Free') + '</div>' +
-        '<button class="btn btn-ghost" type="button" data-open="' + it.id + '">Open</button></div></article>';
-    }
-    function paint() {
-      paintFilters();
-      paintPoints();
-      paintReview();
-      var q = (document.getElementById('q').value || '').toLowerCase();
-      var list = items().filter(function (it) {
-        if (it.status === 'removed') return false;
-        if (isBanned(it.owner) && !admin()) return false;
-        if (it.status === 'pending' && !admin() && String(it.owner).toLowerCase() !== String(me).toLowerCase()) return false;
-        if (kind !== 'All' && it.kind !== kind) return false;
-        var blob = (it.name + ' ' + it.kind + ' ' + it.owner + ' ' + (it.about || '')).toLowerCase();
-        return !q || blob.indexOf(q) >= 0;
-      });
-      document.getElementById('grid').innerHTML = list.length ? list.map(card).join('') : '<p class="text-muted">Nothing here yet.</p>';
-      document.getElementById('grid').querySelectorAll('[data-open]').forEach(function (b) {
-        b.onclick = function () { openItem(b.getAttribute('data-open')); };
-      });
-    }
-
-    function openItem(id) {
-      var it = items().filter(function (x) { return x.id === id; })[0];
-      if (!it) return;
-      var liked = (it.likes || []).map(function (n) { return String(n).toLowerCase(); }).indexOf(String(me).toLowerCase()) >= 0;
-      var comments = (it.comments || []).map(function (c) {
-        return '<div class="comment"><strong>@' + esc(c.user) + '</strong> ' + esc(c.text) + '</div>';
-      }).join('') || '<p class="text-muted">No comments yet.</p>';
-      var buy = owns(id) || it.price <= 0 || String(it.owner).toLowerCase() === String(me).toLowerCase()
-        ? '<button class="btn btn-primary" type="button" id="act-get">Download</button>'
-        : '<button class="btn btn-primary" type="button" id="act-buy">Pay ' + it.price + ' Robux</button>';
-      var tools = '';
-      if (admin()) {
-        tools = '<button class="btn btn-ghost" type="button" id="act-free">Download free</button>' +
-          (it.status === 'pending' ? '<button class="btn btn-primary" type="button" id="act-allow">Allow</button>' : '') +
-          '<button class="btn btn-ghost" type="button" id="act-remove">Remove</button>' +
-          '<button class="btn btn-ghost" type="button" id="act-ban">Ban @' + it.owner + '</button>';
-      }
-      document.getElementById('item-box').innerHTML =
-        '<h2 style="margin-bottom:0.25rem">' + esc(it.name) + '</h2>' +
-        '<p class="text-muted" style="font-size:0.85rem">' + esc(it.kind) + ' · @' + esc(it.owner) + ' · ' + (it.price > 0 ? it.price + ' Robux' : 'Free') + '</p>' +
-        (it.pic ? '<img alt="" src="' + it.pic + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:0.6rem 0">' : '') +
-        '<p>' + esc(it.about || '') + '</p>' +
-        '<div class="row-actions">' + buy +
-        '<button class="btn btn-ghost" type="button" id="act-like">' + (liked ? 'Liked' : 'Like') + ' ' + (it.likes || []).length + '</button>' +
-        tools + '<button class="btn btn-ghost" type="button" id="act-close">Close</button></div>' +
-        '<h3 style="margin:1rem 0 0.4rem;font-size:0.95rem">Comments</h3>' + comments +
-        '<div class="row-actions"><input id="cmt" type="text" placeholder="Comment" style="flex:1"><button class="btn btn-primary" type="button" id="act-cmt">Post</button></div>';
-      document.getElementById('item-modal').classList.add('open');
-      document.getElementById('act-close').onclick = function () { document.getElementById('item-modal').classList.remove('open'); };
-      var like = document.getElementById('act-like');
-      if (like) like.onclick = function () { toggleLike(id); };
-      var cmt = document.getElementById('act-cmt');
-      if (cmt) cmt.onclick = function () { addComment(id); };
-      var get = document.getElementById('act-get');
-      if (get) get.onclick = function () { downloadItem(it); };
-      var buyBtn = document.getElementById('act-buy');
-      if (buyBtn) buyBtn.onclick = function () { buyItem(it); };
-      var allow = document.getElementById('act-allow');
-      if (allow) allow.onclick = function () { setStatus(id, 'live'); };
-      var remove = document.getElementById('act-remove');
-      if (remove) remove.onclick = function () { setStatus(id, 'removed'); };
-      var ban = document.getElementById('act-ban');
-      if (ban) ban.onclick = function () { banUser(it.owner); };
-      var free = document.getElementById('act-free');
-      if (free) free.onclick = function () { downloadItem(it); };
-    }
-    function setStatus(id, status) {
-      var list = items().map(function (it) { if (it.id === id) it.status = status; return it; });
-      saveItems(list);
-      document.getElementById('item-modal').classList.remove('open');
-      paint();
-    }
-    function banUser(name) {
-      var list = bans();
-      if (list.map(function (n) { return String(n).toLowerCase(); }).indexOf(String(name).toLowerCase()) < 0) list.push(name);
-      write(BAN, list);
-      document.getElementById('item-modal').classList.remove('open');
-      paint();
-    }
-    function toggleLike(id) {
-      var list = items().map(function (it) {
-        if (it.id !== id) return it;
-        it.likes = it.likes || [];
-        var i = it.likes.map(function (n) { return String(n).toLowerCase(); }).indexOf(String(me).toLowerCase());
-        if (i >= 0) it.likes.splice(i, 1); else it.likes.push(me);
-        return it;
-      });
-      saveItems(list);
-      openItem(id);
-      paint();
-    }
-    function addComment(id) {
-      var text = document.getElementById('cmt').value.trim();
-      if (!text) return;
-      var list = items().map(function (it) {
-        if (it.id !== id) return it;
-        it.comments = it.comments || [];
-        it.comments.push({ user: me, text: text.slice(0, 240), at: Date.now() });
-        return it;
-      });
-      saveItems(list);
-      openItem(id);
-    }
-    function markOwned(id) {
-      var map = read(BUY, {});
-      var k = String(me).toLowerCase();
-      map[k] = map[k] || [];
-      if (map[k].indexOf(id) < 0) map[k].push(id);
-      write(BUY, map);
-    }
-    function buyItem(it) {
-      if (it.status !== 'live') return guildoraAlert('This is still waiting for an owner to allow it.', 'Creator Hub');
-      markOwned(it.id);
-      addRobux(it.owner, it.price);
-      addPoints(it.owner, Math.max(1, Math.round(it.price / 10)));
-      downloadItem(it);
-      paint();
-      openItem(it.id);
-    }
-    function downloadItem(it) {
-      getFile(it.id).then(function (blob) {
-        if (!blob) return guildoraAlert('The file is only on the browser that uploaded it.', 'Creator Hub');
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = it.fileName || (it.name + '.bin');
-        a.click();
-      }).catch(function () {
-        guildoraAlert('Could not open that file.', 'Creator Hub');
-      });
-    }
-
-    document.getElementById('q').oninput = paint;
-    document.getElementById('btn-upload').onclick = function () {
-      if (!me) { location.href = '/login'; return; }
-      if (isBanned(me)) return guildoraAlert('You are banned from Creator Hub.', 'Creator Hub');
-      document.getElementById('up-kinds').innerHTML = KINDS.slice(1).map(function (k) {
-        return '<button type="button" data-k="' + k + '"' + (k === upKind ? ' class="on"' : '') + '>' + k + '</button>';
-      }).join('');
-      document.getElementById('up-kinds').querySelectorAll('button').forEach(function (b) {
-        b.onclick = function () {
-          upKind = b.getAttribute('data-k');
-          document.getElementById('up-kinds').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-        };
-      });
-      document.getElementById('upload-modal').classList.add('open');
-    };
-    document.getElementById('up-cancel').onclick = function () { document.getElementById('upload-modal').classList.remove('open'); };
-    document.getElementById('up-save').onclick = function () {
-      var name = document.getElementById('up-name').value.trim();
-      var price = Math.max(0, parseInt(document.getElementById('up-price').value, 10) || 0);
-      var file = document.getElementById('up-file').files[0];
-      if (!name) return guildoraAlert('Give it a name.', 'Creator Hub');
-      if (!file) return guildoraAlert('Choose a file.', 'Creator Hub');
-      if (file.size > 25 * 1024 * 1024) return guildoraAlert('Keep the file under 25 MB.', 'Creator Hub');
-      var pic = document.getElementById('up-pic').files[0];
-      var it = {
-        id: 'c' + Date.now(),
-        name: name,
-        kind: upKind,
-        price: price,
-        about: document.getElementById('up-about').value.trim().slice(0, 500),
-        owner: me,
-        status: price > 100 ? 'pending' : 'live',
-        createdAt: Date.now(),
-        likes: [],
-        comments: [],
-        fileName: file.name,
-        pic: ''
-      };
-      function finish() {
-        var list = items();
-        list.unshift(it);
-        saveItems(list);
-        document.getElementById('upload-modal').classList.remove('open');
-        paint();
-        if (it.status === 'pending') guildoraAlert('Over 100 Robux, so an owner has to allow it first.', 'Creator Hub');
-      }
-      putFile(it.id, file).then(function () {
-        if (!pic) return finish();
-        var reader = new FileReader();
-        reader.onload = function () { it.pic = String(reader.result || '').slice(0, 500000); finish(); };
-        reader.readAsDataURL(pic);
-      }).catch(function () { guildoraAlert('Could not save that file in this browser.', 'Creator Hub'); });
-    };
-    paint();
-  </script>
+  <script src="/site-shell.js?v=15"></script>
+  <script src="creator-hub.js?v=1"></script>
 </body>
 </html>

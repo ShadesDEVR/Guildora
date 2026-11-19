@@ -61,11 +61,39 @@ async function serve(env, request, filePath) {
   return new Response(res.body, { status: 200, headers: out });
 }
 
+async function robloxApi(request, url) {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": "*" };
+  if (request.method === "OPTIONS") {
+    return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,OPTIONS" } });
+  }
+  const name = url.searchParams.get("username") || "";
+  const passId = String(url.searchParams.get("pass") || "").replace(/\D/g, "");
+  let userId = String(url.searchParams.get("userId") || "").replace(/\D/g, "");
+  if (!userId && name) {
+    const found = await fetch("https://users.roblox.com/v1/usernames/users", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ usernames: [name], excludeBannedUsers: false })
+    });
+    const data = await found.json().catch(function () { return {}; });
+    userId = data && data.data && data.data[0] ? String(data.data[0].id || "") : "";
+  }
+  if (!userId) return new Response(JSON.stringify({ ok: false, error: "Roblox user not found" }), { status: 404, headers });
+  if (!passId) return new Response(JSON.stringify({ ok: true, userId }), { headers });
+  const infoRes = await fetch("https://economy.roblox.com/v2/game-passes/" + passId + "/details");
+  const pass = infoRes.ok ? await infoRes.json().catch(function () { return null; }) : null;
+  const ownedRes = await fetch("https://inventory.roblox.com/v1/users/" + userId + "/items/GamePass/" + passId + "/is-owned");
+  const text = await ownedRes.text();
+  const owned = ownedRes.ok && text.replace(/\s/g, "") === "true";
+  return new Response(JSON.stringify({ ok: true, userId, owned, pass, status: ownedRes.status }), { headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
     const last = parts[parts.length - 1] || "";
+    if (parts[0] === "api" && parts[1] === "roblox") return robloxApi(request, url);
     if (!last || last.includes(".")) return env.ASSETS.fetch(request);
 
     if (parts.length === 1 && parts[0] === "menu") return Response.redirect(new URL("/orgs", url), 301);
@@ -86,6 +114,12 @@ export default {
     if (!url.hostname.startsWith("staff.") && parts.length === 1 && !RESERVED[parts[0]]) {
       return serve(env, request, "/org-home.html");
     }
-    return env.ASSETS.fetch(request);
+    const missed = await env.ASSETS.fetch(request);
+    if (missed.status === 404) {
+      const page = await serve(env, request, "/404.html");
+      const headers = new Headers(page.headers);
+      return new Response(page.body, { status: 404, headers });
+    }
+    return missed;
   }
 };
