@@ -90,7 +90,6 @@
   <script src="app.js?v=14"></script>
   <script src="/site-shell.js?v=14"></script>
   <script>
-    if (typeof requireAuth === 'function' && !requireAuth()) {}
     var me = (typeof getUser === 'function' && getUser()) || '';
     var KINDS = ['All', 'Model', 'Blender', 'Map', 'Script', 'Picture'];
     var kind = 'All';
@@ -324,6 +323,7 @@
 
     document.getElementById('q').oninput = paint;
     document.getElementById('btn-upload').onclick = function () {
+      if (!me) { location.href = '/login'; return; }
       if (isBanned(me)) return guildoraAlert('You are banned from Creator Hub.', 'Creator Hub');
       document.getElementById('up-kinds').innerHTML = KINDS.slice(1).map(function (k) {
         return '<button type="button" data-k="' + k + '"' + (k === upKind ? ' class="on"' : '') + '>' + k + '</button>';

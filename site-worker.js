@@ -39,23 +39,26 @@ const TABS = {
 };
 
 async function serve(env, request, filePath) {
-  const url = new URL(request.url);
-  url.pathname = filePath;
   const headers = new Headers(request.headers);
-  let res = await env.ASSETS.fetch(new Request(url.toString(), { method: "GET", headers }));
+  const fileUrl = new URL(request.url);
+  fileUrl.pathname = filePath;
+  let res = await env.ASSETS.fetch(new Request(fileUrl.toString(), { method: "GET", headers }));
   if (res.status >= 300 && res.status < 400) {
     const loc = res.headers.get("Location");
     if (loc) {
       const next = new URL(loc, request.url);
-      if (next.pathname !== url.pathname) {
-        res = await env.ASSETS.fetch(new Request(next.toString(), { method: "GET", headers }));
+      if (next.pathname !== fileUrl.pathname) {
+        const followed = await env.ASSETS.fetch(new Request(next.toString(), { method: "GET", headers }));
+        if (followed.status === 200) res = followed;
       }
     }
   }
   const out = new Headers(res.headers);
   out.delete("Location");
-  const status = res.status >= 300 && res.status < 400 ? 200 : res.status;
-  return new Response(res.body, { status, headers: out });
+  if (res.status !== 200) {
+    return new Response(res.body, { status: res.status, headers: out });
+  }
+  return new Response(res.body, { status: 200, headers: out });
 }
 
 export default {
