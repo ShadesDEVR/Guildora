@@ -120,12 +120,12 @@
     });
     document.getElementById('grid').innerHTML = list.length ? list.map(function (it) {
       var p = profile(it.owner);
-      return '<article class="card"><div class="body"><h3>' + esc(it.name) + '</h3><div class="muted">' + esc(it.kind) + ' · @' + esc(it.owner) + '</div>' + badgeHtml(p.badges) +
+      return '<article class="card"><div class="thumb"' + (it.pic ? ' style="background:url(' + esc(it.pic) + ') center/cover"' : '') + '><span>' + esc(it.kind) + '</span></div><div class="body"><h3>' + esc(it.name) + '</h3><div class="muted">@' + esc(it.owner) + (p.display && p.display !== p.username ? ' · ' + esc(p.display) : '') + '</div>' + badgeHtml(p.badges) +
         (it.status === 'pending' ? '<div class="muted">Waiting for an owner</div>' : '') +
         (it.status === 'removed' ? '<div class="muted">Removed</div>' : '') +
-        '<div class="price">' + (it.usd > 0 ? money(Math.round(it.usd * 100)) : 'No USD') + (it.passId ? ' · Gamepass ' + esc(it.passId) : '') + '</div>' +
-        '<button class="btn btn-ghost" type="button" data-open="' + it.id + '">Open</button></div></article>';
-    }).join('') : '<p class="muted">Nothing posted yet.</p>';
+        '<div class="price">' + (it.usd > 0 ? money(Math.round(it.usd * 100)) : 'Free') + (it.passId ? ' · Pass ' + esc(it.passId) : '') + '</div>' +
+        '<button class="btn btn-primary" type="button" data-open="' + it.id + '">Open</button></div></article>';
+    }).join('') : '<div class="empty">Nothing in the hub yet. Upload a model, map, script, or picture.</div>';
     document.getElementById('grid').querySelectorAll('[data-open]').forEach(function (b) {
       b.onclick = function () { openItem(b.getAttribute('data-open')); };
     });
@@ -143,7 +143,7 @@
       if (banned(p.username) && !admin()) return '';
       return '<button class="btn btn-ghost" type="button" data-user="' + esc(p.username) + '">@' + esc(p.username) + (p.display && p.display !== p.username ? ' · ' + esc(p.display) : '') + '</button>';
     }).join('');
-    document.getElementById('people').innerHTML = html || '<p class="muted">No accounts match.</p>';
+    document.getElementById('people').innerHTML = html || '<div class="empty">No accounts match that search.</div>';
     document.getElementById('people').querySelectorAll('[data-user]').forEach(function (b) {
       b.onclick = function () { openPerson(b.getAttribute('data-user')); };
     });

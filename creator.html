@@ -10,29 +10,68 @@
   <link rel="stylesheet" href="styles.css?v=7">
   <link rel="stylesheet" href="orbit-theme.css">
   <style>
-    .hub { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.2rem 3rem; }
-    .hub-top, .tabs, .row-actions, .links, .people { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .hub-top { margin-bottom: 0.8rem; }
-    .hub-top h1 { margin: 0; font-size: 1.5rem; }
-    .search, .field, textarea.field { width: 100%; background: #0c0e16; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0.65rem 0.75rem; }
-    .tabs { margin-bottom: 0.9rem; }
-    .tabs button.on { background: #2563eb; color: #fff; border-color: transparent; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.85rem; }
-    .card { background: #12141c; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; }
-    .card .body, .panel { padding: 0.9rem; }
-    .panel { background: #12141c; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; margin-bottom: 0.8rem; }
-    .banner { height: 92px; background: linear-gradient(90deg, #1d4ed8, #fbbf24); }
-    .price { color: #fbbf24; font-weight: 800; }
-    .muted { color: #94a3b8; font-size: 0.82rem; }
-    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 0.12rem 0.45rem; font-size: 0.72rem; font-weight: 800; background: #1e293b; margin-right: 0.25rem; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 80; }
+    body.hub-page {
+      background:
+        radial-gradient(720px 320px at 88% -10%, rgba(56,189,248,0.18), transparent 60%),
+        radial-gradient(640px 360px at 0% 0%, rgba(99,102,241,0.22), transparent 58%),
+        #05060a;
+      color: #f4f4f5;
+    }
+    body.hub-page .nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(5,6,10,0.72);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .hub { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.2rem 4rem; }
+    .hero {
+      display: flex; justify-content: space-between; gap: 1rem; align-items: flex-end;
+      padding: 1.3rem 1.35rem 1.15rem; margin-bottom: 1rem;
+      border-radius: 22px; border: 1px solid rgba(255,255,255,0.08);
+      background:
+        linear-gradient(135deg, rgba(37,99,235,0.28), rgba(15,23,42,0.2) 42%, rgba(251,191,36,0.12)),
+        rgba(12,14,20,0.8);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .kicker { color: #bfdbfe; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .hero h1 { margin: 0.2rem 0 0.25rem; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.045em; line-height: 0.98; }
+    .hero h1 span { color: #fbbf24; }
+    .tools { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; min-width: min(100%, 360px); }
+    .search, .field, textarea.field {
+      width: 100%; background: rgba(5,6,10,0.55); color: #fff;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.72rem 0.85rem;
+    }
+    .search:focus, .field:focus, textarea.field:focus { outline: none; border-color: rgba(147,197,253,0.7); }
+    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.2rem 0 1rem; }
+    .tabs button { border-radius: 999px; }
+    .tabs button.on { background: #fff; color: #09090b; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.9rem; }
+    .card {
+      background: rgba(18,20,28,0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; overflow: hidden;
+      transition: transform .16s ease, border-color .16s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(147,197,253,0.4); }
+    .thumb { height: 132px; background: linear-gradient(135deg, #1d4ed8, #312e81 55%, #fbbf24); position: relative; }
+    .thumb span { position: absolute; left: 12px; bottom: 10px; background: rgba(0,0,0,0.45); border-radius: 999px; padding: 0.2rem 0.55rem; font-size: 0.72rem; font-weight: 800; }
+    .card .body, .panel { padding: 0.95rem 1rem 1rem; }
+    .card h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+    .panel { background: rgba(18,20,28,0.92); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; margin-bottom: 0.8rem; }
+    .banner { height: 120px; background: linear-gradient(90deg, #1d4ed8, #fbbf24); }
+    .price { color: #fbbf24; font-weight: 800; margin: 0.45rem 0; }
+    .muted { color: #a1a1aa; font-size: 0.84rem; }
+    .badge { display: inline-flex; border-radius: 999px; padding: 0.15rem 0.5rem; font-size: 0.7rem; font-weight: 800; background: rgba(37,99,235,0.25); color: #dbeafe; margin: 0.15rem 0.25rem 0.15rem 0; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.66); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 80; }
     .modal.open { display: flex; }
-    .box { width: min(680px, 100%); max-height: 86vh; overflow: auto; background: #0e1219; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1rem; }
+    .box { width: min(680px, 100%); max-height: 86vh; overflow: auto; background: #0e1219; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 1.1rem 1.15rem; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
     .hide { display: none; }
-    label { display: block; font-size: 0.75rem; color: #94a3b8; margin: 0.45rem 0 0.2rem; }
+    .people, .row-actions, .links { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+    label { display: block; font-size: 0.75rem; color: #a1a1aa; margin: 0.5rem 0 0.22rem; }
+    .empty { padding: 2rem 1rem; text-align: center; color: #a1a1aa; border: 1px dashed rgba(255,255,255,0.12); border-radius: 18px; }
   </style>
 </head>
-<body>
+<body class="hub-page">
   <nav class="nav">
     <div class="logo" onclick="location.href='/'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
     <div class="nav-actions">
@@ -42,14 +81,17 @@
     </div>
   </nav>
   <main class="hub">
-    <div class="hub-top">
+    <section class="hero">
       <div>
-        <h1>Creator Hub</h1>
-        <div class="muted" id="who">Sign in to upload, buy, and message.</div>
+        <div class="kicker">Guildora market</div>
+        <h1>Creator <span>Hub</span></h1>
+        <div class="muted" id="who">Models, maps, scripts, and pictures from the community.</div>
       </div>
-      <input id="q" class="search" style="flex:1;min-width:220px" type="search" placeholder="Search items or people">
-      <button class="btn btn-primary" type="button" id="btn-upload">Upload</button>
-    </div>
+      <div class="tools">
+        <input id="q" class="search" type="search" placeholder="Search items or people">
+        <button class="btn btn-primary" type="button" id="btn-upload">Upload</button>
+      </div>
+    </section>
     <div class="tabs" id="tabs">
       <button class="btn btn-ghost on" type="button" data-tab="items">Items</button>
       <button class="btn btn-ghost" type="button" data-tab="people">People</button>
@@ -66,6 +108,6 @@
   <div class="modal" id="item-modal"><div class="box" id="item-box"></div></div>
   <script src="app.js?v=14"></script>
   <script src="/site-shell.js?v=15"></script>
-  <script src="creator-hub.js?v=1"></script>
+  <script src="creator-hub.js?v=2"></script>
 </body>
 </html>
