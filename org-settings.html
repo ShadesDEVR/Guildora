@@ -105,6 +105,7 @@
         <nav class="set-side" id="set-side">
           <h4>Settings</h4>
           <a href="#" data-panel="general" class="active">General</a>
+          <a href="#" data-panel="type" id="nav-type">Organization type</a>
           <a href="#" data-panel="permissions">Permissions</a>
           <a href="#" data-panel="billing">Billing</a>
           <a href="#" data-panel="features">Features</a>
@@ -199,13 +200,34 @@
               <p id="place-msg" class="text-muted" style="margin-top:0.65rem;font-size:0.85rem"></p>
             </div>
           </div>
+          <div class="set-panel" id="panel-type">
+            <div class="set-card">
+              <h2>Organization type</h2>
+              <p class="sub">Owner only. This changes what the community is and which tools stay on.</p>
+              <label>Type</label>
+              <select id="org-kind-set">
+                <option>Professional</option>
+                <option>Restaurant</option>
+                <option>Prison</option>
+                <option>Sport</option>
+                <option>Other</option>
+                <option>Custom</option>
+              </select>
+              <input id="org-kind-custom-set" placeholder="Custom type" style="margin-top:0.45rem;width:100%">
+              <button class="btn btn-cyan" type="button" id="btn-save-kind" style="margin-top:0.75rem">Save type</button>
+            </div>
+          </div>
           <div class="set-panel" id="panel-features">
             <div class="set-card">
               <h2>Features</h2>
-              <p class="sub">Toggle org features for your staff.</p>
-              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem"><input type="checkbox" id="feat-sessions" checked> Sessions</label>
-              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem"><input type="checkbox" id="feat-modcalls" checked> Mod calls</label>
-              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.65rem"><input type="checkbox" id="feat-appeals" checked> Appeals</label>
+              <p class="sub">Turn tools on or off for this organization. Sports on a non-sport type needs Premium.</p>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-sessions" checked> Sessions</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-modcalls" checked> Mod calls</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-appeals" checked> Appeals</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-wall" checked> Wall</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-ranks" checked> Ranking</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-servers" checked> Servers</label>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.55rem"><input type="checkbox" id="feat-sports"> Sports board</label>
               <button class="btn btn-cyan" type="button" id="btn-save-features">Save features</button>
             </div>
           </div>
@@ -461,8 +483,58 @@
       if (typeof guildoraAlert === 'function') guildoraAlert('Notifications saved', 'Settings');
     };
     var bsf = document.getElementById('btn-save-features');
+    function persistOrg(next) {
+      var all = (typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : []).map(function (o) {
+        return String(o.id) === String(next.id) ? next : o;
+      });
+      if (typeof savePlatformOrgs === 'function') savePlatformOrgs(all);
+      org = next;
+    }
+    (function () {
+      var owner = String(org.ownerUsername || '').toLowerCase() === String(user).toLowerCase() || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
+      var nav = document.getElementById('nav-type');
+      if (nav && !owner) nav.style.display = 'none';
+      var kinds = ['Professional', 'Restaurant', 'Prison', 'Sport', 'Other', 'Custom'];
+      var sel = document.getElementById('org-kind-set');
+      if (sel) sel.value = kinds.indexOf(org.kind) >= 0 ? org.kind : 'Custom';
+      var custom = document.getElementById('org-kind-custom-set');
+      if (custom && kinds.indexOf(org.kind) < 0) custom.value = org.kind || '';
+      var feats = org.features || {};
+      ['sessions', 'modcalls', 'appeals', 'wall', 'ranks', 'servers'].forEach(function (k) {
+        var box = document.getElementById('feat-' + k);
+        if (box) box.checked = feats[k] !== false;
+      });
+      var sports = document.getElementById('feat-sports');
+      if (sports) sports.checked = org.kind === 'Sport' || !!org.sportsOn;
+      var saveKind = document.getElementById('btn-save-kind');
+      if (saveKind) saveKind.onclick = function () {
+        if (!owner) return guildoraAlert('Only the owner can change the type.', 'Settings');
+        var kind = sel.value;
+        if (kind === 'Custom') kind = (custom.value || 'Custom').trim();
+        org.kind = kind;
+        if (kind === 'Sport') org.sportsOn = true;
+        persistOrg(org);
+        guildoraAlert('Organization type saved.', 'Settings');
+      };
+    })();
     if (bsf) bsf.onclick = function () {
-      if (typeof guildoraAlert === 'function') guildoraAlert('Features saved', 'Settings');
+      var owner = String(org.ownerUsername || '').toLowerCase() === String(user).toLowerCase() || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
+      if (!owner) return guildoraAlert('Only the owner can change features.', 'Settings');
+      org.features = org.features || {};
+      ['sessions', 'modcalls', 'appeals', 'wall', 'ranks', 'servers'].forEach(function (k) {
+        var box = document.getElementById('feat-' + k);
+        if (box) org.features[k] = !!box.checked;
+      });
+      var sports = document.getElementById('feat-sports');
+      var plan = String(org.plan || '');
+      var premium = plan === 'Premium' || plan === 'Guild+' || plan === 'Pro' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
+      if (sports && sports.checked && org.kind !== 'Sport' && !premium) {
+        sports.checked = false;
+        return guildoraAlert('Sports on this type needs Premium.', 'Settings');
+      }
+      org.sportsOn = !!(sports && sports.checked);
+      persistOrg(org);
+      guildoraAlert('Features saved. Refresh the sidebar to see the change.', 'Settings');
     };
 
 

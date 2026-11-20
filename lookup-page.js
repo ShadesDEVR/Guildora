@@ -111,7 +111,13 @@
     if (activeBans) tags += '<span class="lk-tag ban">Banned</span>';
     if (activeWarns) tags += '<span class="lk-tag warn">' + activeWarns + ' warn' + (activeWarns > 1 ? 's' : '') + '</span>';
     if (!tags) tags = '<span class="lk-tag">Clean record</span>';
-    document.getElementById('lk-tags').innerHTML = tags;
+    var role = 'Member';
+    try { if (typeof getOrgMemberRole === 'function') role = getOrgMemberRole(org, username) || role; } catch (e) {}
+    var reps = {};
+    try { reps = JSON.parse(localStorage.getItem('guildora_org_rep_' + org.id) || '{}'); } catch (e2) {}
+    var repRow = (reps[String(username).toLowerCase()] || {}).comments || [];
+    var score = repRow.reduce(function (n, c) { return n + (Number(c.score) || 0); }, 0);
+    document.getElementById('lk-tags').innerHTML = tags + '<span class="lk-tag">Role ' + role + '</span><span class="lk-tag">Rep ' + (score > 0 ? '+' : '') + score + '</span>';
     var fps = liveInfo && liveInfo.fps != null ? liveInfo.fps : '—';
     var ping = liveInfo && liveInfo.ping != null ? liveInfo.ping + ' ms' : '—';
     var place = liveInfo && liveInfo.placeName ? liveInfo.placeName : 'Offline / unknown';
@@ -185,7 +191,7 @@
   function openModal(act) {
     if (!state.target) return;
     state.modalAct = act;
-    var titles = { comment: 'Add comment', warn: 'Issue warning', ban: 'Ban player', note: 'Staff note' };
+    var titles = { comment: 'Add comment', warn: 'Issue warning', ban: 'Ban player', note: 'Staff note', up: 'Upvote', down: 'Downvote' };
     document.getElementById('lk-modal-title').textContent = titles[act] || 'Entry';
     document.getElementById('lk-modal-text').value = '';
     var ov = document.getElementById('lk-modal');
@@ -199,7 +205,29 @@
   }
   document.getElementById('lk-go').onclick = function () {
     var q = (document.getElementById('lk-search').value || '').trim().replace(/^@/, '');
-    if (q) openPlayer(q);
+    if (!q) return;
+    var known = (org.members || []).concat([org.ownerUsername, user]).filter(Boolean);
+    var hit = known.filter(function (n) { return String(n).toLowerCase() === q.toLowerCase(); })[0] || q;
+    openPlayer(hit);
+  };
+  document.getElementById('lk-search').oninput = function () {
+    var q = (this.value || '').trim().toLowerCase().replace(/^@/, '');
+    var box = document.getElementById('lk-recent');
+    if (!q) { loadRecent(); return; }
+    var known = {};
+    (org.members || []).forEach(function (n) { if (n) known[String(n).toLowerCase()] = String(n); });
+    if (org.ownerUsername) known[String(org.ownerUsername).toLowerCase()] = org.ownerUsername;
+    loadLog().forEach(function (e) { if (e.username) known[String(e.username).toLowerCase()] = e.username; });
+    var matches = Object.keys(known).filter(function (k) { return k.indexOf(q) >= 0; }).map(function (k) { return known[k]; });
+    if (!matches.length) matches = [q.replace(/^@/, '')];
+    box.innerHTML = matches.slice(0, 8).map(function (name) {
+      var role = 'Member';
+      try { if (typeof getOrgMemberRole === 'function') role = getOrgMemberRole(org, name) || role; } catch (e) {}
+      return '<div class="lk-recent-item" data-u="' + name + '"><div><strong>@' + name + '</strong><span>' + role + '</span></div></div>';
+    }).join('');
+    box.querySelectorAll('.lk-recent-item').forEach(function (el) {
+      el.onclick = function () { openPlayer(el.getAttribute('data-u')); };
+    });
   };
   document.getElementById('lk-search').onkeydown = function (e) {
     if (e.key === 'Enter') document.getElementById('lk-go').click();
@@ -211,6 +239,18 @@
   document.getElementById('lk-modal-save').onclick = function () {
     var text = (document.getElementById('lk-modal-text').value || '').trim();
     if (!text) return;
+    if (state.modalAct === 'up' || state.modalAct === 'down') {
+      var reps = {};
+      try { reps = JSON.parse(localStorage.getItem('guildora_org_rep_' + org.id) || '{}'); } catch (e) {}
+      var key = String(state.target).toLowerCase();
+      var row = reps[key] || { comments: [] };
+      row.comments.push({ by: user, text: text, score: state.modalAct === 'up' ? 1 : -1, at: Date.now() });
+      reps[key] = row;
+      localStorage.setItem('guildora_org_rep_' + org.id, JSON.stringify(reps));
+      closeModal();
+      openPlayer(state.target);
+      return;
+    }
     addEntry(state.modalAct, text);
     closeModal();
   };

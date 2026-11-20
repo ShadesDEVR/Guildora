@@ -110,9 +110,12 @@
         html += live.map(function (s) {
           var players = s.players != null ? s.players : ((s.playerList || []).length);
           var names = (s.playerList || []).slice(0, 8).map(function (p) { return '@' + (p.username || p.name || '?'); }).join(', ');
+          var fresh = s.lastSeen && (Date.now() - s.lastSeen) < 45000;
+          var up = fresh ? '#22c55e' : '#ef4444';
+          var label = fresh ? 'Up' : 'Down';
           return '<div class="sess-row" style="cursor:default;margin-bottom:0.45rem">'
-            + '<h3><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:0.4rem"></span>'
-            + (s.placeName || ('Place ' + (s.placeId || '?'))) + '</h3>'
+            + '<h3><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + up + ';margin-right:0.4rem"></span>'
+            + (s.placeName || ('Place ' + (s.placeId || '?'))) + ' · ' + label + '</h3>'
             + '<p>' + players + ' players · ' + (s.serverType || 'public')
             + ' · job ' + String(s.jobId || '').slice(0, 12) + (String(s.jobId||'').length > 12 ? '…' : '')
             + ' · ' + ago(s.lastSeen)
@@ -126,11 +129,22 @@
       } else {
         html += reg.map(function (s, i) {
           return '<div class="sess-row" style="cursor:default;display:flex;align-items:center;gap:0.75rem">'
-            + '<div style="flex:1"><h3>' + (s.name || s.placeId || 'Server') + '</h3><p>Place ' + (s.placeId || '—') + '</p></div>'
+            + '<div style="flex:1"><h3><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (s.status === 'down' ? '#ef4444' : '#22c55e') + ';margin-right:0.4rem"></span>' + (s.name || s.placeId || 'Server') + ' · ' + (s.status === 'down' ? 'Down' : 'Up') + '</h3><p>Place ' + (s.placeId || '—') + '</p></div>'
+            + '<button type="button" class="btn btn-ghost btn-status" data-i="' + i + '">' + (s.status === 'down' ? 'Mark up' : 'Mark down') + '</button>'
             + '<button type="button" class="btn btn-ghost btn-del-reg" data-i="' + i + '">Remove</button></div>';
         }).join('');
       }
       el.innerHTML = html;
+      el.querySelectorAll('.btn-status').forEach(function (b) {
+        b.onclick = function () {
+          var list = loadRegistered();
+          var row = list[Number(b.getAttribute('data-i'))];
+          if (!row) return;
+          row.status = row.status === 'down' ? 'up' : 'down';
+          saveRegistered(list);
+          renderServers();
+        };
+      });
       el.querySelectorAll('.btn-del-reg').forEach(function (b) {
         b.onclick = function () {
           var list = loadRegistered();
