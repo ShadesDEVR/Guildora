@@ -103,6 +103,7 @@ export async function onRequest(context) {
     badges: "/org-badges.html",
     plans: "/org-plans.html",
     alliances: "/org-alliances.html",
+    sports: "/org-sports.html",
     manage: "/org-admin.html"
   };
 

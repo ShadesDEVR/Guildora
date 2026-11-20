@@ -17,7 +17,7 @@
     'org-appeals.html': '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>',
     'org-history.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
     'org-rules.html': '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
-    'org-ranks.html': '<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>',
+    'org-sports.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3c2 2.5 2 15.5 0 18M3 12h18"/></svg>',
     'org-badges.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2"/></svg>',
     'org-plans.html': '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
     'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>'
@@ -54,7 +54,7 @@
       modcalls: 'org-modcalls.html', notices: 'org-notices.html', staff: 'org-users.html', lookup: 'org-lookup.html',
       profile: 'org-profile.html', alliances: 'org-alliances.html', appeals: 'org-appeals.html', history: 'org-history.html',
       rules: 'org-rules.html', ranks: 'org-ranks.html', badges: 'org-badges.html', plans: 'org-plans.html',
-      settings: 'org-settings.html', manage: 'org-admin.html'
+      settings: 'org-settings.html', manage: 'org-admin.html', sports: 'org-sports.html'
     };
     if (map[last]) return map[last];
     if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
@@ -82,9 +82,15 @@
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
-    var page = pageName(), html = '';
-    for (var i = 0; i < ORDER.length; i++) {
-      var href = ORDER[i][0], label = ORDER[i][1];
+    var page = pageName(), html = '', order = ORDER.slice();
+    try {
+      var orgNow = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+      if (orgNow && (orgNow.kind === 'Sport' || orgNow.sportsOn)) {
+        order.splice(7, 0, ['org-sports.html', 'Sports']);
+      }
+    } catch (e) {}
+    for (var i = 0; i < order.length; i++) {
+      var href = order[i][0], label = order[i][1];
       var shown = (typeof guildoraPretty === 'function' && guildoraPretty(href)) || href;
       var active = page === href ? ' active' : '';
       html += '<a class="side-item' + active + '" data-page="' + href + '" href="' + shown + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';

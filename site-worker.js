@@ -1,6 +1,6 @@
 const RESERVED = {
   login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
-  admin: 1, account: 1, staff: 1, index: 1, "platform-admin": 1, "user-settings": 1
+  admin: 1, account: 1, staff: 1, index: 1, home: 1, "platform-admin": 1, "user-settings": 1
 };
 
 const PAGES = {
@@ -35,6 +35,7 @@ const TABS = {
   badges: "/org-badges.html",
   plans: "/org-plans.html",
   alliances: "/org-alliances.html",
+  sports: "/org-sports.html",
   manage: "/org-admin.html"
 };
 
@@ -94,7 +95,10 @@ export default {
     const parts = url.pathname.split("/").filter(Boolean);
     const last = parts[parts.length - 1] || "";
     if (parts[0] === "api" && parts[1] === "roblox") return robloxApi(request, url);
-    if (!last || last.includes(".")) return env.ASSETS.fetch(request);
+    if (!parts.length || (parts.length === 1 && (parts[0] === "home" || parts[0] === "index"))) {
+      return serve(env, request, "/index.html");
+    }
+    if (last.includes(".")) return env.ASSETS.fetch(request);
 
     if (parts.length === 1 && parts[0] === "menu") return Response.redirect(new URL("/orgs", url), 301);
     if (parts.length === 1 && parts[0] === "dashboard") return Response.redirect(new URL("/orgs", url), 301);

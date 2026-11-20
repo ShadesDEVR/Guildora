@@ -258,6 +258,7 @@
         bio: opts.bio || "",
         tags: opts.tags || [],
         ageRating: opts.ageRating || "13+",
+        kind: opts.kind || "Professional",
         openCloudKey: opts.openCloudKey || "",
         primary: !!opts.primary
       };
@@ -267,6 +268,7 @@
       org.bio = opts.bio || org.bio || "";
       org.tags = opts.tags || org.tags || [];
       org.ageRating = opts.ageRating || org.ageRating || "13+";
+      org.kind = opts.kind || org.kind || "Professional";
       if (opts.openCloudKey) org.openCloudKey = opts.openCloudKey;
       if (opts.primary && typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, org.id);
       try {
@@ -672,6 +674,13 @@
         String(draft.bio || "").replace(/</g, "") + "</textarea>" +
         "<label>Tags</label>" +
         '<input type="text" id="org-tags" placeholder="military, roleplay, training" value="' + String(draft.tags || "").replace(/"/g, "") + '">' +
+        "<label>Type</label>" +
+        '<select id="org-kind">' +
+        ["Professional", "Restaurant", "Prison", "Sport", "Other", "Custom"].map(function (k) {
+          return '<option' + ((draft.kind || "Professional") === k ? " selected" : "") + ">" + k + "</option>";
+        }).join("") +
+        "</select>" +
+        '<input type="text" id="org-kind-custom" placeholder="Custom type" value="' + String(draft.kindCustom || "").replace(/"/g, "") + '" style="margin-top:0.45rem">' +
         "<label>Age rating</label>" +
         '<select id="org-age">' + ageOpts + "</select>" +
         '<input type="text" id="org-age-custom" placeholder="Custom rating" value="' + String(draft.ageCustom || "").replace(/"/g, "") + '" style="margin-top:0.45rem">' +
@@ -683,6 +692,9 @@
         draft.name = document.getElementById("org-name").value.trim();
         draft.bio = document.getElementById("org-bio").value.trim();
         draft.tags = document.getElementById("org-tags").value.trim();
+        draft.kind = document.getElementById("org-kind").value;
+        draft.kindCustom = document.getElementById("org-kind-custom").value.trim();
+        if (draft.kind === "Custom") draft.kind = draft.kindCustom || "Custom";
         var age = document.getElementById("org-age").value;
         draft.ageCustom = document.getElementById("org-age-custom").value.trim();
         draft.ageRating = age === "custom" ? (draft.ageCustom || "Custom") : age;
@@ -756,6 +768,7 @@
           bio: draft.bio || "",
           tags: tags,
           ageRating: draft.ageRating || "13+",
+          kind: draft.kind || "Professional",
           openCloudKey: draft.apiKey || "",
           primary: draft.primary
         });

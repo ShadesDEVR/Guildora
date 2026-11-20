@@ -34,9 +34,10 @@
     'org-badges.html': 'badges',
     'org-plans.html': 'plans',
     'org-alliances.html': 'alliances',
+    'org-sports.html': 'sports',
     'org-admin.html': 'manage'
   };
-  var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, 'platform-admin': 1, 'user-settings': 1 };
+  var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, home: 1, index: 1, 'platform-admin': 1, 'user-settings': 1 };
 
   function slugify(name) {
     var s = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -245,6 +246,21 @@
     });
   }
 
+  function paintWordmark() {
+    document.querySelectorAll('.logo').forEach(function (logo) {
+      var g = logo.querySelector(':scope > .g');
+      var o = logo.querySelector(':scope > .o');
+      if (!g || !o) return;
+      var word = document.createElement('span');
+      word.className = 'word';
+      logo.insertBefore(word, g);
+      word.appendChild(g);
+      word.appendChild(o);
+      var dot = logo.querySelector(':scope > .logo-dot');
+      if (dot) word.appendChild(dot);
+    });
+  }
+
   function clickPop() {
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('button, .btn, a.btn, a.side-item') : null;
@@ -271,6 +287,7 @@
 
   function boot() {
     clickPop();
+    paintWordmark();
     solidBg();
     applySlug();
     showPrettyUrl();

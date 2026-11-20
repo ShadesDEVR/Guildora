@@ -321,10 +321,12 @@
     var p = profile(name);
     tab = 'people';
     var lock = hidden(p);
+    var icons = { youtube: 'youtube', tiktok: 'tiktok', x: 'x', facebook: 'facebook', instagram: 'instagram', snapchat: 'snapchat', stripe: 'stripe', venmo: 'venmo', cashapp: 'cashapp', kick: 'kick', roblox: 'roblox', discord: 'discord' };
     var links = lock ? '' : LINKS.filter(function (key) { return p.links && p.links[key]; }).map(function (key) {
       var href = p.links[key];
       if (!/^https?:/i.test(href)) href = 'https://' + href.replace(/^@/, '');
-      return '<a class="btn btn-ghost" target="_blank" rel="noopener" href="' + esc(href) + '">' + esc(key) + '</a>';
+      var icon = icons[key] ? '<img alt="" width="16" height="16" src="https://cdn.simpleicons.org/' + icons[key] + '/e2e8f0" style="vertical-align:-3px;margin-right:0.35rem">' : '';
+      return '<a class="btn btn-ghost" target="_blank" rel="noopener" href="' + esc(href) + '">' + icon + esc(key) + '</a>';
     }).join('');
     var tools = '';
     if (admin() && String(name).toLowerCase() !== String(me).toLowerCase()) {

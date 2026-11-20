@@ -40,13 +40,14 @@ a { color: var(--blue); }
   border-bottom: 1px solid var(--border);
 }
 .logo {
-  display: flex; align-items: center; gap: 0.5rem;
+  display: flex; align-items: center; gap: 0.45rem;
   cursor: pointer; font-weight: 800; font-size: 1.15rem;
 }
-.logo-img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+.logo-img { width: 32px; height: 32px; border-radius: 0; object-fit: contain; background: transparent; }
 .logo-img.sm { width: 28px; height: 28px; }
-.logo .g { color: var(--blue); }
-.logo .o { color: var(--yellow); }
+.logo .word { display: inline-flex; align-items: baseline; letter-spacing: -0.045em; }
+.logo .g, .word .g, .browser-tab .g { color: #3b82f6; }
+.logo .o, .word .o, .browser-tab .o { color: #fbbf24; margin-left: -0.01em; }
 .logo-dot { font-size: 0.62em; font-weight: 600; color: #94a3b8; margin-left: 1px; align-self: flex-end; }
 .nav-actions {
   display: flex;
