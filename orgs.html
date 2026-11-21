@@ -7,7 +7,7 @@
   <title>Dashboard | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=9">
   <link rel="stylesheet" href="orbit-theme.css">
   <style>
     .plan-pick { display:flex; flex-direction:column; gap:0.55rem; }
@@ -674,13 +674,13 @@
         String(draft.bio || "").replace(/</g, "") + "</textarea>" +
         "<label>Tags</label>" +
         '<input type="text" id="org-tags" placeholder="military, roleplay, training" value="' + String(draft.tags || "").replace(/"/g, "") + '">' +
-        "<label>Type</label>" +
-        '<select id="org-kind">' +
+        "<label>Community type</label>" +
+        '<div class="type-pick" id="type-pick">' +
         ["Professional", "Restaurant", "Prison", "Sport", "Other", "Custom"].map(function (k) {
-          return '<option' + ((draft.kind || "Professional") === k ? " selected" : "") + ">" + k + "</option>";
+          return '<button type="button" data-kind="' + k + '"' + ((draft.kind || "Professional") === k ? ' class="on"' : "") + ">" + k + "</button>";
         }).join("") +
-        "</select>" +
-        '<input type="text" id="org-kind-custom" placeholder="Custom type" value="' + String(draft.kindCustom || "").replace(/"/g, "") + '" style="margin-top:0.45rem">' +
+        "</div>" +
+        '<input type="text" id="org-kind-custom" placeholder="Type a custom kind" value="' + String(draft.kindCustom || "").replace(/"/g, "") + '" style="margin-top:0.2rem">' +
         "<label>Age rating</label>" +
         '<select id="org-age">' + ageOpts + "</select>" +
         '<input type="text" id="org-age-custom" placeholder="Custom rating" value="' + String(draft.ageCustom || "").replace(/"/g, "") + '" style="margin-top:0.45rem">' +
@@ -688,11 +688,17 @@
         '<button class="btn btn-ghost" type="button" id="c-back">Back</button>' +
         '<button class="btn btn-primary" type="button" id="c-next">Next</button></div>';
       document.getElementById("c-back").onclick = function () { createStep = 0; renderCreate(); };
+      document.querySelectorAll("#type-pick [data-kind]").forEach(function (btn) {
+        btn.onclick = function () {
+          draft.kind = btn.getAttribute("data-kind");
+          document.querySelectorAll("#type-pick button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+        };
+      });
       document.getElementById("c-next").onclick = function () {
         draft.name = document.getElementById("org-name").value.trim();
         draft.bio = document.getElementById("org-bio").value.trim();
         draft.tags = document.getElementById("org-tags").value.trim();
-        draft.kind = document.getElementById("org-kind").value;
+        draft.kind = document.querySelector("#type-pick .on") ? document.querySelector("#type-pick .on").getAttribute("data-kind") : "Professional";
         draft.kindCustom = document.getElementById("org-kind-custom").value.trim();
         if (draft.kind === "Custom") draft.kind = draft.kindCustom || "Custom";
         var age = document.getElementById("org-age").value;

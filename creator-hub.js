@@ -25,7 +25,14 @@
   function admin() {
     return typeof isPlatformAdmin === 'function' && isPlatformAdmin(me);
   }
+  var FEATURED = [
+    { id: 'feat-lobby', name: 'Headquarters lobby', kind: 'Map', owner: 'Guildora', usd: 0, about: 'A starter spawn you can restyle for trainings and sessions.', featured: true },
+    { id: 'feat-rank', name: 'Rank board UI', kind: 'Script', owner: 'Guildora', usd: 0, about: 'A clean rank list layout for group games.', featured: true },
+    { id: 'feat-poster', name: 'Session poster', kind: 'Picture', owner: 'Guildora', usd: 0, about: 'A poster frame for hosting nights and tryouts.', featured: true },
+    { id: 'feat-desk', name: 'Staff desk', kind: 'Model', owner: 'Guildora', usd: 0, about: 'A small desk set for briefings and mod-call rooms.', featured: true }
+  ];
   function items() { var list = read('guildora_creator_items', []); return Array.isArray(list) ? list : []; }
+  function catalog() { return FEATURED.concat(items()); }
   function saveItems(list) { write('guildora_creator_items', list); }
   function profiles() { return read('guildora_creator_profiles', {}); }
   function saveProfiles(map) { write('guildora_creator_profiles', map); }
@@ -112,7 +119,7 @@
   }
   function paintItems() {
     var q = (document.getElementById('q').value || '').toLowerCase();
-    var list = items().filter(function (it) {
+    var list = catalog().filter(function (it) {
       if (it.status === 'removed') return admin();
       if (banned(it.owner) && !admin()) return false;
       if (it.status === 'pending' && !admin() && String(it.owner).toLowerCase() !== String(me).toLowerCase()) return false;
@@ -123,9 +130,9 @@
       return '<article class="card"><div class="thumb"' + (it.pic ? ' style="background:url(' + esc(it.pic) + ') center/cover"' : '') + '><span>' + esc(it.kind) + '</span></div><div class="body"><h3>' + esc(it.name) + '</h3><div class="muted">@' + esc(it.owner) + (p.display && p.display !== p.username ? ' · ' + esc(p.display) : '') + '</div>' + badgeHtml(p.badges) +
         (it.status === 'pending' ? '<div class="muted">Waiting for an owner</div>' : '') +
         (it.status === 'removed' ? '<div class="muted">Removed</div>' : '') +
-        '<div class="price">' + (it.usd > 0 ? money(Math.round(it.usd * 100)) : 'Free') + (it.passId ? ' · Pass ' + esc(it.passId) : '') + '</div>' +
+        '<div class="price">' + (it.featured ? 'Guildora pick' : (it.usd > 0 ? money(Math.round(it.usd * 100)) : 'Free')) + (it.passId ? ' · Pass ' + esc(it.passId) : '') + '</div>' +
         '<button class="btn btn-primary" type="button" data-open="' + it.id + '">Open</button></div></article>';
-    }).join('') : '<div class="empty">Nothing in the hub yet. Upload a model, map, script, or picture.</div>';
+    }).join('') : '<div class="empty">No matches. Try another word, or upload something of your own.</div>';
     document.getElementById('grid').querySelectorAll('[data-open]').forEach(function (b) {
       b.onclick = function () { openItem(b.getAttribute('data-open')); };
     });
@@ -141,7 +148,7 @@
     }).map(function (k) {
       var p = profile(names[k]);
       if (banned(p.username) && !admin()) return '';
-      return '<button class="btn btn-ghost" type="button" data-user="' + esc(p.username) + '">@' + esc(p.username) + (p.display && p.display !== p.username ? ' · ' + esc(p.display) : '') + '</button>';
+      return '<article class="card" style="min-width:220px"><div class="body"><h3>@' + esc(p.username) + '</h3><div class="muted">' + esc(p.display || p.username) + (p.pronouns ? ' · ' + esc(p.pronouns) : '') + '</div>' + badgeHtml(p.badges) + '<p class="muted">' + esc(p.bio || 'Creator on Guildora.') + '</p><button class="btn btn-primary" type="button" data-user="' + esc(p.username) + '">View</button></div></article>';
     }).join('');
     document.getElementById('people').innerHTML = html || '<div class="empty">No accounts match that search.</div>';
     document.getElementById('people').querySelectorAll('[data-user]').forEach(function (b) {
@@ -246,8 +253,14 @@
       '</div>';
   }
   function openItem(id) {
-    var it = items().filter(function (x) { return x.id === id; })[0];
+    var it = catalog().filter(function (x) { return x.id === id; })[0];
     if (!it) return;
+    if (it.featured) {
+      document.getElementById('item-box').innerHTML = '<h2 style="margin-top:0">' + esc(it.name) + '</h2><p class="muted">Guildora pick · ' + esc(it.kind) + '</p><p>' + esc(it.about) + '</p><p class="muted">This is a starter card so the hub is not empty. Upload your own model, map, script, or picture to sell it.</p><div class="row-actions"><button class="btn btn-primary" type="button" id="close-item">Close</button></div>';
+      document.getElementById('item-modal').classList.add('open');
+      document.getElementById('close-item').onclick = function () { document.getElementById('item-modal').classList.remove('open'); };
+      return;
+    }
     var mine = String(it.owner).toLowerCase() === String(me).toLowerCase();
     var got = owns(id) || mine || Number(it.usd) <= 0 && !it.passId;
     var actions = got ? '<button class="btn btn-primary" type="button" id="get-file">Download</button>' : '';
