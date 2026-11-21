@@ -286,6 +286,10 @@
   }
 
   function boot() {
+    var polish = document.createElement('link');
+    polish.rel = 'stylesheet';
+    polish.href = '/polish.css?v=1';
+    document.head.appendChild(polish);
     clickPop();
     paintWordmark();
     solidBg();

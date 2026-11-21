@@ -1,0 +1,81 @@
+/* Shared finish so every page uses the same type, spacing, and surfaces. */
+body { background: #0a0b10; color: #eef0f6; }
+.nav {
+  background: rgba(10, 11, 16, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.org-workspace .sidebar {
+  overflow: auto;
+  max-height: 100vh;
+}
+.org-workspace .side-nav { padding-bottom: 0.6rem; }
+.org-workspace .side-item span { line-height: 1.2; }
+.org-workspace .main { min-width: 0; }
+.org-page-title, .org-workspace .main h1, .pricing-wrap > h1, .login-card h1 {
+  letter-spacing: -0.035em;
+}
+.org-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.org-workspace select,
+.org-workspace textarea,
+.modal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.modal select,
+.modal textarea,
+.set-card input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.set-card select,
+.set-card textarea {
+  width: 100%;
+  max-width: 100%;
+  background: #0c0e16;
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0.62rem 0.75rem;
+  font: inherit;
+}
+.org-workspace input:focus,
+.org-workspace select:focus,
+.org-workspace textarea:focus,
+.set-card input:focus,
+.modal input:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+.org-workspace label,
+.set-card label,
+.modal label {
+  display: block;
+  color: #9aa3b5;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0.7rem 0 0.28rem;
+}
+.org-empty,
+.empty {
+  padding: 1.35rem 1.2rem;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.sess-row,
+.staff-row,
+.rep-row {
+  background: #12141c;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+.overlay .modal,
+.modal .box,
+.login-card,
+.saved-panel,
+.plan-card {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+.org-workspace .user-chip {
+  border-radius: 12px;
+}
+@media (max-width: 860px) {
+  .org-workspace .main { padding: 1rem 0.85rem 2.5rem !important; }
+  .nav { padding: 0.75rem 0.85rem; }
+  .type-pick { grid-template-columns: 1fr 1fr; }
+}
