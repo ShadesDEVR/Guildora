@@ -265,6 +265,8 @@ var GUILDORA_PERM_KEYS = [
   { id: 'view_rules', label: 'View Rules', group: 'Tabs' },
   { id: 'view_ranks', label: 'View Ranking', group: 'Tabs' },
   { id: 'view_settings', label: 'View Settings', group: 'Tabs' },
+  { id: 'view_logbook', label: 'View Logbook', group: 'Tabs' },
+  { id: 'view_easyhook', label: 'View Easy Hook', group: 'Tabs' },
   { id: 'action_rank', label: 'Rank members (promote/demote/set)', group: 'Actions' },
   { id: 'action_ban', label: 'Ban / unban members', group: 'Actions' },
   { id: 'action_warn', label: 'Warn members', group: 'Actions' },
@@ -273,27 +275,29 @@ var GUILDORA_PERM_KEYS = [
   { id: 'action_manage_appeals', label: 'Accept / deny appeals', group: 'Actions' },
   { id: 'action_manage_binds', label: 'Edit rank binds & roles', group: 'Actions' },
   { id: 'action_manage_settings', label: 'Edit org settings', group: 'Actions' },
-  { id: 'action_manage_rules', label: 'Edit rules', group: 'Actions' }
+  { id: 'action_manage_rules', label: 'Edit rules', group: 'Actions' },
+  { id: 'action_logbook', label: 'Write logbook entries', group: 'Actions' },
+  { id: 'action_easy_hook', label: 'Use Easy Hook', group: 'Actions' }
 ];
 
 function defaultRolePresets() {
   var all = GUILDORA_PERM_KEYS.map(function (p) { return p.id; });
   var member = [
     'view_home','view_wall','view_activity','view_quotas','view_leaderboard','view_servers',
-    'view_sessions','view_notices','view_lookup','view_profile','view_history','view_rules'
+    'view_sessions','view_notices','view_lookup','view_profile','view_history','view_rules','view_logbook'
   ];
   var admin = member.concat([
-    'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub',
-    'action_rank','action_ban','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_manage_rules','action_manage_binds'
+    'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub','view_easyhook',
+    'action_rank','action_ban','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_manage_rules','action_manage_binds','action_logbook','action_easy_hook'
   ]);
   return [
     { id: 'owner', name: 'Owner', locked: true, color: '#fbbf24', perms: all.slice() },
     { id: 'admin', name: 'Admin', locked: false, color: '#60a5fa', perms: admin },
     { id: 'moderator', name: 'Moderator', locked: false, color: '#a78bfa', perms: [
-      'view_home','view_wall','view_activity','view_leaderboard','view_servers','view_sessions','view_modcalls','view_users','view_appeals','view_history','view_rules','view_ranks','view_notices','view_lookup','view_profile',
-      'action_rank','action_warn','action_host_session','action_claim_modcall','action_manage_appeals'
+      'view_home','view_wall','view_activity','view_leaderboard','view_servers','view_sessions','view_modcalls','view_users','view_appeals','view_history','view_rules','view_ranks','view_notices','view_lookup','view_profile','view_logbook',
+      'action_rank','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_logbook'
     ]},
-    { id: 'staff', name: 'Staff', locked: false, color: '#34d399', perms: member.concat(['view_modcalls','action_claim_modcall','action_host_session']) },
+    { id: 'staff', name: 'Staff', locked: false, color: '#34d399', perms: member.concat(['view_modcalls','action_claim_modcall','action_host_session','action_logbook']) },
     { id: 'member', name: 'Member', locked: true, color: '#94a3b8', perms: member }
   ];
 }
@@ -304,19 +308,30 @@ function loadOrgRoles(orgId) {
     if (raw) {
       var parsed = JSON.parse(raw);
       var roles = null;
-      if (parsed && parsed.v === 3 && Array.isArray(parsed.roles)) roles = parsed.roles;
+      if (parsed && parsed.v && Array.isArray(parsed.roles)) roles = parsed.roles;
       else if (Array.isArray(parsed) && parsed.length) roles = parsed;
       if (roles) {
         var allIds = GUILDORA_PERM_KEYS.map(function (p) { return p.id; });
         var changed = false;
+        var ver = (parsed && parsed.v) || 1;
+        var fresh = ['view_logbook', 'view_easyhook', 'action_logbook', 'action_easy_hook'];
+        var presets = defaultRolePresets();
         roles.forEach(function (r) {
           if (!r || !r.perms) return;
           if (r.id === 'owner') {
             allIds.forEach(function (id) {
               if (r.perms.indexOf(id) < 0) { r.perms.push(id); changed = true; }
             });
+          } else if (ver < 4) {
+            var preset = null;
+            for (var pi = 0; pi < presets.length; pi++) if (presets[pi].id === r.id) preset = presets[pi];
+            if (!preset) return;
+            fresh.forEach(function (id) {
+              if (preset.perms.indexOf(id) >= 0 && r.perms.indexOf(id) < 0) { r.perms.push(id); changed = true; }
+            });
           }
         });
+        if (ver < 4) changed = true;
         if (changed) saveOrgRoles(orgId, roles);
         return roles;
       }
@@ -327,7 +342,7 @@ function loadOrgRoles(orgId) {
 
 function saveOrgRoles(orgId, roles) {
   roles = Array.isArray(roles) ? roles : defaultRolePresets();
-  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify({ v: 3, roles: roles }));
+  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify({ v: 4, roles: roles }));
   if (typeof orgStorePut === 'function') {
     try { orgStorePut(orgId, 'roles_def', roles); } catch (e) {}
   }
@@ -423,7 +438,8 @@ function tabPermMap() {
     notices: 'view_notices', lookup: 'view_lookup', profile: 'view_profile',
     users: 'view_users', history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
     alliances: 'view_alliances', badges: 'view_badges', plans: 'view_plans',
-    modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub'
+    modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub',
+    logbook: 'view_logbook', easyhook: 'view_easyhook'
   };
 }
 function canViewOrgTab(org, username, tab) {
@@ -499,6 +515,8 @@ function applySideNavPermissions(org) {
     'org-ranks.html': 'ranks',
     'org-admin.html': 'settings',
     'org-settings.html': 'settings',
+    'org-logbook.html': 'logbook',
+    'org-easyhook.html': 'easyhook',
     'staff-hub.html': 'staffhub'
   };
   var pageNow = (typeof guildoraCurrentFile === 'function')

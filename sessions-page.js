@@ -18,7 +18,7 @@
   ];
   var SLOT_HOURS = [10, 13, 15, 18];
   var NAMES = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-  var state = { weekAnchor: startOfWeek(new Date()), activeId: null, hostMode: 'ondemand', cohosts: [], supervisors: [], helpers: [], addPick: {} };
+  var state = { weekAnchor: startOfWeek(new Date()), activeId: null, hostMode: 'ondemand', cohosts: [], supervisors: [], helpers: [], rankers: [], addPick: {} };
   try {
     var un = document.getElementById('user-name');
     if (un) un.textContent = '@' + user;
@@ -63,6 +63,52 @@
     var u = String(user || '').toLowerCase();
     return u === 'gsdobie' || u === 'bixqen';
   }
+  function canHost() {
+    try {
+      if (typeof hasPerm === 'function') return !!hasPerm(org, user, 'action_host_session');
+    } catch (e) {}
+    return isAdminUser();
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' })[c];
+    });
+  }
+  var serverCache = { at: 0, players: [] };
+  function loadServerPlayers(force) {
+    if (!force && serverCache.at && (Date.now() - serverCache.at) < 8000) return Promise.resolve(serverCache.players);
+    return fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/servers', { headers: headers() })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return {}; })
+      .then(function (data) {
+        var players = [];
+        ((data && data.servers) || []).forEach(function (srv) {
+          (srv.playerList || []).forEach(function (p) {
+            var name = p && (p.username || p.name);
+            if (!name) return;
+            if (players.some(function (x) { return x.username.toLowerCase() === String(name).toLowerCase(); })) return;
+            players.push({ username: String(name), rank: p.rank || p.role || '' });
+          });
+        });
+        serverCache = { at: Date.now(), players: players };
+        return players;
+      });
+  }
+  function hookSoon(sess) {
+    if (!sess || typeof guildoraPushSessionHook !== 'function') return;
+    var before = sess.discordMessageId || '';
+    guildoraPushSessionHook(org, sess).then(function (next) {
+      if (next && next.discordMessageId && next.discordMessageId !== before) {
+        updateSess(sess.id, { discordMessageId: next.discordMessageId });
+      }
+    }).catch(function () {});
+  }
+  function applyHostGate() {
+    var host = canHost();
+    document.body.classList.toggle('sess-watch', !host);
+    var b = document.getElementById('btn-host');
+    if (b) b.hidden = !host;
+  }
   function show(id) {
     ['view-cal', 'view-host', 'view-live'].forEach(function (v) {
       var el = document.getElementById(v);
@@ -99,13 +145,14 @@
           var tag = match.status === 'ended' ? 'Ended' : (cls === 'live' ? 'Live' : (match.status === 'reserved' ? 'Reserved' : match.type || 'Session'));
           return '<button type="button" class="cal-slot ' + cls + '" data-sid="' + match.id + '">' + fmtTime(h) + ' · ' + tag + '</button>';
         }
-        return '<button type="button" class="cal-slot" data-day="' + k + '" data-hour="' + h + '">' + fmtTime(h) + '</button>';
+        return '<button type="button" class="cal-slot' + (canHost() ? '' : ' quiet') + '" data-day="' + k + '" data-hour="' + h + '">' + fmtTime(h) + '</button>';
       }).join('');
       return '<div class="cal-day' + (k === todayK ? ' today' : '') + '"><div class="cal-day-name">' + NAMES[i] + '</div><div class="cal-day-num">' + d.getDate() + '</div>' + slots + '</div>';
     }).join('');
     cal.querySelectorAll('[data-sid]').forEach(function (b) { b.onclick = function () { openSession(b.getAttribute('data-sid')); }; });
     cal.querySelectorAll('[data-day]').forEach(function (b) {
       b.onclick = function () {
+        if (!canHost()) return;
         state.reserveDay = b.getAttribute('data-day');
         state.reserveHour = Number(b.getAttribute('data-hour'));
         var el = document.getElementById('reserve-when');
@@ -121,7 +168,7 @@
     var el = document.getElementById('live-list'); if (!el) return;
     if (!list.length) { el.innerHTML = '<span class="muted">No live sessions. Press Host to start one.</span>'; return; }
     el.innerHTML = list.map(function (s) {
-      return '<div class="live-row" data-sid="' + s.id + '"><span class="dot live"></span><div style="flex:1"><strong>' + (s.type || 'Session') + '</strong><span>@' + (s.host || '?') + (s.placeId ? ' · ' + s.placeId : '') + ' · ' + (s.status || 'live') + '</span></div><button type="button" class="btn-sess primary sm" data-sid="' + s.id + '">Manage</button></div>';
+      return '<div class="live-row" data-sid="' + s.id + '"><span class="dot live"></span><div style="flex:1"><strong>' + (s.type || 'Session') + '</strong><span>@' + (s.host || '?') + (s.placeId ? ' · ' + s.placeId : '') + ' · ' + (s.status || 'live') + '</span></div><button type="button" class="btn-sess primary sm" data-sid="' + s.id + '">' + (canHost() ? 'Manage' : 'Watch') + '</button></div>';
     }).join('');
     el.querySelectorAll('[data-sid]').forEach(function (n) {
       n.onclick = function (e) { e.preventDefault(); openSession(n.getAttribute('data-sid')); };
@@ -149,10 +196,27 @@
   }
 
   function openHost() {
-    state.hostMode = 'ondemand'; state.cohosts = []; state.supervisors = []; state.helpers = [];
+    if (!canHost()) return;
+    state.hostMode = 'ondemand'; state.cohosts = []; state.supervisors = []; state.helpers = []; state.rankers = [];
     document.getElementById('opt-ondemand').classList.add('selected');
     document.getElementById('opt-claim').classList.remove('selected');
-    renderRolePicks(); show('view-host');
+    renderRolePicks(); show('view-host'); paintServerNow();
+    ['cohosts', 'supervisors', 'helpers', 'rankers'].forEach(function (k) { if (window.__guildoraRolePaint && window.__guildoraRolePaint[k]) window.__guildoraRolePaint[k](); });
+  }
+  function paintServerNow() {
+    var el = document.getElementById('server-now');
+    if (!el) return;
+    el.innerHTML = '<div class="server-now-head">In your server</div><p class="muted">Checking who is in the Roblox server…</p>';
+    loadServerPlayers(true).then(function (players) {
+      if (!players.length) {
+        el.innerHTML = '<div class="server-now-head">In your server</div><p class="muted">No players detected yet. Join with the game connector, or type a full username and press Enter.</p>';
+        return;
+      }
+      el.innerHTML = '<div class="server-now-head">In your server · ' + players.length + '</div><div class="server-pills">' +
+        players.map(function (p) {
+          return '<span class="server-pill">@' + esc(p.username) + '<em>In server</em></span>';
+        }).join('') + '</div>';
+    });
   }
   function renderRolePicks() {
     function chips(arr, boxId, countId) {
@@ -160,7 +224,7 @@
       if (cnt) cnt.textContent = arr.length + ' selected';
       if (!box) return;
       box.innerHTML = arr.map(function (n) {
-        return '<span class="role-chip">' + n + ' <button type="button" data-n="' + n + '">×</button></span>';
+        return '<span class="role-chip">' + esc(n) + ' <button type="button" data-n="' + esc(n) + '">×</button></span>';
       }).join('');
       box.querySelectorAll('button').forEach(function (b) {
         b.onclick = function () {
@@ -168,6 +232,7 @@
           if (boxId === 'co-picked') state.cohosts = state.cohosts.filter(function (x) { return x !== n; });
           if (boxId === 'sup-picked') state.supervisors = state.supervisors.filter(function (x) { return x !== n; });
           if (boxId === 'help-picked') state.helpers = state.helpers.filter(function (x) { return x !== n; });
+          if (boxId === 'rank-picked') state.rankers = state.rankers.filter(function (x) { return x !== n; });
           renderRolePicks();
         };
       });
@@ -175,19 +240,65 @@
     chips(state.cohosts, 'co-picked', 'co-count');
     chips(state.supervisors, 'sup-picked', 'sup-count');
     chips(state.helpers, 'help-picked', 'help-count');
+    chips(state.rankers, 'rank-picked', 'rank-count');
   }
-  function wireRoleSearch(inputId, arrRef) {
-    var inp = document.getElementById(inputId); if (!inp) return;
+  function wireRoleSearch(inputId, listId, key) {
+    var inp = document.getElementById(inputId);
+    var box = document.getElementById(listId);
+    if (!inp || !box) return;
+    function paint() {
+      var q = (inp.value || '').trim().toLowerCase().replace(/^@/, '');
+      loadServerPlayers(false).then(function (players) {
+        var shown = players.filter(function (p) { return !q || p.username.toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
+        var exact = q && players.some(function (p) { return p.username.toLowerCase() === q; });
+        var html = '';
+        if (!shown.length) {
+          html = q
+            ? '<button type="button" class="suggest-add" data-add="1">Press Enter to add @' + esc(q) + '</button>'
+            : '<p class="muted" style="margin:0.35rem 0">No one in the server yet.</p>';
+        } else {
+          html = shown.map(function (p) {
+            var on = state[key].some(function (n) { return n.toLowerCase() === p.username.toLowerCase(); });
+            return '<button type="button" class="suggest-row' + (on ? ' on' : '') + '" data-u="' + esc(p.username) + '"><span>@' + esc(p.username) + '</span><em><span class="tag">In server</span>' + (p.rank ? ' · ' + esc(p.rank) : '') + '</em></button>';
+          }).join('');
+          if (q && !exact) html += '<button type="button" class="suggest-add" data-add="1">Press Enter to add @' + esc(q) + '</button>';
+        }
+        box.innerHTML = html;
+        box.querySelectorAll('[data-u]').forEach(function (b) {
+          b.onclick = function () {
+            var n = b.getAttribute('data-u');
+            var i = state[key].findIndex(function (x) { return x.toLowerCase() === n.toLowerCase(); });
+            if (i >= 0) state[key].splice(i, 1); else state[key].push(n);
+            inp.value = '';
+            renderRolePicks();
+            paint();
+          };
+        });
+        var add = box.querySelector('[data-add]');
+        if (add) add.onclick = function () { commitTyped(); };
+      });
+    }
+    function commitTyped() {
+      var n = (inp.value || '').trim().replace(/^@/, '');
+      if (!n) return;
+      if (!state[key].some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) state[key].push(n);
+      inp.value = '';
+      renderRolePicks();
+      paint();
+    }
+    inp.oninput = function () { paint(); };
+    inp.onfocus = function () { loadServerPlayers(true).then(paint); };
     inp.onkeydown = function (e) {
-      if (e.key !== 'Enter') return; e.preventDefault();
-      var n = (inp.value || '').trim().replace(/^@/, ''); if (!n) return;
-      if (arrRef === 'co' && state.cohosts.indexOf(n) < 0) state.cohosts.push(n);
-      if (arrRef === 'sup' && state.supervisors.indexOf(n) < 0) state.supervisors.push(n);
-      if (arrRef === 'help' && state.helpers.indexOf(n) < 0) state.helpers.push(n);
-      inp.value = ''; renderRolePicks();
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      commitTyped();
     };
+    window.__guildoraRolePaint = window.__guildoraRolePaint || {};
+    window.__guildoraRolePaint[key] = paint;
+    paint();
   }
   function createSession() {
+    if (!canHost()) return;
     var type = (document.getElementById('h-type') && document.getElementById('h-type').value) || 'Training';
     var place = ((document.getElementById('h-place') && document.getElementById('h-place').value) || '').trim();
     var placeId = place || null; var jobId = null; var offline = false;
@@ -198,10 +309,10 @@
       startsAt: Date.now(), createdAt: Date.now(), updatedAt: Date.now(), placeId: placeId, jobId: jobId, offline: offline,
       phases: DEFAULT_PHASES.map(function (p) { return { id: p.id, name: p.name, outcome: !!p.outcome, status: 'idle', startedAt: null }; }),
       activePhase: null, attendees: [], checks: {}, grades: {},
-      admin: { cohosts: state.cohosts.slice(), supervisors: state.supervisors.slice(), helpers: state.helpers.slice() },
+      admin: { cohosts: state.cohosts.slice(), supervisors: state.supervisors.slice(), helpers: state.helpers.slice(), rankers: state.rankers.slice() },
       startedAt: null, endedAt: null
     };
-    var list = load(); list.unshift(sess); save(list); openSession(sess.id);
+    var list = load(); list.unshift(sess); save(list); openSession(sess.id); hookSoon(sess);
   }
 
   function openSession(id) {
@@ -231,9 +342,12 @@
       var m = Math.floor(secs / 60), sec = secs % 60;
       timer.textContent = m + ':' + String(sec).padStart(2, '0');
     } else timer.textContent = '';
+    var addBtn = document.getElementById('btn-add-att');
     var startBtn = document.getElementById('btn-start-sess');
     var endBtn = document.getElementById('btn-end-sess');
-    if (s.status === 'ready') { startBtn.classList.remove('hidden'); endBtn.classList.add('hidden'); }
+    if (addBtn) addBtn.classList.toggle('hidden', !canHost());
+    if (!canHost()) { startBtn.classList.add('hidden'); endBtn.classList.add('hidden'); }
+    else if (s.status === 'ready') { startBtn.classList.remove('hidden'); endBtn.classList.add('hidden'); }
     else if (s.status === 'ended') { startBtn.classList.add('hidden'); endBtn.classList.add('hidden'); }
     else { startBtn.classList.add('hidden'); endBtn.classList.remove('hidden'); }
 
@@ -245,8 +359,8 @@
       var status = p.status === 'done' ? 'Complete' : (p.status === 'running' ? 'In progress' : 'Not started');
       if (p.status === 'running' && p.startedAt) status = Math.floor((Date.now() - p.startedAt) / 60000) + 'm';
       var btn = '';
-      if (s.status === 'live' && !p.outcome && p.status === 'idle') btn = '<button type="button" data-phase="' + p.id + '">Start</button>';
-      else if (s.status === 'live' && !p.outcome && p.status === 'running') btn = '<button type="button" data-phase-end="' + p.id + '">End</button>';
+      if (s.status === 'live' && canHost() && !p.outcome && p.status === 'idle') btn = '<button type="button" data-phase="' + p.id + '">Start</button>';
+      else if (s.status === 'live' && canHost() && !p.outcome && p.status === 'running') btn = '<button type="button" data-phase-end="' + p.id + '">End</button>';
       return '<div class="' + cls + '"><div class="phase-name"><span class="phase-dot"></span>' + p.name +
         '</div><div class="phase-status">' + status + '</div>' + btn + '</div>';
     }).join('');
@@ -289,6 +403,7 @@
     (adm.cohosts || []).forEach(function (n) { adminHtml += adminRow(n, 'Co-host', 94); });
     (adm.supervisors || []).forEach(function (n) { adminHtml += adminRow(n, 'Supervisor', 91); });
     (adm.helpers || []).forEach(function (n) { adminHtml += adminRow(n, 'Helper', 89); });
+    (adm.rankers || []).forEach(function (n) { adminHtml += adminRow(n, 'Ranker', 90); });
     document.getElementById('admin-list').innerHTML = adminHtml;
 
     if (s.status === 'ended') {
@@ -306,6 +421,7 @@
   }
 
   function toggleCheck(username, phaseId) {
+    if (!canHost()) return;
     var s = getSess(state.activeId); if (!s || s.status === 'ended') return;
     var checks = Object.assign({}, s.checks || {});
     var userChecks = Object.assign({}, checks[username] || {});
@@ -315,23 +431,28 @@
     renderLive();
   }
   function startPhase(phaseId) {
-    var s = getSess(state.activeId); if (!s) return;
+    var s = getSess(state.activeId); if (!s || !canHost()) return;
     var phases = (s.phases || []).map(function (p) {
       if (p.id === phaseId) return Object.assign({}, p, { status: 'running', startedAt: Date.now() });
       if (p.status === 'running') return Object.assign({}, p, { status: 'done' });
       return p;
     });
-    updateSess(s.id, { phases: phases, activePhase: phaseId, status: 'live' }); renderLive();
+    updateSess(s.id, { phases: phases, activePhase: phaseId, status: 'live' }); renderLive(); hookSoon(getSess(s.id));
   }
   function endPhase(phaseId) {
-    var s = getSess(state.activeId); if (!s) return;
+    var s = getSess(state.activeId); if (!s || !canHost()) return;
     var phases = (s.phases || []).map(function (p) {
       if (p.id === phaseId) return Object.assign({}, p, { status: 'done' }); return p;
     });
-    updateSess(s.id, { phases: phases, activePhase: null }); renderLive();
+    updateSess(s.id, { phases: phases, activePhase: null }); renderLive(); hookSoon(getSess(s.id));
   }
-  function startSession() { updateSess(state.activeId, { status: 'live', live: true, startedAt: Date.now() }); renderLive(); }
+  function startSession() {
+    if (!canHost()) return;
+    var s = updateSess(state.activeId, { status: 'live', live: true, startedAt: Date.now() });
+    renderLive(); hookSoon(s);
+  }
   function endSession() {
+    if (!canHost()) return;
     var s = getSess(state.activeId); if (!s) return;
     var team = [s.host].concat((s.admin && s.admin.cohosts) || [], (s.admin && s.admin.supervisors) || [], (s.admin && s.admin.helpers) || []);
     team = team.filter(function (n, i, a) { return n && a.indexOf(n) === i; });
@@ -350,60 +471,94 @@
     });
     document.getElementById('btn-submit-grades').onclick = function () {
       updateSess(state.activeId, { status: 'ended', live: false, endedAt: Date.now(), grades: grades });
-      hideOv('grade-overlay'); renderLive(); renderCal();
+      hideOv('grade-overlay'); renderLive(); renderCal(); hookSoon(getSess(state.activeId));
     };
     showOv('grade-overlay');
   }
 
   async function openAddAtt() {
+    if (!canHost()) return;
     state.addPick = {};
     var list = document.getElementById('add-att-list');
-    list.innerHTML = '<p class="muted">Loading…</p>'; showOv('add-att-overlay');
+    var chips = document.getElementById('add-att-chips');
+    list.innerHTML = '<p class="muted">Loading players in your server…</p>';
+    showOv('add-att-overlay');
     var players = [];
-    try {
-      var res = await fetch(API + '/orgs/' + encodeURIComponent(org.id) + '/servers', { headers: headers() });
-      var data = await res.json().catch(function () { return {}; });
-      ((data && data.servers) || []).forEach(function (srv) {
-        (srv.playerList || []).forEach(function (p) {
-          var name = p.username || p.name;
-          if (name && !players.some(function (x) { return x.username === name; })) players.push({ username: name, rank: p.rank || '' });
-        });
+    try { players = await loadServerPlayers(true); } catch (e) {}
+    function paintChips() {
+      if (!chips) return;
+      var names = Object.keys(state.addPick);
+      chips.innerHTML = names.length
+        ? names.map(function (n) { return '<span class="role-chip">@' + esc(n) + '</span>'; }).join('')
+        : '<span class="muted">Nothing selected yet</span>';
+    }
+    function commitName(raw) {
+      var n = String(raw || '').trim().replace(/^@/, '');
+      if (!n) return;
+      var known = {};
+      players.forEach(function (p) { known[p.username.toLowerCase()] = 1; });
+      Object.keys(state.addPick).forEach(function (k) {
+        if (known[k.toLowerCase()]) return;
+        if (k.length < n.length && n.toLowerCase().indexOf(k.toLowerCase()) === 0) delete state.addPick[k];
       });
-    } catch (e) {}
+      state.addPick[n] = true;
+      paintChips();
+    }
     function paint(filter) {
-      var q = (filter || '').toLowerCase();
+      var q = String(filter || '').trim().toLowerCase().replace(/^@/, '');
       var shown = players.filter(function (p) { return !q || p.username.toLowerCase().indexOf(q) >= 0; });
-      if (!shown.length && q) {
-        list.innerHTML = '<div class="add-att-item sel"><input type="checkbox" checked disabled> Add <strong>@' + filter + '</strong></div>';
-        state.addPick[filter] = true; return;
+      var exact = shown.some(function (p) { return p.username.toLowerCase() === q; });
+      var html = '';
+      if (q && !exact) {
+        html += '<button type="button" class="suggest-add" id="add-typed">Press Enter to add @' + esc(q) + '</button>';
       }
-      if (!shown.length) { list.innerHTML = '<p class="muted">Type a username and press Enter.</p>'; return; }
-      list.innerHTML = shown.map(function (p) {
+      if (!shown.length && !q) {
+        html += '<p class="muted">Nobody detected in the server. Type the full username and press Enter.</p>';
+      }
+      html += shown.map(function (p) {
         var on = !!state.addPick[p.username];
-        return '<label class="add-att-item' + (on ? ' sel' : '') + '"><input type="checkbox" data-u="' + p.username + '"' + (on ? ' checked' : '') + '> @' + p.username + '</label>';
+        return '<label class="add-att-item' + (on ? ' sel' : '') + '"><input type="checkbox" data-u="' + esc(p.username) + '"' + (on ? ' checked' : '') + '> @' + esc(p.username) +
+          '<em class="tag" style="margin-left:auto;color:#4ade80;font-style:normal;font-size:0.72rem">In server</em>' +
+          (p.rank ? '<span class="muted">' + esc(p.rank) + '</span>' : '') + '</label>';
       }).join('');
+      list.innerHTML = html;
+      var typed = document.getElementById('add-typed');
+      if (typed) typed.onclick = function () { commitName(q); paint(q); };
       list.querySelectorAll('input[data-u]').forEach(function (inp) {
         inp.onchange = function () {
-          if (inp.checked) state.addPick[inp.getAttribute('data-u')] = true;
-          else delete state.addPick[inp.getAttribute('data-u')];
+          var name = inp.getAttribute('data-u');
+          if (inp.checked) state.addPick[name] = true;
+          else delete state.addPick[name];
+          paintChips();
+          inp.closest('.add-att-item').classList.toggle('sel', inp.checked);
         };
       });
+      paintChips();
     }
     paint('');
     var search = document.getElementById('add-att-search');
     search.value = '';
-    search.oninput = function () { paint(search.value.trim()); };
+    search.oninput = function () { paint(search.value); };
     search.onkeydown = function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); var n = search.value.trim().replace(/^@/, ''); if (n) { state.addPick[n] = true; paint(n); } }
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      var n = search.value.trim().replace(/^@/, '');
+      if (!n) return;
+      commitName(n);
+      search.value = '';
+      paint('');
     };
   }
   function confirmAddAtt() {
+    if (!canHost()) return;
     var s = getSess(state.activeId); if (!s) return;
     var people = (s.attendees || []).slice();
     Object.keys(state.addPick).forEach(function (name) {
-      if (!people.some(function (p) { return (p.username || p) === name; })) people.push({ username: name });
+      if (!name) return;
+      if (!people.some(function (p) { return String(p.username || p).toLowerCase() === name.toLowerCase(); })) people.push({ username: name });
     });
-    updateSess(s.id, { attendees: people }); hideOv('add-att-overlay'); renderLive();
+    var next = updateSess(s.id, { attendees: people });
+    hideOv('add-att-overlay'); renderLive(); hookSoon(next);
   }
 
   function softPull() {
@@ -440,15 +595,42 @@
     document.getElementById('opt-ondemand').classList.remove('selected');
   };
   document.getElementById('h-go').onclick = function (e) { e.preventDefault(); createSession(); };
-  wireRoleSearch('co-search', 'co'); wireRoleSearch('sup-search', 'sup'); wireRoleSearch('help-search', 'help');
+  wireRoleSearch('co-search', 'co-suggest', 'cohosts');
+  wireRoleSearch('sup-search', 'sup-suggest', 'supervisors');
+  wireRoleSearch('help-search', 'help-suggest', 'helpers');
+  wireRoleSearch('rank-search', 'rank-suggest', 'rankers');
   document.getElementById('live-back').onclick = function () { state.activeId = null; show('view-cal'); renderCal(); };
   document.getElementById('btn-start-sess').onclick = startSession;
   document.getElementById('btn-end-sess').onclick = endSession;
   document.getElementById('btn-add-att').onclick = openAddAtt;
+  var joinBtn = document.getElementById('btn-join-sess');
+  if (joinBtn) joinBtn.onclick = function () {
+    var s = getSess(state.activeId); if (!s) return;
+    var url = (typeof guildoraJoinUrl === 'function') ? guildoraJoinUrl(s) : ('/join?sid=' + encodeURIComponent(s.id));
+    window.open(url, '_blank', 'noopener');
+  };
+  var replayBtn = document.getElementById('btn-replay');
+  if (replayBtn) replayBtn.onclick = function () {
+    var s = getSess(state.activeId); if (!s) return;
+    var meta = document.getElementById('replay-meta');
+    var box = document.getElementById('replay-timeline');
+    if (meta) meta.textContent = (s.type || 'Session') + ' · @' + (s.host || '') + ' · ' + (s.status || '');
+    if (box) {
+      var rows = (s.phases || []).map(function (p) {
+        return '<div class="act-row" style="margin-bottom:0.4rem"><strong>' + esc(p.name) + '</strong><div class="muted">' + esc(p.status || 'idle') + '</div></div>';
+      }).join('');
+      var names = (s.attendees || []).map(function (p) { return '@' + esc(p.username || p.name || p); }).join(', ') || 'No attendees';
+      box.innerHTML = rows + '<p class="muted" style="margin-top:0.6rem">' + names + '</p>';
+    }
+    showOv('replay-overlay');
+  };
+  var replayClose = document.getElementById('replay-close');
+  if (replayClose) replayClose.onclick = function () { hideOv('replay-overlay'); };
   document.getElementById('add-att-cancel').onclick = function () { hideOv('add-att-overlay'); };
   document.getElementById('add-att-go').onclick = confirmAddAtt;
   document.getElementById('r-cancel').onclick = function () { hideOv('reserve-overlay'); };
   document.getElementById('r-save').onclick = function () {
+    if (!canHost()) return;
     var parts = state.reserveDay.split('-');
     var startsAt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), state.reserveHour, 0, 0).getTime();
     var type = document.getElementById('r-type').value || 'Training';
@@ -468,10 +650,11 @@
     state.weekAnchor = new Date(state.weekAnchor); state.weekAnchor.setDate(state.weekAnchor.getDate() + 7); renderCal();
   };
   document.getElementById('wk-today').onclick = function () { state.weekAnchor = startOfWeek(new Date()); renderCal(); };
-  ['grade-overlay', 'reserve-overlay', 'add-att-overlay'].forEach(function (id) {
+  ['grade-overlay', 'reserve-overlay', 'add-att-overlay', 'replay-overlay'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener('click', function (e) { if (e.target === el) hideOv(id); });
   });
+  applyHostGate();
   renderCal(); softPull();
   setInterval(function () { softPull(); if (state.activeId) renderLive(); }, 2500);
 })();

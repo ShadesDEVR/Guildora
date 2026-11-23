@@ -1,6 +1,6 @@
 const RESERVED = {
   login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
-  admin: 1, account: 1, staff: 1, index: 1, home: 1, "platform-admin": 1, "user-settings": 1
+  admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1
 };
 
 const PAGES = {
@@ -11,7 +11,8 @@ const PAGES = {
   terms: "/terms.html",
   privacy: "/privacy.html",
   admin: "/platform-admin.html",
-  account: "/user-settings.html"
+  account: "/user-settings.html",
+  join: "/join.html"
 };
 
 const TABS = {
@@ -36,7 +37,9 @@ const TABS = {
   plans: "/org-plans.html",
   alliances: "/org-alliances.html",
   sports: "/org-sports.html",
-  manage: "/org-admin.html"
+  manage: "/org-admin.html",
+  logbook: "/org-logbook.html",
+  easyhook: "/org-easyhook.html"
 };
 
 async function serve(env, request, filePath) {
@@ -89,12 +92,96 @@ async function robloxApi(request, url) {
   return new Response(JSON.stringify({ ok: true, userId, owned, pass, status: ownedRes.status }), { headers });
 }
 
+async function discordHook(request) {
+  const headers = {
+    "content-type": "application/json",
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "content-type",
+    "access-control-allow-methods": "POST,OPTIONS"
+  };
+  if (request.method === "OPTIONS") return new Response(null, { headers });
+  if (request.method !== "POST") {
+    return new Response(JSON.stringify({ ok: false, error: "POST only" }), { status: 405, headers });
+  }
+  let body = {};
+  try { body = await request.json(); } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: "Bad JSON" }), { status: 400, headers });
+  }
+  const webhook = String(body.webhook || "").trim();
+  if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[^/\s]+\/?$/.test(webhook)) {
+    return new Response(JSON.stringify({ ok: false, error: "Paste a Discord webhook URL" }), { status: 400, headers });
+  }
+  const payload = body.payload && typeof body.payload === "object" ? body.payload : null;
+  if (!payload || !Array.isArray(payload.embeds)) {
+    return new Response(JSON.stringify({ ok: false, error: "Missing embed" }), { status: 400, headers });
+  }
+  const shots = {};
+  const faces = Array.isArray(body.faces) ? body.faces.slice(0, 8) : [];
+  const names = [];
+  faces.forEach(function (f) {
+    const name = String((f && f.username) || "").replace(/^@/, "").trim().slice(0, 32);
+    if (name && !names.some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) names.push(name);
+  });
+  await Promise.all(names.map(async function (name) {
+    try {
+      const found = await fetch("https://users.roblox.com/v1/usernames/users", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ usernames: [name], excludeBannedUsers: false })
+      });
+      const data = await found.json();
+      const id = data && data.data && data.data[0] && data.data[0].id;
+      if (!id) return;
+      const th = await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=" + id + "&size=150x150&format=Png&isCircular=false");
+      const tj = await th.json();
+      const img = tj && tj.data && tj.data[0] && tj.data[0].imageUrl;
+      if (img) shots[name.toLowerCase()] = img;
+    } catch (e) {}
+  }));
+  if (payload.embeds[0] && faces[0]) {
+    const hostShot = shots[String(faces[0].username || "").replace(/^@/, "").toLowerCase()];
+    if (hostShot && !payload.embeds[0].thumbnail) payload.embeds[0].thumbnail = { url: hostShot };
+  }
+  const staffEmbeds = [];
+  faces.forEach(function (f) {
+    const name = String(f.username || "").replace(/^@/, "").trim();
+    if (!name) return;
+    staffEmbeds.push({
+      author: { name: (f.role || "Staff") + "  @" + name, icon_url: shots[name.toLowerCase()] || undefined },
+      color: 0x111827
+    });
+  });
+  if (staffEmbeds.length && payload.embeds.length) {
+    const last = payload.embeds.pop();
+    staffEmbeds.forEach(function (embed) {
+      if (payload.embeds.length < 9) payload.embeds.push(embed);
+    });
+    payload.embeds.push(last);
+  }
+  if (payload.embeds.length > 10) payload.embeds = payload.embeds.slice(0, 10);
+  let endpoint = webhook.replace(/\/$/, "");
+  const messageId = String(body.messageId || "").replace(/[^\d]/g, "");
+  const method = messageId ? "PATCH" : "POST";
+  endpoint += messageId ? "/messages/" + messageId : "?wait=true";
+  const res = await fetch(endpoint, {
+    method: method,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(function () { return {}; });
+  if (!res.ok) {
+    return new Response(JSON.stringify({ ok: false, error: (data && data.message) || "Discord rejected the webhook" }), { status: 400, headers });
+  }
+  return new Response(JSON.stringify({ ok: true, id: (data && data.id) || messageId || "" }), { headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
     const last = parts[parts.length - 1] || "";
     if (parts[0] === "api" && parts[1] === "roblox") return robloxApi(request, url);
+    if (parts[0] === "api" && parts[1] === "discord") return discordHook(request);
     if (!parts.length || (parts.length === 1 && (parts[0] === "home" || parts[0] === "index"))) {
       return serve(env, request, "/index.html");
     }

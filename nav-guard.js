@@ -16,10 +16,12 @@
     'org-alliances.html': '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     'org-appeals.html': '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>',
     'org-history.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    'org-logbook.html': '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
     'org-rules.html': '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
     'org-sports.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3c2 2.5 2 15.5 0 18M3 12h18"/></svg>',
     'org-badges.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2"/></svg>',
     'org-plans.html': '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+    'org-easyhook.html': '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
     'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>'
   };
   var ORDER = [
@@ -27,8 +29,8 @@
     ['org-quotas.html', 'Quotas'], ['org-leaderboard.html', 'Leaderboard'], ['org-servers.html', 'Servers'],
     ['org-sessions.html', 'Sessions'], ['org-modcalls.html', 'Mod Calls'], ['org-notices.html', 'Notices'],
     ['org-users.html', 'Staff'], ['org-lookup.html', 'Lookup'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
-    ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-rules.html', 'Rules'],
-    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-settings.html', 'Settings']
+    ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-logbook.html', 'Logbook'], ['org-rules.html', 'Rules'],
+    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-easyhook.html', 'Easy Hook'], ['org-settings.html', 'Settings']
   ];
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
@@ -54,7 +56,8 @@
       modcalls: 'org-modcalls.html', notices: 'org-notices.html', staff: 'org-users.html', lookup: 'org-lookup.html',
       profile: 'org-profile.html', alliances: 'org-alliances.html', appeals: 'org-appeals.html', history: 'org-history.html',
       rules: 'org-rules.html', ranks: 'org-ranks.html', badges: 'org-badges.html', plans: 'org-plans.html',
-      settings: 'org-settings.html', manage: 'org-admin.html', sports: 'org-sports.html'
+      settings: 'org-settings.html', manage: 'org-admin.html', sports: 'org-sports.html',
+      logbook: 'org-logbook.html', easyhook: 'org-easyhook.html'
     };
     if (map[last]) return map[last];
     if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';

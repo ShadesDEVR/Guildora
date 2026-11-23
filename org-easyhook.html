@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy Hook | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=21">
+  <style>
+    .hook-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr); gap: 1rem; align-items: start; }
+    @media (max-width: 900px) { .hook-grid { grid-template-columns: 1fr; } }
+    .hook-card { background: #12141c; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 1rem 1.05rem 1.15rem; }
+    .hook-card h2 { margin: 0 0 0.35rem; font-size: 1rem; }
+    .hook-card p.lead { margin: 0 0 0.8rem; color: #94a3b8; font-size: 0.84rem; }
+    .hook-card label { display: block; margin: 0.7rem 0 0.28rem; font-size: 0.75rem; color: #94a3b8; font-weight: 600; }
+    .hook-card input, .hook-card textarea { width: 100%; box-sizing: border-box; background: #0c0e16; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.6rem 0.7rem; font: 500 0.88rem/1.4 Inter, system-ui, sans-serif; }
+    .hook-card textarea { min-height: 72px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .hook-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.9rem; }
+    .switch-line { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.85rem; padding: 0.7rem 0.75rem; border-radius: 12px; background: #0c0e16; }
+    .lock { border: 1px dashed rgba(251,191,36,0.45); background: rgba(251,191,36,0.06); border-radius: 14px; padding: 0.9rem 1rem; margin-bottom: 0.9rem; }
+    .lock strong { color: #fbbf24; }
+    .dc { background: #1e1f22; border-radius: 12px; padding: 0.85rem; color: #dbdee1; font-size: 0.84rem; }
+    .dc .who { display: flex; gap: 0.55rem; align-items: center; margin-bottom: 0.45rem; font-weight: 700; }
+    .dc .who img { width: 36px; height: 36px; border-radius: 50%; }
+    .dc .emb { margin-left: 2.6rem; border-left: 4px solid #fbbf24; background: #2b2d31; border-radius: 4px; padding: 0.65rem 0.75rem; }
+    .dc .emb h3 { margin: 0 0 0.35rem; color: #f2f3f5; font-size: 0.95rem; }
+    .dc .bar { font-family: ui-monospace, monospace; letter-spacing: 0.04em; color: #fbbf24; }
+    .dc img.banner { width: 100%; border-radius: 6px; margin-top: 0.55rem; display: block; height: 92px; object-fit: cover; }
+    .dc .foot { margin: 0.45rem 0 0 2.6rem; font-size: 0.68rem; color: #949ba4; }
+    .note { font-size: 0.78rem; color: #86efac; min-height: 1.1rem; margin-top: 0.55rem; }
+    .note.bad { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
+      <nav class="side-nav"></nav>
+      <div class="user-area">
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Easy Hook</h1>
+          <p class="org-page-sub">Premium · Discord webhook for messages and live session alerts</p>
+        </div>
+      </div>
+      <div id="hook-lock" class="lock hidden"><strong>Premium</strong> unlocks Easy Hook. Upgrade this organization on Plans, then paste your webhook here.</div>
+      <div class="hook-grid">
+        <div>
+          <div class="hook-card">
+            <h2>Webhook</h2>
+            <p class="lead">Paste a Discord channel webhook. Guildora never shows it in the session embed.</p>
+            <label for="eh-url">Webhook URL</label>
+            <input id="eh-url" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…">
+            <div class="row2">
+              <div>
+                <label for="eh-name">Profile name</label>
+                <input id="eh-name" placeholder="Guildora">
+              </div>
+              <div>
+                <label for="eh-avatar">Profile picture URL</label>
+                <input id="eh-avatar" placeholder="https://…">
+              </div>
+            </div>
+            <label for="eh-content">Message</label>
+            <textarea id="eh-content" placeholder="Optional text above the embed"></textarea>
+            <div class="switch-line">
+              <div>
+                <strong style="font-size:0.88rem">Session alerts</strong>
+                <div class="muted" style="font-size:0.75rem">Post SESSION ALERT when a session starts, and edit it as phases and attendees change.</div>
+              </div>
+              <input id="eh-alerts" type="checkbox" checked>
+            </div>
+            <div class="hook-actions">
+              <button type="button" class="btn btn-primary" id="eh-save">Save</button>
+              <button type="button" class="btn btn-ghost" id="eh-test">Send test</button>
+            </div>
+            <div class="note" id="eh-note"></div>
+          </div>
+          <div class="hook-card" style="margin-top:0.8rem">
+            <h2>Custom embed</h2>
+            <p class="lead">Send one embed now. Session alerts use the Guildora template instead of this.</p>
+            <label for="eh-title">Embed title</label>
+            <input id="eh-title" placeholder="Announcement">
+            <label for="eh-desc">Embed text</label>
+            <textarea id="eh-desc" placeholder="What should Discord show?"></textarea>
+            <div class="row2">
+              <div>
+                <label for="eh-color">Color</label>
+                <input id="eh-color" type="color" value="#3b82f6">
+              </div>
+              <div>
+                <label for="eh-when">Time</label>
+                <input id="eh-when" type="datetime-local">
+              </div>
+            </div>
+            <label for="eh-image">Embed image URL</label>
+            <input id="eh-image" placeholder="https://…">
+            <div class="hook-actions">
+              <button type="button" class="btn btn-primary" id="eh-send">Send embed</button>
+            </div>
+          </div>
+        </div>
+        <div class="hook-card">
+          <h2>Session alert preview</h2>
+          <p class="lead">This is what the channel gets. The bar fills as the phase changes. Host, co-hosts, helpers, supervisors and ranker get a profile picture.</p>
+          <div class="dc" id="eh-preview"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js?v=15"></script>
+  <script src="nav-guard.js?v=41"></script>
+  <script src="session-hook.js?v=1"></script>
+  <script src="easyhook-page.js?v=1"></script>
+  <script src="guildora-assistant.js?v=6"></script>
+  <script src="/site-shell.js?v=18"></script>
+</body>
+</html>

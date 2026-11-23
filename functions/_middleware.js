@@ -5,7 +5,7 @@ export async function onRequest(context) {
   const last = parts[parts.length - 1] || "";
   const reserved = {
     login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
-    admin: 1, account: 1, staff: 1, index: 1,
+    admin: 1, account: 1, staff: 1, index: 1, join: 1,
     "platform-admin": 1, "user-settings": 1
   };
 
@@ -69,7 +69,8 @@ export async function onRequest(context) {
     "terms": "/terms.html",
     "privacy": "/privacy.html",
     "admin": "/platform-admin.html",
-    "orgs": "/orgs.html"
+    "orgs": "/orgs.html",
+    "join": "/join.html"
   };
 
   if (parts.length === 1 && bareFiles[last]) return serveHtml(bareFiles[last]);
@@ -104,7 +105,9 @@ export async function onRequest(context) {
     plans: "/org-plans.html",
     alliances: "/org-alliances.html",
     sports: "/org-sports.html",
-    manage: "/org-admin.html"
+    manage: "/org-admin.html",
+    logbook: "/org-logbook.html",
+    easyhook: "/org-easyhook.html"
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {

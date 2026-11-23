@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css?v=7">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=12">
-  <link rel="stylesheet" href="sessions-ui.css?v=6">
+  <link rel="stylesheet" href="sessions-ui.css?v=7">
   <link rel="stylesheet" href="sessions-live.css?v=3">
 </head>
 <body>
@@ -102,23 +102,34 @@
           <label>Place / game ID <span class="muted">(optional — from Roblox game URL)</span></label>
           <input type="text" id="h-place" placeholder="e.g. 1234567890" autocomplete="off">
           <div id="place-hints" class="place-hints"></div>
+          <div id="server-now" class="server-now"></div>
           <div class="admin-section">
             <h3>Administration</h3>
+            <p class="muted">Pick people already in your Roblox server. Typing only filters. Press Enter to add a full username.</p>
             <div class="role-grid">
               <div class="role-box">
                 <div class="role-head">Co-host <span class="muted" id="co-count">0 selected</span></div>
-                <input type="text" class="role-search" id="co-search" placeholder="Type full name, press Enter">
+                <input type="text" class="role-search" id="co-search" placeholder="Search players in server" autocomplete="off" spellcheck="false">
+                <div class="role-suggest" id="co-suggest"></div>
                 <div class="role-picked" id="co-picked"></div>
               </div>
               <div class="role-box">
                 <div class="role-head">Supervisor <span class="muted" id="sup-count">0 selected</span></div>
-                <input type="text" class="role-search" id="sup-search" placeholder="Type full name, press Enter">
+                <input type="text" class="role-search" id="sup-search" placeholder="Search players in server" autocomplete="off" spellcheck="false">
+                <div class="role-suggest" id="sup-suggest"></div>
                 <div class="role-picked" id="sup-picked"></div>
               </div>
               <div class="role-box">
                 <div class="role-head">Helpers <span class="muted" id="help-count">0 selected</span></div>
-                <input type="text" class="role-search" id="help-search" placeholder="Type full name, press Enter">
+                <input type="text" class="role-search" id="help-search" placeholder="Search players in server" autocomplete="off" spellcheck="false">
+                <div class="role-suggest" id="help-suggest"></div>
                 <div class="role-picked" id="help-picked"></div>
+              </div>
+              <div class="role-box">
+                <div class="role-head">Ranker <span class="muted" id="rank-count">0 selected</span></div>
+                <input type="text" class="role-search" id="rank-search" placeholder="Search players in server" autocomplete="off" spellcheck="false">
+                <div class="role-suggest" id="rank-suggest"></div>
+                <div class="role-picked" id="rank-picked"></div>
               </div>
             </div>
           </div>
@@ -212,7 +223,7 @@
       <div class="overlay" id="add-att-overlay">
         <div class="modal" style="max-width:440px">
           <h2>Add attendees</h2>
-          <p class="muted">Pick from online players, or type a full username and press <strong>Enter</strong>.</p>
+          <p class="muted">Pick players from the server. A name is added only when you check it or press Enter on the full username.</p>
           <input type="text" id="add-att-search" placeholder="Type username… then Enter" autocomplete="off" spellcheck="false">
           <div id="add-att-chips" class="role-picked" style="min-height:28px;margin:0.45rem 0 0.55rem"></div>
           <div id="add-att-list" class="add-att-list"></div>
@@ -225,14 +236,15 @@
     </main>
   </div>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
   <script src="avatars.js?v=1"></script>
   <script src="game-connector.js?v=3"></script>
-  <script src="nav-guard.js?v=40"></script>
-  <script src="sessions-page.js?v=12"></script>
+  <script src="nav-guard.js?v=41"></script>
+  <script src="session-hook.js?v=1"></script>
+  <script src="sessions-page.js?v=13"></script>
   <script src="sessions-pfp.js?v=1"></script>
 
   <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=17"></script>
+  <script src="/site-shell.js?v=18"></script>
 </body>
 </html>

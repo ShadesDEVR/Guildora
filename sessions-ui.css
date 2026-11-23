@@ -110,6 +110,7 @@
   background: linear-gradient(135deg, rgba(167,139,250,0.16), rgba(139,92,246,0.08)); color: #ddd6fe;
 }
 .cal-slot.ended { opacity: 0.4; border-style: solid; }
+.cal-slot.quiet { opacity: 0.4; pointer-events: none; cursor: default; }
 
 .live-strip {
   margin-top: 1.35rem;
@@ -150,7 +151,7 @@
 }
 .admin-section { margin-top: 1.35rem; }
 .admin-section h3 { font-size: 0.95rem; color: #e2e8f0; margin: 0 0 0.7rem; font-weight: 700; }
-.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+.role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
 @media (max-width: 800px) { .role-grid { grid-template-columns: 1fr; } }
 .role-box {
   background: linear-gradient(180deg, #151a27 0%, #11151f 100%);
@@ -320,4 +321,16 @@
 .add-att-item:hover, .add-att-item.sel { background: rgba(79,110,247,0.12); }
 .add-att-item input { accent-color: #4f6ef7; }
 .hidden { display: none !important; }
+.server-now { margin: 0.9rem 0 0.2rem; background: #121722; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 0.85rem 0.95rem; }
+.server-now-head { font-size: 0.78rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.45rem; }
+.server-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.server-pill { background: #0c1018; border: 1px solid rgba(255,255,255,0.06); border-radius: 999px; padding: 0.28rem 0.65rem; color: #e2e8f0; font-size: 0.78rem; font-weight: 600; }
+.server-pill em { color: #4ade80; font-style: normal; font-weight: 700; margin-left: 0.35rem; font-size: 0.68rem; }
+.role-suggest { display: flex; flex-direction: column; gap: 0.12rem; margin-top: 0.4rem; max-height: 168px; overflow: auto; }
+.suggest-row, .suggest-add { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; width: 100%; text-align: left; background: transparent; border: 0; color: #e2e8f0; padding: 0.4rem 0.35rem; border-radius: 8px; cursor: pointer; font: 600 0.8rem/1.2 Inter, system-ui, sans-serif; }
+.suggest-row:hover, .suggest-row.on { background: rgba(59,130,246,0.14); }
+.suggest-row em { color: #94a3b8; font-style: normal; font-weight: 500; font-size: 0.72rem; }
+.suggest-row .tag, .add-att-item .tag { color: #4ade80; font-size: 0.68rem; font-weight: 700; }
+.suggest-add { color: #93c5fd; }
+body.sess-watch #btn-host, body.sess-watch #btn-add-att, body.sess-watch #btn-start-sess, body.sess-watch #btn-end-sess { display: none !important; }
 .org-workspace .btn-sess, .org-workspace a.btn-sess { text-decoration: none !important; }

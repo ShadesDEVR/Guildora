@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logbook | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=21">
+  <style>
+    .lb-card { background: #12141c; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 1rem 1.05rem 1.15rem; margin-bottom: 0.9rem; }
+    .lb-card h2 { margin: 0 0 0.7rem; font-size: 1rem; }
+    .types { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.7rem; }
+    .types button { border: 1px solid rgba(255,255,255,0.08); background: #0c0e16; color: #cbd5e1; border-radius: 999px; padding: 0.35rem 0.7rem; font: 600 0.78rem Inter, system-ui, sans-serif; cursor: pointer; }
+    .types button.on { background: rgba(59,130,246,0.18); color: #dbeafe; border-color: rgba(59,130,246,0.4); }
+    .lb-card input, .lb-card textarea { width: 100%; box-sizing: border-box; background: #0c0e16; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.6rem 0.7rem; font: 500 0.88rem/1.4 Inter, system-ui, sans-serif; margin-bottom: 0.55rem; }
+    .entry { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.75rem 0.2rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .entry strong { font-size: 0.92rem; }
+    .entry .meta { color: #94a3b8; font-size: 0.75rem; margin-top: 0.15rem; }
+    .pill { font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 0.18rem 0.5rem; background: rgba(248,113,113,0.15); color: #fca5a5; height: fit-content; }
+    .pill.note { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
+      <nav class="side-nav"></nav>
+      <div class="user-area">
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">Logbook</h1>
+          <p class="org-page-sub">Warnings, notes and actions for this group</p>
+        </div>
+      </div>
+      <div class="lb-card" id="lb-form">
+        <h2>New entry</h2>
+        <div class="types" id="lb-types"></div>
+        <input id="lb-user" placeholder="Username" autocomplete="off">
+        <textarea id="lb-reason" placeholder="Reason" rows="2"></textarea>
+        <button type="button" class="btn btn-primary" id="lb-add">Create entry</button>
+      </div>
+      <div class="lb-card">
+        <h2>Entries</h2>
+        <input id="lb-search" placeholder="Search entries">
+        <div id="lb-list"></div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js?v=15"></script>
+  <script src="nav-guard.js?v=41"></script>
+  <script src="logbook-page.js?v=1"></script>
+  <script src="guildora-assistant.js?v=6"></script>
+  <script src="/site-shell.js?v=18"></script>
+</body>
+</html>
