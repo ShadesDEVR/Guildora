@@ -55,6 +55,41 @@
   function isLive(s) {
     return !!(s && s.status !== 'ended' && (s.live || s.status === 'live' || s.status === 'active' || s.status === 'ready'));
   }
+  var SESSION_LIFE = 24 * 60 * 60 * 1000;
+  function sessionClock(s) {
+    if (!s) return 0;
+    if (s.status === 'reserved') return Number(s.startsAt) || 0;
+    return Number(s.startedAt) || Number(s.createdAt) || Number(s.startsAt) || 0;
+  }
+  function expireSessions() {
+    var list = load();
+    var now = Date.now();
+    var ended = [];
+    var changed = false;
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (!s || s.status === 'ended') continue;
+      var t = sessionClock(s);
+      if (!t || now - t < SESSION_LIFE) continue;
+      var phases = (s.phases || []).map(function (p) {
+        if (p && p.status === 'running') return Object.assign({}, p, { status: 'done' });
+        return p;
+      });
+      var next = Object.assign({}, s, {
+        status: 'ended', live: false, endedAt: now, autoEnded: true,
+        activePhase: null, phases: phases, updatedAt: now
+      });
+      list[i] = next;
+      ended.push(next);
+      changed = true;
+    }
+    if (changed) {
+      save(list);
+      try { renderCal(); if (state.activeId) renderLive(); } catch (e) {}
+    }
+    ended.forEach(function (s) { if (s.discordMessageId) hookSoon(s); });
+    return changed;
+  }
   function isAdminUser() {
     try {
       if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return true;
@@ -71,7 +106,7 @@
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' })[c];
+      return '&#' + c.charCodeAt(0) + ';';
     });
   }
   var serverCache = { at: 0, players: [] };
@@ -333,10 +368,11 @@
     var st = document.getElementById('live-status');
     var meta = document.getElementById('live-meta');
     var timer = document.getElementById('live-timer');
-    if (s.status === 'ended') { st.textContent = 'Ended'; st.className = 'badge soft'; }
+    if (s.status === 'ended') { st.textContent = s.autoEnded ? 'Ended after 24h' : 'Ended'; st.className = 'badge soft'; }
     else if (s.status === 'ready') { st.textContent = 'Ready to start'; st.className = 'badge warn'; }
     else { st.textContent = 'Live'; st.className = 'badge'; }
-    meta.textContent = (s.placeId ? s.placeId + ' · ' : '') + '@' + (s.host || '');
+    meta.textContent = (s.placeId && String(s.placeId).indexOf('offline') !== 0 ? s.placeId + ' · ' : '') + '@' + (s.host || '');
+    if (s.autoEnded) meta.textContent += ' · closed automatically';
     if (s.startedAt && s.status !== 'ended') {
       var secs = Math.floor((Date.now() - s.startedAt) / 1000);
       var m = Math.floor(secs / 60), sec = secs % 60;
@@ -431,7 +467,7 @@
     renderLive();
   }
   function startPhase(phaseId) {
-    var s = getSess(state.activeId); if (!s || !canHost()) return;
+    var s = getSess(state.activeId); if (!s || !canHost() || s.status === 'ended') return;
     var phases = (s.phases || []).map(function (p) {
       if (p.id === phaseId) return Object.assign({}, p, { status: 'running', startedAt: Date.now() });
       if (p.status === 'running') return Object.assign({}, p, { status: 'done' });
@@ -576,6 +612,7 @@
         var merged = Object.keys(byId).map(function (k) { return byId[k]; });
         merged.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
         try { localStorage.setItem(key, JSON.stringify(merged)); } catch (e) {}
+        expireSessions();
         if (state.activeId) renderLive(); renderCal();
       }).catch(function () {});
   }
@@ -654,7 +691,9 @@
     var el = document.getElementById(id);
     if (el) el.addEventListener('click', function (e) { if (e.target === el) hideOv(id); });
   });
+  expireSessions();
   applyHostGate();
   renderCal(); softPull();
-  setInterval(function () { softPull(); if (state.activeId) renderLive(); }, 2500);
+  setInterval(function () { if (state.activeId) renderLive(); }, 1000);
+  setInterval(function () { expireSessions(); softPull(); }, 15000);
 })();

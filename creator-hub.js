@@ -19,7 +19,7 @@
   function write(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   function esc(s) {
     return String(s || '').replace(/[&<>"]/g, function (c) {
-      return { '&': '&', '<': '<', '>': '>', '"': '"' }[c];
+      return '&#' + c.charCodeAt(0) + ';';
     });
   }
   function admin() {

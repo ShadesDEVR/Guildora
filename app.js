@@ -1281,7 +1281,7 @@ function orgIconHtml(org, size) {
 /* Modals */
 function guildoraText(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
-    return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c];
+    return '&#' + c.charCodeAt(0) + ';';
   });
 }
 function guildoraAlert(message, title) {
