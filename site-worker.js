@@ -1,3 +1,4 @@
+import { postCard, facesApi } from "./card-api.js";
 const RESERVED = {
   login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
   admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1
@@ -115,6 +116,13 @@ async function discordHook(request) {
   if (!payload || !Array.isArray(payload.embeds)) {
     return new Response(JSON.stringify({ ok: false, error: "Missing embed" }), { status: 400, headers });
   }
+  const imageB64 = String(body.image || "").replace(/^data:image\/\w+;base64,/, "");
+  if (imageB64) {
+    if (payload.embeds[0]) payload.embeds[0].image = { url: "attachment://session-card.png" };
+    payload.embeds = payload.embeds.slice(0, 1);
+    payload.attachments = [{ id: 0, filename: "session-card.png" }];
+    return postCard(webhook, body.messageId, payload, imageB64, headers);
+  }
   const shots = {};
   const faces = Array.isArray(body.faces) ? body.faces.slice(0, 8) : [];
   const names = [];
@@ -181,6 +189,7 @@ export default {
     const parts = url.pathname.split("/").filter(Boolean);
     const last = parts[parts.length - 1] || "";
     if (parts[0] === "api" && parts[1] === "roblox") return robloxApi(request, url);
+    if (parts[0] === "api" && parts[1] === "faces") return facesApi(url);
     if (parts[0] === "api" && parts[1] === "discord") return discordHook(request);
     if (!parts.length || (parts.length === 1 && (parts[0] === "home" || parts[0] === "index"))) {
       return serve(env, request, "/index.html");

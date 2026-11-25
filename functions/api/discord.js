@@ -1,3 +1,5 @@
+import { postCard } from "../../card-api.js";
+
 function json(data, status) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
@@ -47,6 +49,16 @@ export async function onRequest(context) {
   }
   const payload = body.payload && typeof body.payload === "object" ? body.payload : null;
   if (!payload || !Array.isArray(payload.embeds)) return json({ ok: false, error: "Missing embed" }, 400);
+  const imageB64 = String(body.image || "").replace(/^data:image\/\w+;base64,/, "");
+  if (imageB64) {
+    if (payload.embeds[0]) payload.embeds[0].image = { url: "attachment://session-card.png" };
+    payload.embeds = payload.embeds.slice(0, 1);
+    payload.attachments = [{ id: 0, filename: "session-card.png" }];
+    return postCard(webhook, body.messageId, payload, imageB64, {
+      "content-type": "application/json",
+      "access-control-allow-origin": "*"
+    });
+  }
   const shots = await headshots(body.faces);
   const faces = Array.isArray(body.faces) ? body.faces.slice(0, 8) : [];
   if (payload.embeds[0] && faces[0]) {

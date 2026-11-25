@@ -31,16 +31,19 @@
   }
   function paintPreview() {
     var box = document.getElementById('eh-preview');
-    if (!box) return;
-    var who = readForm().username || 'Guildora';
-    box.innerHTML =
-      '<div class="who"><img src="logo.png" alt=""><div>' + who + '<div style="font-weight:500;color:#949ba4;font-size:0.72rem">now</div></div></div>' +
-      '<div class="emb"><h3>SESSION ALERT</h3><div><strong>Session hosted by @' + (user || 'Host') + '</strong><br>Click HERE to join.</div>' +
-      '<div class="bar" style="margin-top:0.45rem">▰▱▱▱ &nbsp; Briefing</div>' +
-      '<img class="banner" src="session-banner.png" alt="Yellow over blue banner"></div>' +
-      '<div class="emb" style="margin-top:0.4rem"><div>Host &nbsp; @' + (user || 'Host') + '</div><div style="margin-top:0.25rem;color:#949ba4">Co-hosts, helpers, supervisors and ranker follow with their Roblox picture.</div></div>' +
-      '<div class="emb" style="margin-top:0.4rem"><strong>Attendees · 0</strong><div>None yet</div></div>' +
-      '<div class="foot">GuildoraTools</div>';
+    if (!box || typeof guildoraDrawSessionCard !== 'function') return;
+    var sample = {
+      id: 'preview', type: 'Training', host: user || 'Host', status: 'live', activePhase: 'briefing',
+      phases: [{ id: 'briefing', name: 'Briefing', status: 'running' }, { id: 'drills', name: 'Drills', status: 'idle' }],
+      attendees: [{ username: 'player' }, { username: 'guest' }, { username: 'member' }],
+      admin: { cohosts: ['cohost'], supervisors: ['supervisor'], helpers: ['helper'], rankers: [] }
+    };
+    guildoraDrawSessionCard(sample).then(function (url) {
+      box.innerHTML = '<div class="who"><img src="logo.png" alt=""><div>' + (readForm().username || 'Guildora') +
+        '<div style="font-weight:500;color:#949ba4;font-size:0.72rem">SESSION ALERT</div></div></div>' +
+        (url ? '<img class="banner" src="' + url + '" alt="Session card">' : '') +
+        '<div class="foot">Host, co-host, helper and supervisor sit on the picture. Attendee pictures are along the bottom. The stage is under them.</div>';
+    });
   }
   var saved = settings();
   document.getElementById('eh-url').value = saved.webhook || '';
@@ -82,9 +85,13 @@
       ],
       attendees: [], admin: { cohosts: [], supervisors: [], helpers: [], rankers: [] }
     };
-    var built = guildoraSessionPayload(sample, hook);
     note('Sending…');
-    guildoraPostDiscord(hook.webhook, built.payload, '', built.faces).then(function (data) {
+    var send = typeof guildoraDrawSessionCard === 'function' ? guildoraDrawSessionCard(sample) : Promise.resolve('');
+    send.then(function (image) {
+      var built = guildoraSessionPayload(sample, hook);
+      if (image) built.payload.embeds[0].image = { url: 'attachment://session-card.png' };
+      return guildoraPostDiscord(hook.webhook, built.payload, '', image);
+    }).then(function (data) {
       if (data && data.ok) note('Test alert posted in Discord.');
       else note((data && data.error) || 'Discord did not accept it.', true);
     }).catch(function () { note('Could not reach the webhook sender.', true); });
