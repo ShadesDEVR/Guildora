@@ -1,90 +1,103 @@
-/* avatars.js — force Roblox headshots on every avatar chip */
+/* Roblox headshots on every name chip. Batches through /api/faces. */
 (function (w) {
   var cache = {};
-  try { cache = JSON.parse(localStorage.getItem('guildora_avatar_cache_v1') || '{}'); } catch (e) { cache = {}; }
-  function saveCache() {
+  try { cache = JSON.parse(localStorage.getItem('guildora_avatar_cache_v2') || '{}'); } catch (e) { cache = {}; }
+  var mem = {};
+  var queue = [];
+  var flushTimer = null;
+  var paintTimer = null;
+  function remember(key, url) {
+    if (!url) return;
+    mem[key] = url;
+    if (url.indexOf('data:') === 0) return;
+    cache[key] = { url: url, at: Date.now() };
     try {
       var keys = Object.keys(cache);
-      if (keys.length > 200) {
+      if (keys.length > 180) {
         var slim = {};
-        keys.slice(-150).forEach(function (k) { slim[k] = cache[k]; });
+        keys.slice(-120).forEach(function (k) { slim[k] = cache[k]; });
         cache = slim;
       }
-      localStorage.setItem('guildora_avatar_cache_v1', JSON.stringify(cache));
+      localStorage.setItem('guildora_avatar_cache_v2', JSON.stringify(cache));
     } catch (e) {}
   }
-  async function resolveAvatarUrl(username) {
-    var u = String(username || '').trim();
-    if (!u) return null;
-    var key = u.toLowerCase();
+  function known(key) {
+    if (mem[key]) return mem[key];
     if (cache[key] && cache[key].url) return cache[key].url;
+    return '';
+  }
+  function flush() {
+    var batch = queue.splice(0, 28);
+    if (!batch.length) return;
+    var names = [];
+    batch.forEach(function (b) {
+      if (names.indexOf(b.name) < 0) names.push(b.name);
+    });
+    fetch('/api/faces?names=' + encodeURIComponent(names.join(',')))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var shots = (data && data.shots) || {};
+        batch.forEach(function (b) {
+          var url = shots[b.key] || shots[b.name.toLowerCase()] || '';
+          if (url) remember(b.key, url);
+          b.resolve(url || null);
+        });
+      })
+      .catch(function () {
+        batch.forEach(function (b) { b.resolve(null); });
+      });
+    if (queue.length) flushTimer = setTimeout(flush, 60);
+  }
+  function resolveAvatarUrl(username) {
+    var u = String(username || '').replace(/^@/, '').trim();
+    if (!u) return Promise.resolve(null);
+    var key = u.toLowerCase();
+    var hit = known(key);
+    if (hit) return Promise.resolve(hit);
     try {
       if (typeof getUser === 'function' && String(getUser()).toLowerCase() === key) {
         var p = typeof getUserProfile === 'function' ? getUserProfile() : null;
-        if (p && p.avatarUrl) {
-          cache[key] = { url: p.avatarUrl, at: Date.now() }; saveCache(); return p.avatarUrl;
-        }
+        if (p && p.avatarUrl) { remember(key, p.avatarUrl); return Promise.resolve(p.avatarUrl); }
       }
     } catch (e) {}
-    try {
-      if (typeof apiEnabled === 'function' && apiEnabled() && typeof api === 'function') {
-        var data = await api('/avatar/' + encodeURIComponent(u));
-        if (data && data.avatarUrl) {
-          cache[key] = { url: data.avatarUrl, at: Date.now() }; saveCache(); return data.avatarUrl;
-        }
-      }
-    } catch (e) {}
-    try {
-      if (typeof fetchRobloxAvatar === 'function') {
-        var url = await fetchRobloxAvatar(u);
-        if (url) { cache[key] = { url: url, at: Date.now() }; saveCache(); return url; }
-      }
-    } catch (e) {}
-    try {
-      var idRes = await fetch('https://users.roproxy.com/v1/usernames/users', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ usernames: [u], excludeBannedUsers: false })
-      });
-      var idJson = await idRes.json();
-      var id = idJson && idJson.data && idJson.data[0] && idJson.data[0].id;
-      if (id) {
-        var t = await fetch('https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=' + id + '&size=150x150&format=Png&isCircular=false');
-        var tj = await t.json();
-        var imageUrl = tj && tj.data && tj.data[0] && tj.data[0].imageUrl;
-        if (imageUrl) { cache[key] = { url: imageUrl, at: Date.now() }; saveCache(); return imageUrl; }
-      }
-    } catch (e) {}
-    return null;
+    return new Promise(function (resolve) {
+      queue.push({ key: key, name: u, resolve: resolve });
+      clearTimeout(flushTimer);
+      flushTimer = setTimeout(flush, 30);
+    });
   }
-  function applyToEl(el, username, size) {
+  function applyToEl(el, username) {
     if (!el) return;
-    size = size || 36;
-    var letter = (username || '?')[0].toUpperCase();
-    el.style.width = size + 'px'; el.style.height = size + 'px';
-    el.style.borderRadius = '50%'; el.style.backgroundSize = 'cover';
-    el.style.backgroundPosition = 'center'; el.style.flexShrink = '0';
-    el.setAttribute('data-avatar-user', username || '');
-    resolveAvatarUrl(username).then(function (url) {
-      if (url) { el.style.backgroundImage = 'url(' + url + ')'; el.textContent = ''; el.innerHTML = ''; }
-      else { el.style.backgroundImage = ''; el.textContent = letter; }
+    var u = String(username || '').replace(/^@/, '').trim();
+    if (!u) return;
+    var key = u.toLowerCase();
+    if (el.getAttribute('data-av-done') === key && el.style.backgroundImage) return;
+    el.setAttribute('data-avatar-user', u);
+    el.classList.add('g-face');
+    var letter = u.charAt(0).toUpperCase();
+    if (!el.textContent || el.textContent.length > 2) el.textContent = letter;
+    resolveAvatarUrl(u).then(function (url) {
+      if (!url || !el.isConnected) return;
+      if (el.getAttribute('data-avatar-user') !== u) return;
+      el.style.backgroundImage = 'url("' + String(url).replace(/"/g, '') + '")';
+      el.textContent = '';
+      el.setAttribute('data-av-done', key);
     });
   }
   function paintAllAvatars() {
-    var me = typeof getUser === 'function' ? getUser() : null;
-    document.querySelectorAll('#user-avatar, .user-chip .avatar, [data-avatar-user], [data-username]').forEach(function (el) {
-      var u = el.getAttribute('data-avatar-user') || el.getAttribute('data-username') || me;
-      if (u) applyToEl(el, u, el.offsetWidth || 36);
-    });
-    document.querySelectorAll('#composer-avatar, #hub-av').forEach(function (el) {
-      if (me) applyToEl(el, me, el.offsetWidth || 40);
+    var me = typeof getUser === 'function' ? getUser() : '';
+    document.querySelectorAll('#user-avatar, .user-chip .avatar, #composer-avatar, #hub-av, [data-avatar-user], [data-username], .av').forEach(function (el) {
+      var u = el.getAttribute('data-username') || el.getAttribute('data-avatar-user') || '';
+      if (!u && (el.id === 'user-avatar' || el.id === 'composer-avatar' || el.id === 'hub-av' || el.classList.contains('avatar'))) u = me;
+      if (u) applyToEl(el, u);
     });
   }
   w.resolveAvatarUrl = resolveAvatarUrl;
   w.applyRobloxAvatar = applyToEl;
   w.paintAllAvatars = paintAllAvatars;
-  var _paint = w.paintAllUserAvatars;
+  var prev = w.paintAllUserAvatars;
   w.paintAllUserAvatars = function () {
-    if (typeof _paint === 'function') try { _paint(); } catch (e) {}
+    if (typeof prev === 'function') { try { prev(); } catch (e) {} }
     paintAllAvatars();
   };
   function boot() {
@@ -93,7 +106,14 @@
       refreshUserAvatarFromServer().then(paintAllAvatars).catch(function () {});
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 100); });
-  else setTimeout(boot, 100);
-  setTimeout(boot, 600); setTimeout(boot, 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 80); });
+  else setTimeout(boot, 80);
+  setTimeout(boot, 700);
+  try {
+    var obs = new MutationObserver(function () {
+      clearTimeout(paintTimer);
+      paintTimer = setTimeout(paintAllAvatars, 80);
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
 })(window);

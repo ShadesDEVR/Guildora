@@ -61,7 +61,9 @@
     window.createOrganization = async function (opts) {
       opts = opts || {};
       var name = String(opts.name || "").trim();
-      var plan = opts.plan === "Guild+" ? "Guild+" : opts.plan === "Pro" ? "Pro" : "Free";
+      var plan = (typeof normalizeOrgPlan === "function") ? normalizeOrgPlan(opts.plan || "Free") : (opts.plan || "Free");
+      if (plan !== "Free" && plan !== "Premium" && plan !== "Guild+" && plan !== "Ultimate" && plan !== "Pro") plan = "Free";
+      if (plan === "Pro") plan = "Premium";
       var gid = String(opts.groupId || "").replace(/\D/g, "");
       if (!name) throw new Error("Enter an organization name");
       if (!gid || gid.length < 5) throw new Error("Enter a valid Roblox Group ID");
@@ -359,10 +361,13 @@
     } else {
       plans += '<button type="button" class="plan-option pro" data-plan="need-Pro"><h3>Pro</h3><p>Needs subscription \u00b7 Pricing</p></button>';
     }
-    if (acct === "Guild+" || admin) {
-      plans += '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>Use your subscription \u00b7 up to 15 orgs</p></button>';
+    if (acct === "Guild+" || acct === "Ultimate" || admin) {
+      plans += '<button type="button" class="plan-option guild" data-plan="Guild+"><h3>Guild+</h3><p>Use your subscription · up to 15 orgs</p></button>';
     } else {
-      plans += '<button type="button" class="plan-option guild" data-plan="need-Guild+"><h3>Guild+</h3><p>Needs subscription \u00b7 Pricing</p></button>';
+      plans += '<button type="button" class="plan-option guild" data-plan="need-Guild+"><h3>Guild+</h3><p>Needs subscription · Pricing</p></button>';
+    }
+    if (acct === "Ultimate" || admin) {
+      plans += '<button type="button" class="plan-option guild" data-plan="Ultimate"><h3>Guild Ultimate</h3><p>Gifted plan · YouTube bot · 30 orgs</p></button>';
     }
 
     m.innerHTML =

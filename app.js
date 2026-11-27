@@ -36,7 +36,14 @@ async function apiSyncOrgsFromServer(username) {
       const byId = {};
       all.forEach(function (o) { byId[String(o.id)] = o; });
       data.orgs.forEach(function (o) {
-        byId[String(o.id)] = Object.assign({}, byId[String(o.id)] || {}, o);
+        var prev = byId[String(o.id)] || {};
+        var mergedOrg = Object.assign({}, prev, o);
+        if (typeof planRank === 'function' && planRank(prev.plan) > planRank(mergedOrg.plan) && (prev.planSource === 'gifted' || prev.planBilling === 'gifted')) {
+          mergedOrg.plan = prev.plan;
+          mergedOrg.planSource = 'gifted';
+          mergedOrg.planBilling = prev.planBilling || 'gifted';
+        }
+        byId[String(o.id)] = mergedOrg;
         const gid = String(o.groupId || "").replace(/\D/g, "");
         if (gid) {
           const cur = getMyGroupIds();
@@ -267,6 +274,7 @@ var GUILDORA_PERM_KEYS = [
   { id: 'view_settings', label: 'View Settings', group: 'Tabs' },
   { id: 'view_logbook', label: 'View Logbook', group: 'Tabs' },
   { id: 'view_easyhook', label: 'View Easy Hook', group: 'Tabs' },
+  { id: 'view_youtube', label: 'View YouTube bot', group: 'Tabs' },
   { id: 'action_rank', label: 'Rank members (promote/demote/set)', group: 'Actions' },
   { id: 'action_ban', label: 'Ban / unban members', group: 'Actions' },
   { id: 'action_warn', label: 'Warn members', group: 'Actions' },
@@ -277,7 +285,8 @@ var GUILDORA_PERM_KEYS = [
   { id: 'action_manage_settings', label: 'Edit org settings', group: 'Actions' },
   { id: 'action_manage_rules', label: 'Edit rules', group: 'Actions' },
   { id: 'action_logbook', label: 'Write logbook entries', group: 'Actions' },
-  { id: 'action_easy_hook', label: 'Use Easy Hook', group: 'Actions' }
+  { id: 'action_easy_hook', label: 'Use Easy Hook', group: 'Actions' },
+  { id: 'action_youtube', label: 'Run the YouTube bot', group: 'Actions' }
 ];
 
 function defaultRolePresets() {
@@ -287,8 +296,8 @@ function defaultRolePresets() {
     'view_sessions','view_notices','view_lookup','view_profile','view_history','view_rules','view_logbook'
   ];
   var admin = member.concat([
-    'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub','view_easyhook',
-    'action_rank','action_ban','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_manage_rules','action_manage_binds','action_logbook','action_easy_hook'
+    'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub','view_easyhook','view_youtube',
+    'action_rank','action_ban','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_manage_rules','action_manage_binds','action_logbook','action_easy_hook','action_youtube'
   ]);
   return [
     { id: 'owner', name: 'Owner', locked: true, color: '#fbbf24', perms: all.slice() },
@@ -314,7 +323,7 @@ function loadOrgRoles(orgId) {
         var allIds = GUILDORA_PERM_KEYS.map(function (p) { return p.id; });
         var changed = false;
         var ver = (parsed && parsed.v) || 1;
-        var fresh = ['view_logbook', 'view_easyhook', 'action_logbook', 'action_easy_hook'];
+        var fresh = ['view_logbook', 'view_easyhook', 'action_logbook', 'action_easy_hook', 'view_youtube', 'action_youtube'];
         var presets = defaultRolePresets();
         roles.forEach(function (r) {
           if (!r || !r.perms) return;
@@ -322,7 +331,7 @@ function loadOrgRoles(orgId) {
             allIds.forEach(function (id) {
               if (r.perms.indexOf(id) < 0) { r.perms.push(id); changed = true; }
             });
-          } else if (ver < 4) {
+          } else if (ver < 5) {
             var preset = null;
             for (var pi = 0; pi < presets.length; pi++) if (presets[pi].id === r.id) preset = presets[pi];
             if (!preset) return;
@@ -331,7 +340,7 @@ function loadOrgRoles(orgId) {
             });
           }
         });
-        if (ver < 4) changed = true;
+        if (ver < 5) changed = true;
         if (changed) saveOrgRoles(orgId, roles);
         return roles;
       }
@@ -342,7 +351,7 @@ function loadOrgRoles(orgId) {
 
 function saveOrgRoles(orgId, roles) {
   roles = Array.isArray(roles) ? roles : defaultRolePresets();
-  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify({ v: 4, roles: roles }));
+  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify({ v: 5, roles: roles }));
   if (typeof orgStorePut === 'function') {
     try { orgStorePut(orgId, 'roles_def', roles); } catch (e) {}
   }
@@ -439,7 +448,7 @@ function tabPermMap() {
     users: 'view_users', history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
     alliances: 'view_alliances', badges: 'view_badges', plans: 'view_plans',
     modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub',
-    logbook: 'view_logbook', easyhook: 'view_easyhook'
+    logbook: 'view_logbook', easyhook: 'view_easyhook', youtube: 'view_youtube'
   };
 }
 function canViewOrgTab(org, username, tab) {
@@ -517,6 +526,7 @@ function applySideNavPermissions(org) {
     'org-settings.html': 'settings',
     'org-logbook.html': 'logbook',
     'org-easyhook.html': 'easyhook',
+    'org-youtube.html': 'youtube',
     'staff-hub.html': 'staffhub'
   };
   var pageNow = (typeof guildoraCurrentFile === 'function')
@@ -852,8 +862,8 @@ function applyUserTheme() {
     }
     const prefs = typeof getUserPrefs === 'function' ? getUserPrefs() : { theme: 'default' };
     const plan = typeof userPlanLabel === 'function' ? userPlanLabel() : 'Free';
-    const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
-    const isGuild = plan === 'Guild+' || plan === 'Plus';
+    const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
+    const isGuild = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
     let theme = (prefs && prefs.theme) || 'default';
     if (!isPro && (theme === 'gradient' || theme === 'glass' || theme === 'wave')) theme = 'default';
     if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
@@ -903,9 +913,12 @@ function applyUserTheme() {
 
 function userPlanLabel(username) {
   const u = username || getUser();
-  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'Guild+';
   const acct = typeof getAccountPlan === 'function' ? getAccountPlan(u) : { plan: 'Free' };
-  if (typeof accountPlanIsPaidOrGranted === 'function' && !accountPlanIsPaidOrGranted(acct) && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) {
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) {
+    if (acct && normalizeOrgPlan(acct.plan) === 'Ultimate') return 'Ultimate';
+    return 'Guild+';
+  }
+  if (typeof accountPlanIsPaidOrGranted === 'function' && !accountPlanIsPaidOrGranted(acct)) {
     return 'Free';
   }
   const p = acct.plan || 'Free';
@@ -913,6 +926,9 @@ function userPlanLabel(username) {
 }
 function planBadgeHtml(plan, show) {
   if (!show || !plan || plan === 'Free') return '';
+  if (plan === 'Ultimate') {
+    return '<span class="plan-badge ult" title="Guild Ultimate">Ultimate</span>';
+  }
   if (plan === 'Guild+' || plan === 'Plus') {
     return '<span class="plan-badge guild" title="Guild+"><span class="g-icon">★</span> Guild+</span>';
   }
@@ -1031,12 +1047,13 @@ function paintUserChipBadges() {
   const show = prefs.showBadges !== false && (plan !== 'Free' || perk === 'Pro');
 
   if (chip) {
-    chip.classList.remove('nameplate-pro-wrap', 'nameplate-guild-wrap');
-    if (show && (plan === 'Guild+' || plan === 'Plus')) chip.classList.add('nameplate-guild-wrap');
+    chip.classList.remove('nameplate-pro-wrap', 'nameplate-guild-wrap', 'nameplate-ult-wrap');
+    if (show && plan === 'Ultimate') chip.classList.add('nameplate-ult-wrap');
+    else if (show && (plan === 'Guild+' || plan === 'Plus')) chip.classList.add('nameplate-guild-wrap');
     else if (show && (plan === 'Premium' || plan === 'Pro' || perk === 'Pro')) chip.classList.add('nameplate-pro-wrap');
   }
 
-  const nameClass = show && (plan === 'Guild+' || plan === 'Plus') ? 'nameplate-guild' : (show && (plan === 'Premium' || plan === 'Pro' || perk === 'Pro') ? 'nameplate-pro' : '');
+  const nameClass = show && plan === 'Ultimate' ? 'nameplate-ult' : (show && (plan === 'Guild+' || plan === 'Plus') ? 'nameplate-guild' : (show && (plan === 'Premium' || plan === 'Pro' || perk === 'Pro') ? 'nameplate-pro' : ''));
   const perkHtml = perk === 'Pro' ? '<span class="plan-badge pro" title="Pro">Pro</span>' : '';
   nameEl.innerHTML = '<span class="' + nameClass + '">' + (display || u) + '</span>' + planBadgeHtml(plan, show && plan !== 'Free') + perkHtml;
 }
@@ -1519,11 +1536,11 @@ function paintThemeName(theme, custom) {
 }
 /** Org-wide theme: Pro/Guild+ only. Affects everyone viewing the org. */
 function applyOrgTheme(org) {
-  const plan = (org && typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, org.ownerUsername) : ((org && org.plan) || 'Free');
+  const plan = normalizeOrgPlan((org && typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, org.ownerUsername) : ((org && org.plan) || 'Free'));
   const settings = org && org.id ? loadOrgSettings(org.id) : {};
   let theme = settings.theme || 'default';
-  const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
-  const isPlus = plan === 'Guild+' || plan === 'Plus';
+  const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
+  const isPlus = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
   if (!isPro) theme = 'default';
   if ((theme === 'custom' || theme === 'aura') && !isPlus) theme = isPro ? 'gradient' : 'default';
   if (['dark','white','gradient','glass','wave'].includes(theme) && !isPro) theme = 'default';
@@ -1776,7 +1793,8 @@ async function syncAccountPlanFromServer(username) {
       const p = data.plan;
       // Don't overwrite admin local override incorrectly
       if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) {
-        setAccountPlan(u, Object.assign({}, p, { plan: 'Guild+', source: 'admin', active: true }));
+        var keepUlt = (p && (p.plan === 'Ultimate' || p.plan === 'Guild Ultimate')) || normalizeOrgPlan(getAccountPlan(u).plan) === 'Ultimate';
+        setAccountPlan(u, Object.assign({}, p, { plan: keepUlt ? 'Ultimate' : 'Guild+', source: 'admin', active: true }));
       } else {
         setAccountPlan(u, p);
       }
@@ -1920,8 +1938,13 @@ function grantAccountPlan(targetUsername, plan, opts) {
   if (!isPlatformAdmin(actor)) {
     throw new Error('Only platform admins can grant plans');
   }
+  var raw = plan || 'Pro';
+  var orgLevel = null;
+  if (raw === 'Ultimate' || raw === 'Guild Ultimate') orgLevel = 'Ultimate';
+  else if (raw === 'Guild+' || raw === 'Plus' || raw === 'Guild Plus') orgLevel = 'Guild+';
+  else if (raw === 'Premium') orgLevel = 'Premium';
   setAccountPlan(targetUsername, {
-    plan: plan || 'Pro',
+    plan: orgLevel || (raw === 'Free' ? 'Free' : 'Pro'),
     billing: opts.billing || 'gifted',
     source: 'gifted',
     active: true,
@@ -1929,6 +1952,20 @@ function grantAccountPlan(targetUsername, plan, opts) {
     grantedBy: actor,
     grantedAt: Date.now()
   });
+  if (orgLevel && typeof loadPlatformOrgs === 'function') {
+    var all = loadPlatformOrgs();
+    var who = String(targetUsername || '').toLowerCase();
+    var changed = false;
+    all.forEach(function (o) {
+      if (!o || String(o.ownerUsername || '').toLowerCase() !== who) return;
+      o.plan = orgLevel;
+      o.planBilling = opts.billing || 'gifted';
+      o.planSource = 'gifted';
+      changed = true;
+      try { apiPatchOrg(o.id, { plan: orgLevel, planBilling: 'gifted', planSource: 'gifted' }); } catch (e1) {}
+    });
+    if (changed) savePlatformOrgs(all);
+  }
   if (typeof syncOwnedOrgsToAccountPlan === 'function') syncOwnedOrgsToAccountPlan(targetUsername);
   return getAccountPlan(targetUsername);
 }
@@ -1937,22 +1974,35 @@ function setAccountPlan(username, data) {
   const cur = getAccountPlan(username);
   localStorage.setItem(key, JSON.stringify(Object.assign({}, cur, data, { updatedAt: Date.now() })));
 }
+function planRank(p) {
+  p = normalizeOrgPlan(p);
+  if (p === 'Ultimate') return 3;
+  if (p === 'Guild+') return 2;
+  if (p === 'Premium') return 1;
+  return 0;
+}
+function higherPlan(a, b) {
+  return planRank(a) >= planRank(b) ? normalizeOrgPlan(a || 'Free') : normalizeOrgPlan(b || 'Free');
+}
 function effectiveOrgPlan(org, username) {
   if (!org) return 'Free';
-  const who = username || org.ownerUsername;
-  const acct = getAccountPlan(who);
-  // Platform admin owner always Guild+
-  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(who)) {
-    if (acct && normalizeOrgPlan(acct.plan) === 'Ultimate') return 'Ultimate';
-    return 'Guild+';
+  var orgPlan = normalizeOrgPlan(org.plan || 'Free');
+  var owner = org.ownerUsername || '';
+  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(owner)) {
+    var adminAcct = getAccountPlan(owner);
+    if (adminAcct && normalizeOrgPlan(adminAcct.plan) === 'Ultimate') return 'Ultimate';
+    return higherPlan(orgPlan, 'Guild+');
   }
-  // Only paid / gifted / admin source upgrades apply
-  const allowed = typeof accountPlanIsPaidOrGranted === 'function' ? accountPlanIsPaidOrGranted(acct) : false;
-  if (allowed && acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && acct.plan && acct.plan !== 'Free') {
-    return normalizeOrgPlan(acct.plan);
+  var acct = getAccountPlan(owner);
+  var gifted = 'Free';
+  if (acct && accountPlanIsPaidOrGranted(acct) && (acct.source === 'gifted' || acct.source === 'admin' || acct.billing === 'gifted' || acct.billing === 'admin')) {
+    var g = normalizeOrgPlan(acct.plan);
+    if (g === 'Premium' || g === 'Guild+' || g === 'Ultimate') gifted = g;
   }
-  const p = org.plan || 'Free';
-  return normalizeOrgPlan(p);
+  if (acct && acct.foreverOrgId && String(acct.foreverOrgId) === String(org.id) && accountPlanIsPaidOrGranted(acct)) {
+    gifted = higherPlan(gifted, acct.plan);
+  }
+  return higherPlan(orgPlan, gifted);
 }
 function planSeatKey(username) {
   return 'guildora_plan_seats_' + String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
@@ -2115,6 +2165,7 @@ function saveOrgServers(orgId, list) {
 
 function rankBindLimit(plan) {
   plan = normalizeOrgPlan(plan || 'Free');
+  if (plan === 'Ultimate') return 500;
   if (plan === 'Guild+') return 244;
   if (plan === 'Premium') return 40;
   return 15;

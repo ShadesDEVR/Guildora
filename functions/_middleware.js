@@ -107,7 +107,8 @@ export async function onRequest(context) {
     sports: "/org-sports.html",
     manage: "/org-admin.html",
     logbook: "/org-logbook.html",
-    easyhook: "/org-easyhook.html"
+    easyhook: "/org-easyhook.html",
+    youtube: "/org-youtube.html"
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {

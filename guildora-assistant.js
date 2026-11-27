@@ -21,7 +21,9 @@
     { href: 'org-rules.html', name: 'Rules', keys: 'rules guidelines handbook' },
     { href: 'org-ranks.html', name: 'Ranking', keys: 'ranking ranks roles permissions binds promote demote' },
     { href: 'org-badges.html', name: 'Badges', keys: 'badge badges verified business icons' },
-    { href: 'org-plans.html', name: 'Plans', keys: 'plans pricing premium guild plus pro buy upgrade billing checkout' },
+    { href: 'org-plans.html', name: 'Plans', keys: 'plans pricing premium guild plus pro buy upgrade billing checkout ultimate' },
+    { href: 'org-easyhook.html', name: 'Easy Hook', keys: 'easy hook discord webhook session alert' },
+    { href: 'org-youtube.html', name: 'YouTube', keys: 'youtube bot channel playlist comments pin delete games videos' },
     { href: 'org-settings.html', name: 'Settings', keys: 'settings theme plan rankbot connector integration' },
     { href: 'staff-hub.html', name: 'Staff Hub', keys: 'staff hub admin panel quotas moderation' }
   ];
@@ -84,6 +86,15 @@
   function answerLocal(msg) {
     var q = String(msg || '').toLowerCase();
     var hits = findTabs(q);
+    if (/youtube|playlist|comment/.test(q)) {
+      return { text: 'YouTube sits next to Easy Hook. Guild Ultimate can add the bot to a channel, find game videos, search comments, count them, make playlists, pin, or delete when you type the command.', href: 'org-youtube.html', label: 'Open YouTube' };
+    }
+    if (/easy hook|webhook|discord alert/.test(q)) {
+      return { text: 'Easy Hook posts session alerts to a Discord webhook. Premium, Guild Plus, and Ultimate can use it.', href: 'org-easyhook.html', label: 'Open Easy Hook' };
+    }
+    if (/ultimate/.test(q)) {
+      return { text: 'Guild Ultimate is gifted by a platform admin. It includes Guild Plus, 30 orgs, 500 rank binds, and the YouTube bot.', href: 'org-plans.html', label: 'Open Plans' };
+    }
     if (/modcall|mod call|!modcall/.test(q)) {
       return { text: 'Mod Calls is where in-game !modcall reports show up. Staff can claim, join the server, and resolve them.', href: 'org-modcalls.html', label: 'Open Mod Calls' };
     }

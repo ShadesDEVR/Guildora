@@ -40,7 +40,8 @@ const TABS = {
   sports: "/org-sports.html",
   manage: "/org-admin.html",
   logbook: "/org-logbook.html",
-  easyhook: "/org-easyhook.html"
+  easyhook: "/org-easyhook.html",
+  youtube: "/org-youtube.html"
 };
 
 async function serve(env, request, filePath) {

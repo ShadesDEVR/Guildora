@@ -14,7 +14,9 @@
     ['appeals', 'Appeals'],
     ['badges', 'Badges'],
     ['staffhub', 'Staff hub'],
-    ['themes', 'Custom themes']
+    ['themes', 'Custom themes'],
+    ['easyhook', 'Easy Hook'],
+    ['youtube', 'YouTube bot']
   ];
 
   function esc(s) {
@@ -364,7 +366,12 @@
       setAccountPlan(name, { plan: 'Free', active: true, source: 'free', billing: 'none', foreverOrgId: null });
       var owned = loadPlatformOrgs();
       owned.forEach(function (o) {
-        if (String(o.ownerUsername || '').toLowerCase() === name.toLowerCase()) o.plan = 'Free';
+        if (String(o.ownerUsername || '').toLowerCase() === name.toLowerCase()) {
+          o.plan = 'Free';
+          o.planSource = 'free';
+          o.planBilling = 'none';
+          try { apiPatchOrg(o.id, { plan: 'Free', planBilling: 'none', planSource: 'free' }); } catch (e2) {}
+        }
       });
       savePlatformOrgs(owned);
       logGift(state, '@' + name, 'Revoked plans');
@@ -372,7 +379,7 @@
       var label = plan === 'Ultimate' ? 'Guild Ultimate' : plan;
       grantAccountPlan(name, plan === 'Ultimate' ? 'Ultimate' : plan, { billing: 'gifted' });
       if (plan === 'Ultimate' && typeof pushMail === 'function') {
-        pushMail(name, { title: 'Guild Ultimate', body: 'A platform admin gifted Guild Ultimate. Staff hub is included. This plan is not sold.', type: 'announce' });
+        pushMail(name, { title: 'Guild Ultimate', body: 'A platform admin gifted Guild Ultimate. It is on every organization you own. Staff hub, themes, and the YouTube bot are included. This plan is not sold.', type: 'announce' });
       }
       logGift(state, '@' + name, label);
     }

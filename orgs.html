@@ -175,7 +175,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -241,7 +241,8 @@
     window.createOrganization = async function (opts) {
       opts = opts || {};
       var name = String(opts.name || "").trim();
-      var plan = opts.plan === "Guild+" ? "Guild+" : (opts.plan === "Premium" || opts.plan === "Pro") ? "Premium" : "Free";
+      var plan = (typeof normalizeOrgPlan === "function") ? normalizeOrgPlan(opts.plan || "Free") : (opts.plan || "Free");
+      if (plan !== "Free" && plan !== "Premium" && plan !== "Guild+" && plan !== "Ultimate") plan = "Free";
       var gid = String(opts.groupId || "").replace(/\D/g, "");
       if (!name) throw new Error("Enter an organization name");
       if (!gid || gid.length < 5) throw new Error("Enter a valid Roblox Group ID");
@@ -837,7 +838,7 @@
 })();
 </script>
 
-  <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=18"></script>
+  <script src="guildora-assistant.js?v=8"></script>
+  <script src="/site-shell.js?v=19"></script>
 </body>
 </html>

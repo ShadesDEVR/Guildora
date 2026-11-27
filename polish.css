@@ -79,3 +79,19 @@ body { background: #0a0b10; color: #eef0f6; }
   .nav { padding: 0.75rem 0.85rem; }
   .type-pick { grid-template-columns: 1fr 1fr; }
 }
+.g-face,
+.av.g-face,
+.user-chip .avatar.g-face,
+.avatar-strip .av.g-face,
+.staff-av.g-face,
+.mc-av.g-face {
+  background-color: #1e293b;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+.srv-faces { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.55rem; }
+.srv-face { display: flex; align-items: center; gap: 0.4rem; background: #0c1018; border: 1px solid rgba(255,255,255,0.06); border-radius: 999px; padding: 0.2rem 0.65rem 0.2rem 0.2rem; font-size: 0.78rem; font-weight: 600; }
+.srv-face .av { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; }
+.srv-face small { display: block; font-weight: 500; color: #94a3b8; font-size: 0.68rem; }

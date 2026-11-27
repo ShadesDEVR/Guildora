@@ -48,7 +48,7 @@
   }
   function paid() {
     var plan = String(org.plan || '');
-    return org.kind === 'Sport' || org.sportsOn || plan === 'Premium' || plan === 'Guild+' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(me));
+    return org.kind === 'Sport' || org.sportsOn || plan === 'Premium' || plan === 'Guild+' || plan === 'Ultimate' || (typeof orgHasPro === 'function' && orgHasPro(org, me)) || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(me));
   }
   function fmt(sec) {
     sec = Math.max(0, sec | 0);

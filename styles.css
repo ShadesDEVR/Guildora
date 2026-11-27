@@ -1058,11 +1058,22 @@ body.theme-custom .modal {
   background: linear-gradient(135deg, rgba(148,163,184,0.12), rgba(15,18,28,0.9));
   border-radius: 12px; padding: 0.25rem 0.45rem;
 }
-.user-chip.nameplate-guild-wrap {
-  border: 1px solid rgba(251,191,36,0.55);
-  background: linear-gradient(135deg, rgba(180,83,9,0.25), rgba(15,18,28,0.95));
+.plan-badge.ult {
+  background: linear-gradient(135deg, #1d4ed8, #3b82f6 40%, #fbbf24);
+  color: #0b1220;
+  box-shadow: 0 0 14px rgba(59,130,246,0.35);
+}
+.nameplate-ult {
+  background: linear-gradient(90deg, #60a5fa, #fbbf24);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+.user-chip.nameplate-ult-wrap {
+  border: 1px solid rgba(96,165,250,0.55);
+  background: linear-gradient(135deg, rgba(29,78,216,0.28), rgba(251,191,36,0.16));
   border-radius: 12px; padding: 0.25rem 0.45rem;
-  box-shadow: 0 0 20px rgba(251,191,36,0.15);
+  box-shadow: 0 0 18px rgba(59,130,246,0.18);
 }
 
 

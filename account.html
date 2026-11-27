@@ -7,7 +7,7 @@
   <title>Settings | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <style>
     .us-page { max-width: 520px; margin: 0 auto; padding: 5.5rem 1.25rem 3rem; position: relative; z-index: 1; }
     .us-card {
@@ -89,7 +89,7 @@
   </div>
 
   
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
   <script>
     if (typeof requireAuth === 'function' && !requireAuth()) {}
     const user = typeof getUser === 'function' ? getUser() : localStorage.getItem('guildora_user');
@@ -119,8 +119,8 @@
       document.getElementById('us-badge').innerHTML =
         typeof planBadgeHtml === 'function' ? planBadgeHtml(plan, true) : '';
 
-      const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus';
-      const isGuild = plan === 'Guild+' || plan === 'Plus';
+      const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate' || plan === 'Premium';
+      const isGuild = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
       const themes = [
         { id: 'default', label: 'Default', need: 'free' },
         { id: 'dark', label: 'Dark', need: 'free' },
@@ -195,6 +195,6 @@
       if (typeof applyUserTheme === 'function') applyUserTheme();
     }, 50);
   </script>
-  <script src="/site-shell.js?v=18"></script>
+  <script src="/site-shell.js?v=19"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <title>Mod Calls | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=21">
   <style>
@@ -79,7 +79,6 @@
           <p class="org-page-sub">In-game: <code>!modcall reason</code> · <span id="comm-name"></span></p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-          <button class="btn btn-ghost" type="button" id="btn-demo-mc">Simulate</button>
           <button class="btn btn-cyan" type="button" id="btn-refresh-mc">Refresh</button>
         </div>
       </div>
@@ -114,8 +113,8 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=16"></script>
-  <script src="nav-guard.js?v=41"></script>
+  <script src="app.js?v=17"></script>
+  <script src="nav-guard.js?v=42"></script>
   <script src="orbit-ui.js?v=6"></script>
   <script>
     if (!requireAuth()) {}
@@ -265,18 +264,6 @@
       }
       render();
     };
-    document.getElementById('btn-demo-mc').onclick = function () {
-      var all = loadMC();
-      var p = typeof getUserProfile === 'function' ? getUserProfile() : {};
-      all.unshift({
-        id: String(Date.now()), status: 'open', reason: 'Admin abuser (demo)',
-        by: user, byUserId: p.userId || null, avatarUrl: p.avatarUrl || '',
-        placeId: null, jobId: null, createdAt: Date.now()
-      });
-      saveMC(all);
-      showToast('New modcall');
-      render();
-    };
     setInterval(async function () {
       try {
         if (typeof apiEnabled === 'function' && apiEnabled()) {
@@ -288,7 +275,7 @@
     render();
   </script>
 
-  <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=18"></script>
+  <script src="guildora-assistant.js?v=8"></script>
+  <script src="/site-shell.js?v=19"></script>
 </body>
 </html>

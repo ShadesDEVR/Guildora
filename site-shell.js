@@ -38,7 +38,8 @@
     'org-sports.html': 'sports',
     'org-admin.html': 'manage',
     'org-logbook.html': 'logbook',
-    'org-easyhook.html': 'easyhook'
+    'org-easyhook.html': 'easyhook',
+    'org-youtube.html': 'youtube'
   };
   var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, home: 1, index: 1, join: 1, 'platform-admin': 1, 'user-settings': 1 };
 
@@ -213,7 +214,7 @@
     }
     var s = document.createElement('script');
     s.id = 'guildora-assistant-js';
-    s.src = '/guildora-assistant.js?v=6';
+    s.src = '/guildora-assistant.js?v=8';
     s.onload = function () {
       if (window.GuildoraSupport && window.GuildoraSupport.mount) window.GuildoraSupport.mount();
     };
@@ -291,7 +292,7 @@
   function boot() {
     var polish = document.createElement('link');
     polish.rel = 'stylesheet';
-    polish.href = '/polish.css?v=1';
+    polish.href = '/polish.css?v=2';
     document.head.appendChild(polish);
     clickPop();
     paintWordmark();

@@ -256,7 +256,7 @@
     var it = catalog().filter(function (x) { return x.id === id; })[0];
     if (!it) return;
     if (it.featured) {
-      document.getElementById('item-box').innerHTML = '<h2 style="margin-top:0">' + esc(it.name) + '</h2><p class="muted">Guildora pick · ' + esc(it.kind) + '</p><p>' + esc(it.about) + '</p><p class="muted">This is a starter card so the hub is not empty. Upload your own model, map, script, or picture to sell it.</p><div class="row-actions"><button class="btn btn-primary" type="button" id="close-item">Close</button></div>';
+      document.getElementById('item-box').innerHTML = '<h2 style="margin-top:0">' + esc(it.name) + '</h2><p class="muted">Guildora pick · ' + esc(it.kind) + '</p><p>' + esc(it.about) + '</p><p class="muted">Free Guildora catalog item. Upload your own model, map, script, or picture when you want to sell one.</p><div class="row-actions"><button class="btn btn-primary" type="button" id="close-item">Close</button></div>';
       document.getElementById('item-modal').classList.add('open');
       document.getElementById('close-item').onclick = function () { document.getElementById('item-modal').classList.remove('open'); };
       return;

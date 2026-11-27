@@ -440,8 +440,8 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script src="app.js?v=16"></script>
-  <script src="avatars.js?v=1"></script>
+  <script src="app.js?v=17"></script>
+  <script src="avatars.js?v=2"></script>
   <script src="departments.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
   <script src="role-owner-fix.js?v=1"></script>
@@ -507,7 +507,12 @@
       '<a class="btn btn-primary" href="/orgs">Organizations</a></div>';
     return;
   }
-  var plus = String(org.plan || '') === 'Guild+' || String(org.plan || '') === 'Plus';
+  var planNow = 'Free';
+  try {
+    planNow = typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org, user) : (org.plan || 'Free');
+  } catch (e2) { planNow = org.plan || 'Free'; }
+  if (typeof normalizeOrgPlan === 'function') planNow = normalizeOrgPlan(planNow);
+  var plus = planNow === 'Guild+' || planNow === 'Ultimate' || planNow === 'Plus';
   var plat = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
   if (!plus && !plat) {
     document.getElementById('hub').innerHTML =
@@ -720,7 +725,7 @@
   };
 
   // Theme
-  var isPro = plan === 'Pro' || plan === 'Guild+' ||
+  var isPro = plan === 'Pro' || plan === 'Premium' || plan === 'Guild+' || plan === 'Ultimate' ||
     (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
   if (!isPro) {
     document.getElementById('theme-card').style.display = 'none';
@@ -752,7 +757,7 @@
 })();
   </script>
 
-  <script src="guildora-assistant.js?v=6"></script>
-  <script src="/site-shell.js?v=18"></script>
+  <script src="guildora-assistant.js?v=8"></script>
+  <script src="/site-shell.js?v=19"></script>
 </body>
 </html>
