@@ -1,4 +1,4 @@
-/* role-owner-fix.js — Guildora Owner = org creator only; Roblox co-owner is NOT owner */
+/* role-owner-fix.js — Owner is the org creator. Members stay members. */
 (function () {
   function sanitizeRole(role, rankName) {
     var r = String(role || 'member').toLowerCase();
@@ -6,7 +6,8 @@
     if (r === 'owner') r = 'admin';
     if (/co[\s_-]?owner|coowner|vice.?owner|deputy.?owner/.test(n)) r = 'admin';
     if (/chair|board of|commissioner/.test(n) && r === 'owner') r = 'admin';
-    return r || 'member';
+    if (r !== 'owner' && r !== 'admin' && r !== 'moderator' && r !== 'staff' && r !== 'member') r = 'member';
+    return r;
   }
 
   window.resolveMemberRoleId = function (org, username) {
@@ -14,7 +15,8 @@
     if (!org || !u) return 'member';
     var trueOwner = String(org.ownerUsername || org.owner || '').toLowerCase();
     if (trueOwner && trueOwner === u) return 'owner';
-    if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
+    var outside = typeof platformAdminInOrg === 'function' && platformAdminInOrg(org, u);
+    if (outside) return 'owner';
 
     var staff = org.staff || org.admins || [];
     if (Array.isArray(staff)) {
@@ -33,21 +35,20 @@
       var myRankName = '';
       try {
         var rk = JSON.parse(localStorage.getItem('guildora_my_group_rank_' + org.id) || 'null');
-        if (rk != null) myRank = Number(rk);
+        if (rk != null && rk !== '') myRank = Number(rk);
       } catch (e2) {}
       try { myRankName = localStorage.getItem('guildora_my_group_rank_name_' + org.id) || ''; } catch (e3) {}
-      if (Array.isArray(binds) && binds.length) {
+      if (Array.isArray(binds) && binds.length && (myRank != null || myRankName)) {
         var best = null;
+        var exact = null;
         binds.forEach(function (b) {
+          if (myRankName && String(b.name || '').toLowerCase() === String(myRankName).toLowerCase()) exact = b;
           var br = Number(b.rank);
-          if (myRank != null && !isNaN(br) && myRank >= br) {
-            if (!best || br > Number(best.rank)) best = b;
-          }
-          if (myRankName && String(b.name || '').toLowerCase() === String(myRankName).toLowerCase()) {
-            best = b;
-          }
+          if (myRank == null || isNaN(br) || br <= 0) return;
+          if (myRank >= br && (!best || br > Number(best.rank))) best = b;
         });
-        if (best && best.role) return sanitizeRole(best.role, best.name || myRankName);
+        var pick = exact || best;
+        if (pick && pick.role) return sanitizeRole(pick.role, pick.name || myRankName);
       }
     } catch (e) {}
     try {

@@ -34,6 +34,18 @@
     .dc .foot { margin: 0.45rem 0 0 2.6rem; font-size: 0.68rem; color: #949ba4; }
     .note { font-size: 0.78rem; color: #86efac; min-height: 1.1rem; margin-top: 0.55rem; }
     .note.bad { color: #fca5a5; }
+    .yt-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr); gap: 1rem; align-items: start; margin-top: 0.4rem; }
+    @media (max-width: 980px) { .yt-grid { grid-template-columns: 1fr; } }
+    .yt-card { background: #12141c; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 1rem 1.05rem 1.15rem; margin-bottom: 0.8rem; }
+    .yt-card h2 { margin: 0 0 0.3rem; font-size: 1rem; }
+    .yt-card p.lead, .yt-card .cheat { color: #94a3b8; font-size: 0.84rem; }
+    .yt-card label { display: block; margin: 0.65rem 0 0.25rem; font-size: 0.75rem; color: #94a3b8; font-weight: 600; }
+    .yt-card input { width: 100%; box-sizing: border-box; background: #0c0e16; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 0.6rem 0.7rem; font: 500 0.88rem/1.4 Inter, system-ui, sans-serif; }
+    .yt-actions, .cmd { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.8rem; }
+    .cmd input { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .log { background: #0c0e16; border-radius: 12px; min-height: 72px; max-height: 180px; overflow: auto; margin-top: 0.55rem; padding: 0.55rem 0.7rem; font-size: 0.8rem; }
+    .yt-lock { border: 1px dashed rgba(251,191,36,0.45); background: rgba(251,191,36,0.06); border-radius: 14px; padding: 0.75rem 0.9rem; margin-bottom: 0.8rem; }
+    .cheat code { color: #e2e8f0; }
   </style>
 </head>
 <body>
@@ -49,11 +61,11 @@
     <main class="main">
       <div class="org-page-head">
         <div>
-          <h1 class="org-page-title">Easy Hook</h1>
-          <p class="org-page-sub">Premium · Discord webhook for messages and live session alerts</p>
+          <h1 class="org-page-title">Hooks</h1>
+          <p class="org-page-sub">Discord session alerts for every plan, and the YouTube bot for Guild Ultimate</p>
         </div>
       </div>
-      <div id="hook-lock" class="lock hidden"><strong>Premium</strong> unlocks Easy Hook. Upgrade this organization on Plans, then paste your webhook here.</div>
+      <div id="hook-lock" class="lock"><strong>Session alerts</strong> post for every plan. YouTube below is Guild Ultimate only.</div>
       <div class="hook-grid">
         <div>
           <div class="hook-card">
@@ -112,16 +124,77 @@
         </div>
         <div class="hook-card">
           <h2>Session alert preview</h2>
-          <p class="lead">This is what the channel gets. The bar fills as the phase changes. Host, co-hosts, helpers, supervisors and ranker get a profile picture.</p>
+          <p class="lead">This is what the channel gets. Host, co-host, ranker, supervisor and helper show a profile picture and a name.</p>
           <div class="dc" id="eh-preview"></div>
+        </div>
+      </div>
+      <div id="yt-embedded" style="margin-top:1.2rem">
+        <div class="org-page-head">
+          <div>
+            <h2 class="org-page-title" style="font-size:1.25rem">YouTube bot</h2>
+            <p class="org-page-sub">Guild Ultimate · same tab as Easy Hook</p>
+          </div>
+        </div>
+        <div id="yt-lock" class="yt-lock hidden"><strong>Guild Ultimate</strong> unlocks the YouTube bot. Session alerts above still send on every plan.</div>
+        <div class="yt-grid">
+          <div>
+            <div class="yt-card">
+              <h2>Add to a channel</h2>
+              <p class="lead">Paste the channel, a YouTube Data API key, and a channel access token for playlists, pins, hides, and deletes.</p>
+              <label for="yt-channel">Channel</label>
+              <input id="yt-channel" placeholder="@channel, UC… id, or youtube.com link" autocomplete="off">
+              <label for="yt-key">API key</label>
+              <input id="yt-key" type="password" placeholder="YouTube Data API v3 key" autocomplete="off">
+              <label for="yt-token">Channel access token</label>
+              <input id="yt-token" type="password" placeholder="OAuth token with youtube.force-ssl" autocomplete="off">
+              <label for="yt-mods">People who can type commands in comments</label>
+              <input id="yt-mods" placeholder="Display names, comma separated" autocomplete="off">
+              <div class="switch-line">
+                <div><strong>Watch comments</strong><div class="muted" style="font-size:0.75rem">!pin, !delete, !playlist, !count, !find, !games</div></div>
+                <input id="yt-watch" type="checkbox">
+              </div>
+              <div class="switch-line">
+                <div><strong>Allow !delete on videos</strong><div class="muted" style="font-size:0.75rem">Off by default.</div></div>
+                <input id="yt-allow-del" type="checkbox">
+              </div>
+              <div class="yt-actions">
+                <button type="button" class="btn btn-primary" id="yt-save">Save bot</button>
+                <button type="button" class="btn btn-ghost" id="yt-test">Test connection</button>
+              </div>
+              <p class="who" id="yt-who"></p>
+            </div>
+            <div class="yt-card">
+              <h2>Type a command</h2>
+              <div class="cmd"><input id="yt-cmd" placeholder="games military roleplay" autocomplete="off"><button type="button" class="btn btn-primary" id="yt-run">Run</button></div>
+              <div class="log" id="yt-log"></div>
+            </div>
+          </div>
+          <div>
+            <div class="yt-card">
+              <h2>Commands</h2>
+              <div class="cheat">
+                <div><code>games military training</code> videos about games</div>
+                <div><code>find session checklist</code> any videos</div>
+                <div><code>videos</code> latest uploads</div>
+                <div><code>comments VIDEO words</code> comments that contain the words</div>
+                <div><code>people VIDEO name</code> comments by that person</div>
+                <div><code>count VIDEO words</code> how many comments contain the words</div>
+                <div><code>playlist Night shift | url url</code> playlist from videos</div>
+                <div><code>pin COMMENT_ID</code> pin that comment</div>
+                <div><code>delete VIDEO</code> delete that video</div>
+              </div>
+            </div>
+            <div class="yt-card"><h2>Results</h2><div id="yt-results"><p class="muted">Connect the channel, then run a command.</p></div></div>
+          </div>
         </div>
       </div>
     </main>
   </div>
-  <script src="app.js?v=17"></script>
-  <script src="nav-guard.js?v=42"></script>
-  <script src="session-hook.js?v=2"></script>
-  <script src="easyhook-page.js?v=2"></script>
+  <script src="app.js?v=18"></script>
+  <script src="nav-guard.js?v=43"></script>
+  <script src="session-hook.js?v=3"></script>
+  <script src="easyhook-page.js?v=3"></script>
+  <script src="youtube-page.js?v=2"></script>
   <script src="guildora-assistant.js?v=8"></script>
   <script src="/site-shell.js?v=19"></script>
 </body>

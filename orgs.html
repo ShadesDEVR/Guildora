@@ -175,7 +175,8 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
+  <script src="ranks-sync.js?v=3"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -341,7 +342,7 @@
         icon +
         '<h3>' + (org.name || "Organization") + " " + badges + " " + (typeof orgRunBadge === "function" ? orgRunBadge(org) : "") + '</h3>' +
         '<div class="meta">' + sub + '</div>' +
-        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : "Member") + '</span>' + primaryBtn + actions +
+        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : ((typeof platformAdminInOrg === "function" && platformAdminInOrg(org, user)) ? "Platform admin" : "Member")) + '</span>' + primaryBtn + actions +
         '<button type="button" class="org-more" data-pid="' + org.id + '" aria-label="More">⋯</button></div></div>'
       );
     }).join("");
@@ -754,6 +755,7 @@
       '<p class="text-muted" style="margin-bottom:0.65rem;font-size:0.85rem"><strong>Open Cloud API key. Highly recommended.</strong> Ranking and the game connector use it. You can skip and add it in settings.</p>' +
       "<label>API key</label>" +
       '<input type="password" id="api-key" placeholder="Paste your Open Cloud key" autocomplete="off" value="' + String(draft.apiKey || "").replace(/"/g, "") + '">' +
+      '<label style="display:flex;gap:0.45rem;align-items:flex-start;margin-top:0.85rem"><input type="checkbox" id="org-autosync"' + (draft.autoSync === false ? '' : ' checked') + ' style="margin-top:0.2rem"> <span>Sync Roblox ranks when this org is created<br><span class="text-muted" style="font-size:0.78rem">Pulls each rank and matches its Roblox permissions to Guildora access. You can change it later.</span></span></label>' +
       '<label style="display:flex;gap:0.45rem;align-items:center;margin-top:0.75rem"><input type="checkbox" id="make-primary"' + (draft.primary === false ? "" : " checked") + "> Make this my primary group</label>" +
       '<div class="modal-actions">' +
       '<button class="btn btn-ghost" type="button" id="c-back">Back</button>' +
@@ -762,7 +764,9 @@
     document.getElementById("c-back").onclick = function () { createStep = 2; renderCreate(); };
     async function finish(withKey) {
       if (withKey) draft.apiKey = document.getElementById("api-key").value.trim();
-      draft.primary = document.getElementById("make-primary").checked;
+      draft.primary = document.getElementById("make-primary") ? document.getElementById("make-primary").checked : draft.primary !== false;
+      var syncBox = document.getElementById("org-autosync");
+      draft.autoSync = syncBox ? syncBox.checked : draft.autoSync !== false;
       var tags = String(draft.tags || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean);
       try {
         document.getElementById("c-next").disabled = true;
@@ -780,6 +784,9 @@
           primary: draft.primary
         });
         if (draft.primary && made && made.id && typeof setPrimaryOrgId === "function") setPrimaryOrgId(user, made.id);
+        if (draft.autoSync !== false && made && made.id && typeof syncGroupRolesToPromotable === "function") {
+          try { await syncGroupRolesToPromotable(made.id); } catch (err) {}
+        }
         try { sessionStorage.removeItem("guildora_create_draft"); sessionStorage.removeItem("guildora_resume_create"); } catch (e) {}
         closeCreate();
         await renderOrgs();

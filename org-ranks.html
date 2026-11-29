@@ -61,6 +61,7 @@
         </div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost" id="btn-sync-ranks">Sync Roblox ranks</button>
+          <button type="button" class="btn btn-ghost" id="btn-ai-ranks">AI set permissions</button>
           <a class="btn btn-primary" href="org-settings.html" style="text-decoration:none">Rank bot settings</a>
         </div>
       </div>
@@ -109,7 +110,7 @@
   <script src="avatars.js?v=2"></script>
   <script src="ranks-sync.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
-  <script src="nav-guard.js?v=42"></script>
+  <script src="nav-guard.js?v=43"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
@@ -213,51 +214,64 @@
       try {
         if (typeof fetchGroupRoles === 'function') rolesLive = await fetchGroupRoles(org.id) || [];
       } catch (e) {}
-      if (!rolesLive.length && binds.length) {
-        el.innerHTML = binds.map(function (b, i) {
-          return '<div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.4rem"><span style="flex:1">'+b.name+'</span>'
-            + '<select data-i="'+i+'" class="bind-role">'
-            + ['owner','admin','moderator','staff','member'].map(function (r) {
-              return '<option value="'+r+'"'+(b.role===r?' selected':'')+'>'+r+'</option>';
-            }).join('') + '</select></div>';
-        }).join('');
-        return;
-      }
+      if (!rolesLive.length && typeof loadGroupRolesCache === 'function') rolesLive = loadGroupRolesCache(org.id) || [];
+      if (!rolesLive.length && binds.length) rolesLive = binds.map(function (b) { return { id: b.id, name: b.name, rank: b.rank, permissions: b.permissions }; });
       if (!rolesLive.length) {
-        el.innerHTML = '<p class="text-muted">No ranks yet. Press Sync Roblox ranks (needs rank bot ON + API key).</p>';
+        el.innerHTML = '<p class="text-muted">No ranks yet. Press Sync Roblox ranks. This reads the public group role list, so an API key is not required.</p>';
         return;
       }
       var byName = {};
       binds.forEach(function (b) { byName[String(b.name||'').toLowerCase()] = b; });
-      el.innerHTML = rolesLive.map(function (r, i) {
+      el.innerHTML = rolesLive.map(function (r) {
         var name = r.name || r.displayName || r.roleName || 'Rank';
         var cur = byName[name.toLowerCase()] || {};
-        var role = cur.role || 'member';
-        return '<div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.4rem;padding:.4rem .5rem;background:#0c0c0c;border-radius:10px">'
-          + '<span style="flex:1;font-size:.9rem">'+name+(r.rank!=null?' <span class="text-muted">('+r.rank+')</span>':'')+'</span>'
-          + '<select class="bind-role" data-name="'+name.replace(/"/g,'&quot;')+'">'
+        var guess = typeof suggestGuildRoleFromRoblox === 'function' ? suggestGuildRoleFromRoblox(Object.assign({}, r, { permissions: cur.permissions || r.permissions })) : { role: 'member', reason: '' };
+        var role = cur.role || guess.role || 'member';
+        var why = cur.roleReason || guess.reason || '';
+        return '<div style="display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.45rem;padding:.45rem .5rem;background:#0c0c0c;border-radius:10px">'
+          + '<div style="flex:1"><div style="font-size:.9rem">' + name + (r.rank != null ? ' <span class="text-muted">(' + r.rank + ')</span>' : '') + '</div>'
+          + (why ? '<div class="text-muted" style="font-size:.75rem;margin-top:.2rem">' + why + '</div>' : '')
+          + '</div>'
+          + '<select class="bind-role" data-name="' + String(name).replace(/"/g, '"') + '" data-id="' + (r.id || cur.id || '') + '" data-rank="' + (r.rank != null ? r.rank : '') + '" data-locked="' + (cur.roleLocked ? 1 : 0) + '">'
           + ['owner','admin','moderator','staff','member'].map(function (x) {
-            return '<option value="'+x+'"'+(role===x?' selected':'')+'>'+x+'</option>';
+            return '<option value="' + x + '"' + (role === x ? ' selected' : '') + '>' + x + '</option>';
           }).join('') + '</select></div>';
       }).join('');
+      el.querySelectorAll('.bind-role').forEach(function (sel) {
+        sel.onchange = function () { sel.setAttribute('data-locked', '1'); };
+      });
     }
 
     document.getElementById('btn-save-binds').onclick = function () {
       var list = [];
       document.querySelectorAll('#bind-list .bind-role').forEach(function (sel) {
-        list.push({ name: sel.getAttribute('data-name') || '', role: sel.value });
+        list.push({
+          name: sel.getAttribute('data-name') || '',
+          id: sel.getAttribute('data-id') || '',
+          rank: sel.getAttribute('data-rank') === '' ? null : Number(sel.getAttribute('data-rank')),
+          role: sel.value,
+          roleLocked: sel.getAttribute('data-locked') === '1',
+          roleSource: sel.getAttribute('data-locked') === '1' ? 'manual' : 'roblox'
+        });
       });
       saveBinds(list);
       if (typeof guildoraAlert === 'function') guildoraAlert('Rank binds saved.', 'Ranking');
     };
 
     document.getElementById('btn-sync-ranks').onclick = async function () {
-      document.getElementById('bind-list').textContent = 'Syncing…';
+      var box = document.getElementById('bind-list');
+      box.textContent = 'Syncing from Roblox…';
       try {
-        if (typeof fetchGroupRoles === 'function') await fetchGroupRoles(org.id);
-      } catch (e) {}
+        if (typeof syncGroupRolesToPromotable !== 'function') throw new Error('Rank sync is not loaded');
+        await syncGroupRolesToPromotable(org.id);
+      } catch (e) {
+        box.textContent = (e && e.message) || 'Sync failed';
+        return;
+      }
       await paintBinds();
     };
+    var aiRanks = document.getElementById('btn-ai-ranks');
+    if (aiRanks) aiRanks.onclick = document.getElementById('btn-sync-ranks').onclick;
 
     document.getElementById('btn-force-rank').onclick = async function () {
       var msg = document.getElementById('force-msg');

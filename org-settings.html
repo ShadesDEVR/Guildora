@@ -171,10 +171,22 @@
             </div>
 
             <div class="set-card">
-              <h2>Permissions</h2>
-              <p class="sub">Control which ranks can see tabs and take actions. Map Roblox ranks in Ranking / Ranks.</p>
-              <p class="text-muted" style="font-size:0.9rem">Open the Ranking tab to edit rank binds and permission toggles.</p>
-              <a class="btn btn-cyan" href="org-ranks.html" style="text-decoration:none;display:inline-block;margin-top:0.5rem">Open Ranking</a>
+              <h2>Who can do what</h2>
+              <p class="sub">New members only see Home, the wall, Sessions, Profile, and Notices. They can view sessions. They cannot announce, host, or open settings. Ranking can still give a higher role.</p>
+              <div id="member-perm-list" style="display:grid;gap:0.4rem;margin:0.7rem 0"></div>
+              <p id="member-perm-msg" class="text-muted" style="font-size:0.82rem"></p>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.6rem">
+                <button type="button" class="btn btn-primary" id="member-perm-save">Save member access</button>
+                <button type="button" class="btn btn-ghost" id="member-perm-reset">Use safe defaults</button>
+                <button type="button" class="btn btn-ghost" id="member-perm-ai">AI set up from Roblox ranks</button>
+              </div>
+              <label style="display:flex;gap:0.5rem;align-items:flex-start;margin-top:0.9rem">
+                <input type="checkbox" id="role-autosync" style="margin-top:0.2rem">
+                <span>Auto-sync Roblox ranks<br><span class="text-muted" style="font-size:0.78rem">Reads the group ranks and matches each one to Guildora access. Members still cannot open Settings or host unless you give that rank staff access.</span></span>
+              </label>
+              <p id="role-autosync-msg" class="text-muted" style="font-size:0.8rem;margin:0.4rem 0 0"></p>
+              <div id="member-perm-plan" class="text-muted" style="margin-top:0.75rem;font-size:0.84rem;white-space:pre-wrap"></div>
+              <a class="btn btn-cyan" href="org-ranks.html" style="text-decoration:none;display:inline-block;margin-top:0.85rem">Open Ranking</a>
             </div>
           </div>
 
@@ -347,12 +359,97 @@
     </main>
   </div>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
+  <script src="ranks-sync.js?v=3"></script>
+  <script>
+    (function () {
+      var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+      var list = document.getElementById('member-perm-list');
+      if (!org || !list || typeof loadOrgRoles !== 'function') return;
+      var safe = typeof memberSafePerms === 'function' ? memberSafePerms() : ['view_home','view_wall','view_sessions','view_profile','view_notices'];
+      function memberRole() {
+        return (loadOrgRoles(org.id) || []).filter(function (r) { return r.id === 'member'; })[0];
+      }
+      function paint() {
+        var role = memberRole();
+        var have = (role && role.perms) || safe;
+        var keys = (typeof GUILDORA_PERM_KEYS !== 'undefined' ? GUILDORA_PERM_KEYS : []).filter(function (p) {
+          return p.group === 'Tabs' || p.id === 'action_host_session';
+        });
+        list.innerHTML = keys.map(function (p) {
+          var on = have.indexOf(p.id) >= 0;
+          return '<label style="display:flex;gap:.45rem;align-items:center"><input type="checkbox" data-mp="' + p.id + '"' + (on ? ' checked' : '') + '> ' + p.label + '</label>';
+        }).join('');
+      }
+      function write(perms, custom) {
+        var roles = loadOrgRoles(org.id) || [];
+        roles.forEach(function (r) {
+          if (r.id === 'member') {
+            r.perms = perms.slice();
+            r.memberCustom = !!custom;
+          }
+        });
+        saveOrgRoles(org.id, roles);
+        paint();
+      }
+      paint();
+      document.getElementById('member-perm-save').onclick = function () {
+        var perms = [];
+        list.querySelectorAll('input[data-mp]').forEach(function (inp) { if (inp.checked) perms.push(inp.getAttribute('data-mp')); });
+        write(perms, true);
+        document.getElementById('member-perm-msg').textContent = 'Saved. New people without a higher rank get only what you checked. Announcements stay off unless a rank is allowed above.';
+      };
+      document.getElementById('member-perm-reset').onclick = function () {
+        write(safe, false);
+        document.getElementById('member-perm-msg').textContent = 'Members can view Home, Wall, Sessions, Profile, and Notices. They cannot open Settings or host.';
+      };
+      document.getElementById('member-perm-ai').onclick = async function () {
+        var plan = document.getElementById('member-perm-plan');
+        plan.textContent = 'Reading Roblox ranks…';
+        write(safe, false);
+        try {
+          if (typeof syncGroupRolesToPromotable !== 'function') throw new Error('Sync is not loaded');
+          var out = await syncGroupRolesToPromotable(org.id);
+          var lines = (out.binds || []).map(function (b) {
+            return b.name + ' → ' + (b.role || 'member') + (b.roleReason ? '\n  ' + b.roleReason : '');
+          });
+          plan.textContent = lines.length ? lines.join('\n\n') : 'No ranks came back. Check the group ID, then try again.';
+          document.getElementById('member-perm-msg').textContent = 'AI matched each Roblox rank to the closest Guildora role. Change any of them on Ranking.';
+        } catch (e) {
+          plan.textContent = (e && e.message) || 'Could not read ranks.';
+        }
+      };
+      var autoBox = document.getElementById('role-autosync');
+      if (autoBox && typeof loadOrgSettings === 'function') {
+        var st = loadOrgSettings(org.id) || {};
+        autoBox.checked = !!st.autoSyncRoles;
+        autoBox.onchange = async function () {
+          var msg = document.getElementById('role-autosync-msg');
+          var cur = loadOrgSettings(org.id) || {};
+          cur.autoSyncRoles = autoBox.checked;
+          if (typeof saveOrgSettings === 'function') saveOrgSettings(org.id, cur);
+          if (!autoBox.checked) {
+            if (msg) msg.textContent = 'Auto-sync is off.';
+            return;
+          }
+          if (msg) msg.textContent = 'Syncing ranks…';
+          try {
+            sessionStorage.removeItem('guildora_autosync_' + org.id);
+            if (typeof syncGroupRolesToPromotable !== 'function') throw new Error('Sync is not loaded');
+            var out = await syncGroupRolesToPromotable(org.id);
+            if (msg) msg.textContent = 'Auto-sync is on. Matched ' + ((out && out.binds) ? out.binds.length : 0) + ' ranks.';
+          } catch (err) {
+            if (msg) msg.textContent = (err && err.message) || 'Could not sync ranks.';
+          }
+        };
+      }
+    })();
+  </script>
   <script src="game-connector.js?v=2"></script>
   <script src="rankbot-fix.js?v=2"></script>
   <script src="settings-rankbot.js?v=2"></script>
   <script src="guildora-ui.js?v=2"></script>
-  <script src="nav-guard.js?v=42"></script>
+  <script src="nav-guard.js?v=43"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script src="progression.js"></script>
   <script>
@@ -360,6 +457,7 @@
     const user = getUser();
     let org = getCurrentOrg();
     if (!org) location.href = '/orgs';
+    if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'settings');
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     else if (typeof paintUserChip === 'function') paintUserChip();

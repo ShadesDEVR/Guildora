@@ -273,8 +273,8 @@ var GUILDORA_PERM_KEYS = [
   { id: 'view_ranks', label: 'View Ranking', group: 'Tabs' },
   { id: 'view_settings', label: 'View Settings', group: 'Tabs' },
   { id: 'view_logbook', label: 'View Logbook', group: 'Tabs' },
-  { id: 'view_easyhook', label: 'View Easy Hook', group: 'Tabs' },
-  { id: 'view_youtube', label: 'View YouTube bot', group: 'Tabs' },
+  { id: 'view_easyhook', label: 'View Hooks (alerts + YouTube)', group: 'Tabs' },
+  { id: 'view_youtube', label: 'View Social studio', group: 'Tabs' },
   { id: 'action_rank', label: 'Rank members (promote/demote/set)', group: 'Actions' },
   { id: 'action_ban', label: 'Ban / unban members', group: 'Actions' },
   { id: 'action_warn', label: 'Warn members', group: 'Actions' },
@@ -285,15 +285,14 @@ var GUILDORA_PERM_KEYS = [
   { id: 'action_manage_settings', label: 'Edit org settings', group: 'Actions' },
   { id: 'action_manage_rules', label: 'Edit rules', group: 'Actions' },
   { id: 'action_logbook', label: 'Write logbook entries', group: 'Actions' },
-  { id: 'action_easy_hook', label: 'Use Easy Hook', group: 'Actions' },
-  { id: 'action_youtube', label: 'Run the YouTube bot', group: 'Actions' }
+  { id: 'action_easy_hook', label: 'Use Easy Hook alerts', group: 'Actions' },
+  { id: 'action_youtube', label: 'Run YouTube and Social tools', group: 'Actions' }
 ];
 
 function defaultRolePresets() {
   var all = GUILDORA_PERM_KEYS.map(function (p) { return p.id; });
   var member = [
-    'view_home','view_wall','view_activity','view_quotas','view_leaderboard','view_servers',
-    'view_sessions','view_notices','view_lookup','view_profile','view_history','view_rules','view_logbook'
+    'view_home', 'view_wall', 'view_sessions', 'view_profile', 'view_notices'
   ];
   var admin = member.concat([
     'view_modcalls','view_users','view_appeals','view_ranks','view_badges','view_alliances','view_staffhub','view_easyhook','view_youtube',
@@ -306,7 +305,10 @@ function defaultRolePresets() {
       'view_home','view_wall','view_activity','view_leaderboard','view_servers','view_sessions','view_modcalls','view_users','view_appeals','view_history','view_rules','view_ranks','view_notices','view_lookup','view_profile','view_logbook',
       'action_rank','action_warn','action_host_session','action_claim_modcall','action_manage_appeals','action_logbook'
     ]},
-    { id: 'staff', name: 'Staff', locked: false, color: '#34d399', perms: member.concat(['view_modcalls','action_claim_modcall','action_host_session','action_logbook']) },
+    { id: 'staff', name: 'Staff', locked: false, color: '#34d399', perms: [
+      'view_home','view_wall','view_activity','view_leaderboard','view_servers','view_sessions','view_modcalls','view_notices','view_lookup','view_profile','view_history','view_rules','view_logbook',
+      'action_claim_modcall','action_host_session','action_logbook'
+    ] },
     { id: 'member', name: 'Member', locked: true, color: '#94a3b8', perms: member }
   ];
 }
@@ -324,6 +326,7 @@ function loadOrgRoles(orgId) {
         var changed = false;
         var ver = (parsed && parsed.v) || 1;
         var fresh = ['view_logbook', 'view_easyhook', 'action_logbook', 'action_easy_hook', 'view_youtube', 'action_youtube'];
+        var oldMember = ['view_activity','view_history','view_home','view_leaderboard','view_logbook','view_lookup','view_notices','view_profile','view_quotas','view_rules','view_servers','view_sessions','view_wall'].join(',');
         var presets = defaultRolePresets();
         roles.forEach(function (r) {
           if (!r || !r.perms) return;
@@ -339,8 +342,13 @@ function loadOrgRoles(orgId) {
               if (preset.perms.indexOf(id) >= 0 && r.perms.indexOf(id) < 0) { r.perms.push(id); changed = true; }
             });
           }
+          if (r.id === 'member' && ver < 7) {
+            r.perms = ['view_home', 'view_wall', 'view_sessions', 'view_profile', 'view_notices'];
+            r.memberCustom = false;
+            changed = true;
+          }
         });
-        if (ver < 5) changed = true;
+        if (ver < 7) changed = true;
         if (changed) saveOrgRoles(orgId, roles);
         return roles;
       }
@@ -351,7 +359,7 @@ function loadOrgRoles(orgId) {
 
 function saveOrgRoles(orgId, roles) {
   roles = Array.isArray(roles) ? roles : defaultRolePresets();
-  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify({ v: 5, roles: roles }));
+  localStorage.setItem('guildora_org_roles_def_' + orgId, JSON.stringify({ v: 7, roles: roles }));
   if (typeof orgStorePut === 'function') {
     try { orgStorePut(orgId, 'roles_def', roles); } catch (e) {}
   }
@@ -370,7 +378,7 @@ function resolveMemberRoleId(org, username) {
   var u = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
   if (!org || !u) return 'member';
   if ((org.ownerUsername || '').toLowerCase() === u) return 'owner';
-  if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
+  if (typeof platformAdminInOrg === 'function' && platformAdminInOrg(org, u)) return 'owner';
   // manual staff list
   var staff = org.staff || org.admins || [];
   if (Array.isArray(staff)) {
@@ -391,15 +399,19 @@ function resolveMemberRoleId(org, username) {
       var rk = JSON.parse(localStorage.getItem('guildora_my_group_rank_' + org.id) || 'null');
       if (rk != null) myRank = Number(rk);
     } catch (e2) {}
-    if (myRank != null && Array.isArray(binds) && binds.length) {
+    if (Array.isArray(binds) && binds.length) {
       var best = null;
+      var exact = null;
+      var myRankName = '';
+      try { myRankName = localStorage.getItem('guildora_my_group_rank_name_' + org.id) || ''; } catch (eName) {}
       binds.forEach(function (b) {
+        if (myRankName && String(b.name || '').toLowerCase() === String(myRankName).toLowerCase()) exact = b;
         var br = Number(b.rank);
-        if (!isNaN(br) && myRank >= br) {
-          if (!best || br > Number(best.rank)) best = b;
-        }
+        if (myRank == null || isNaN(br) || br <= 0) return;
+        if (myRank >= br && (!best || br > Number(best.rank))) best = b;
       });
-      if (best && best.role) return best.role;
+      var pick = exact || best;
+      if (pick && pick.role) return pick.role;
     }
   } catch (e3) {}
   try {
@@ -413,13 +425,44 @@ function hasPerm(org, username, permId) {
   if (!org) return false;
   var roleId = resolveMemberRoleId(org, username);
   if (roleId === 'owner') return true;
-  var role = roleById(org.id, roleId);
-  if (!role || !Array.isArray(role.perms)) return false;
-  return role.perms.indexOf(permId) >= 0;
+  if (roleId === 'member') {
+    var safe = memberSafePerms();
+    var role = roleById(org.id, roleId);
+    if (role && role.memberCustom && Array.isArray(role.perms)) return role.perms.indexOf(permId) >= 0;
+    return safe.indexOf(permId) >= 0;
+  }
+  var found = roleById(org.id, roleId);
+  if (!found || !Array.isArray(found.perms)) return false;
+  return found.perms.indexOf(permId) >= 0;
 }
 
 function getOrgMemberRole(org, username) {
   return resolveMemberRoleId(org, username);
+}
+function suggestGuildRoleFromRoblox(role) {
+  var name = String((role && (role.name || role.displayName)) || '').toLowerCase();
+  var rank = Number(role && role.rank);
+  var p = (role && role.permissions) || {};
+  var posts = p.groupPostsPermissions || {};
+  var mem = p.groupMembershipPermissions || {};
+  var mgmt = p.groupManagementPermissions || {};
+  var econ = p.groupEconomyPermissions || {};
+  if ((!isNaN(rank) && rank >= 255) || name === 'owner') {
+    return { role: 'owner', reason: 'Roblox treats this as the owner rank, so Guildora gives it full access.' };
+  }
+  if (mem.changeRank && (mem.removeMembers || mem.banMembers || (!isNaN(rank) && rank >= 200))) {
+    return { role: 'admin', reason: 'This rank can change ranks and remove or ban people on Roblox, so it gets Admin. Settings stay with the owner.' };
+  }
+  if (mem.changeRank || mem.removeMembers || mem.banMembers || posts.deleteFromWall) {
+    return { role: 'moderator', reason: 'Roblox lets this rank moderate (change ranks, kick, ban, or delete wall posts), so it maps to Moderator.' };
+  }
+  if (posts.postToStatus || mgmt.viewAuditLogs || econ.manageGroupGames || mem.inviteMembers || /admin|mod|staff|officer|hr|supervisor|host|manager/.test(name)) {
+    return { role: 'staff', reason: 'This rank can invite, post a group status, read logs, or manage games, so it maps to Staff. It still cannot send announcements unless you allow that rank.' };
+  }
+  return { role: 'member', reason: 'No staff powers on Roblox. Members can view Home, the wall, Sessions, Profile, and Notices. They cannot announce, host, or open settings.' };
+}
+function memberSafePerms() {
+  return ['view_home', 'view_wall', 'view_sessions', 'view_profile', 'view_notices'];
 }
 
 function defaultTabAccess(role) {
@@ -448,7 +491,7 @@ function tabPermMap() {
     users: 'view_users', history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
     alliances: 'view_alliances', badges: 'view_badges', plans: 'view_plans',
     modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub',
-    logbook: 'view_logbook', easyhook: 'view_easyhook', youtube: 'view_youtube'
+    logbook: 'view_logbook', easyhook: 'view_easyhook', youtube: 'view_youtube', social: 'view_youtube'
   };
 }
 function canViewOrgTab(org, username, tab) {
@@ -540,6 +583,10 @@ function applySideNavPermissions(org) {
     const file = href.indexOf('org-') === 0 || href === 'staff-hub.html' ? href : '';
     const tab = map[file || href];
     var hide = false;
+    if (file === 'org-youtube.html') {
+      var ult = (typeof orgHasUltimate === 'function' && orgHasUltimate(org, u)) || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u));
+      if (!ult) hide = true;
+    }
     if (file === 'staff-hub.html' && !staffOk) hide = true;
     if (org.features && map[file] && org.features[map[file]] === false && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) hide = true;
     if (tab && !canViewOrgTab(org, u, tab)) hide = true;
@@ -564,6 +611,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (org) {
         if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
         if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
+        if (typeof maybeAutoSyncRoles === 'function') maybeAutoSyncRoles(org);
         if (typeof fixActiveSideNav === 'function') fixActiveSideNav();
       }
     }
@@ -573,6 +621,22 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (e) {}
 });
 
+function maybeAutoSyncRoles(org) {
+  if (!org || !org.id || typeof loadOrgSettings !== 'function') return;
+  var settings = loadOrgSettings(org.id) || {};
+  if (!settings.autoSyncRoles) return;
+  var key = 'guildora_autosync_' + org.id;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+  function run() {
+    if (typeof syncGroupRolesToPromotable !== 'function') return;
+    syncGroupRolesToPromotable(org.id).catch(function () {});
+  }
+  if (typeof syncGroupRolesToPromotable === 'function') { run(); return; }
+  var sc = document.createElement('script');
+  sc.src = '/ranks-sync.js?v=3';
+  sc.onload = run;
+  document.body.appendChild(sc);
+}
 function fixActiveSideNav() {
   const page = (typeof guildoraCurrentFile === 'function')
     ? guildoraCurrentFile()
@@ -1104,8 +1168,89 @@ function clearSession() {
   localStorage.removeItem('guildora_token');
   sessionStorage.removeItem('guildora_current_org');
 }
+function guildoraMemberDir() {
+  try { return JSON.parse(localStorage.getItem('guildora_member_dir') || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function guildoraMemberSave(map) {
+  localStorage.setItem('guildora_member_dir', JSON.stringify(map || {}));
+}
+function guildoraMemberRecord(name) {
+  var map = guildoraMemberDir();
+  return map[String(name || '').toLowerCase()] || null;
+}
+function guildoraMemberPatch(name, patch) {
+  var key = String(name || '').trim().toLowerCase();
+  if (!key) return null;
+  var map = guildoraMemberDir();
+  var prev = map[key] || { username: name, createdAt: Date.now(), warns: [] };
+  map[key] = Object.assign({}, prev, patch || {}, { username: prev.username || name });
+  if (!map[key].createdAt) map[key].createdAt = Date.now();
+  if (!Array.isArray(map[key].warns)) map[key].warns = prev.warns || [];
+  guildoraMemberSave(map);
+  return map[key];
+}
+function guildoraMemberTouch() {
+  var u = getUser();
+  if (!u) return null;
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var place = tz && tz.indexOf('/') >= 0 ? tz.split('/').pop().replace(/_/g, ' ') : tz;
+  var rec = guildoraMemberPatch(u, {
+    lastSeen: Date.now(),
+    timezone: tz,
+    place: place,
+    locale: (navigator.language || ''),
+    offsetMin: new Date().getTimezoneOffset(),
+    lastPage: (location.pathname || '/') + (location.hash || '')
+  });
+  if (apiEnabled()) {
+    var stamp = Number(sessionStorage.getItem('guildora_member_push_at') || 0);
+    if (Date.now() - stamp > 45000) {
+      sessionStorage.setItem('guildora_member_push_at', String(Date.now()));
+      api('/orgs/platform/store/guildora_platform_state').then(function (d) {
+        var state = (d && d.value) || {};
+        state.members = state.members || {};
+        var key = u.toLowerCase();
+        var prev = state.members[key] || {};
+        state.members[key] = Object.assign({}, rec, prev, {
+          username: u,
+          lastSeen: rec.lastSeen,
+          timezone: rec.timezone || prev.timezone,
+          place: rec.place || prev.place,
+          locale: rec.locale || prev.locale,
+          offsetMin: rec.offsetMin,
+          lastPage: rec.lastPage,
+          createdAt: prev.createdAt || rec.createdAt,
+          warns: prev.warns || rec.warns || [],
+          banned: !!prev.banned,
+          banReason: prev.banReason || '',
+          bannedAt: prev.bannedAt || 0
+        });
+        var merged = state.members[key];
+        guildoraMemberPatch(u, merged);
+        if (merged.banned && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) {
+          location.reload();
+        }
+        return api('/orgs/platform/store/guildora_platform_state', {
+          method: 'PUT',
+          body: JSON.stringify({ value: state })
+        });
+      }).catch(function () {});
+    }
+  }
+  return rec;
+}
 function requireAuth() {
   if (!getUser()) { location.href = 'login.html'; return false; }
+  try {
+    var rec = typeof guildoraMemberRecord === 'function' ? guildoraMemberRecord(getUser()) : null;
+    if (rec && rec.banned && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(getUser()))) {
+      var reason = rec.banReason || 'Violated platform rules';
+      document.body.innerHTML = '<main style="max-width:520px;margin:12vh auto;padding:1.5rem;font-family:Inter,system-ui,sans-serif;color:#e5e7eb;background:#0b0d12;min-height:100vh"><h1 style="margin:0 0 .4rem">Account banned</h1><p style="color:#94a3b8">@' + String(getUser()) + ' cannot use Guildora.</p><p>' + String(reason).replace(/[&<>]/g, '') + '</p></main>';
+      return false;
+    }
+  } catch (e) {}
   return true;
 }
 function isAdmin(username) {
@@ -1189,14 +1334,24 @@ function setMyGroupIds(ids) {
 function orgsForUser(username) {
   const u = (username || '').toLowerCase();
   const groupSet = new Set(getMyGroupIds());
+  const admin = typeof isPlatformAdmin === 'function' && isPlatformAdmin(username);
   return loadPlatformOrgs().filter(function (org) {
-    if (!org || org.removed) return false;
+    if (!org) return false;
+    if (admin) return true;
+    if (org.removed) return false;
     const owner = (org.ownerUsername || '').toLowerCase();
     const members = (org.members || []).map(function (m) { return String(m).toLowerCase(); });
     const gid = String(org.groupId || '').replace(/\D/g, '');
     const inGroup = gid && groupSet.has(gid);
     return owner === u || members.includes(u) || inGroup;
   });
+}
+function platformAdminInOrg(org, username) {
+  if (!org || typeof isPlatformAdmin !== 'function' || !isPlatformAdmin(username)) return false;
+  var u = String(username || '').toLowerCase();
+  if ((org.ownerUsername || '').toLowerCase() === u) return false;
+  var members = (org.members || []).map(function (m) { return String(m).toLowerCase(); });
+  return members.indexOf(u) < 0;
 }
 function setCurrentOrgId(id) {
   sessionStorage.setItem('guildora_current_org', String(id));
@@ -2284,12 +2439,28 @@ async function fetchRankQueue(orgId) {
 
 
 async function fetchGroupRoles(orgId) {
-  if (!apiEnabled()) return [];
+  if (apiEnabled()) {
+    try {
+      const data = await api('/rankbot/' + encodeURIComponent(orgId) + '/roles');
+      if (data && data.roles && data.roles.length) return data.roles;
+    } catch (e) {
+      console.warn('fetchGroupRoles', e);
+    }
+  }
+  var gid = '';
   try {
-    const data = await api('/rankbot/' + encodeURIComponent(orgId) + '/roles');
+    var org = typeof getOrgById === 'function' ? getOrgById(orgId) : null;
+    gid = String((org && (org.groupId || org.robloxGroupId)) || '').replace(/\D/g, '');
+  } catch (e2) {}
+  if (!gid && typeof loadRankBotSettings === 'function') {
+    try { gid = String((loadRankBotSettings(orgId) || {}).groupId || '').replace(/\D/g, ''); } catch (e3) {}
+  }
+  if (!gid) return [];
+  try {
+    const res = await fetch('/api/group-roles?groupId=' + encodeURIComponent(gid));
+    const data = await res.json();
     return (data && data.roles) || [];
-  } catch (e) {
-    console.warn('fetchGroupRoles', e);
+  } catch (e4) {
     return [];
   }
 }
@@ -2372,6 +2543,18 @@ document.addEventListener('DOMContentLoaded', function () {
       ensureUserSettingsUI();
       paintUserChipBadges();
       applyUserTheme();
+      if (typeof guildoraMemberTouch === 'function') guildoraMemberTouch();
+      var outside = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+      if (outside && typeof platformAdminInOrg === 'function' && platformAdminInOrg(outside, getUser())) {
+        if (!document.getElementById('admin-outside-note')) {
+          var note = document.createElement('div');
+          note.id = 'admin-outside-note';
+          note.style.cssText = 'position:sticky;top:0;z-index:30;margin:0 0 0.8rem;padding:0.65rem 0.85rem;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:0.84rem';
+          note.textContent = 'Platform admin: you are managing ' + (outside.name || 'this community') + ' even though you are not in that Roblox group.';
+          var main = document.querySelector('main');
+          if (main) main.insertBefore(note, main.firstChild);
+        }
+      }
     }
   } catch (e) {}
 });
