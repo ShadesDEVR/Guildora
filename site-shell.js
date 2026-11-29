@@ -39,7 +39,7 @@
     'org-admin.html': 'manage',
     'org-logbook.html': 'logbook',
     'org-easyhook.html': 'easyhook',
-    'org-youtube.html': 'youtube'
+    'org-youtube.html': 'social'
   };
   var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, home: 1, index: 1, join: 1, 'platform-admin': 1, 'user-settings': 1 };
 
@@ -69,6 +69,7 @@
     if (location.hostname.indexOf('staff.') === 0 && parts.length === 1 && !RESERVED[parts[0]]) return 'staff-hub.html';
     if (!parts.length || RESERVED[parts[0]]) return last;
     var sub = parts.length === 1 ? 'home' : (parts[1] || 'home');
+    if (sub === 'youtube') return 'org-easyhook.html';
     var file = 'org-home.html';
     Object.keys(ORG_PAGES).forEach(function (name) {
       if (ORG_PAGES[name] === sub) file = name;
@@ -221,6 +222,13 @@
     document.body.appendChild(s);
   }
 
+  function ensureAds() {
+    if (document.querySelector('script[src*="/ads.js"]')) return;
+    var s = document.createElement('script');
+    s.src = '/ads.js?v=3';
+    document.body.appendChild(s);
+  }
+
   function ensureMail() {
     if (document.querySelector('script[src*="mailbox.js"]')) return;
     var s = document.createElement('script');
@@ -305,6 +313,7 @@
     ensureAssistant();
     ensureLock();
     ensureMail();
+    ensureAds();
     confirmPaid();
     staffSwap();
     var copy = document.querySelector('.footer-copy');
