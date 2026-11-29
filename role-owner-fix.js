@@ -15,8 +15,6 @@
     if (!org || !u) return 'member';
     var trueOwner = String(org.ownerUsername || org.owner || '').toLowerCase();
     if (trueOwner && trueOwner === u) return 'owner';
-    var outside = typeof platformAdminInOrg === 'function' && platformAdminInOrg(org, u);
-    if (outside) return 'owner';
 
     var staff = org.staff || org.admins || [];
     if (Array.isArray(staff)) {
@@ -48,7 +46,11 @@
           if (myRank >= br && (!best || br > Number(best.rank))) best = b;
         });
         var pick = exact || best;
-        if (pick && pick.role) return sanitizeRole(pick.role, pick.name || myRankName);
+        if (pick && pick.role) {
+          var nm = String(pick.name || myRankName || '').toLowerCase();
+          if (nm === 'guest' || nm === 'member' || nm === 'fan') return 'member';
+          return sanitizeRole(pick.role, pick.name || myRankName);
+        }
       }
     } catch (e) {}
     try {

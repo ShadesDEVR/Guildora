@@ -95,15 +95,22 @@
     } catch (e) {}
     for (var i = 0; i < order.length; i++) {
       var href = order[i][0], label = order[i][1];
+      if (typeof canViewOrgTab === 'function' && typeof getCurrentOrg === 'function' && typeof getUser === 'function') {
+        var orgNow2 = getCurrentOrg();
+        var tabName = {
+          'org-home.html': 'home', 'org-wall.html': 'wall', 'org-activity.html': 'activity', 'org-quotas.html': 'quotas',
+          'org-leaderboard.html': 'leaderboard', 'org-servers.html': 'servers', 'org-sessions.html': 'sessions',
+          'org-modcalls.html': 'modcalls', 'org-notices.html': 'notices', 'org-users.html': 'users', 'org-lookup.html': 'lookup',
+          'org-profile.html': 'profile', 'org-alliances.html': 'alliances', 'org-appeals.html': 'appeals', 'org-history.html': 'history',
+          'org-logbook.html': 'logbook', 'org-rules.html': 'rules', 'org-ranks.html': 'ranks', 'org-badges.html': 'badges',
+          'org-plans.html': 'plans', 'org-easyhook.html': 'easyhook', 'org-youtube.html': 'youtube', 'org-settings.html': 'settings',
+          'org-sports.html': 'sports'
+        }[href];
+        if (orgNow2 && tabName && !canViewOrgTab(orgNow2, getUser(), tabName)) continue;
+      }
       var shown = (typeof guildoraPretty === 'function' && guildoraPretty(href)) || href;
       var active = page === href ? ' active' : '';
       html += '<a class="side-item' + active + '" data-page="' + href + '" href="' + shown + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
-    }
-    if (nav.getAttribute('data-guildora-nav') === 'stable-' + page) {
-      nav.querySelectorAll('a.side-item').forEach(function (a) {
-        a.classList.toggle('active', a.getAttribute('data-page') === page);
-      });
-      return;
     }
     nav.innerHTML = html;
     nav.setAttribute('data-guildora-nav', 'stable-' + page);
@@ -156,7 +163,7 @@
   }
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
-    injectScript('role-owner-fix.js?v=2', 'role-owner-fix-js');
+    injectScript('role-owner-fix.js?v=3', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
     injectScript('dashboard-nav-fix.js?v=3', 'dashboard-nav-fix-js');
     injectScript('guildora-assistant.js?v=8', 'guildora-assistant-js');
@@ -183,7 +190,6 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { clean(); });
   }
-  setTimeout(function () {
-    try { paintHubBar(); paintRunStatus(); } catch (e) {}
-  }, 500);
+  setTimeout(function () { try { clean(); } catch (e) {} }, 400);
+  setTimeout(function () { try { clean(); } catch (e) {} }, 1200);
 })();

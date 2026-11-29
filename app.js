@@ -378,7 +378,6 @@ function resolveMemberRoleId(org, username) {
   var u = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
   if (!org || !u) return 'member';
   if ((org.ownerUsername || '').toLowerCase() === u) return 'owner';
-  if (typeof platformAdminInOrg === 'function' && platformAdminInOrg(org, u)) return 'owner';
   // manual staff list
   var staff = org.staff || org.admins || [];
   if (Array.isArray(staff)) {
@@ -425,12 +424,7 @@ function hasPerm(org, username, permId) {
   if (!org) return false;
   var roleId = resolveMemberRoleId(org, username);
   if (roleId === 'owner') return true;
-  if (roleId === 'member') {
-    var safe = memberSafePerms();
-    var role = roleById(org.id, roleId);
-    if (role && role.memberCustom && Array.isArray(role.perms)) return role.perms.indexOf(permId) >= 0;
-    return safe.indexOf(permId) >= 0;
-  }
+  if (roleId === 'member') return memberSafePerms().indexOf(permId) >= 0;
   var found = roleById(org.id, roleId);
   if (!found || !Array.isArray(found.perms)) return false;
   return found.perms.indexOf(permId) >= 0;
@@ -489,7 +483,7 @@ function tabPermMap() {
     leaderboard: 'view_leaderboard', servers: 'view_servers', sessions: 'view_sessions',
     notices: 'view_notices', lookup: 'view_lookup', profile: 'view_profile',
     users: 'view_users', history: 'view_history', rules: 'view_rules', appeals: 'view_appeals',
-    alliances: 'view_alliances', badges: 'view_badges', plans: 'view_plans',
+    alliances: 'view_alliances', badges: 'view_badges', plans: 'view_plans', sports: 'view_activity',
     modcalls: 'view_modcalls', ranks: 'view_ranks', settings: 'view_settings', staffhub: 'view_staffhub',
     logbook: 'view_logbook', easyhook: 'view_easyhook', youtube: 'view_youtube', social: 'view_youtube'
   };
@@ -519,32 +513,6 @@ function applySideNavPermissions(org) {
   const u = getUser();
   if (!org || !u) return;
   const nav = document.querySelector('.side-nav');
-  if (nav) {
-    // Always ensure Ranking link exists (before Settings)
-    let ranking = nav.querySelector('a[data-page="org-ranks.html"], a[href="org-ranks.html"]');
-    if (!ranking) {
-      ranking = document.createElement('a');
-      ranking.className = 'side-item';
-      ranking.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-ranks.html')) || 'org-ranks.html';
-      ranking.setAttribute('data-page', 'org-ranks.html');
-      ranking.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Ranking</span>';
-      const settings = nav.querySelector('a[data-page="org-settings.html"], a[href="org-settings.html"]');
-      if (settings) nav.insertBefore(ranking, settings);
-      else nav.appendChild(ranking);
-    }
-    // Ensure Appeals exists
-    let appeals = nav.querySelector('a[data-page="org-appeals.html"], a[href="org-appeals.html"]');
-    if (!appeals) {
-      appeals = document.createElement('a');
-      appeals.className = 'side-item';
-      appeals.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-appeals.html')) || 'org-appeals.html';
-      appeals.setAttribute('data-page', 'org-appeals.html');
-      appeals.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span>';
-      const hist = nav.querySelector('a[data-page="org-history.html"], a[href="org-history.html"]');
-      if (hist) nav.insertBefore(appeals, hist);
-      else nav.appendChild(appeals);
-    }
-  }
   const map = {
     'org-home.html': 'home',
     'org-wall.html': 'wall',
@@ -570,6 +538,7 @@ function applySideNavPermissions(org) {
     'org-logbook.html': 'logbook',
     'org-easyhook.html': 'easyhook',
     'org-youtube.html': 'youtube',
+    'org-sports.html': 'sports',
     'staff-hub.html': 'staffhub'
   };
   var pageNow = (typeof guildoraCurrentFile === 'function')
@@ -590,8 +559,15 @@ function applySideNavPermissions(org) {
     if (file === 'staff-hub.html' && !staffOk) hide = true;
     if (org.features && map[file] && org.features[map[file]] === false && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) hide = true;
     if (tab && !canViewOrgTab(org, u, tab)) hide = true;
-    a.style.display = hide ? 'none' : '';
+    if (!tab && file.indexOf('org-') === 0) hide = true;
+    if (hide) a.remove();
+    else a.style.display = '';
   });
+  var nameEl = document.getElementById('user-name');
+  if (nameEl && nameEl.nextElementSibling && typeof getOrgMemberRole === 'function') {
+    var roleName = String(getOrgMemberRole(org, u) || 'member');
+    nameEl.nextElementSibling.textContent = roleName.charAt(0).toUpperCase() + roleName.slice(1);
+  }
   var here = map[pageNow];
   if (here && pageNow !== 'org-home.html') {
     var blocked = !canViewOrgTab(org, u, here);
