@@ -57,7 +57,7 @@
       <div class="org-page-head">
         <div>
           <h1 class="org-page-title">Roles &amp; Ranking</h1>
-          <p class="org-page-sub">Permissions per role · rank binds · <span id="comm-name"></span></p>
+          <p class="org-page-sub">Pick a role, then choose its channels and what it can do. <span id="comm-name"></span></p>
         </div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
           <button type="button" class="btn btn-ghost" id="btn-sync-ranks">Sync Roblox ranks</button>
@@ -72,7 +72,7 @@
         </div>
         <div class="perm-main">
           <h2 id="perm-title">Staff</h2>
-          <p class="sub" id="perm-sub">Toggle what this role can see and do.</p>
+          <p class="sub" id="perm-sub">Channels this role can open, and the permissions on those channels.</p>
           <div id="perm-list"></div>
           <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
             <button type="button" class="btn btn-primary" id="btn-save-perms">Save permissions</button>
@@ -106,11 +106,11 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
   <script src="avatars.js?v=2"></script>
   <script src="ranks-sync.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
-  <script src="nav-guard.js?v=44"></script>
+  <script src="nav-guard.js?v=45"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
@@ -296,6 +296,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=19"></script>
+  <script src="/site-shell.js?v=21"></script>
 </body>
 </html>

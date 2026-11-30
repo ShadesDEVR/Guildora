@@ -316,6 +316,10 @@
     ensureAds();
     confirmPaid();
     staffSwap();
+    try {
+      var here = window.guildoraCurrentFile ? window.guildoraCurrentFile() : '';
+      if (!here || (here.indexOf('org-') !== 0 && here !== 'staff-hub.html')) sessionStorage.removeItem('guildora_anon_owner');
+    } catch (eAnon) {}
     var copy = document.querySelector('.footer-copy');
     if (copy && copy.textContent.indexOf('guildora.online') < 0) {
       copy.insertAdjacentHTML('beforeend', ' · guildora.online');

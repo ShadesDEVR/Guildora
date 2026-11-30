@@ -251,42 +251,42 @@ function getUser() { return localStorage.getItem('guildora_user'); }
 
 /* ===== Guildora Roles & Permissions (Hyra-style toggles + Bloxcord rank binds) ===== */
 var GUILDORA_PERM_KEYS = [
-  { id: 'view_wall', label: 'View Wall', group: 'Tabs' },
-  { id: 'view_quotas', label: 'View Quotas', group: 'Tabs' },
-  { id: 'view_notices', label: 'View Notices', group: 'Tabs' },
-  { id: 'view_lookup', label: 'View Lookup', group: 'Tabs' },
-  { id: 'view_profile', label: 'View Profile', group: 'Tabs' },
-  { id: 'view_alliances', label: 'View Alliances', group: 'Tabs' },
-  { id: 'view_badges', label: 'View Badges', group: 'Tabs' },
-  { id: 'view_plans', label: 'View Plans', group: 'Tabs' },
-  { id: 'view_staffhub', label: 'View Staff Hub', group: 'Tabs' },
-  { id: 'view_home', label: 'View Home', group: 'Tabs' },
-  { id: 'view_activity', label: 'View Activity', group: 'Tabs' },
-  { id: 'view_leaderboard', label: 'View Leaderboard', group: 'Tabs' },
-  { id: 'view_servers', label: 'View Servers', group: 'Tabs' },
-  { id: 'view_sessions', label: 'View Sessions', group: 'Tabs' },
-  { id: 'view_modcalls', label: 'View Mod Calls', group: 'Tabs' },
-  { id: 'view_users', label: 'View Users', group: 'Tabs' },
-  { id: 'view_appeals', label: 'View Appeals', group: 'Tabs' },
-  { id: 'view_history', label: 'View History', group: 'Tabs' },
-  { id: 'view_rules', label: 'View Rules', group: 'Tabs' },
-  { id: 'view_ranks', label: 'View Ranking', group: 'Tabs' },
-  { id: 'view_settings', label: 'View Settings', group: 'Tabs' },
-  { id: 'view_logbook', label: 'View Logbook', group: 'Tabs' },
-  { id: 'view_easyhook', label: 'View Hooks (alerts + YouTube)', group: 'Tabs' },
-  { id: 'view_youtube', label: 'View Social studio', group: 'Tabs' },
-  { id: 'action_rank', label: 'Rank members (promote/demote/set)', group: 'Actions' },
-  { id: 'action_ban', label: 'Ban / unban members', group: 'Actions' },
-  { id: 'action_warn', label: 'Warn members', group: 'Actions' },
-  { id: 'action_host_session', label: 'Host / manage sessions', group: 'Actions' },
-  { id: 'action_claim_modcall', label: 'Claim & resolve modcalls', group: 'Actions' },
-  { id: 'action_manage_appeals', label: 'Accept / deny appeals', group: 'Actions' },
-  { id: 'action_manage_binds', label: 'Edit rank binds & roles', group: 'Actions' },
-  { id: 'action_manage_settings', label: 'Edit org settings', group: 'Actions' },
-  { id: 'action_manage_rules', label: 'Edit rules', group: 'Actions' },
-  { id: 'action_logbook', label: 'Write logbook entries', group: 'Actions' },
-  { id: 'action_easy_hook', label: 'Use Easy Hook alerts', group: 'Actions' },
-  { id: 'action_youtube', label: 'Run YouTube and Social tools', group: 'Actions' }
+  { id: 'view_wall', label: 'Wall', group: 'Channels' },
+  { id: 'view_quotas', label: 'Quotas', group: 'Channels' },
+  { id: 'view_notices', label: 'Notices', group: 'Channels' },
+  { id: 'view_lookup', label: 'Lookup', group: 'Channels' },
+  { id: 'view_profile', label: 'Profile', group: 'Channels' },
+  { id: 'view_alliances', label: 'Alliances', group: 'Channels' },
+  { id: 'view_badges', label: 'Badges', group: 'Channels' },
+  { id: 'view_plans', label: 'Plans', group: 'Channels' },
+  { id: 'view_staffhub', label: 'Staff Hub', group: 'Channels' },
+  { id: 'view_home', label: 'Home', group: 'Channels' },
+  { id: 'view_activity', label: 'Activity', group: 'Channels' },
+  { id: 'view_leaderboard', label: 'Leaderboard', group: 'Channels' },
+  { id: 'view_servers', label: 'Servers', group: 'Channels' },
+  { id: 'view_sessions', label: 'Sessions', group: 'Channels' },
+  { id: 'view_modcalls', label: 'Mod Calls', group: 'Channels' },
+  { id: 'view_users', label: 'Staff', group: 'Channels' },
+  { id: 'view_appeals', label: 'Appeals', group: 'Channels' },
+  { id: 'view_history', label: 'History', group: 'Channels' },
+  { id: 'view_rules', label: 'Rules', group: 'Channels' },
+  { id: 'view_ranks', label: 'Ranking', group: 'Channels' },
+  { id: 'view_settings', label: 'Settings', group: 'Channels' },
+  { id: 'view_logbook', label: 'Logbook', group: 'Channels' },
+  { id: 'view_easyhook', label: 'Hooks', group: 'Channels' },
+  { id: 'view_youtube', label: 'Social', group: 'Channels' },
+  { id: 'action_rank', label: 'Rank members', group: 'Permissions' },
+  { id: 'action_ban', label: 'Ban / unban', group: 'Permissions' },
+  { id: 'action_warn', label: 'Warn members', group: 'Permissions' },
+  { id: 'action_host_session', label: 'Host sessions', group: 'Permissions' },
+  { id: 'action_claim_modcall', label: 'Claim mod calls', group: 'Permissions' },
+  { id: 'action_manage_appeals', label: 'Decide appeals', group: 'Permissions' },
+  { id: 'action_manage_binds', label: 'Edit roles and channels', group: 'Permissions' },
+  { id: 'action_manage_settings', label: 'Edit settings', group: 'Permissions' },
+  { id: 'action_manage_rules', label: 'Edit rules', group: 'Permissions' },
+  { id: 'action_logbook', label: 'Write in the logbook', group: 'Permissions' },
+  { id: 'action_easy_hook', label: 'Send Easy Hook alerts', group: 'Permissions' },
+  { id: 'action_youtube', label: 'Run Social tools', group: 'Permissions' }
 ];
 
 function defaultRolePresets() {
@@ -378,6 +378,9 @@ function resolveMemberRoleId(org, username) {
   var u = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
   if (!org || !u) return 'member';
   if ((org.ownerUsername || '').toLowerCase() === u) return 'owner';
+  try {
+    if (sessionStorage.getItem('guildora_anon_owner') === String(org.id) && typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
+  } catch (eAnon) {}
   // manual staff list
   var staff = org.staff || org.admins || [];
   if (Array.isArray(staff)) {
@@ -424,9 +427,10 @@ function hasPerm(org, username, permId) {
   if (!org) return false;
   var roleId = resolveMemberRoleId(org, username);
   if (roleId === 'owner') return true;
-  if (roleId === 'member') return memberSafePerms().indexOf(permId) >= 0;
   var found = roleById(org.id, roleId);
-  if (!found || !Array.isArray(found.perms)) return false;
+  if (!found || !Array.isArray(found.perms)) {
+    return roleId === 'member' && memberSafePerms().indexOf(permId) >= 0;
+  }
   return found.perms.indexOf(permId) >= 0;
 }
 
@@ -1322,10 +1326,40 @@ function orgsForUser(username) {
     return owner === u || members.includes(u) || inGroup;
   });
 }
+function userInRobloxGroup(org) {
+  if (!org) return false;
+  var gid = String(org.groupId || org.robloxGroupId || '').replace(/\D/g, '');
+  if (!gid) return false;
+  return getMyGroupIds().map(String).indexOf(gid) >= 0;
+}
+async function refreshMyGroupRole(org) {
+  if (!org || !org.id) return null;
+  var gid = String(org.groupId || org.robloxGroupId || '').replace(/\D/g, '');
+  var user = typeof getUser === 'function' ? getUser() : '';
+  if (!gid || !user) return null;
+  try {
+    var res = await fetch('/api/group-member?username=' + encodeURIComponent(user) + '&groupId=' + encodeURIComponent(gid));
+    var data = await res.json();
+    if (!data || data.ok === false) return data || null;
+    var ids = getMyGroupIds().map(String);
+    if (data.inGroup && ids.indexOf(gid) < 0) {
+      ids.push(gid);
+      setMyGroupIds(ids);
+    }
+    if (data.inGroup && data.role) {
+      localStorage.setItem('guildora_my_group_rank_' + org.id, JSON.stringify(data.role.rank));
+      localStorage.setItem('guildora_my_group_rank_name_' + org.id, data.role.name || '');
+    }
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
 function platformAdminInOrg(org, username) {
   if (!org || typeof isPlatformAdmin !== 'function' || !isPlatformAdmin(username)) return false;
   var u = String(username || '').toLowerCase();
   if ((org.ownerUsername || '').toLowerCase() === u) return false;
+  if (typeof userInRobloxGroup === 'function' && userInRobloxGroup(org)) return false;
   var members = (org.members || []).map(function (m) { return String(m).toLowerCase(); });
   return members.indexOf(u) < 0;
 }
@@ -2513,6 +2547,64 @@ function logOrgActivity(orgId, entry) {
   else localStorage.setItem('guildora_activity_' + orgId, JSON.stringify(list.slice(0, 200)));
 }
 
+function paintOrgReturnBar(org, user) {
+  var old = document.getElementById('admin-outside-note');
+  if (old) old.remove();
+  var oldSync = document.getElementById('owner-sync-note');
+  if (oldSync) oldSync.remove();
+  var main = document.querySelector('main');
+  if (!org || !user || !main) return;
+  var realOwner = String(org.ownerUsername || '').toLowerCase() === String(user).toLowerCase();
+  var anon = false;
+  try { anon = sessionStorage.getItem('guildora_anon_owner') === String(org.id); } catch (e) {}
+  var staff = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
+  if (staff && !realOwner) {
+    var note = document.createElement('div');
+    note.id = 'admin-outside-note';
+    note.style.cssText = 'position:sticky;top:0;z-index:30;margin:0 0 0.8rem;padding:0.65rem 0.85rem;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:0.84rem;display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between';
+    if (anon) {
+      note.innerHTML = '<span>Anonymous owner. You have every channel and permission until you leave.</span><button type="button" class="btn btn-ghost" id="anon-leave">Leave</button>';
+    } else if (userInRobloxGroup(org)) {
+      note.innerHTML = '<span>You are in this Roblox group. Your rank decides your channels. You can still manage as an anonymous owner until you leave.</span><button type="button" class="btn btn-primary" id="anon-enter">Manage as anonymous owner</button>';
+    } else {
+      note.innerHTML = '<span>You are not in this Roblox group. Manage as an anonymous owner until you leave, or stay as a visitor.</span><button type="button" class="btn btn-primary" id="anon-enter">Manage as anonymous owner</button>';
+    }
+    main.insertBefore(note, main.firstChild);
+    var enter = document.getElementById('anon-enter');
+    var leave = document.getElementById('anon-leave');
+    if (enter) enter.onclick = function () {
+      sessionStorage.setItem('guildora_anon_owner', String(org.id));
+      location.reload();
+    };
+    if (leave) leave.onclick = function () {
+      sessionStorage.removeItem('guildora_anon_owner');
+      location.href = '/orgs';
+    };
+  }
+  if (realOwner) {
+    var settings = typeof loadOrgSettings === 'function' ? (loadOrgSettings(org.id) || {}) : {};
+    if (!settings.autoSyncRoles) {
+      var bar = document.createElement('div');
+      bar.id = 'owner-sync-note';
+      bar.style.cssText = 'margin:0 0 0.8rem;padding:0.7rem 0.85rem;border-radius:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);color:#e0f2fe;font-size:0.84rem;display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between';
+      bar.innerHTML = '<span>Auto rank sync is off. Turn it on and Guildora matches each Roblox rank whenever you come back.</span><button type="button" class="btn btn-primary" id="owner-sync-on">Turn on auto rank sync</button>';
+      main.insertBefore(bar, main.firstChild);
+      var btn = document.getElementById('owner-sync-on');
+      if (btn) btn.onclick = async function () {
+        btn.disabled = true;
+        var cur = loadOrgSettings(org.id) || {};
+        cur.autoSyncRoles = true;
+        saveOrgSettings(org.id, cur);
+        try { sessionStorage.removeItem('guildora_autosync_' + org.id); } catch (e2) {}
+        if (typeof syncGroupRolesToPromotable === 'function') {
+          try { await syncGroupRolesToPromotable(org.id); } catch (e3) {}
+        } else if (typeof maybeAutoSyncRoles === 'function') maybeAutoSyncRoles(org);
+        bar.remove();
+      };
+    }
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   try {
     if (typeof getUser === 'function' && getUser()) {
@@ -2521,15 +2613,12 @@ document.addEventListener('DOMContentLoaded', function () {
       applyUserTheme();
       if (typeof guildoraMemberTouch === 'function') guildoraMemberTouch();
       var outside = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
-      if (outside && typeof platformAdminInOrg === 'function' && platformAdminInOrg(outside, getUser())) {
-        if (!document.getElementById('admin-outside-note')) {
-          var note = document.createElement('div');
-          note.id = 'admin-outside-note';
-          note.style.cssText = 'position:sticky;top:0;z-index:30;margin:0 0 0.8rem;padding:0.65rem 0.85rem;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:0.84rem';
-          note.textContent = 'Platform admin: you are managing ' + (outside.name || 'this community') + ' even though you are not in that Roblox group.';
-          var main = document.querySelector('main');
-          if (main) main.insertBefore(note, main.firstChild);
-        }
+      if (outside && getUser()) paintOrgReturnBar(outside, getUser());
+      if (outside) {
+        refreshMyGroupRole(outside).then(function () {
+          if (typeof applySideNavPermissions === 'function') applySideNavPermissions(outside);
+          paintOrgReturnBar(outside, getUser());
+        });
       }
     }
   } catch (e) {}

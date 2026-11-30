@@ -163,7 +163,7 @@
   }
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
-    injectScript('role-owner-fix.js?v=3', 'role-owner-fix-js');
+    injectScript('role-owner-fix.js?v=4', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
     injectScript('dashboard-nav-fix.js?v=3', 'dashboard-nav-fix-js');
     injectScript('guildora-assistant.js?v=8', 'guildora-assistant-js');

@@ -41,7 +41,8 @@ const TABS = {
   manage: "/org-admin.html",
   logbook: "/org-logbook.html",
   easyhook: "/org-easyhook.html",
-  youtube: "/org-youtube.html"
+  youtube: "/org-easyhook.html",
+  social: "/org-youtube.html"
 };
 
 async function serve(env, request, filePath) {
@@ -112,6 +113,18 @@ async function discordHook(request) {
   const webhook = String(body.webhook || "").trim();
   if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[^/\s]+\/?$/.test(webhook)) {
     return new Response(JSON.stringify({ ok: false, error: "Paste a Discord webhook URL" }), { status: 400, headers });
+  }
+  if (body.delete) {
+    const messageId = String(body.messageId || "").replace(/[^\d]/g, "");
+    if (!messageId) {
+      return new Response(JSON.stringify({ ok: false, error: "Missing message id" }), { status: 400, headers });
+    }
+    const del = await fetch(webhook.replace(/\/$/, "") + "/messages/" + messageId, { method: "DELETE" });
+    if (!del.ok && del.status !== 204) {
+      const data = await del.json().catch(function () { return {}; });
+      return new Response(JSON.stringify({ ok: false, error: (data && data.message) || "Could not delete the Discord message" }), { status: 400, headers });
+    }
+    return new Response(JSON.stringify({ ok: true, deleted: true, id: messageId }), { headers });
   }
   const payload = body.payload && typeof body.payload === "object" ? body.payload : null;
   if (!payload || !Array.isArray(payload.embeds)) {
@@ -184,6 +197,88 @@ async function discordHook(request) {
   return new Response(JSON.stringify({ ok: true, id: (data && data.id) || messageId || "" }), { headers });
 }
 
+async function groupRolesApi(url) {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": "*" };
+  const gid = String(url.searchParams.get("groupId") || "").replace(/\D/g, "");
+  if (!gid) return new Response(JSON.stringify({ ok: false, roles: [], error: "Group ID required" }), { status: 400, headers });
+  const res = await fetch("https://groups.roblox.com/v1/groups/" + gid + "/roles");
+  const data = await res.json().catch(function () { return {}; });
+  if (!res.ok) {
+    return new Response(JSON.stringify({ ok: false, roles: [], error: (data && data.errors && data.errors[0] && data.errors[0].message) || "Roblox did not return roles" }), { status: 400, headers });
+  }
+  const roles = ((data && data.roles) || []).map(function (r) {
+    return { id: String(r.id || ""), name: String(r.name || ""), rank: r.rank != null ? Number(r.rank) : null };
+  }).filter(function (r) { return r.name; });
+  await Promise.all(roles.slice(0, 20).map(async function (role) {
+    if (!role.id) return;
+    try {
+      const pres = await fetch("https://groups.roblox.com/v1/groups/" + gid + "/roles/" + role.id + "/permissions");
+      if (!pres.ok) return;
+      role.permissions = await pres.json();
+    } catch (e) {}
+  }));
+  return new Response(JSON.stringify({ ok: true, roles: roles }), { headers });
+}
+
+async function groupMemberApi(url) {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": "*" };
+  const username = String(url.searchParams.get("username") || "").replace(/^@/, "").trim();
+  const gid = String(url.searchParams.get("groupId") || "").replace(/\D/g, "");
+  if (!username || !gid) return new Response(JSON.stringify({ ok: false, inGroup: false, error: "username and groupId required" }), { status: 400, headers });
+  const found = await fetch("https://users.roblox.com/v1/usernames/users", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
+  });
+  const named = await found.json().catch(function () { return {}; });
+  const id = named && named.data && named.data[0] && named.data[0].id;
+  if (!id) return new Response(JSON.stringify({ ok: false, inGroup: false, error: "Roblox user not found" }), { status: 404, headers });
+  let cursor = "";
+  let hit = null;
+  for (let page = 0; page < 4 && !hit; page++) {
+    let endpoint = "https://groups.roblox.com/v2/users/" + id + "/groups/roles?limit=100";
+    if (cursor) endpoint += "&cursor=" + encodeURIComponent(cursor);
+    const gres = await fetch(endpoint);
+    const gdata = await gres.json().catch(function () { return {}; });
+    const list = (gdata && gdata.data) || [];
+    for (let i = 0; i < list.length; i++) {
+      const g = list[i] && list[i].group;
+      if (g && String(g.id) === gid) { hit = list[i]; break; }
+    }
+    cursor = (gdata && gdata.nextPageCursor) || "";
+    if (!cursor) break;
+  }
+  if (!hit) return new Response(JSON.stringify({ ok: true, inGroup: false, userId: id }), { headers });
+  const role = hit.role || {};
+  return new Response(JSON.stringify({
+    ok: true, inGroup: true, userId: id,
+    role: { id: role.id || "", name: role.name || "", rank: role.rank != null ? Number(role.rank) : null }
+  }), { headers });
+}
+
+async function oembedApi(url) {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": "*" };
+  const target = String(url.searchParams.get("url") || "").trim();
+  if (!/^https:\/\/(www\.|m\.)?(tiktok\.com|vm\.tiktok\.com|youtube\.com|youtu\.be|kick\.com)\//i.test(target)) {
+    return new Response(JSON.stringify({ ok: false, error: "Paste a TikTok, YouTube, or Kick link" }), { status: 400, headers });
+  }
+  let endpoint = "https://www.tiktok.com/oembed?url=" + encodeURIComponent(target);
+  if (/youtu\.?be/i.test(target)) endpoint = "https://www.youtube.com/oembed?url=" + encodeURIComponent(target) + "&format=json";
+  if (/kick\.com/i.test(target)) {
+    return new Response(JSON.stringify({ ok: true, title: target, author: "Kick", thumb: "", provider: "Kick" }), { headers });
+  }
+  const res = await fetch(endpoint, { headers: { "user-agent": "Guildora" } });
+  const data = await res.json().catch(function () { return {}; });
+  if (!res.ok) return new Response(JSON.stringify({ ok: false, error: "Could not read that link" }), { status: 400, headers });
+  return new Response(JSON.stringify({
+    ok: true,
+    title: data.title || "",
+    author: data.author_name || "",
+    thumb: data.thumbnail_url || "",
+    provider: data.provider_name || ""
+  }), { headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -192,6 +287,9 @@ export default {
     if (parts[0] === "api" && parts[1] === "roblox") return robloxApi(request, url);
     if (parts[0] === "api" && parts[1] === "faces") return facesApi(url);
     if (parts[0] === "api" && parts[1] === "discord") return discordHook(request);
+    if (parts[0] === "api" && parts[1] === "group-roles") return groupRolesApi(url);
+    if (parts[0] === "api" && parts[1] === "group-member") return groupMemberApi(url);
+    if (parts[0] === "api" && parts[1] === "oembed") return oembedApi(url);
     if (!parts.length || (parts.length === 1 && (parts[0] === "home" || parts[0] === "index"))) {
       return serve(env, request, "/index.html");
     }

@@ -15,6 +15,9 @@
     if (!org || !u) return 'member';
     var trueOwner = String(org.ownerUsername || org.owner || '').toLowerCase();
     if (trueOwner && trueOwner === u) return 'owner';
+    try {
+      if (sessionStorage.getItem('guildora_anon_owner') === String(org.id) && typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
+    } catch (eAnon) {}
 
     var staff = org.staff || org.admins || [];
     if (Array.isArray(staff)) {
