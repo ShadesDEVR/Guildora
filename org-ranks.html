@@ -36,6 +36,11 @@
     .rank-card{background:#121212;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1.1rem;margin-top:1rem}
     .rank-card h2{margin:0 0 .35rem;font-size:1.05rem}
     .rank-card .sub{color:#a1a1aa;font-size:.85rem;margin:0 0 .85rem}
+    .bind-role, #force-rank, #force-user, #perm-filter{width:100%;box-sizing:border-box}
+    .force-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:end}
+    @media(max-width:720px){.force-grid{grid-template-columns:1fr}}
+    .bind-row{display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.45rem;padding:.55rem .6rem;background:#0c0c0c;border-radius:10px}
+    .bind-row select{width:auto;min-width:9rem}
   </style>
 </head>
 <body>
@@ -73,6 +78,7 @@
         <div class="perm-main">
           <h2 id="perm-title">Staff</h2>
           <p class="sub" id="perm-sub">Channels this role can open, and the permissions on those channels.</p>
+          <input id="perm-filter" placeholder="Find a channel or permission" style="width:100%;margin:0 0 .4rem;box-sizing:border-box">
           <div id="perm-list"></div>
           <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
             <button type="button" class="btn btn-primary" id="btn-save-perms">Save permissions</button>
@@ -91,7 +97,7 @@
       <div class="rank-card">
         <h2>Force promote someone</h2>
         <p class="sub">Uses rank bot with force (even if Roblox claimed “already at rank”).</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:end">
+        <div class="force-grid">
           <div>
             <label style="font-size:.78rem;color:#a1a1aa">Username</label>
             <input id="force-user" placeholder="Roblox username" style="width:100%;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0c;color:#fff;box-sizing:border-box">
@@ -106,16 +112,18 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
   <script src="avatars.js?v=2"></script>
-  <script src="ranks-sync.js?v=2"></script>
+  <script src="ranks-sync.js?v=4"></script>
   <script src="rank-force-client.js?v=1"></script>
   <script src="nav-guard.js?v=45"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.href = '/orgs'; }
+    else {
+    if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'ranks');
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     if (typeof paintAllAvatars === 'function') paintAllAvatars();
@@ -127,13 +135,18 @@
     var selectedId = 'staff';
     var PERMS = typeof GUILDORA_PERM_KEYS !== 'undefined' ? GUILDORA_PERM_KEYS : [];
 
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return '&#' + c.charCodeAt(0) + ';';
+      });
+    }
     function paintRoles() {
       var side = document.getElementById('role-side');
       var html = '<h3>Roles</h3>';
       roles.forEach(function (r) {
-        html += '<button type="button" class="role-btn'+(r.id===selectedId?' on':'')+'" data-id="'+r.id+'">'
+        html += '<button type="button" class="role-btn'+(r.id===selectedId?' on':'')+'" data-id="'+esc(r.id)+'">'
           + '<span class="role-dot" style="background:'+(r.color||'#94a3b8')+'"></span>'
-          + '<span>'+r.name+'</span></button>';
+          + '<span>'+esc(r.name)+'</span></button>';
       });
       html += '<button type="button" class="btn btn-ghost" id="btn-new-role" style="margin-top:.5rem;width:100%">+ New role</button>';
       side.innerHTML = html;
@@ -147,7 +160,7 @@
         name = String(name).trim();
         if (!name) return;
         var id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('role_' + Date.now());
-        roles.push({ id: id, name: name, locked: false, color: '#38bdf8', perms: ['view_home','view_activity'] });
+        roles.push({ id: id, name: name, locked: false, color: '#38bdf8', perms: ['view_home','view_wall','view_sessions','view_profile','view_notices'] });
         if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
         selectedId = id;
         paintRoles(); paintPerms();
@@ -159,22 +172,33 @@
       if (!role) return;
       selectedId = role.id;
       document.getElementById('perm-title').textContent = role.name;
-      document.getElementById('perm-sub').textContent = role.locked ? 'System role — some toggles may be locked.' : 'Toggle what this role can see and do.';
+      document.getElementById('perm-sub').textContent = role.id === 'owner'
+        ? 'The owner always has every channel and permission.'
+        : 'Turn channels on so this role can open them. Permissions are what they can do there.';
       var set = {};
       (role.perms || []).forEach(function (p) { set[p] = true; });
+      if (role.id === 'owner' && typeof GUILDORA_PERM_KEYS !== 'undefined') {
+        GUILDORA_PERM_KEYS.forEach(function (p) { set[p.id] = true; });
+      }
+      var q = (document.getElementById('perm-filter').value || '').toLowerCase();
       var html = '';
       var lastG = '';
+      var shown = 0;
       PERMS.forEach(function (p) {
+        if (q && (p.label + ' ' + p.group + ' ' + p.id).toLowerCase().indexOf(q) < 0) return;
         if (p.group !== lastG) {
           lastG = p.group;
-          html += '<div class="perm-group">'+lastG+'</div>';
+          html += '<div class="perm-group">'+esc(lastG)+'</div>';
         }
-        var locked = role.locked && role.id === 'owner';
-        html += '<div class="perm-row"><span>'+p.label+'</span>'
-          + '<label class="tog"><input type="checkbox" data-perm="'+p.id+'"'+(set[p.id]?' checked':'')+(locked?' disabled':'')+'><span></span></label></div>';
+        var locked = role.id === 'owner';
+        html += '<div class="perm-row"><span>'+esc(p.label)+'</span>'
+          + '<label class="tog"><input type="checkbox" data-perm="'+esc(p.id)+'"'+(set[p.id]?' checked':'')+(locked?' disabled':'')+'><span></span></label></div>';
+        shown++;
       });
-      document.getElementById('perm-list').innerHTML = html;
+      document.getElementById('perm-list').innerHTML = html || '<p class="text-muted">No channel matches that.</p>';
+      if (!shown && !q) document.getElementById('perm-list').innerHTML = '<p class="text-muted">No permissions loaded. Refresh the page.</p>';
     }
+    document.getElementById('perm-filter').oninput = paintPerms;
 
     document.getElementById('btn-save-perms').onclick = function () {
       var role = roles.find(function (r) { return r.id === selectedId; });
@@ -189,6 +213,7 @@
       });
       role.perms = perms;
       if (typeof saveOrgRoles === 'function') saveOrgRoles(org.id, roles);
+      if (typeof applySideNavPermissions === 'function') applySideNavPermissions(org);
       document.getElementById('perm-msg').textContent = 'Saved for ' + role.name + '.';
       document.getElementById('perm-msg').style.color = '#4ade80';
     };
@@ -228,13 +253,17 @@
         var guess = typeof suggestGuildRoleFromRoblox === 'function' ? suggestGuildRoleFromRoblox(Object.assign({}, r, { permissions: cur.permissions || r.permissions })) : { role: 'member', reason: '' };
         var role = cur.role || guess.role || 'member';
         var why = cur.roleReason || guess.reason || '';
-        return '<div style="display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.45rem;padding:.45rem .5rem;background:#0c0c0c;border-radius:10px">'
-          + '<div style="flex:1"><div style="font-size:.9rem">' + name + (r.rank != null ? ' <span class="text-muted">(' + r.rank + ')</span>' : '') + '</div>'
-          + (why ? '<div class="text-muted" style="font-size:.75rem;margin-top:.2rem">' + why + '</div>' : '')
+        var choices = roles.map(function (x) { return x.id; });
+        ['owner','admin','moderator','staff','member'].forEach(function (x) { if (choices.indexOf(x) < 0) choices.push(x); });
+        if (choices.indexOf(role) < 0) choices.push(role);
+        return '<div class="bind-row">'
+          + '<div style="flex:1"><div style="font-size:.9rem">' + esc(name) + (r.rank != null ? ' <span class="text-muted">(' + esc(r.rank) + ')</span>' : '') + '</div>'
+          + (why ? '<div class="text-muted" style="font-size:.75rem;margin-top:.2rem">' + esc(why) + '</div>' : '')
           + '</div>'
-          + '<select class="bind-role" data-name="' + String(name).replace(/"/g, '"') + '" data-id="' + (r.id || cur.id || '') + '" data-rank="' + (r.rank != null ? r.rank : '') + '" data-locked="' + (cur.roleLocked ? 1 : 0) + '">'
-          + ['owner','admin','moderator','staff','member'].map(function (x) {
-            return '<option value="' + x + '"' + (role === x ? ' selected' : '') + '>' + x + '</option>';
+          + '<select class="bind-role" data-name="' + esc(name) + '" data-id="' + esc(r.id || cur.id || '') + '" data-rank="' + esc(r.rank != null ? r.rank : '') + '" data-locked="' + (cur.roleLocked ? 1 : 0) + '">'
+          + choices.map(function (x) {
+            var label = (roles.find(function (rr) { return rr.id === x; }) || {}).name || x;
+            return '<option value="' + esc(x) + '"' + (role === x ? ' selected' : '') + '>' + esc(label) + '</option>';
           }).join('') + '</select></div>';
       }).join('');
       el.querySelectorAll('.bind-role').forEach(function (sel) {
@@ -290,12 +319,14 @@
       }
     };
 
+    if (!roles.some(function (r) { return r.id === selectedId; })) selectedId = (roles[0] && roles[0].id) || 'member';
     paintRoles();
     paintPerms();
     paintBinds();
+    }
   </script>
 
   <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=21"></script>
+  <script src="/site-shell.js?v=22"></script>
 </body>
 </html>

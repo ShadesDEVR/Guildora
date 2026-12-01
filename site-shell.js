@@ -232,7 +232,7 @@
   function ensureMail() {
     if (document.querySelector('script[src*="mailbox.js"]')) return;
     var s = document.createElement('script');
-    s.src = '/mailbox.js?v=2';
+    s.src = '/mailbox.js?v=3';
     document.body.appendChild(s);
   }
 

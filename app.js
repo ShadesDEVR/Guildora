@@ -1791,9 +1791,17 @@ function saveMailbox(username, list) {
   localStorage.setItem(key, JSON.stringify(list));
 }
 function pushMail(username, mail) {
+  if (!username) return null;
   const list = loadMailbox(username);
-  list.unshift(Object.assign({ id: Date.now(), read: false, at: Date.now() }, mail));
-  saveMailbox(username, list.slice(0, 50));
+  const item = Object.assign({
+    id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    read: false,
+    at: Date.now()
+  }, mail || {});
+  list.unshift(item);
+  saveMailbox(username, list.slice(0, 200));
+  try { if (window.GuildoraMail && GuildoraMail.refresh) GuildoraMail.refresh(); } catch (e) {}
+  return item;
 }
 function markMailRead(username, id) {
   const list = loadMailbox(username).map(m => String(m.id) === String(id) ? Object.assign({}, m, { read: true }) : m);
