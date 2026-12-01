@@ -11,7 +11,6 @@
     'privacy.html': '/privacy',
     'platform-admin.html': '/admin',
     'user-settings.html': '/account',
-    'creator.html': '/creator',
     'join.html': '/join'
   };
   var ORG_PAGES = {
@@ -61,7 +60,6 @@
     if (last === 'orgs' || last === 'orgs.html' || last === 'dashboard' || last === 'dashboard.html') return 'dashboard.html';
     if (last === 'admin' || last === 'admin.html' || last === 'platform-admin' || last === 'platform-admin.html') return 'platform-admin.html';
     if (last === 'account' || last === 'account.html' || last === 'user-settings' || last === 'user-settings.html') return 'user-settings.html';
-    if (last === 'creator' || last === 'creator.html') return 'creator.html';
     if (SIMPLE[last]) return last;
     if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
     if (last === 'staff-hub' || last === 'staff-hub.html') return 'staff-hub.html';

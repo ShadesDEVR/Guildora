@@ -9,6 +9,9 @@ export async function onRequest(context) {
     "platform-admin": 1, "user-settings": 1
   };
 
+  if (last === "creator" || last === "creator.html") {
+    return Response.redirect(new URL("/", url), 301);
+  }
   if (!last || last.includes(".")) return context.next();
 
   async function serveHtml(filePath) {
@@ -64,7 +67,6 @@ export async function onRequest(context) {
     "staff-hub": "/staff-hub.html",
     "account": "/user-settings.html",
     "pricing": "/pricing.html",
-    "creator": "/creator.html",
     "login": "/login.html",
     "terms": "/terms.html",
     "privacy": "/privacy.html",
@@ -108,7 +110,8 @@ export async function onRequest(context) {
     manage: "/org-admin.html",
     logbook: "/org-logbook.html",
     easyhook: "/org-easyhook.html",
-    youtube: "/org-youtube.html"
+    youtube: "/org-easyhook.html",
+    social: "/org-youtube.html"
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {

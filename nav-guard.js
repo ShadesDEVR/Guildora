@@ -138,7 +138,7 @@
     var bar = document.createElement('div');
     bar.id = 'hub-links';
     bar.style.cssText = 'margin-left:auto;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center';
-    bar.innerHTML = '<a class="btn btn-ghost" href="/creator" style="text-decoration:none">Creator Hub</a><a class="btn btn-ghost" href="/pricing" style="text-decoration:none">Pricing</a><a class="btn btn-primary" href="/orgs" style="text-decoration:none">Dashboard</a>';
+    bar.innerHTML = '<a class="btn btn-ghost" href="/pricing" style="text-decoration:none">Pricing</a><a class="btn btn-primary" href="/orgs" style="text-decoration:none">Dashboard</a>';
     header.appendChild(bar);
     header.style.display = 'flex';
     header.style.alignItems = 'center';

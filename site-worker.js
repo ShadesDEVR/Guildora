@@ -6,7 +6,6 @@ const RESERVED = {
 
 const PAGES = {
   pricing: "/pricing.html",
-  creator: "/creator.html",
   login: "/login.html",
   orgs: "/orgs.html",
   terms: "/terms.html",
@@ -290,6 +289,7 @@ export default {
     if (parts[0] === "api" && parts[1] === "group-roles") return groupRolesApi(url);
     if (parts[0] === "api" && parts[1] === "group-member") return groupMemberApi(url);
     if (parts[0] === "api" && parts[1] === "oembed") return oembedApi(url);
+    if (parts[0] === "creator" || last === "creator.html") return Response.redirect(new URL("/", url), 301);
     if (!parts.length || (parts.length === 1 && (parts[0] === "home" || parts[0] === "index"))) {
       return serve(env, request, "/index.html");
     }
