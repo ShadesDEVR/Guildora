@@ -160,6 +160,16 @@
       '\tend',
       'end)',
       '',
+      'pcall(function()',
+      '\tlocal TextChatService = game:GetService("TextChatService")',
+      '\tTextChatService.MessageReceived:Connect(function(message)',
+      '\t\tlocal src = message.TextSource',
+      '\t\tif not src then return end',
+      '\t\tlocal player = Players:GetPlayerByUserId(src.UserId)',
+      '\t\tif player then handleChat(player, message.Text) end',
+      '\tend)',
+      'end)',
+      '',
       'print("[Guildora] connector online org=" .. ORG_ID .. " place=" .. tostring(PLACE_ID) .. " job=" .. tostring(game.JobId))'
     ].join('\n');
   };
@@ -175,13 +185,50 @@
     }
   };
 
+  window.checkGameConnector = async function (orgId) {
+    var el = document.getElementById('connector-status');
+    var servers = await window.fetchLiveServers(orgId);
+    var live = (servers || []).filter(function (s) { return s && (s.jobId || s.placeId || s.players != null); });
+    if (el) {
+      el.textContent = live.length
+        ? 'Connected. ' + live.length + ' server' + (live.length === 1 ? '' : 's') + ' sending a heartbeat.'
+        : 'Not connected yet. Paste the script, turn on HTTP requests, publish, then join the game.';
+      el.style.color = live.length ? '#34d399' : '#fbbf24';
+    }
+    return live;
+  };
+
   function fillSettingsBox() {
-    var ta = document.getElementById('connector-script');
-    if (!ta) return;
     var org = null;
     try { org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null; } catch (e) {}
     if (!org || !org.id) return;
-    ta.value = window.buildGameConnectorScript(org.id);
+    var ta = document.getElementById('connector-script');
+    if (ta) ta.value = window.buildGameConnectorScript(org.id);
+    if (typeof window.checkGameConnector === 'function' && document.getElementById('connector-status')) window.checkGameConnector(org.id);
+    var check = document.getElementById('btn-connector-check');
+    if (check && !check.getAttribute('data-bound')) {
+      check.setAttribute('data-bound', '1');
+      check.onclick = function () { window.checkGameConnector(org.id); };
+    }
+    paintServerHint(org);
+  }
+
+  function paintServerHint(org) {
+    if (!/servers/.test(location.pathname || '')) return;
+    if (document.getElementById('connector-hint')) return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var box = document.createElement('div');
+    box.id = 'connector-hint';
+    box.className = 'panel-card';
+    box.style.cssText = 'padding:0.9rem 1rem;margin-bottom:0.8rem;display:flex;gap:0.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap';
+    var settings = (typeof guildoraPretty === 'function' && guildoraPretty('org-settings.html')) || 'org-settings.html';
+    box.innerHTML = '<div><strong>Game connector</strong><div class="text-muted" id="connector-status" style="font-size:0.82rem">Checking…</div></div>' +
+      '<a class="btn btn-primary" href="' + settings + '#connector" style="text-decoration:none">Set up</a>';
+    var list = document.getElementById('server-list');
+    if (list) main.insertBefore(box, list);
+    else main.appendChild(box);
+    window.checkGameConnector(org.id);
   }
 
   if (document.readyState === 'loading') {

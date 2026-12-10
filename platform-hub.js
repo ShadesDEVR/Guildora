@@ -16,7 +16,7 @@
     ['staffhub', 'Staff hub'],
     ['themes', 'Custom themes'],
     ['easyhook', 'Easy Hook'],
-    ['youtube', 'YouTube bot']
+    ['youtube', 'YouTube + Social']
   ];
 
   function esc(s) {
@@ -84,6 +84,7 @@
     document.querySelectorAll('.pa-tile').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-sec') === sec); });
     var box = document.getElementById('sec-' + sec);
     if (box) box.classList.add('active');
+    if (sec === 'accounts') renderAccounts();
     if (sec === 'communities') renderOrgs();
     if (sec === 'features') renderFeatures();
     if (sec === 'gifts') renderGifts();
@@ -111,6 +112,7 @@
         '<p>@' + esc(o.ownerUsername || '?') + ' · ' + esc(o.plan || 'Free') + ' ' + flags + '</p>' +
         (o.banReason ? '<p class="text-muted">' + esc(o.banReason) + '</p>' : '') +
         '</div><div class="hub-actions">' +
+        '<button type="button" class="btn btn-primary" data-act="open" data-id="' + esc(o.id) + '">Open</button>' +
         '<button type="button" class="btn btn-primary" data-act="verify" data-id="' + esc(o.id) + '">' + (o.verified ? 'Unverify' : 'Verify') + '</button>' +
         '<button type="button" class="btn btn-ghost" data-act="biz" data-id="' + esc(o.id) + '">' + (o.business ? 'Remove business' : 'Business') + '</button>' +
         '<button type="button" class="btn btn-ghost" data-act="ban" data-id="' + esc(o.id) + '">' + (o.banned ? 'Unban' : 'Ban') + '</button>' +
@@ -125,6 +127,88 @@
 
   function orgById(id) {
     return (loadPlatformOrgs() || []).filter(function (o) { return String(o.id) === String(id); })[0];
+  }
+
+  function accountRows() {
+    var map = {};
+    function add(name, extra) {
+      var raw = String(name || '').replace(/^@/, '').trim();
+      var key = raw.toLowerCase();
+      if (!key) return;
+      map[key] = Object.assign({ username: raw }, map[key] || {}, extra || {});
+    }
+    var mem = state.members || {};
+    Object.keys(mem).forEach(function (k) { add((mem[k] && mem[k].username) || k, mem[k]); });
+    try {
+      var local = typeof guildoraMemberDir === 'function' ? guildoraMemberDir() : {};
+      Object.keys(local || {}).forEach(function (k) { add((local[k] && local[k].username) || k, local[k]); });
+    } catch (e) {}
+    (typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : []).forEach(function (o) {
+      add(o.ownerUsername, {});
+      (o.members || []).forEach(function (m) { add(typeof m === 'string' ? m : (m && (m.username || m.name)), {}); });
+    });
+    try {
+      var badges = (loadPlatformMeta().userBadges) || {};
+      Object.keys(badges).forEach(function (k) {
+        if (!map[k] || !map[k].badges) add(k, { badges: badges[k] });
+      });
+    } catch (e2) {}
+    Object.keys(mem).forEach(function (k) {
+      if (map[k] && mem[k]) map[k] = Object.assign(map[k], mem[k]);
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return (b.lastSeen || b.createdAt || 0) - (a.lastSeen || a.createdAt || 0);
+    });
+  }
+  function saveMember(name, patch) {
+    var key = String(name || '').replace(/^@/, '').trim().toLowerCase();
+    state.members = state.members || {};
+    var prev = state.members[key] || { username: name, createdAt: Date.now() };
+    state.members[key] = Object.assign({}, prev, patch || {}, { username: prev.username || name });
+    if (Array.isArray(state.members[key].badges) && typeof setUserBadges === 'function') setUserBadges(name, state.members[key].badges);
+    return saveState(state);
+  }
+  function whenDate(n) {
+    n = Number(n) || 0;
+    if (!n) return 'Not yet';
+    try { return new Date(n).toLocaleString(); } catch (e) { return 'Not yet'; }
+  }
+  function renderAccounts() {
+    var q = ((document.getElementById('account-search') || {}).value || '').toLowerCase().replace(/^@/, '');
+    var rows = accountRows().filter(function (a) {
+      return !q || String(a.username || '').toLowerCase().indexOf(q) >= 0;
+    });
+    var box = document.getElementById('account-list');
+    if (!box) return;
+    if (!rows.length) {
+      box.innerHTML = '<p class="text-muted">No accounts yet. They show up after someone signs in.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function (a) {
+      var name = a.username || '?';
+      var owned = (typeof loadPlatformOrgs === 'function' ? loadPlatformOrgs() : []).filter(function (o) {
+        return String(o.ownerUsername || '').toLowerCase() === String(name).toLowerCase();
+      }).map(function (o) { return o.name || 'Org'; });
+      var badges = (a.badges || []).join(', ');
+      return '<article class="hub-card"><div><h4>@' + esc(name) + ' ' + (typeof userBadgeHtml === 'function' ? userBadgeHtml(name) : '') + (a.banned ? ' <span class="tag bad">Banned</span>' : '') + '</h4>' +
+        '<p>Joined ' + esc(whenDate(a.createdAt)) + ' · Last seen ' + esc(whenDate(a.lastSeen)) + '</p>' +
+        '<p class="text-muted">' + esc(a.place || a.timezone || 'Timezone shows after they visit') + (a.lastPage ? ' · ' + esc(a.lastPage) : '') + '</p>' +
+        '<p>User plan ' + esc(a.userPlan || 'Free') + ' · Org plan ' + esc(a.orgPlan || 'Free') + (badges ? ' · ' + esc(badges) : '') + '</p>' +
+        (owned.length ? '<p>Owns ' + esc(owned.join(', ')) + '</p>' : '') +
+        (a.note ? '<p>' + esc(a.note) + '</p>' : '') +
+        (a.banReason ? '<p class="text-muted">' + esc(a.banReason) + '</p>' : '') +
+        '</div><div class="hub-actions">' +
+        '<button type="button" class="btn btn-primary" data-acc="pro" data-user="' + esc(name) + '">Gift Pro</button>' +
+        '<button type="button" class="btn btn-ghost" data-acc="premium" data-user="' + esc(name) + '">Premium</button>' +
+        '<button type="button" class="btn btn-ghost" data-acc="guild" data-user="' + esc(name) + '">Guild Plus</button>' +
+        '<button type="button" class="btn btn-ghost" data-acc="ultimate" data-user="' + esc(name) + '">Ultimate</button>' +
+        '<button type="button" class="btn btn-ghost" data-acc="revoke" data-user="' + esc(name) + '">Revoke</button>' +
+        '<button type="button" class="btn btn-primary" data-acc="verify" data-user="' + esc(name) + '">Verify</button>' +
+        '<button type="button" class="btn btn-ghost" data-acc="clear" data-user="' + esc(name) + '">Clear badges</button>' +
+        '<button type="button" class="btn btn-ghost" data-acc="note" data-user="' + esc(name) + '">Note</button>' +
+        '<button type="button" class="btn btn-danger" data-acc="ban" data-user="' + esc(name) + '">' + (a.banned ? 'Unban' : 'Ban') + '</button>' +
+        '</div></article>';
+    }).join('');
   }
 
   function renderFeatures() {
@@ -220,11 +304,73 @@
     set('st-ban', orgs.filter(function (o) { return o.banned || o.removed; }).length);
     set('st-appeals', (loadAppeals() || []).filter(function (a) { return a.status === 'open'; }).length);
     set('st-gifts', (state.gifts || []).length);
+    set('st-accounts', accountRows().length);
   }
 
   document.addEventListener('click', function (e) {
     var tile = e.target.closest && e.target.closest('.pa-tile');
     if (tile && tile.getAttribute('data-sec')) show(tile.getAttribute('data-sec'));
+
+    var accBtn = e.target.closest && e.target.closest('[data-acc]');
+    if (accBtn) {
+      var who = accBtn.getAttribute('data-user');
+      var kind = accBtn.getAttribute('data-acc');
+      var key = String(who || '').toLowerCase();
+      var current = (state.members && state.members[key]) || { username: who, badges: [] };
+      function mailed(title, body) {
+        if (typeof pushMail === 'function') pushMail(who, { title: title, body: body, type: 'announce' });
+      }
+      if (kind === 'pro') {
+        setUserPerk(who, { plan: 'Pro', active: true, billing: 'gifted', source: 'gifted' });
+        logGift(state, '@' + who, 'User Pro');
+        mailed('User Pro', 'A platform admin gifted you User Pro.');
+        saveMember(who, { userPlan: 'Pro' }).then(renderAccounts);
+      }
+      if (kind === 'premium' || kind === 'guild' || kind === 'ultimate') {
+        var plan = kind === 'premium' ? 'Premium' : kind === 'guild' ? 'Guild+' : 'Ultimate';
+        try { grantAccountPlan(who, plan, { billing: 'gifted' }); } catch (err) {}
+        logGift(state, '@' + who, plan);
+        mailed(plan, 'A platform admin gifted ' + plan + ' onto the organizations you own.');
+        saveMember(who, { orgPlan: plan }).then(renderAccounts);
+      }
+      if (kind === 'revoke') {
+        setUserPerk(who, { plan: 'Free', active: false, source: 'free' });
+        try { setAccountPlan(who, { plan: 'Free', active: true, source: 'free', billing: 'none' }); } catch (err2) {}
+        logGift(state, '@' + who, 'Revoked plans');
+        saveMember(who, { userPlan: 'Free', orgPlan: 'Free' }).then(renderAccounts);
+      }
+      if (kind === 'verify') {
+        var badges = (current.badges || []).slice();
+        if (badges.indexOf('verified') < 0) badges.push('verified');
+        if (typeof grantUserBadge === 'function') grantUserBadge(who, 'verified');
+        logGift(state, '@' + who, 'Verified');
+        mailed('Verified', 'Your Guildora account is verified.');
+        saveMember(who, { badges: badges }).then(renderAccounts);
+      }
+      if (kind === 'clear') {
+        if (typeof setUserBadges === 'function') setUserBadges(who, []);
+        saveMember(who, { badges: [] }).then(renderAccounts);
+      }
+      if (kind === 'note') {
+        ask('Note on @' + who, 'Only platform admins see this').then(function (text) {
+          if (text == null) return;
+          saveMember(who, { note: text.trim() }).then(renderAccounts);
+        });
+      }
+      if (kind === 'ban') {
+        if (current.banned) {
+          saveMember(who, { banned: false, banReason: '' }).then(renderAccounts);
+          return;
+        }
+        ask('Ban @' + who, 'They see this reason').then(function (reason) {
+          if (reason == null) return;
+          reason = reason.trim() || 'Violated platform rules';
+          mailed('Account banned', reason);
+          saveMember(who, { banned: true, banReason: reason, bannedAt: Date.now() }).then(renderAccounts);
+        });
+      }
+      return;
+    }
 
     var act = e.target.closest && e.target.closest('[data-act]');
     if (act) {
@@ -232,6 +378,12 @@
       var kind = act.getAttribute('data-act');
       var o = orgById(id);
       if (!o) return;
+      if (kind === 'open') {
+        if (typeof setCurrentOrgId === 'function') setCurrentOrgId(id);
+        var slug = typeof guildoraSlug === 'function' ? guildoraSlug(o) : '';
+        location.href = slug ? '/' + slug + '/home' : 'org-home.html';
+        return;
+      }
       if (kind === 'verify') {
         setOrgFlags(id, { verified: !o.verified });
         if (!o.verified && typeof pushMail === 'function') pushMail(o.ownerUsername, { title: 'Community verified', body: (o.name || 'Your community') + ' is verified on Guildora.', type: 'verify' });
@@ -337,6 +489,8 @@
 
   var search = document.getElementById('org-search');
   if (search) search.oninput = renderOrgs;
+  var accountSearch = document.getElementById('account-search');
+  if (accountSearch) accountSearch.oninput = renderAccounts;
   var featOrg = document.getElementById('feat-org');
   if (featOrg) featOrg.onchange = renderFeatures;
 

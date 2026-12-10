@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=9">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=21">
+  <link rel="stylesheet" href="orbit-org.css?v=25">
   <style>
     .set-layout {
       display: grid;
@@ -40,6 +40,9 @@
     .set-side a.active { background: rgba(56,189,248,0.15); color: #7dd3fc; font-weight: 600; }
     .set-panel { display: none; }
     .set-panel.active { display: block; }
+    .more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0.5rem;margin-top:0.6rem}
+    .more-card{display:block;text-decoration:none;color:#e8eaef;background:#12141c;border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:0.75rem 0.85rem}
+    .more-card:hover{border-color:rgba(56,189,248,0.5)}
     .set-card {
       background: #121212; border: 1px solid rgba(255,255,255,0.07);
       border-radius: 16px; padding: 1.2rem 1.3rem; margin-bottom: 1rem;
@@ -65,20 +68,7 @@
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><span>Home</span></a>
-        <a class="side-item" href="org-activity.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M14 10v4M18 10v4"/></svg></span><span>Activity</span></a>
-        <a class="side-item" href="org-leaderboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg></span><span>Leaderboard</span></a>
-        <a class="side-item" href="org-servers.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/></svg></span><span>Servers</span></a>
-        <a class="side-item" href="org-sessions.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>Sessions</span></a>
-        <a class="side-item" href="org-modcalls.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Mod Calls</span></a>
-        <a class="side-item" href="org-users.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span>Staff</span></a>
-        <a class="side-item" href="org-appeals.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Appeals</span></a>
-        <a class="side-item" href="org-history.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><span>History</span></a>
-        <a class="side-item" href="org-rules.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span>Rules</span></a>
-        <a class="side-item" href="org-ranks.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></span><span>Ranking</span></a>
-        <a class="side-item active" href="org-settings.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg></span><span>Settings</span></a>
-      </nav>
+      <nav class="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
@@ -105,6 +95,7 @@
         <nav class="set-side" id="set-side">
           <h4>Settings</h4>
           <a href="#" data-panel="general" class="active">General</a>
+          <a href="#" data-panel="tools">More tools</a>
           <a href="#" data-panel="type" id="nav-type">Organization type</a>
           <a href="#" data-panel="permissions">Permissions</a>
           <a href="#" data-panel="billing">Billing</a>
@@ -113,12 +104,19 @@
           <a href="#" data-panel="theme">Theme</a>
           <a href="#" data-panel="roblox">Roblox Integration</a>
           <a href="#" data-panel="progression">Time promotions <span class="pill">Pro</span></a>
-          <a href="#" data-panel="api">API Integration</a>
+          <a href="#" data-panel="api">Game connector</a>
           <a href="#" data-panel="discord">Discord Bot</a>
           <a href="#" data-panel="notifications">Notifications</a>
           <a href="#" data-panel="audit">Audit Log</a>
         </nav>
         <div class="set-main">
+          <div class="set-panel" id="panel-tools">
+            <div class="set-card">
+              <h2>More tools</h2>
+              <p class="sub">These used to be sidebar tabs. Open the ones this role can see.</p>
+              <div class="more-grid" id="settings-tools"></div>
+            </div>
+          </div>
           <div class="set-panel active" id="panel-general">
             <div class="set-card">
               <h2>General</h2>
@@ -142,6 +140,29 @@
               <label style="display:flex;align-items:center;gap:0.5rem;margin:0.75rem 0">
                 <input type="checkbox" id="run-restrict"> Restrict it. Only you can open it. Everyone else just sees the color.
               </label>
+              <div class="set-row">
+                <label>Who can open this workspace</label>
+                <select id="access-mode">
+                  <option value="group">Anyone in the Roblox group</option>
+                  <option value="rank">A rank and above (MR+)</option>
+                  <option value="invite">Invite only</option>
+                  <option value="approve">Approve requests</option>
+                  <option value="members">Only people you list</option>
+                </select>
+              </div>
+              <div class="set-row" id="access-rank-row">
+                <label>Minimum rank</label>
+                <select id="access-rank"><option value="1">Loading ranks…</option></select>
+                <p class="text-muted" style="font-size:0.8rem;margin:0.35rem 0 0">People below this Roblox rank stay on the dashboard.</p>
+              </div>
+              <div class="set-row">
+                <label>Invite or add someone</label>
+                <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                  <input type="text" id="access-user" placeholder="Roblox username" style="flex:1;min-width:160px">
+                  <button type="button" class="btn btn-ghost" id="access-add">Add</button>
+                </div>
+                <div id="access-people" class="text-muted" style="font-size:0.82rem;margin-top:0.45rem"></div>
+              </div>
               <button class="btn btn-cyan" type="button" id="btn-save-general">Save</button>
             </div>
             <div class="set-card" style="border-color:rgba(248,113,113,0.35)">
@@ -315,16 +336,20 @@
           </div>
 
           <div class="set-panel" id="panel-api">
-            <div class="set-card">
-              <h2>API / Game connector</h2>
-              <p class="sub">One ServerScript for heartbeat, bans, modcalls, and session join prompts.</p>
-              <ol style="margin:0 0 1rem;padding-left:1.2rem;font-size:0.88rem;color:#a1a1aa;line-height:1.55">
-                <li>Game Settings → Security → Allow HTTP Requests ON.</li>
-                <li>ServerScriptService → new Script → paste connector.</li>
-                <li>Publish the game.</li>
+            <div class="set-card" id="connector">
+              <h2>Connect your game</h2>
+              <p class="sub">One script. Servers, bans, mod calls, and session joins start working after you publish.</p>
+              <ol class="setup-steps">
+                <li><b>1.</b> Studio → Game Settings → Security → turn <b>Allow HTTP Requests</b> on.</li>
+                <li><b>2.</b> ServerScriptService → add a Script named Guildora → paste.</li>
+                <li><b>3.</b> Publish, then join the game once.</li>
               </ol>
-              <button class="btn btn-cyan" type="button" id="btn-copy-connector">Copy game connector</button>
-              <textarea id="connector-script" readonly style="margin-top:0.75rem;width:100%;min-height:120px;font-size:0.7rem;font-family:ui-monospace,monospace;padding:0.75rem;border-radius:12px;background:#0c0c0c;border:1px solid rgba(255,255,255,0.1);color:#a1a1aa"></textarea>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+                <button class="btn btn-primary" type="button" id="btn-copy-connector">Copy script</button>
+                <button class="btn btn-ghost" type="button" id="btn-connector-check">Check connection</button>
+              </div>
+              <p id="connector-status" style="margin:0.75rem 0 0;font-size:0.88rem;color:#fbbf24">Not connected yet.</p>
+              <textarea id="connector-script" readonly style="margin-top:0.75rem;width:100%;min-height:92px;font-size:0.7rem;font-family:ui-monospace,monospace;padding:0.75rem;border-radius:12px;background:#0c0c0c;border:1px solid rgba(255,255,255,0.1);color:#a1a1aa"></textarea>
             </div>
           </div>
 
@@ -359,8 +384,8 @@
     </main>
   </div>
 
-  <script src="app.js?v=21"></script>
-  <script src="ranks-sync.js?v=3"></script>
+  <script src="app.js?v=28"></script>
+  <script src="ranks-sync.js?v=4"></script>
   <script>
     (function () {
       var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
@@ -445,18 +470,18 @@
       }
     })();
   </script>
-  <script src="game-connector.js?v=2"></script>
+  <script src="game-connector.js?v=4"></script>
   <script src="rankbot-fix.js?v=2"></script>
   <script src="settings-rankbot.js?v=2"></script>
   <script src="guildora-ui.js?v=2"></script>
-  <script src="nav-guard.js?v=46"></script>
+  <script src="nav-guard.js?v=52"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script src="progression.js"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
     let org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
     if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'settings');
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
@@ -466,6 +491,35 @@
     var dl = document.getElementById('date-line');
     if (dl) dl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    (function paintTools() {
+      var box = document.getElementById('settings-tools');
+      if (!box) return;
+      var tools = [
+        ['org-ranks.html', 'ranks', 'Ranking'],
+        ['org-notices.html', 'notices', 'Notices'],
+        ['org-profile.html', 'profile', 'My profile'],
+        ['org-rules.html', 'rules', 'Rules'],
+        ['org-activity.html', 'activity', 'Activity'],
+        ['org-leaderboard.html', 'leaderboard', 'Leaderboard'],
+        ['org-quotas.html', 'quotas', 'Quotas'],
+        ['org-appeals.html', 'appeals', 'Appeals'],
+        ['org-history.html', 'history', 'History'],
+        ['org-logbook.html', 'logbook', 'Logbook'],
+        ['org-alliances.html', 'alliances', 'Alliances'],
+        ['org-badges.html', 'badges', 'Badges'],
+        ['org-plans.html', 'plans', 'Plans'],
+        ['org-easyhook.html', 'easyhook', 'Hooks'],
+        ['org-youtube.html', 'youtube', 'Social'],
+        ['org-sports.html', 'sports', 'Sports']
+      ];
+      box.innerHTML = tools.filter(function (t) {
+        if (typeof canViewOrgTab === 'function' && !canViewOrgTab(org, user, t[1])) return false;
+        return true;
+      }).map(function (t) {
+        var href = (typeof guildoraPretty === 'function' && guildoraPretty(t[0])) || t[0];
+        return '<a class="more-card" href="' + href + '"><strong>' + t[2] + '</strong></a>';
+      }).join('') || '<p class="text-muted">No extra tools for this role.</p>';
+    })();
 
     document.querySelectorAll('#set-side [data-panel]').forEach(function (a) {
       a.onclick = function (e) {
@@ -477,6 +531,10 @@
         if (panel) panel.classList.add('active');
       };
     });
+    if (location.hash === '#connector' || location.hash === '#api') {
+      var apiLink = document.querySelector('#set-side [data-panel="api"]');
+      if (apiLink) apiLink.click();
+    }
 
     var sn = document.getElementById('set-name');
     if (sn) sn.value = org.name || '';
@@ -499,6 +557,71 @@
     });
     var rr = document.getElementById('run-restrict');
     if (rr) rr.checked = !!org.restricted;
+    var access = (org.access) || { mode: 'group', minRank: 1, minRankName: '' };
+    var modeSel = document.getElementById('access-mode');
+    if (modeSel) modeSel.value = access.mode || 'group';
+    function paintAccessPeople() {
+      var box = document.getElementById('access-people');
+      if (!box) return;
+      var listed = (org.members || []).map(function (m) { return typeof m === 'string' ? m : (m && m.username) || ''; }).filter(Boolean);
+      var pending = (org.accessRequests || []).filter(function (r) { return r.status === 'pending'; });
+      var html = listed.length ? 'Added: ' + listed.map(function (n) { return '@' + n; }).join(', ') : 'Nobody extra is listed.';
+      if (pending.length) {
+        html += '<div style="margin-top:0.45rem">Requests</div>';
+        pending.forEach(function (r) {
+          html += '<div style="display:flex;gap:0.4rem;align-items:center;margin-top:0.3rem"><span>@' + r.username + '</span><button type="button" class="btn btn-primary access-yes" data-who="' + r.username + '">Approve</button><button type="button" class="btn btn-ghost access-no" data-who="' + r.username + '">Deny</button></div>';
+        });
+      }
+      box.innerHTML = html;
+      box.querySelectorAll('.access-yes').forEach(function (b) {
+        b.onclick = function () { decideAccess(b.getAttribute('data-who'), true); };
+      });
+      box.querySelectorAll('.access-no').forEach(function (b) {
+        b.onclick = function () { decideAccess(b.getAttribute('data-who'), false); };
+      });
+    }
+    function decideAccess(who, yes) {
+      var members = (org.members || []).slice();
+      var reqs = (org.accessRequests || []).map(function (r) {
+        if (String(r.username).toLowerCase() === String(who).toLowerCase()) r.status = yes ? 'approved' : 'denied';
+        return r;
+      });
+      if (yes && members.map(function (m) { return String(typeof m === 'string' ? m : (m && m.username) || '').toLowerCase(); }).indexOf(String(who).toLowerCase()) < 0) members.push(who);
+      org.members = members;
+      org.accessRequests = reqs;
+      if (typeof updateOrgFields === 'function') updateOrgFields(org.id, { members: members, accessRequests: reqs });
+      try { apiPatchOrg(org.id, { members: members, accessRequests: reqs }); } catch (e) {}
+      if (typeof publishOrgAccess === 'function') publishOrgAccess(org);
+      if (yes && typeof pushMail === 'function') pushMail(who, { title: 'Access approved', body: 'You can open ' + (org.name || 'the workspace') + '.', type: 'notice' });
+      paintAccessPeople();
+    }
+    var addBtn = document.getElementById('access-add');
+    if (addBtn) addBtn.onclick = function () {
+      var who = (document.getElementById('access-user').value || '').trim().replace(/^@/, '');
+      if (!who) return;
+      var members = (org.members || []).slice();
+      if (members.map(function (m) { return String(typeof m === 'string' ? m : (m && m.username) || '').toLowerCase(); }).indexOf(who.toLowerCase()) < 0) members.push(who);
+      org.members = members;
+      if (typeof updateOrgFields === 'function') updateOrgFields(org.id, { members: members });
+      try { apiPatchOrg(org.id, { members: members }); } catch (e) {}
+      if (typeof publishOrgAccess === 'function') publishOrgAccess(org);
+      if (typeof pushMail === 'function') pushMail(who, { title: 'You were added', body: 'You can open ' + (org.name || 'the workspace') + '.', type: 'notice' });
+      document.getElementById('access-user').value = '';
+      paintAccessPeople();
+    };
+    paintAccessPeople();
+    var rankSel = document.getElementById('access-rank');
+    if (rankSel && typeof fetchGroupRoles === 'function') {
+      fetchGroupRoles(org.id).then(function (roles) {
+        var list = (roles || []).filter(function (r) { return r && r.name && Number(r.rank) > 0; });
+        list.sort(function (a, b) { return Number(a.rank) - Number(b.rank); });
+        if (!list.length) { rankSel.innerHTML = '<option value="1">No ranks yet</option>'; return; }
+        rankSel.innerHTML = list.map(function (r) {
+          var on = String(r.rank) === String(access.minRank) || String(r.name) === String(access.minRankName);
+          return '<option value="' + r.rank + '" data-name="' + String(r.name).replace(/"/g, '') + '"' + (on ? ' selected' : '') + '>' + r.name + ' (' + r.rank + ') and above</option>';
+        }).join('');
+      }).catch(function () {});
+    }
 
     var bsg = document.getElementById('btn-save-general');
     if (bsg) bsg.onclick = async function () {
@@ -507,7 +630,16 @@
       org.name = name;
       org.runStatus = pickedRun;
       org.restricted = !!(rr && rr.checked);
+      var opt = rankSel && rankSel.selectedOptions && rankSel.selectedOptions[0];
+      org.access = {
+        mode: modeSel ? modeSel.value : 'group',
+        minRank: rankSel ? Number(rankSel.value) || 1 : 1,
+        minRankName: opt ? (opt.getAttribute('data-name') || opt.textContent) : ''
+      };
       if (typeof updateOrg === 'function') await updateOrg(org.id, { name: name });
+      if (typeof updateOrgFields === 'function') updateOrgFields(org.id, { name: name, access: org.access, members: org.members || [], accessRequests: org.accessRequests || [] });
+      try { apiPatchOrg(org.id, { name: name, access: org.access, members: org.members || [], accessRequests: org.accessRequests || [] }); } catch (eAcc) {}
+      if (typeof publishOrgAccess === 'function') publishOrgAccess(org);
       if (typeof setOrgRun === 'function') setOrgRun(org.id, pickedRun, org.restricted);
       if (typeof setCurrentOrg === 'function') setCurrentOrg(org);
       if (cn) cn.textContent = name;
@@ -729,7 +861,7 @@
     }
   </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
+  <script src="guildora-assistant.js?v=9"></script>
 
   <script>
     (function () {
@@ -793,6 +925,6 @@
     })();
   </script>
 
-  <script src="/site-shell.js?v=23"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

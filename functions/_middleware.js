@@ -72,7 +72,8 @@ export async function onRequest(context) {
     "privacy": "/privacy.html",
     "admin": "/platform-admin.html",
     "orgs": "/orgs.html",
-    "join": "/join.html"
+    "join": "/join.html",
+    "org-more": "/org-more.html"
   };
 
   if (parts.length === 1 && bareFiles[last]) return serveHtml(bareFiles[last]);
@@ -111,7 +112,8 @@ export async function onRequest(context) {
     logbook: "/org-logbook.html",
     easyhook: "/org-easyhook.html",
     youtube: "/org-easyhook.html",
-    social: "/org-youtube.html"
+    social: "/org-youtube.html",
+    more: "/org-more.html"
   };
 
   if (!host.startsWith("staff.") && parts.length === 2 && !reserved[parts[0]] && orgTabs[parts[1]]) {

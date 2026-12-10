@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>More | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="orbit-theme.css">
+  <link rel="stylesheet" href="orbit-org.css?v=25">
+  <style>
+    .more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.65rem}
+    .more-card{display:block;text-decoration:none;color:inherit;background:#141824;border:1px solid rgba(148,163,184,0.14);border-radius:14px;padding:0.9rem 1rem}
+    .more-card:hover{border-color:rgba(56,189,248,0.45)}
+    .more-card strong{display:block;font-size:0.95rem;margin-bottom:0.2rem}
+    .more-card span{color:#9aa3b5;font-size:0.78rem}
+  </style>
+</head>
+<body>
+  <div id="cursor-glow"></div>
+  <div class="dashboard org-workspace">
+    <aside class="sidebar">
+      <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
+      <nav class="side-nav"></nav>
+      <div class="user-area">
+        <div class="user-chip"><div class="avatar" id="user-avatar">?</div><div><div id="user-name" style="font-weight:600">User</div><div style="font-size:0.72rem;color:var(--text-muted)">Online</div></div></div>
+        <div class="user-actions">
+          <a class="btn btn-ghost" href="/orgs" style="text-decoration:none;text-align:center">Orgs</a>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="org-page-head">
+        <div>
+          <h1 class="org-page-title">More</h1>
+          <p class="org-page-sub">The rest of the workspace · <span id="comm-name"></span></p>
+        </div>
+      </div>
+      <div class="more-grid" id="more-grid"></div>
+    </main>
+  </div>
+  <script src="app.js?v=28"></script>
+  <script src="nav-guard.js?v=52"></script>
+  <script>
+    if (!requireAuth()) {}
+    var user = getUser();
+    var org = getCurrentOrg();
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
+    document.getElementById('user-name').textContent = '@' + user;
+    document.getElementById('comm-name').textContent = org.name || '';
+    if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
+    var tools = [
+      ['org-ranks.html', 'ranks', 'Ranking', 'Roles, permissions, and Roblox rank sync'],
+      ['org-notices.html', 'notices', 'Notices', 'LOA, resign, and announcements'],
+      ['org-profile.html', 'profile', 'My profile', 'Your card in this group'],
+      ['org-rules.html', 'rules', 'Rules', 'What members have to follow'],
+      ['org-activity.html', 'activity', 'Activity', 'Who is on right now'],
+      ['org-leaderboard.html', 'leaderboard', 'Leaderboard', 'Points and standings'],
+      ['org-quotas.html', 'quotas', 'Quotas', 'Shift and quota targets'],
+      ['org-appeals.html', 'appeals', 'Appeals', 'Ban and removal appeals'],
+      ['org-history.html', 'history', 'History', 'Past actions'],
+      ['org-logbook.html', 'logbook', 'Logbook', 'Staff notes'],
+      ['org-alliances.html', 'alliances', 'Alliances', 'Partner groups'],
+      ['org-badges.html', 'badges', 'Badges', 'Awards you can give'],
+      ['org-plans.html', 'plans', 'Plans', 'Billing and upgrades'],
+      ['org-easyhook.html', 'easyhook', 'Hooks', 'Discord alerts'],
+      ['org-youtube.html', 'youtube', 'Social', 'YouTube tools'],
+      ['org-sports.html', 'sports', 'Sports', 'Sports tools']
+    ];
+    var grid = document.getElementById('more-grid');
+    grid.innerHTML = tools.filter(function (t) {
+      if (t[1] === 'sports' && !(org.kind === 'Sport' || org.sportsOn)) return false;
+      if (typeof canViewOrgTab === 'function' && !canViewOrgTab(org, user, t[1])) return false;
+      return true;
+    }).map(function (t) {
+      var href = (typeof guildoraPretty === 'function' && guildoraPretty(t[0])) || t[0];
+      return '<a class="more-card" href="' + href + '"><strong>' + t[2] + '</strong><span>' + t[3] + '</span></a>';
+    }).join('') || '<p class="text-muted">Nothing else is open for your role.</p>';
+  </script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=25"></script>
+</body>
+</html>

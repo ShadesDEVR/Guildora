@@ -279,3 +279,46 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 }
 .org-empty h3 { margin: 0 0 0.35rem; font-size: 1.05rem; color: #fff; }
 .org-empty p { color: var(--g-muted); font-size: 0.88rem; margin: 0 0 1rem; }
+
+.org-workspace .side-item.active {
+  background: linear-gradient(90deg, rgba(56,189,248,0.2), rgba(59,130,246,0.06)) !important;
+  color: #e0f2fe !important;
+  box-shadow: inset 2px 0 0 #38bdf8;
+}
+.org-workspace .sidebar {
+  background: linear-gradient(180deg, #10131c 0%, #0b0d14 100%) !important;
+  width: 208px !important;
+}
+.org-workspace .sidebar .logo-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+}
+#org-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 0.45rem;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: #0b1220;
+}
+.org-workspace .btn-primary,
+.org-workspace .btn-cyan {
+  background: linear-gradient(180deg, #38bdf8, #2563eb) !important;
+  color: #fff !important;
+  border: none !important;
+}
+.setup-steps { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+.setup-steps li {
+  background: #10141e;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  color: #dbe4f0;
+  font-size: 0.88rem;
+}

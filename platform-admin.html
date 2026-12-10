@@ -33,11 +33,12 @@
       <div class="page-header">
         <div>
           <h1>Platform Admin</h1>
-          <p class="text-muted" style="font-size:0.88rem">Gifts, announcements, shutdown, and communities</p>
+          <p class="text-muted" style="font-size:0.88rem">Accounts, gifts, announcements, and communities</p>
         </div>
       </div>
       <div class="hub-status" id="hub-status"></div>
       <div class="pa-grid">
+        <button type="button" class="pa-tile" data-sec="accounts"><h3>Accounts</h3><p>Everyone who signed in</p></button>
         <button type="button" class="pa-tile" data-sec="communities"><h3>Communities</h3><p>Verify, ban, remove, delete</p></button>
         <button type="button" class="pa-tile" data-sec="features"><h3>Features</h3><p>Turn tools on or off</p></button>
         <button type="button" class="pa-tile" data-sec="gifts"><h3>Gifts</h3><p>Plans with no charge</p></button>
@@ -48,6 +49,17 @@
         <button type="button" class="pa-tile" data-sec="support"><h3>Support</h3><p>Reply to members</p></button>
         <button type="button" class="pa-tile" data-sec="billing"><h3>Payments</h3><p>Free mode or Stripe</p></button>
         <button type="button" class="pa-tile" data-sec="stats"><h3>Overview</h3><p>Counts</p></button>
+      </div>
+
+      <div class="pa-section" id="sec-accounts">
+        <div class="set-window">
+          <div class="set-window-head"><h3><span class="dot"></span> Accounts</h3></div>
+          <div class="set-window-body">
+            <p class="text-muted" style="margin-bottom:0.7rem">People who have signed in, plus owners of communities. Gift a plan, verify them, ban them, or leave a note. It follows them on their next visit.</p>
+            <input type="text" id="account-search" placeholder="Search a username">
+            <div id="account-list" style="margin-top:0.8rem"></div>
+          </div>
+        </div>
       </div>
 
       <div class="pa-section active" id="sec-communities">
@@ -174,14 +186,15 @@
           <div class="stat-card"><div class="label">Business</div><div class="value" id="st-biz">0</div></div>
           <div class="stat-card"><div class="label">Taken down</div><div class="value" id="st-ban">0</div></div>
           <div class="stat-card"><div class="label">Appeals</div><div class="value" id="st-appeals">0</div></div>
+          <div class="stat-card"><div class="label">Accounts</div><div class="value" id="st-accounts">0</div></div>
           <div class="stat-card"><div class="label">Gifts</div><div class="value" id="st-gifts">0</div></div>
         </div>
       </div>
     </main>
   </div>
-  <script src="app.js?v=21"></script>
-  <script src="platform-hub.js?v=2"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="app.js?v=28"></script>
+  <script src="platform-hub.js?v=3"></script>
+  <script src="/site-shell.js?v=24"></script>
   <script>
     if (!requireAuth()) {}
     if (!isPlatformAdmin(getUser())) location.href = '/orgs';

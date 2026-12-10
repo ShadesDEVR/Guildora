@@ -47,6 +47,16 @@ export async function onRequest(context) {
   if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[^/\s]+\/?$/.test(webhook)) {
     return json({ ok: false, error: "Paste a Discord webhook URL" }, 400);
   }
+  if (body.delete) {
+    const messageId = String(body.messageId || "").replace(/[^\d]/g, "");
+    if (!messageId) return json({ ok: false, error: "Missing message id" }, 400);
+    const del = await fetch(webhook.replace(/\/$/, "") + "/messages/" + messageId, { method: "DELETE" });
+    if (!del.ok && del.status !== 204) {
+      const data = await del.json().catch(function () { return {}; });
+      return json({ ok: false, error: (data && data.message) || "Could not delete the Discord message" }, 400);
+    }
+    return json({ ok: true, deleted: true, id: messageId });
+  }
   const payload = body.payload && typeof body.payload === "object" ? body.payload : null;
   if (!payload || !Array.isArray(payload.embeds)) return json({ ok: false, error: "Missing embed" }, 400);
   const imageB64 = String(body.image || "").replace(/^data:image\/\w+;base64,/, "");

@@ -156,7 +156,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=28"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -310,7 +310,7 @@
     location.href = slug ? '/staff/' + slug : 'staff-hub.html?org=' + encodeURIComponent(id);
   };
 
-  window.openOrg = function (id) {
+  window.openOrg = async function (id) {
     var o = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
     if (!o) return;
     var isOwner = (o.ownerUsername || "").toLowerCase() === user.toLowerCase();
@@ -323,6 +323,7 @@
       guildoraAlert('The owner restricted this organization. Status: ' + (typeof orgRunLabel === 'function' ? orgRunLabel(o.runStatus) : 'Limited') + '.', 'Restricted');
       return;
     }
+    if (typeof guardOpenOrg === 'function' && !(await guardOpenOrg(o, user))) return;
     setCurrentOrgId(id);
     try { sessionStorage.setItem('guildora_current_org', String(id)); } catch (e) {}
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
@@ -604,7 +605,7 @@
 })();
 </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=21">
+  <link rel="stylesheet" href="orbit-org.css?v=25">
   <style>
     .staff-toolbar{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
     .staff-toolbar input{flex:1;min-width:180px;padding:0.6rem 0.9rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0c0c0c;color:#f4f4f5}
@@ -55,6 +55,11 @@
         </div>
       </div>
       <div class="staff-toolbar panel-card" style="padding:0.75rem 1rem">
+        <input type="text" id="grant-name" placeholder="Roblox username to give access">
+        <button class="btn btn-primary" type="button" id="btn-grant-view">View everything</button>
+        <button class="btn btn-ghost" type="button" id="btn-grant-staff">Make staff</button>
+      </div>
+      <div class="staff-toolbar panel-card" style="padding:0.75rem 1rem">
         <input type="text" id="staff-search" placeholder="Search staff…">
         <button class="btn btn-primary" type="button" id="btn-staff-refresh">Refresh</button>
       </div>
@@ -65,14 +70,14 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=28"></script>
   <script src="avatars.js?v=2"></script>
-  <script src="nav-guard.js?v=46"></script>
+  <script src="nav-guard.js?v=52"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     if (typeof paintAllAvatars === 'function') paintAllAvatars();
@@ -96,6 +101,13 @@
           rows.unshift({ username: org.ownerUsername, rank: 'Owner', warns: 0 });
         }
       }
+      (org.staff || []).forEach(function (s) {
+        var un = typeof s === 'string' ? s : (s && (s.username || s.name));
+        if (!un) return;
+        if (rows.some(function (r) { return String(r.username || r.user || '').toLowerCase() === String(un).toLowerCase(); })) return;
+        var role = (s && s.role) || 'staff';
+        rows.push({ username: un, rank: role === 'viewer' ? 'Can view everything' : role, warns: 0 });
+      });
       var q = (document.getElementById('staff-search').value || '').toLowerCase();
       rows = rows.filter(function (r) {
         return !q || String(r.username || r.user || '').toLowerCase().indexOf(q) >= 0;
@@ -143,6 +155,20 @@
       });
     }
     document.getElementById('staff-search').oninput = renderStaff;
+    function grantFromBox(roleId) {
+      var who = (document.getElementById('grant-name').value || '').trim().replace(/^@/, '');
+      if (!who) return;
+      if (!isLead()) {
+        if (typeof guildoraAlert === 'function') guildoraAlert('Only the owner can give access.', 'Staff');
+        return;
+      }
+      if (typeof grantOrgPerson === 'function') grantOrgPerson(org, who, roleId);
+      document.getElementById('grant-name').value = '';
+      if (typeof guildoraAlert === 'function') guildoraAlert('@' + who + (roleId === 'viewer' ? ' can view every channel.' : ' is staff.'), 'Staff');
+      renderStaff();
+    }
+    document.getElementById('btn-grant-view').onclick = function () { grantFromBox('viewer'); };
+    document.getElementById('btn-grant-staff').onclick = function () { grantFromBox('staff'); };
     document.getElementById('btn-staff-refresh').onclick = function () {
       if (typeof syncOrgBundle === 'function') syncOrgBundle(org.id).then(renderStaff);
       else renderStaff();
@@ -150,7 +176,7 @@
     renderStaff();
   </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=21">
+  <link rel="stylesheet" href="orbit-org.css?v=25">
   <style>
     .notice-field{margin-bottom:.75rem}
     .notice-field label{display:block;font-size:.78rem;color:#a1a1aa;margin-bottom:.28rem;font-weight:600}
@@ -61,15 +61,15 @@
       <div id="notice-view"></div>
     </main>
   </div>
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=28"></script>
   <script src="avatars.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
-  <script src="nav-guard.js?v=46"></script>
+  <script src="nav-guard.js?v=52"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     if (typeof paintAllAvatars === 'function') paintAllAvatars();
@@ -291,7 +291,7 @@
     renderN();
   </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

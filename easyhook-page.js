@@ -6,10 +6,18 @@
   if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'easyhook');
   var nameEl = document.getElementById('user-name');
   if (nameEl) nameEl.textContent = '@' + user;
-  var pro = (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) || (typeof orgHasPro === 'function' && orgHasPro(org, user));
+  var ultimate = false;
+  try {
+    ultimate = (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) || (typeof orgHasUltimate === 'function' && orgHasUltimate(org, user));
+  } catch (e) {}
   var canEdit = typeof hasPerm !== 'function' || hasPerm(org, user, 'action_easy_hook') || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user));
   var lock = document.getElementById('hook-lock');
-  if (lock) lock.classList.toggle('hidden', !!pro);
+  if (lock) {
+    lock.classList.remove('hidden');
+    lock.innerHTML = ultimate
+      ? '<strong>Session alerts</strong> post on every plan. YouTube on this page is unlocked for Guild Ultimate.'
+      : '<strong>Session alerts</strong> still post for every plan that hosts a session. The YouTube bot on this page needs Guild Ultimate.';
+  }
   function settings() {
     var s = typeof loadOrgSettings === 'function' ? loadOrgSettings(org.id) : {};
     return s.easyHook || {};
@@ -35,14 +43,14 @@
     var sample = {
       id: 'preview', type: 'Training', host: user || 'Host', status: 'live', activePhase: 'briefing',
       phases: [{ id: 'briefing', name: 'Briefing', status: 'running' }, { id: 'drills', name: 'Drills', status: 'idle' }],
-      attendees: [{ username: 'player' }, { username: 'guest' }, { username: 'member' }],
-      admin: { cohosts: ['cohost'], supervisors: ['supervisor'], helpers: ['helper'], rankers: [] }
+      attendees: [{ username: 'player' }, { username: 'guest' }],
+      admin: { cohosts: ['cohost'], rankers: ['ranker'], supervisors: ['supervisor'], helpers: ['helper'] }
     };
     guildoraDrawSessionCard(sample).then(function (url) {
       box.innerHTML = '<div class="who"><img src="logo.png" alt=""><div>' + (readForm().username || 'Guildora') +
         '<div style="font-weight:500;color:#949ba4;font-size:0.72rem">SESSION ALERT</div></div></div>' +
         (url ? '<img class="banner" src="' + url + '" alt="Session card">' : '') +
-        '<div class="foot">Host, co-host, helper and supervisor sit on the picture. Attendee pictures are along the bottom. The stage is under them.</div>';
+        '<div class="foot">Host, co-host, ranker, supervisor and helper each get a picture and a name.</div>';
     });
   }
   var saved = settings();
@@ -56,8 +64,7 @@
     document.getElementById(id).addEventListener('input', paintPreview);
   });
   function guard() {
-    if (!canEdit) { note('You can view Easy Hook, but your rank cannot change it.', true); return false; }
-    if (!pro) { note('Easy Hook sends on Premium, Guild+ or Ultimate.', true); return false; }
+    if (!canEdit) { note('You can view Hooks, but your rank cannot change the webhook.', true); return false; }
     var url = readForm().webhook;
     if (!/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[^/\s]+\/?$/.test(url)) {
       note('Paste a full Discord webhook URL.', true); return false;

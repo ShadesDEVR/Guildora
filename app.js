@@ -378,9 +378,6 @@ function resolveMemberRoleId(org, username) {
   var u = String(username || (typeof getUser === 'function' ? getUser() : '') || '').toLowerCase();
   if (!org || !u) return 'member';
   if ((org.ownerUsername || '').toLowerCase() === u) return 'owner';
-  try {
-    if (sessionStorage.getItem('guildora_anon_owner') === String(org.id) && typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
-  } catch (eAnon) {}
   // manual staff list
   var staff = org.staff || org.admins || [];
   if (Array.isArray(staff)) {
@@ -427,6 +424,7 @@ function hasPerm(org, username, permId) {
   if (!org) return false;
   var roleId = resolveMemberRoleId(org, username);
   if (roleId === 'owner') return true;
+  if (roleId === 'viewer') return String(permId || '').indexOf('view_') === 0;
   var found = roleById(org.id, roleId);
   if (!found || !Array.isArray(found.perms)) {
     return roleId === 'member' && memberSafePerms().indexOf(permId) >= 0;
@@ -543,6 +541,7 @@ function applySideNavPermissions(org) {
     'org-easyhook.html': 'easyhook',
     'org-youtube.html': 'youtube',
     'org-sports.html': 'sports',
+    'org-more.html': 'more',
     'staff-hub.html': 'staffhub'
   };
   var pageNow = (typeof guildoraCurrentFile === 'function')
@@ -909,6 +908,7 @@ function applyUserTheme() {
     const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
     const isGuild = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
     let theme = (prefs && prefs.theme) || 'default';
+    if (theme === 'white') theme = 'default';
     if (!isPro && (theme === 'gradient' || theme === 'glass' || theme === 'wave')) theme = 'default';
     if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
 
@@ -918,6 +918,37 @@ function applyUserTheme() {
     });
     body.classList.add('theme-' + theme);
     body.setAttribute('data-user-theme', theme);
+    var light = document.getElementById('guildora-light-sheet');
+    if (!light) {
+      light = document.createElement('style');
+      light.id = 'guildora-light-sheet';
+      light.textContent = [
+        'html body.theme-white{--g-bg:#eef1f4;--g-panel:#fff;--g-panel-2:#f7f8fa;--g-border:rgba(28,36,48,.1);--g-text:#1c2430;--g-muted:#5c6b7a;background:#eef1f4 !important;color:#1c2430 !important}',
+        'html body.theme-white .dashboard,html body.theme-white .org-workspace,html body.theme-white .main,html body.theme-white .lookup-main{background:#eef1f4 !important;color:#1c2430 !important}',
+        'html body.theme-white .sidebar,html body.theme-white .org-workspace .sidebar{background:#f7f8fa !important;color:#1c2430 !important;border-color:rgba(28,36,48,.08) !important}',
+        'html body.theme-white .side-item,html body.theme-white .org-workspace .side-item{color:#3d4b5c !important}',
+        'html body.theme-white .side-item.active{background:rgba(37,99,235,.1) !important;color:#1d4ed8 !important}',
+        'html body.theme-white .card,html body.theme-white .set-window,html body.theme-white .set-card,html body.theme-white .set-side,html body.theme-white .panel-card,html body.theme-white .orbit-panel,html body.theme-white .lk-panel,html body.theme-white .pcard,html body.theme-white .org-tile,html body.theme-white .bc-day{background:#fff !important;color:#1c2430 !important;border-color:rgba(28,36,48,.1) !important}',
+        'html body.theme-white .pcard-title,html body.theme-white .pcard-block h2,html body.theme-white .org-page-title,html body.theme-white h1,html body.theme-white h2,html body.theme-white h3{color:#1c2430 !important}',
+        'html body.theme-white .pcard-banner{background:#e7ebf0 !important;color:#1c2430 !important}',
+        'html body.theme-white .text-muted,html body.theme-white .org-page-sub,html body.theme-white .fine,html body.theme-white .pcard-role{color:#5c6b7a !important}',
+        'html body.theme-white input,html body.theme-white textarea,html body.theme-white select,html body.theme-white .org-workspace input,html body.theme-white .org-workspace textarea,html body.theme-white .org-workspace select{background:#f8fafc !important;color:#1c2430 !important;border-color:#d5dde6 !important}',
+        'html body.theme-white .staff-row,html body.theme-white .role-pill,html body.theme-white .pcard-switch button{background:transparent;color:#1c2430}',
+        'html body.theme-white .wall-body,html body.theme-white .wall-compose-row textarea{color:#1c2430 !important;background:#f8fafc !important}'
+      ].join('');
+      document.head.appendChild(light);
+    }
+    light.disabled = theme !== 'white';
+    if (theme === 'white') {
+      document.documentElement.style.setProperty('--g-bg', '#eef1f4');
+      document.documentElement.style.setProperty('--g-panel', '#ffffff');
+      document.documentElement.style.setProperty('--g-panel-2', '#f7f8fa');
+      document.documentElement.style.setProperty('--g-text', '#1c2430');
+      document.documentElement.style.setProperty('--g-muted', '#5c6b7a');
+      document.documentElement.style.setProperty('--g-border', 'rgba(28,36,48,0.1)');
+    } else {
+      ['--g-bg', '--g-panel', '--g-text', '--g-muted'].forEach(function (k) { document.documentElement.style.removeProperty(k); });
+    }
 
     if (theme === 'white') {
       body.style.setProperty('background', '#e8eef6', 'important');
@@ -1035,7 +1066,6 @@ function paintUserSettingsPanel() {
   const themes = [
     { id: 'default', label: 'Default', need: 'free' },
     { id: 'dark', label: 'Dark', need: 'free' },
-    { id: 'white', label: 'White', need: 'free' },
     { id: 'gradient', label: 'Gradient', need: 'pro' },
     { id: 'glass', label: 'Glass', need: 'pro' },
     { id: 'wave', label: 'Wave', need: 'pro' },
@@ -1205,10 +1235,15 @@ function guildoraMemberTouch() {
           warns: prev.warns || rec.warns || [],
           banned: !!prev.banned,
           banReason: prev.banReason || '',
-          bannedAt: prev.bannedAt || 0
+          bannedAt: prev.bannedAt || 0,
+          userPlan: prev.userPlan || '',
+          orgPlan: prev.orgPlan || '',
+          badges: prev.badges || [],
+          note: prev.note || ''
         });
         var merged = state.members[key];
         guildoraMemberPatch(u, merged);
+        if (typeof applySharedAccount === 'function') applySharedAccount(state);
         if (merged.banned && !(typeof isPlatformAdmin === 'function' && isPlatformAdmin(u))) {
           location.reload();
         }
@@ -1355,6 +1390,197 @@ async function refreshMyGroupRole(org) {
     return null;
   }
 }
+function nameOnOrgList(list, username) {
+  var u = String(username || '').toLowerCase();
+  return (list || []).some(function (m) {
+    var n = typeof m === 'string' ? m : (m && (m.username || m.name));
+    return String(n || '').toLowerCase() === u;
+  });
+}
+function orgAccess(org) {
+  var a = (org && org.access) || {};
+  try {
+    var raw = JSON.parse(localStorage.getItem('guildora_access_' + (org && org.id)) || 'null');
+    if (raw && raw.mode) a = Object.assign({}, a, raw);
+  } catch (e) {}
+  var mode = a.mode || 'group';
+  if (mode !== 'rank' && mode !== 'invite' && mode !== 'approve' && mode !== 'members') mode = 'group';
+  return { mode: mode, minRank: Number(a.minRank) || 1, minRankName: a.minRankName || '' };
+}
+function accessBundle(org) {
+  var a = orgAccess(org);
+  var members = (org && org.members) || [];
+  var requests = (org && org.accessRequests) || [];
+  try {
+    var raw = JSON.parse(localStorage.getItem('guildora_access_' + org.id) || 'null');
+    if (raw) {
+      if (Array.isArray(raw.members)) members = raw.members;
+      if (Array.isArray(raw.requests)) requests = raw.requests;
+    }
+  } catch (e) {}
+  return { mode: a.mode, minRank: a.minRank, minRankName: a.minRankName, members: members, requests: requests };
+}
+function grantOrgPerson(org, username, roleId) {
+  if (!org || !org.id) return null;
+  var name = String(username || '').replace(/^@/, '').trim();
+  if (!name) return null;
+  var key = name.toLowerCase();
+  var staff = Array.isArray(org.staff) ? org.staff.slice() : [];
+  var next = [];
+  var seen = false;
+  staff.forEach(function (s) {
+    var n = typeof s === 'string' ? s : (s && (s.username || s.name)) || '';
+    if (String(n).toLowerCase() === key) {
+      seen = true;
+      next.push({ username: name, role: roleId || 'viewer' });
+    } else next.push(s);
+  });
+  if (!seen) next.push({ username: name, role: roleId || 'viewer' });
+  var members = Array.isArray(org.members) ? org.members.slice() : [];
+  var listed = members.some(function (m) {
+    var n = typeof m === 'string' ? m : (m && (m.username || m.name)) || '';
+    return String(n).toLowerCase() === key;
+  });
+  if (!listed) members.push(name);
+  var updated = updateOrgFields(org.id, { staff: next, members: members }) || org;
+  updated.staff = next;
+  updated.members = members;
+  try { apiPatchOrg(org.id, { staff: next, members: members }); } catch (e) {}
+  if (typeof orgStorePut === 'function') orgStorePut(org.id, 'staff', next);
+  if (typeof publishOrgAccess === 'function') publishOrgAccess(updated);
+  if (typeof pushMail === 'function') {
+    pushMail(name, {
+      title: 'Access updated',
+      body: 'You can open ' + (org.name || 'the workspace') + (roleId === 'viewer' ? ' and view every channel.' : '.'),
+      type: 'notice'
+    });
+  }
+  return updated;
+}
+function publishOrgAccess(org) {
+  if (!org || !org.id) return;
+  var payload = {
+    mode: (org.access && org.access.mode) || 'group',
+    minRank: Number(org.access && org.access.minRank) || 1,
+    minRankName: (org.access && org.access.minRankName) || '',
+    members: org.members || [],
+    requests: org.accessRequests || [],
+    at: Date.now()
+  };
+  try { localStorage.setItem('guildora_access_' + org.id, JSON.stringify(payload)); } catch (e) {}
+  if (typeof orgStorePut === 'function') orgStorePut(org.id, 'access', payload);
+}
+async function pullOrgAccess(org) {
+  if (!org || !org.id || typeof orgStoreGet !== 'function') return null;
+  var remote = await orgStoreGet(org.id, 'access');
+  var staff = await orgStoreGet(org.id, 'staff');
+  var fields = {};
+  if (remote && remote.mode) {
+    try { localStorage.setItem('guildora_access_' + org.id, JSON.stringify(remote)); } catch (e) {}
+    fields.access = { mode: remote.mode, minRank: Number(remote.minRank) || 1, minRankName: remote.minRankName || '' };
+    if (Array.isArray(remote.members)) fields.members = remote.members;
+    if (Array.isArray(remote.requests)) fields.accessRequests = remote.requests;
+  }
+  if (Array.isArray(staff)) fields.staff = staff;
+  if (Object.keys(fields).length && typeof updateOrgFields === 'function') updateOrgFields(org.id, fields);
+  return remote;
+}
+function myStoredGroupRank(org) {
+  if (!org) return null;
+  try {
+    var n = JSON.parse(localStorage.getItem('guildora_my_group_rank_' + org.id) || 'null');
+    if (n == null || n === '') return null;
+    n = Number(n);
+    return isNaN(n) ? null : n;
+  } catch (e) { return null; }
+}
+function userMayOpenOrg(org, username) {
+  if (!org) return false;
+  var u = String(username || '').toLowerCase();
+  if (!u) return false;
+  if (String(org.ownerUsername || '').toLowerCase() === u) return true;
+  if (nameOnOrgList(org.staff || org.admins, u)) return true;
+  var bundle = accessBundle(org);
+  if (nameOnOrgList(bundle.members, u)) return true;
+  if ((bundle.requests || []).some(function (r) {
+    return String(r.username || '').toLowerCase() === u && r.status === 'approved';
+  })) return true;
+  if (bundle.mode === 'invite' || bundle.mode === 'approve' || bundle.mode === 'members') return false;
+  var gid = String(org.groupId || '').replace(/\D/g, '');
+  var inGroup = !!(gid && getMyGroupIds().map(String).indexOf(gid) >= 0);
+  if (!inGroup) return false;
+  if (bundle.mode === 'rank') {
+    var mine = myStoredGroupRank(org);
+    return mine != null && mine > 0 && mine >= bundle.minRank;
+  }
+  return true;
+}
+function orgAccessDenial(org, username) {
+  var access = orgAccess(org);
+  if (access.mode === 'invite') return 'This workspace is invite only. Ask the owner to add you.';
+  if (access.mode === 'approve') return 'This workspace approves people first. Request access from the dashboard.';
+  if (access.mode === 'members') return 'Only people the owner listed can open this workspace.';
+  if (access.mode === 'rank') return 'This workspace is ' + (access.minRankName || ('rank ' + access.minRank)) + ' and above. Your Roblox rank is not high enough.';
+  return 'You cannot open this workspace.';
+}
+async function guardOpenOrg(org, username) {
+  if (!org) return false;
+  if (org.groupId && typeof refreshMyGroupRole === 'function') {
+    try { await refreshMyGroupRole(org); } catch (e) {}
+  }
+  if (typeof pullOrgAccess === 'function') {
+    try { await pullOrgAccess(org); } catch (ePull) {}
+    var fresh = typeof getOrgById === 'function' ? getOrgById(org.id) : null;
+    if (fresh) org = fresh;
+  }
+  if (userMayOpenOrg(org, username)) return true;
+  var mode = orgAccess(org).mode;
+  if (mode === 'approve' && typeof updateOrgFields === 'function') {
+    var ask = typeof guildoraConfirm === 'function'
+      ? await guildoraConfirm('This workspace approves people first. Send a request?', 'Request access')
+      : false;
+    if (ask) {
+      var reqs = (org.accessRequests || []).slice();
+      var u = String(username || '').toLowerCase();
+      if (!reqs.some(function (r) { return String(r.username || '').toLowerCase() === u && r.status === 'pending'; })) {
+        reqs.push({ username: username, at: Date.now(), status: 'pending' });
+        updateOrgFields(org.id, { accessRequests: reqs });
+        try { apiPatchOrg(org.id, { accessRequests: reqs }); } catch (e2) {}
+        if (typeof pushMail === 'function' && org.ownerUsername) {
+          pushMail(org.ownerUsername, { title: 'Access request', body: '@' + username + ' wants to open ' + (org.name || 'your workspace') + '.', type: 'notice' });
+        }
+      }
+      if (typeof guildoraAlert === 'function') guildoraAlert('Request sent to the owner.', 'Access');
+    }
+    return false;
+  }
+  if (typeof guildoraAlert === 'function') guildoraAlert(orgAccessDenial(org, username), 'Access');
+  return false;
+}
+function applySharedAccount(state) {
+  if (!state || !state.members) return;
+  Object.keys(state.members).forEach(function (k) {
+    var m = state.members[k];
+    if (m && Array.isArray(m.badges) && typeof setUserBadges === 'function') setUserBadges(m.username || k, m.badges);
+  });
+  var me = typeof getUser === 'function' ? getUser() : '';
+  if (!me) return;
+  var rec = state.members[String(me).toLowerCase()];
+  if (!rec) return;
+  if (rec.userPlan === 'Pro' && typeof setUserPerk === 'function') setUserPerk(me, { plan: 'Pro', active: true, billing: 'gifted', source: 'gifted' });
+  if (rec.userPlan === 'Free' && typeof setUserPerk === 'function') setUserPerk(me, { plan: 'Free', active: false, source: 'free' });
+  if (rec.orgPlan && typeof setAccountPlan === 'function') {
+    setAccountPlan(me, {
+      plan: rec.orgPlan,
+      billing: rec.orgPlan === 'Free' ? 'none' : 'gifted',
+      source: rec.orgPlan === 'Free' ? 'free' : 'gifted',
+      active: true
+    });
+  }
+  if (typeof guildoraMemberPatch === 'function') {
+    guildoraMemberPatch(me, { banned: !!rec.banned, banReason: rec.banReason || '' });
+  }
+}
 function platformAdminInOrg(org, username) {
   if (!org || typeof isPlatformAdmin !== 'function' || !isPlatformAdmin(username)) return false;
   var u = String(username || '').toLowerCase();
@@ -1365,6 +1591,9 @@ function platformAdminInOrg(org, username) {
 }
 function setCurrentOrgId(id) {
   sessionStorage.setItem('guildora_current_org', String(id));
+}
+function getOrgById(id) {
+  return loadPlatformOrgs().find(function (o) { return String(o.id) === String(id); }) || null;
 }
 function getCurrentOrg() {
   const id = sessionStorage.getItem('guildora_current_org');
@@ -1445,10 +1674,11 @@ async function fetchRobloxAvatar(username) {
 }
 async function fetchGroupIcon(groupId) {
   try {
-    const t = await fetch('https://thumbnails.roblox.com/v1/groups/icons?groupIds=' + groupId + '&size=150x150&format=Png&isCircular=false');
-    const tj = await t.json();
-    return tj && tj.data && tj.data[0] && tj.data[0].imageUrl;
-  } catch (e) { return null; }
+    const t = await fetch('/api/group-icon?groupId=' + encodeURIComponent(groupId));
+    const data = await t.json();
+    if (data && data.iconUrl) return data;
+  } catch (e) {}
+  return null;
 }
 /* ensureOrgIcon replaced below */
 function orgIconHtml(org, size) {
@@ -2477,8 +2707,15 @@ async function fetchGroupRoles(orgId) {
   try {
     const res = await fetch('/api/group-roles?groupId=' + encodeURIComponent(gid));
     const data = await res.json();
-    return (data && data.roles) || [];
-  } catch (e4) {
+    if (data && data.roles && data.roles.length) return data.roles;
+  } catch (e4) {}
+  try {
+    const res2 = await fetch('https://groups.roproxy.com/v1/groups/' + encodeURIComponent(gid) + '/roles');
+    const data2 = await res2.json();
+    return ((data2 && data2.roles) || []).map(function (r) {
+      return { id: String(r.id || ''), name: String(r.name || ''), rank: r.rank != null ? Number(r.rank) : null };
+    }).filter(function (r) { return r.name; });
+  } catch (e5) {
     return [];
   }
 }
@@ -2563,32 +2800,6 @@ function paintOrgReturnBar(org, user) {
   var main = document.querySelector('main');
   if (!org || !user || !main) return;
   var realOwner = String(org.ownerUsername || '').toLowerCase() === String(user).toLowerCase();
-  var anon = false;
-  try { anon = sessionStorage.getItem('guildora_anon_owner') === String(org.id); } catch (e) {}
-  var staff = typeof isPlatformAdmin === 'function' && isPlatformAdmin(user);
-  if (staff && !realOwner) {
-    var note = document.createElement('div');
-    note.id = 'admin-outside-note';
-    note.style.cssText = 'position:sticky;top:0;z-index:30;margin:0 0 0.8rem;padding:0.65rem 0.85rem;border-radius:12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:0.84rem;display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between';
-    if (anon) {
-      note.innerHTML = '<span>Anonymous owner. You have every channel and permission until you leave.</span><button type="button" class="btn btn-ghost" id="anon-leave">Leave</button>';
-    } else if (userInRobloxGroup(org)) {
-      note.innerHTML = '<span>You are in this Roblox group. Your rank decides your channels. You can still manage as an anonymous owner until you leave.</span><button type="button" class="btn btn-primary" id="anon-enter">Manage as anonymous owner</button>';
-    } else {
-      note.innerHTML = '<span>You are not in this Roblox group. Manage as an anonymous owner until you leave, or stay as a visitor.</span><button type="button" class="btn btn-primary" id="anon-enter">Manage as anonymous owner</button>';
-    }
-    main.insertBefore(note, main.firstChild);
-    var enter = document.getElementById('anon-enter');
-    var leave = document.getElementById('anon-leave');
-    if (enter) enter.onclick = function () {
-      sessionStorage.setItem('guildora_anon_owner', String(org.id));
-      location.reload();
-    };
-    if (leave) leave.onclick = function () {
-      sessionStorage.removeItem('guildora_anon_owner');
-      location.href = '/orgs';
-    };
-  }
   if (realOwner) {
     var settings = typeof loadOrgSettings === 'function' ? (loadOrgSettings(org.id) || {}) : {};
     if (!settings.autoSyncRoles) {
@@ -2614,6 +2825,11 @@ function paintOrgReturnBar(org, user) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+  try { sessionStorage.removeItem('guildora_anon_owner'); } catch (eAnon) {}
+  var gone = document.getElementById('admin-outside-note');
+  if (gone) gone.remove();
+  var anonBtn = document.getElementById('anon-enter');
+  if (anonBtn && anonBtn.parentNode) anonBtn.parentNode.remove();
   try {
     if (typeof getUser === 'function' && getUser()) {
       ensureUserSettingsUI();
@@ -2624,8 +2840,17 @@ document.addEventListener('DOMContentLoaded', function () {
       if (outside && getUser()) paintOrgReturnBar(outside, getUser());
       if (outside) {
         refreshMyGroupRole(outside).then(function () {
-          if (typeof applySideNavPermissions === 'function') applySideNavPermissions(outside);
-          paintOrgReturnBar(outside, getUser());
+          var pull = typeof pullOrgAccess === 'function' ? pullOrgAccess(outside) : Promise.resolve();
+          return pull.then(function () {
+            var fresh = typeof getOrgById === 'function' ? getOrgById(outside.id) : outside;
+            if (typeof userMayOpenOrg === 'function' && !userMayOpenOrg(fresh || outside, getUser())) {
+              try { sessionStorage.setItem('guildora_access_note', orgAccessDenial(fresh || outside, getUser())); } catch (eNote) {}
+              location.href = '/orgs';
+              return;
+            }
+            if (typeof applySideNavPermissions === 'function') applySideNavPermissions(fresh || outside);
+            paintOrgReturnBar(fresh || outside, getUser());
+          });
         });
       }
     }

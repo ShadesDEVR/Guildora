@@ -22,8 +22,8 @@
     { href: 'org-ranks.html', name: 'Ranking', keys: 'ranking ranks roles permissions binds promote demote' },
     { href: 'org-badges.html', name: 'Badges', keys: 'badge badges verified business icons' },
     { href: 'org-plans.html', name: 'Plans', keys: 'plans pricing premium guild plus pro buy upgrade billing checkout ultimate' },
-    { href: 'org-easyhook.html', name: 'Easy Hook', keys: 'easy hook discord webhook session alert' },
-    { href: 'org-youtube.html', name: 'YouTube', keys: 'youtube bot channel playlist comments pin delete games videos' },
+    { href: 'org-easyhook.html', name: 'Hooks', keys: 'easy hook discord webhook session alert youtube bot channel playlist comments pin delete' },
+    { href: 'org-youtube.html', name: 'Social', keys: 'tiktok social kick clips playlist comments pin delete games' },
     { href: 'org-settings.html', name: 'Settings', keys: 'settings theme plan rankbot connector integration' },
     { href: 'staff-hub.html', name: 'Staff Hub', keys: 'staff hub admin panel quotas moderation' }
   ];
@@ -83,11 +83,93 @@
       .slice(0, 6);
   }
 
+  async function handleRankAI(text) {
+    var q = String(text || '').toLowerCase().trim();
+    var org = null;
+    try { org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null; } catch (e) {}
+    if (!org || !org.id) return null;
+    var me = getUserName();
+    var owner = String(org.ownerUsername || '').toLowerCase() === String(me).toLowerCase();
+    var can = owner || (typeof hasPerm === 'function' && hasPerm(org, me, 'action_manage_binds'));
+    function lines(binds) {
+      return (binds || []).map(function (b) {
+        return (b.name || b) + ' → ' + (b.role || 'member');
+      }).join('\n');
+    }
+    if (/sync rank|auto sync|sync roblox|make permissions|set permissions/.test(q)) {
+      if (!can) return { text: 'Only the owner, or a role that can edit roles, can sync ranks.' };
+      if (typeof syncGroupRolesToPromotable !== 'function') return { text: 'Open More → Ranking once so sync can load, then ask me again.' };
+      try {
+        var out = await syncGroupRolesToPromotable(org.id);
+        return { text: 'Synced ' + ((out.roles && out.roles.length) || 0) + ' Roblox ranks and matched their permissions.\n' + lines(out.binds), href: 'org-ranks.html', label: 'Open Ranking' };
+      } catch (err) {
+        return { text: (err && err.message) || 'Sync failed.' };
+      }
+    }
+    if (/what roles|show roles|list roles|see roles|which roles/.test(q)) {
+      var binds = typeof loadRankBinds === 'function' ? (loadRankBinds(org.id) || []) : [];
+      if (!binds.length && can && typeof syncGroupRolesToPromotable === 'function') {
+        try {
+          var synced = await syncGroupRolesToPromotable(org.id);
+          binds = synced.binds || [];
+        } catch (e2) {}
+      }
+      if (!binds.length) return { text: 'No ranks saved yet. Say “sync ranks”.' };
+      return { text: lines(binds), href: 'org-ranks.html', label: 'Open Ranking' };
+    }
+    var setRole = q.match(/^set\s+(.+?)\s+to\s+(owner|admin|moderator|staff|member|viewer)\b/);
+    if (setRole) {
+      if (!can) return { text: 'You cannot change role permissions.' };
+      var binds2 = typeof loadRankBinds === 'function' ? (loadRankBinds(org.id) || []) : [];
+      var want = setRole[1].trim();
+      var roleId = setRole[2];
+      var hit = null;
+      binds2.forEach(function (b) {
+        if (String(b.name || '').toLowerCase() === want) {
+          b.role = roleId;
+          b.roleLocked = true;
+          b.roleSource = 'manual';
+          hit = b;
+        }
+      });
+      if (!hit) return { text: 'I do not see a Roblox rank called “' + want + '”. Say “show roles”.' };
+      if (typeof saveRankBinds === 'function') await saveRankBinds(org.id, binds2);
+      return { text: hit.name + ' now uses ' + roleId + ' permissions.' };
+    }
+    var give = q.match(/^(give|remove)\s+(owner|admin|moderator|staff|member|viewer)\s+(.+)$/);
+    if (give) {
+      if (!can || typeof loadOrgRoles !== 'function' || typeof saveOrgRoles !== 'function') return { text: 'You cannot edit those permissions.' };
+      var which = give[2];
+      var phrase = give[3].trim();
+      var keys = (typeof GUILDORA_PERM_KEYS !== 'undefined' ? GUILDORA_PERM_KEYS : []);
+      var perm = null;
+      keys.forEach(function (p) {
+        var label = String(p.label || '').toLowerCase();
+        if (label === phrase || label.indexOf(phrase) >= 0 || phrase.indexOf(label) >= 0) perm = perm || p;
+      });
+      if (!perm) return { text: 'I do not know that permission. Try “give staff host sessions” or “give member view rules”.' };
+      var roles = loadOrgRoles(org.id) || [];
+      var changed = false;
+      roles.forEach(function (r) {
+        if (r.id !== which) return;
+        r.perms = Array.isArray(r.perms) ? r.perms.slice() : [];
+        var i = r.perms.indexOf(perm.id);
+        if (give[1] === 'give' && i < 0) { r.perms.push(perm.id); changed = true; }
+        if (give[1] === 'remove' && i >= 0) { r.perms.splice(i, 1); changed = true; }
+        if (r.id === 'member') r.memberCustom = true;
+      });
+      if (!changed) return { text: which + ' already ' + (give[1] === 'give' ? 'has' : 'does not have') + ' ' + perm.label + '.' };
+      saveOrgRoles(org.id, roles);
+      return { text: (give[1] === 'give' ? 'Gave' : 'Removed') + ' “' + perm.label + '” on ' + which + '.' };
+    }
+    return null;
+  }
+
   function answerLocal(msg) {
     var q = String(msg || '').toLowerCase();
     var hits = findTabs(q);
-    if (/youtube|playlist|comment/.test(q)) {
-      return { text: 'YouTube sits next to Easy Hook. Guild Ultimate can add the bot to a channel, find game videos, search comments, count them, make playlists, pin, or delete when you type the command.', href: 'org-youtube.html', label: 'Open YouTube' };
+    if (/youtube|playlist|comment|tiktok|social/.test(q)) {
+      return { text: 'Hooks holds Easy Hook and the YouTube bot. Session alerts still post for every plan. Social is Guild Ultimate: TikTok, Kick clips, playlists, comment search, pin, and delete.', href: 'org-easyhook.html', label: 'Open Hooks' };
     }
     if (/easy hook|webhook|discord alert/.test(q)) {
       return { text: 'Easy Hook posts session alerts to a Discord webhook. Premium, Guild Plus, and Ultimate can use it.', href: 'org-easyhook.html', label: 'Open Easy Hook' };
@@ -305,10 +387,10 @@
     bar.id = 'g-ai-bar';
     bar.className = 'g-ai-bar';
     bar.innerHTML =
-      '<span style="color:#93c5fd;font-size:0.72rem;font-weight:800;letter-spacing:0.06em">FIND TAB</span>' +
-      '<div class="g-ai-wrap"><input id="g-ai-input" type="text" placeholder="Find a tab… sessions, modcalls, ranks" autocomplete="off" />' +
+      '<span style="color:#93c5fd;font-size:0.72rem;font-weight:800;letter-spacing:0.06em">AI</span>' +
+      '<div class="g-ai-wrap"><input id="g-ai-input" type="text" placeholder="Sync ranks, show roles, or find a tab" autocomplete="off" />' +
       '<div class="g-ai-suggest" id="g-ai-suggest"></div></div>' +
-      '<button type="button" id="g-ai-go">Find</button>';
+      '<button type="button" id="g-ai-go">Ask</button>';
     document.body.appendChild(bar);
     document.body.style.paddingTop = '56px';
 
@@ -328,22 +410,29 @@
       sug.classList.add('show');
     }
     input.addEventListener('input', paint);
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        var hits = findTabs(input.value);
+    function goAsk() {
+      var q = input.value;
+      handleRankAI(q).then(function (rankAns) {
+        if (rankAns) {
+          openSupport();
+          pushMe(q);
+          pushBot(rankAns.text, rankAns.href, rankAns.label);
+          sug.classList.remove('show');
+          return;
+        }
+        var hits = findTabs(q);
         if (hits.length) location.href = (typeof guildoraPretty === 'function' && guildoraPretty(hits[0].tab.href)) || hits[0].tab.href;
-      }
+        else {
+          openSupport();
+          pushBot('I could not match that. Try “sync ranks”, “show roles”, or a tab name.');
+        }
+      });
+    }
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); goAsk(); }
       if (e.key === 'Escape') sug.classList.remove('show');
     });
-    document.getElementById('g-ai-go').onclick = function () {
-      var hits = findTabs(input.value);
-      if (hits.length) location.href = (typeof guildoraPretty === 'function' && guildoraPretty(hits[0].tab.href)) || hits[0].tab.href;
-      else {
-        openSupport();
-        pushBot('I could not match a tab for that. Ask here or message a Guildora admin.');
-      }
-    };
+    document.getElementById('g-ai-go').onclick = goAsk;
     document.addEventListener('click', function (e) {
       if (!bar.contains(e.target)) sug.classList.remove('show');
     });
@@ -354,7 +443,8 @@
     if (!bodyEl) return;
     var d = document.createElement('div');
     d.className = 'g-msg bot';
-    d.innerHTML = text + (href && label ? ' <a href="' + href + '">' + label + ' →</a>' : '');
+    var safe = String(text || '').replace(/[&<>]/g, function (c) { return { '&': '&', '<': '<', '>': '>' }[c]; }).replace(/\n/g, '<br>');
+    d.innerHTML = safe + (href && label ? ' <a href="' + href + '">' + label + ' →</a>' : '');
     bodyEl.appendChild(d);
     bodyEl.scrollTop = bodyEl.scrollHeight;
   }
@@ -520,7 +610,7 @@
         mode = b.getAttribute('data-tab');
         bodyEl.innerHTML = '';
         paintCanned();
-        if (mode === 'ai') pushBot('Ask for a tab or how something works. Sessions, ranks, mod calls, plans.');
+        if (mode === 'ai') pushBot('I can sync Roblox ranks, show roles, and set permissions. Try “sync ranks”, “show roles”, “set MR to staff”, or “give staff host sessions”.');
         else if (mode === 'human') paintHuman();
         else renderInbox();
       };
@@ -547,8 +637,10 @@
         pushBot('Sent. When someone replies it shows here and in your mailbox.');
         return;
       }
-      var ans = answerLocal(text);
-      pushBot(ans.text, ans.href, ans.label);
+      handleRankAI(text).then(function (rankAns) {
+        var ans = rankAns || answerLocal(text);
+        pushBot(ans.text, ans.href, ans.label);
+      });
     }
 
     document.getElementById('g-support-send').onclick = send;

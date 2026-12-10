@@ -41,7 +41,8 @@ const TABS = {
   logbook: "/org-logbook.html",
   easyhook: "/org-easyhook.html",
   youtube: "/org-easyhook.html",
-  social: "/org-youtube.html"
+  social: "/org-youtube.html",
+  more: "/org-more.html"
 };
 
 async function serve(env, request, filePath) {

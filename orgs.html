@@ -29,51 +29,28 @@
     }
     .create-tabs button.on { background:#2563eb; color:#fff; border-color:transparent; }
     #create-modal { max-width:560px; }
-    .org-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-auto-flow: dense;
-      gap: 1rem;
-    }
-    .org-tile { grid-column: span 4; }
-    .org-tile.featured { grid-column: span 8; min-height: 300px; background: linear-gradient(145deg, #1c2140, #0c0e14 62%); }
-    .org-tile-new { grid-column: span 4; }
-    .org-tile-new:only-child { grid-column: span 6; min-height: 280px; }
-    @media (max-width: 980px) {
-      .org-tile, .org-tile.featured, .org-tile-new { grid-column: span 6; }
-    }
-    @media (max-width: 680px) {
-      .org-tile, .org-tile.featured, .org-tile-new { grid-column: span 12; }
-    }
-    .org-tile {
-      min-height: 240px;
-      border-radius: 22px;
+    .org-grid { display: flex; flex-direction: column; gap: 0.5rem; max-width: 760px; }
+    .org-row, .org-tile {
+      display: flex; align-items: center; gap: 0.75rem;
+      min-height: 0; padding: 0.7rem 0.85rem;
+      border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.08);
-      background: linear-gradient(180deg, #161822, #0c0e14);
-      padding: 1.2rem;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      color: inherit;
-      transition: border-color .15s, transform .15s;
+      background: #12141c;
+      cursor: pointer; color: inherit;
     }
-    .org-tile:hover { border-color: rgba(96,165,250,0.55); transform: translateY(-3px); }
+    .org-row:hover, .org-tile:hover { border-color: rgba(96,165,250,0.45); }
+    .org-row-main { display: flex; align-items: center; gap: 0.7rem; min-width: 0; flex: 1; }
+    .org-row h3, .org-tile h3 { margin: 0; font-size: 0.98rem; }
+    .org-row .meta, .org-tile .meta { color: #a1a1aa; font-size: 0.78rem; margin-top: 0.15rem; }
     .org-tile-new {
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: transparent;
-      border-style: dashed;
-      border-color: rgba(96,165,250,0.45);
+      justify-content: flex-start; text-align: left;
+      background: transparent; border-style: dashed; border-color: rgba(96,165,250,0.4);
     }
     .org-plus {
-      width: 64px; height: 64px; border-radius: 18px;
+      width: 36px; height: 36px; border-radius: 10px;
       display: grid; place-items: center;
-      background: #2563eb; color: #fff; font-size: 2rem; font-weight: 500;
-      margin-bottom: 0.75rem;
+      background: #2563eb; color: #fff; font-size: 1.35rem; flex: none;
     }
-    .org-tile h3 { margin: 0.85rem 0 0.3rem; font-size: 1.05rem; }
-    .org-tile .meta { color: #a1a1aa; font-size: 0.82rem; }
     .org-more {
       margin-left: auto; width: 32px; height: 32px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.12); background: #12141c; color: #fff;
@@ -88,7 +65,12 @@
       display: block; width: 100%; text-align: left; border: 0; background: transparent;
       color: #f4f4f5; border-radius: 8px; padding: 0.5rem 0.65rem; font: 600 0.85rem/1.2 Inter, system-ui, sans-serif;
     }
-    .org-menu button:hover { background: rgba(59,130,246,0.18); }
+    .org-tile-foot button, .org-tile-foot .btn { position: relative; z-index: 2; }
+    #gate-overlay { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; padding: 1rem; }
+    #gate-overlay.on { display: flex; }
+    #gate-box { width: min(440px, 100%); background: #14161e; color: #e8eaef; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1rem 1.1rem; }
+    #gate-box h3 { margin: 0 0 0.35rem; }
+    #gate-box select, #gate-box input { width: 100%; margin-top: 0.35rem; }
   </style>
 </head>
 <body>
@@ -126,17 +108,12 @@
     <main class="main">
       <div class="page-header">
         <div>
-          <h1 style="margin-bottom:0.25rem">My Organizations</h1>
-          <p class="text-muted" style="font-size:0.85rem;margin:0">Communities you own or belong to</p>
+          <h1 style="margin-bottom:0.25rem">Organizations</h1>
+          <p class="text-muted" style="font-size:0.85rem;margin:0">Open one, or create a new one.</p>
         </div>
-        <label class="text-muted" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.25rem">Primary card
-          <select id="primary-pick" style="min-width:180px;background:#0c0e16;color:#fff;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0.45rem 0.6rem"></select>
-        </label>
         <div class="flex gap-2" style="flex-wrap:wrap;align-items:center">
           <button type="button" class="mail-btn" id="btn-mailbox">Mailbox<span class="dot" id="mail-dot" style="display:none"></span></button>
-          <a class="btn btn-ghost" href="pricing.html" style="text-decoration:none">Pricing</a>
-          <a class="btn btn-primary" href="/orgs" style="text-decoration:none">Dashboard</a>
-          <button class="btn btn-primary" type="button" id="btn-create-top">Create organization</button>
+          <button class="btn btn-primary" type="button" id="btn-create-top">Create</button>
         </div>
       </div>
       <p id="sync-status" class="text-muted" style="font-size:0.85rem;margin-bottom:0.75rem">Loading…</p>
@@ -174,7 +151,28 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=21"></script>
+  <div id="gate-overlay">
+    <div id="gate-box">
+      <h3 id="gate-title">Who can enter</h3>
+      <p class="text-muted" style="font-size:0.84rem;margin:0 0 0.7rem">Joining the Roblox group is not enough if you pick a rank, invites, or approval.</p>
+      <label>Rule</label>
+      <select id="gate-mode">
+        <option value="group">Anyone in the Roblox group</option>
+        <option value="rank">A rank and above (MR+)</option>
+        <option value="invite">Invite only</option>
+        <option value="approve">Approve requests</option>
+        <option value="members">Only people you list</option>
+      </select>
+      <label style="display:block;margin-top:0.65rem">Minimum rank</label>
+      <select id="gate-rank"></select>
+      <div style="display:flex;gap:0.4rem;margin-top:0.85rem">
+        <button type="button" class="btn btn-primary" id="gate-save">Save</button>
+        <button type="button" class="btn btn-ghost" id="gate-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=28"></script>
   <script src="ranks-sync.js?v=3"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
@@ -294,8 +292,46 @@
       else localStorage.setItem("guildora_primary_org_" + String(user).toLowerCase(), String(id || ""));
     } catch (e) {}
   }
+  window.guildoraMakePrimary = function (id, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    rememberPrimary(id);
+    renderOrgs();
+  };
+  window.guildoraOpenGate = async function (id, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var org = loadPlatformOrgs().find(function (o) { return String(o.id) === String(id); });
+    if (!org) return;
+    var box = document.getElementById('gate-box');
+    if (!box) return;
+    box.setAttribute('data-id', org.id);
+    document.getElementById('gate-title').textContent = org.name || 'Workspace';
+    var mode = (org.access && org.access.mode) || 'group';
+    document.getElementById('gate-mode').value = mode;
+    var rank = document.getElementById('gate-rank');
+    rank.innerHTML = '<option value="' + ((org.access && org.access.minRank) || 1) + '">' + ((org.access && org.access.minRankName) || 'Rank') + ' and above</option>';
+    if (typeof fetchGroupRoles === 'function') {
+      try {
+        var roles = await fetchGroupRoles(org.id);
+        var list = (roles || []).filter(function (r) { return r && r.name && Number(r.rank) > 0; });
+        list.sort(function (a, b) { return Number(a.rank) - Number(b.rank); });
+        if (list.length) {
+          rank.innerHTML = list.map(function (r) {
+            var on = String(r.rank) === String(org.access && org.access.minRank);
+            return '<option value="' + r.rank + '" data-name="' + String(r.name).replace(/"/g, '') + '"' + (on ? ' selected' : '') + '>' + r.name + ' and above</option>';
+          }).join('');
+        }
+      } catch (e) {}
+    }
+    document.getElementById('gate-overlay').classList.add('on');
+  };
+  var accessPull = false;
   async function renderOrgs() {
     var orgs = orgsForUser(user);
+    if (!accessPull && typeof pullOrgAccess === 'function') {
+      accessPull = true;
+      try { await Promise.all(orgs.slice(0, 20).map(function (o) { return pullOrgAccess(o); })); } catch (e) {}
+      orgs = orgsForUser(user);
+    }
     for (var i = 0; i < orgs.length; i++) {
       try { orgs[i] = await ensureOrgIcon(orgs[i]); } catch (e) {}
     }
@@ -321,34 +357,31 @@
       var isOwner = (org.ownerUsername || "").toLowerCase() === user.toLowerCase();
       var badges = typeof orgBadgeHtml === "function" ? orgBadgeHtml(org) : "";
       var banned = !!(org.banned || org.removed);
-      var actions = "";
-      if (banned && isOwner) {
-        actions = '<button class="btn btn-primary" style="padding:0.35rem 0.75rem;font-size:0.8rem" onclick="event.stopPropagation();openAppealById(\'' + org.id + '\')">Appeal</button>';
-      } else if (isOwner) {
-        actions = '<button class="btn btn-ghost" style="padding:0.3rem 0.55rem;font-size:0.75rem" onclick="event.stopPropagation();removeOrg(\'' + org.id + '\')">Delete</button>';
-      }
-      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, idx === 0 ? 84 : 64) : "";
+      var gate = typeof orgAccess === "function" ? orgAccess(org) : { mode: "group" };
+      var locked = typeof userMayOpenOrg === "function" && !isOwner && !userMayOpenOrg(org, user);
+      var gateLabel = gate.mode === "rank" ? ((gate.minRankName || "Rank") + "+") : gate.mode === "invite" ? "Invite only" : gate.mode === "approve" ? "Approve only" : gate.mode === "members" ? "Listed only" : "";
+      var isPrimary = primaryId ? String(org.id) === String(primaryId) : idx === 0;
+      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, 40) : "";
+      var role = isOwner ? "Owner" : "Member";
       var sub = banned
-        ? '<span style="color:#f87171">Banned / removed</span>'
-        : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
-      var isPrimary = primaryId ? String(org.id) === primaryId : idx === 0;
-      var primaryBtn = isPrimary
-        ? '<span class="chip" style="cursor:default">Primary</span>'
-        : '<button type="button" class="btn btn-ghost make-primary" data-pid="' + org.id + '" style="padding:0.3rem 0.55rem;font-size:0.75rem">Make primary</button>';
-      var staff = '';
+        ? "Taken down"
+        : role + " · " + (org.plan || "Free") + (gateLabel ? " · " + gateLabel : "") + (locked ? " · Locked" : "");
+      var openBtn = banned && isOwner
+        ? '<button type="button" class="btn btn-primary" style="padding:0.4rem 0.8rem" onclick="event.stopPropagation();openAppealById(\'' + org.id + '\')">Appeal</button>'
+        : '<button type="button" class="btn btn-primary" style="padding:0.4rem 0.8rem" onclick="event.stopPropagation();openOrg(\'' + org.id + '\')">Open</button>';
       return (
-        '<div class="org-tile' + (isPrimary ? ' featured' : '') + '" onclick="openOrg(\'' + org.id + '\')" style="' + (banned ? 'border-color:rgba(248,113,113,0.4)' : '') + '">' +
-        icon +
-        '<h3>' + (org.name || "Organization") + " " + badges + " " + (typeof orgRunBadge === "function" ? orgRunBadge(org) : "") + '</h3>' +
-        '<div class="meta">' + sub + '</div>' +
-        '<div class="org-tile-foot"><span class="chip" style="cursor:default">' + (isOwner ? "Owner" : ((typeof platformAdminInOrg === "function" && platformAdminInOrg(org, user)) ? "Platform admin" : "Member")) + '</span>' + primaryBtn + actions +
-        '<button type="button" class="org-more" data-pid="' + org.id + '" aria-label="More">⋯</button></div></div>'
+        '<div class="org-row" onclick="openOrg(\'' + org.id + '\')">' +
+        '<div class="org-row-main">' + icon +
+        '<div style="min-width:0"><h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
+        '<div class="meta">' + sub + (isPrimary ? " · Primary" : "") + '</div></div></div>' +
+        openBtn +
+        '<button type="button" class="org-more" data-pid="' + org.id + '" aria-label="More" onclick="event.stopPropagation()">⋯</button></div>'
       );
     }).join("");
     list.innerHTML = cards +
       '<button type="button" class="org-tile org-tile-new" id="tile-create">' +
-      '<span class="org-plus">+</span><h3 style="margin:0">Create organization</h3>' +
-      '<div class="meta">A Roblox group you own</div></button>';
+      '<span class="org-plus">+</span><div><h3 style="margin:0">Create organization</h3>' +
+      '<div class="meta">A Roblox group you own</div></div></button>';
     var tile = document.getElementById("tile-create");
     if (tile) tile.onclick = function () { if (typeof openCreate === "function") openCreate(); };
     if (typeof orgStoreGet === "function" && !window.__runSync) {
@@ -371,8 +404,8 @@
       menu.className = "org-menu";
       var orgNow = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
       var canSet = orgNow && ((orgNow.ownerUsername || '').toLowerCase() === user.toLowerCase() || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)));
-      menu.innerHTML = '<button type="button" data-act="big">Make primary card</button><button type="button" data-act="open">Open</button>' +
-        (canSet ? '<button type="button" data-act="green">Set green · Running</button><button type="button" data-act="yellow">Set yellow · Limited</button><button type="button" data-act="red">Set red · Down</button><button type="button" data-act="lock">Restrict / open</button>' : '');
+      menu.innerHTML = '<button type="button" data-act="open">Open</button><button type="button" data-act="big">Make primary</button>' +
+        (canSet ? '<button type="button" data-act="gate">Who can enter</button><button type="button" data-act="green">Running</button><button type="button" data-act="yellow">Limited</button><button type="button" data-act="red">Down</button><button type="button" data-act="lock">Restrict</button><button type="button" data-act="del">Delete</button>' : '');
       document.body.appendChild(menu);
       var left = Math.min(x, window.innerWidth - 200);
       var top = Math.min(y, window.innerHeight - 90);
@@ -388,6 +421,18 @@
         ev.stopPropagation();
         menu.remove();
         openOrg(id);
+      };
+      var gateBtn = menu.querySelector('[data-act="gate"]');
+      if (gateBtn) gateBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        menu.remove();
+        if (typeof guildoraOpenGate === "function") guildoraOpenGate(id, ev);
+      };
+      var delBtn = menu.querySelector('[data-act="del"]');
+      if (delBtn) delBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        menu.remove();
+        removeOrg(id);
       };
       ['green', 'yellow', 'red'].forEach(function (color) {
         var btn = menu.querySelector('[data-act="' + color + '"]');
@@ -436,6 +481,14 @@
         openOrgMenu(id, r.left, r.bottom + 6);
       };
     });
+    list.querySelectorAll('.make-primary').forEach(function (btn) {
+      btn.onclick = function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        rememberPrimary(btn.getAttribute('data-pid'));
+        renderOrgs();
+      };
+    });
     var pick = document.getElementById("primary-pick");
     if (pick) {
       pick.innerHTML = orgs.map(function (org) {
@@ -448,6 +501,13 @@
       };
     }
     refreshAppealsNav();
+    try {
+      var blocked = sessionStorage.getItem('guildora_access_note') || '';
+      if (blocked) {
+        sessionStorage.removeItem('guildora_access_note');
+        if (typeof guildoraAlert === 'function') guildoraAlert(blocked, 'Access');
+      }
+    } catch (eNote) {}
   }
 
   window.openStaffHub = function (id) {
@@ -463,7 +523,7 @@
     location.href = slug ? '/staff/' + slug : 'staff-hub.html?org=' + encodeURIComponent(id);
   };
 
-  window.openOrg = function (id) {
+  window.openOrg = async function (id) {
     var o = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
     if (!o) return;
     var isOwner = (o.ownerUsername || "").toLowerCase() === user.toLowerCase();
@@ -476,6 +536,7 @@
       guildoraAlert('The owner restricted this organization. Status: ' + (typeof orgRunLabel === 'function' ? orgRunLabel(o.runStatus) : 'Limited') + '.', 'Restricted');
       return;
     }
+    if (typeof guardOpenOrg === 'function' && !(await guardOpenOrg(o, user))) return;
     setCurrentOrgId(id);
     try { sessionStorage.setItem('guildora_current_org', String(id)); } catch (e) {}
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';
@@ -823,6 +884,28 @@
   } else {
     renderOrgs();
   }
+  var gateClose = document.getElementById('gate-close');
+  if (gateClose) gateClose.onclick = function () { document.getElementById('gate-overlay').classList.remove('on'); };
+  var gateSave = document.getElementById('gate-save');
+  if (gateSave) gateSave.onclick = function () {
+    var box = document.getElementById('gate-box');
+    var id = box && box.getAttribute('data-id');
+    var org = loadPlatformOrgs().find(function (o) { return String(o.id) === String(id); });
+    if (!org) return;
+    var rank = document.getElementById('gate-rank');
+    var opt = rank && rank.selectedOptions && rank.selectedOptions[0];
+    org.access = {
+      mode: document.getElementById('gate-mode').value || 'group',
+      minRank: rank ? Number(rank.value) || 1 : 1,
+      minRankName: opt ? (opt.getAttribute('data-name') || opt.textContent) : ''
+    };
+    if (typeof updateOrgFields === 'function') updateOrgFields(org.id, { access: org.access, members: org.members || [], accessRequests: org.accessRequests || [] });
+    try { apiPatchOrg(org.id, { access: org.access, members: org.members || [], accessRequests: org.accessRequests || [] }); } catch (e) {}
+    if (typeof publishOrgAccess === 'function') publishOrgAccess(org);
+    document.getElementById('gate-overlay').classList.remove('on');
+    if (typeof guildoraAlert === 'function') guildoraAlert('Saved. People below that rule stay on the dashboard.', 'Access');
+    renderOrgs();
+  };
 })();
   </script>
 <script>
@@ -844,7 +927,7 @@
 })();
 </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

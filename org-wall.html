@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=16">
+  <link rel="stylesheet" href="orbit-org.css?v=25">
   <style>
     .wall-composer{background:#121212;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:1rem 1.1rem;margin-bottom:1.1rem}
     .wall-compose-row{display:flex;gap:0.75rem;align-items:flex-start}
@@ -76,14 +76,14 @@
       <div id="wall-feed"></div>
     </main>
   </div>
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=28"></script>
   <script src="avatars.js?v=2"></script>
-  <script src="nav-guard.js?v=46"></script>
+  <script src="nav-guard.js?v=52"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     if (typeof paintAllAvatars === 'function') paintAllAvatars();
@@ -194,7 +194,7 @@
     renderWall();
   </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

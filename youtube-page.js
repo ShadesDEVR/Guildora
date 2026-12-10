@@ -4,7 +4,9 @@
   var user = (typeof getUser === 'function' && getUser()) || '';
   var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
   if (!org) { location.href = '/orgs'; return; }
-  if (typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'youtube');
+  if (!document.getElementById('yt-channel')) return;
+  var embedded = !!document.getElementById('yt-embedded');
+  if (!embedded && typeof enforceOrgTabAccess === 'function') enforceOrgTabAccess(org, 'youtube');
   var nameEl = document.getElementById('user-name');
   if (nameEl) nameEl.textContent = '@' + user;
 

@@ -133,7 +133,7 @@
     refreshAppealsNav();
   }
 
-  window.openOrg = function (id) {
+  window.openOrg = async function (id) {
     var o = loadPlatformOrgs().find(function (x) { return String(x.id) === String(id); });
     if (!o) return;
     var isOwner = (o.ownerUsername || "").toLowerCase() === user.toLowerCase();
@@ -146,6 +146,7 @@
       guildoraAlert('The owner restricted this organization. Status: ' + (typeof orgRunLabel === 'function' ? orgRunLabel(o.runStatus) : 'Limited') + '.', 'Restricted');
       return;
     }
+    if (typeof guardOpenOrg === 'function' && !(await guardOpenOrg(o, user))) return;
     setCurrentOrgId(id);
     try { sessionStorage.setItem('guildora_current_org', String(id)); } catch (e) {}
     var slug = (typeof guildoraSlug === 'function') ? guildoraSlug(o) : '';

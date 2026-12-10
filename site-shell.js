@@ -38,7 +38,8 @@
     'org-admin.html': 'manage',
     'org-logbook.html': 'logbook',
     'org-easyhook.html': 'easyhook',
-    'org-youtube.html': 'social'
+    'org-youtube.html': 'social',
+    'org-more.html': 'more'
   };
   var RESERVED = { login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1, admin: 1, account: 1, staff: 1, home: 1, index: 1, join: 1, 'platform-admin': 1, 'user-settings': 1 };
 
@@ -202,7 +203,7 @@
   function ensureLock() {
     if (document.querySelector('script[src*="platform-lock"]')) return;
     var s = document.createElement('script');
-    s.src = '/platform-lock.js?v=2';
+    s.src = '/platform-lock.js?v=3';
     document.body.appendChild(s);
   }
 
@@ -314,10 +315,6 @@
     ensureAds();
     confirmPaid();
     staffSwap();
-    try {
-      var here = window.guildoraCurrentFile ? window.guildoraCurrentFile() : '';
-      if (!here || (here.indexOf('org-') !== 0 && here !== 'staff-hub.html')) sessionStorage.removeItem('guildora_anon_owner');
-    } catch (eAnon) {}
     var copy = document.querySelector('.footer-copy');
     if (copy && copy.textContent.indexOf('guildora.online') < 0) {
       copy.insertAdjacentHTML('beforeend', ' · guildora.online');

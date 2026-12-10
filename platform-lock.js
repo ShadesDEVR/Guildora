@@ -79,6 +79,7 @@
     cacheSet(state);
     if (!document.body) return;
     banner(state);
+    if (typeof applySharedAccount === 'function') applySharedAccount(state);
     if (!state.lockdown) {
       var gone = document.getElementById('g-lock-screen');
       if (gone) gone.remove();

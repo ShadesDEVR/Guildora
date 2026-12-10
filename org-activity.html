@@ -70,14 +70,14 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=21"></script>
-  <script src="nav-guard.js?v=46"></script>
+  <script src="app.js?v=28"></script>
+  <script src="nav-guard.js?v=52"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script>
     if (!requireAuth()) {}
     const user = getUser();
     let org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     var cn = document.getElementById('comm-name');
@@ -138,7 +138,7 @@
     if (typeof syncOrgBundle === 'function') syncOrgBundle(org.id).then(renderAct); else renderAct();
   </script>
 
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

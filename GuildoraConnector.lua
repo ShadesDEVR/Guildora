@@ -146,4 +146,14 @@ task.spawn(function()
 	end
 end)
 
+pcall(function()
+	local TextChatService = game:GetService("TextChatService")
+	TextChatService.MessageReceived:Connect(function(message)
+		local src = message.TextSource
+		if not src then return end
+		local player = Players:GetPlayerByUserId(src.UserId)
+		if player then handleChat(player, message.Text) end
+	end)
+end)
+
 print("[Guildora] connector online org=" .. ORG_ID .. " place=" .. tostring(PLACE_ID) .. " job=" .. tostring(game.JobId))

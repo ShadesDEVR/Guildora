@@ -118,6 +118,22 @@
     var repRow = (reps[String(username).toLowerCase()] || {}).comments || [];
     var score = repRow.reduce(function (n, c) { return n + (Number(c.score) || 0); }, 0);
     document.getElementById('lk-tags').innerHTML = tags + '<span class="lk-tag">Role ' + role + '</span><span class="lk-tag">Rep ' + (score > 0 ? '+' : '') + score + '</span>';
+    var grant = document.getElementById('lk-grant');
+    if (!grant) {
+      grant = document.createElement('div');
+      grant.id = 'lk-grant';
+      grant.style.cssText = 'display:flex;gap:0.4rem;flex-wrap:wrap;margin:0.7rem 0';
+      document.getElementById('lk-actions').insertAdjacentElement('afterend', grant);
+    }
+    var owner = String(org.ownerUsername || '').toLowerCase() === String(user).toLowerCase();
+    var lead = owner || (typeof hasPerm === 'function' && hasPerm(org, user, 'action_manage_binds'));
+    grant.innerHTML = lead
+      ? '<button type="button" class="btn-lk primary" id="lk-view-all">Let them view everything</button><button type="button" class="btn-lk" id="lk-make-staff">Make staff</button>'
+      : '';
+    var viewBtn = document.getElementById('lk-view-all');
+    var staffBtn = document.getElementById('lk-make-staff');
+    if (viewBtn) viewBtn.onclick = function () { giveAccess('viewer'); };
+    if (staffBtn) staffBtn.onclick = function () { giveAccess('staff'); };
     var fps = liveInfo && liveInfo.fps != null ? liveInfo.fps : '—';
     var ping = liveInfo && liveInfo.ping != null ? liveInfo.ping + ' ms' : '—';
     var place = liveInfo && liveInfo.placeName ? liveInfo.placeName : 'Offline / unknown';
@@ -186,6 +202,15 @@
     list[i].revertedBy = user;
     list[i].revertedAt = Date.now();
     saveLog(list);
+    openPlayer(state.target);
+  }
+  function giveAccess(roleId) {
+    if (!state.target || typeof grantOrgPerson !== 'function') return;
+    var updated = grantOrgPerson(org, state.target, roleId);
+    if (updated) org = updated;
+    if (typeof guildoraAlert === 'function') {
+      guildoraAlert('@' + state.target + (roleId === 'viewer' ? ' can view every channel.' : ' is staff.'), 'Access');
+    }
     openPlayer(state.target);
   }
   function openModal(act) {

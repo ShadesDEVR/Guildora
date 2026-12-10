@@ -6,6 +6,7 @@
     if (r === 'owner') r = 'admin';
     if (/co[\s_-]?owner|coowner|vice.?owner|deputy.?owner/.test(n)) r = 'admin';
     if (/chair|board of|commissioner/.test(n) && r === 'owner') r = 'admin';
+    if (r === 'viewer') return 'viewer';
     if (r !== 'owner' && r !== 'admin' && r !== 'moderator' && r !== 'staff' && r !== 'member') r = 'member';
     return r;
   }
@@ -15,9 +16,6 @@
     if (!org || !u) return 'member';
     var trueOwner = String(org.ownerUsername || org.owner || '').toLowerCase();
     if (trueOwner && trueOwner === u) return 'owner';
-    try {
-      if (sessionStorage.getItem('guildora_anon_owner') === String(org.id) && typeof isPlatformAdmin === 'function' && isPlatformAdmin(u)) return 'owner';
-    } catch (eAnon) {}
 
     var staff = org.staff || org.admins || [];
     if (Array.isArray(staff)) {

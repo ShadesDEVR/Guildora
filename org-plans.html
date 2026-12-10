@@ -38,10 +38,7 @@
   <div class="dashboard org-workspace">
     <aside class="sidebar">
       <div class="logo" onclick="location.href='/orgs'"><img class="logo-img sm" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
-      <nav class="side-nav">
-        <a class="side-item" href="org-home.html"><span>Home</span></a>
-        <a class="side-item active" href="org-plans.html"><span>Plans</span></a>
-      </nav>
+      <nav class="side-nav"></nav>
       <div class="user-area">
         <div class="user-chip">
           <div class="avatar" id="user-avatar">?</div>
@@ -150,13 +147,13 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=21"></script>
-  <script src="nav-guard.js?v=46"></script>
+  <script src="app.js?v=28"></script>
+  <script src="nav-guard.js?v=52"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
     var org = getCurrentOrg();
-    if (!org) location.href = '/orgs';
+    if (!org) { location.replace('/orgs'); throw new Error('no-org'); }
     document.getElementById('user-name').textContent = '@' + user;
     if (typeof refreshUserAvatarFromServer === 'function') refreshUserAvatarFromServer();
     var cn = document.getElementById('comm-name');
@@ -254,7 +251,7 @@
       document.getElementById('buy-guild').onclick = function () { pay('Guild+'); };
     })();
   </script>
-  <script src="guildora-assistant.js?v=8"></script>
-  <script src="/site-shell.js?v=23"></script>
+  <script src="guildora-assistant.js?v=9"></script>
+  <script src="/site-shell.js?v=24"></script>
 </body>
 </html>

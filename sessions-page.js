@@ -133,9 +133,11 @@
     if (!sess || typeof guildoraPushSessionHook !== 'function') return;
     var before = sess.discordMessageId || '';
     guildoraPushSessionHook(org, sess).then(function (next) {
-      if (next && next.discordMessageId && next.discordMessageId !== before) {
-        updateSess(sess.id, { discordMessageId: next.discordMessageId });
-      }
+      if (!next) return;
+      var patch = {};
+      if (next.discordRemoved) patch.discordMessageId = '';
+      else if (next.discordMessageId && next.discordMessageId !== before) patch.discordMessageId = next.discordMessageId;
+      if (patch.discordMessageId !== undefined) updateSess(sess.id, patch);
     }).catch(function () {});
   }
   function applyHostGate() {
@@ -249,8 +251,9 @@
       }
       el.innerHTML = '<div class="server-now-head">In your server · ' + players.length + '</div><div class="server-pills">' +
         players.map(function (p) {
-          return '<span class="server-pill">@' + esc(p.username) + '<em>In server</em></span>';
+          return '<span class="server-pill"><span class="av g-face" data-username="' + esc(p.username) + '"></span>@' + esc(p.username) + '<em>In server</em></span>';
         }).join('') + '</div>';
+      if (typeof paintAllAvatars === 'function') paintAllAvatars();
     });
   }
   function renderRolePicks() {
@@ -259,7 +262,7 @@
       if (cnt) cnt.textContent = arr.length + ' selected';
       if (!box) return;
       box.innerHTML = arr.map(function (n) {
-        return '<span class="role-chip">' + esc(n) + ' <button type="button" data-n="' + esc(n) + '">×</button></span>';
+        return '<span class="role-chip"><span class="av g-face" data-username="' + esc(n) + '"></span>' + esc(n) + ' <button type="button" data-n="' + esc(n) + '">×</button></span>';
       }).join('');
       box.querySelectorAll('button').forEach(function (b) {
         b.onclick = function () {
@@ -276,6 +279,7 @@
     chips(state.supervisors, 'sup-picked', 'sup-count');
     chips(state.helpers, 'help-picked', 'help-count');
     chips(state.rankers, 'rank-picked', 'rank-count');
+    if (typeof paintAllAvatars === 'function') paintAllAvatars();
   }
   function wireRoleSearch(inputId, listId, key) {
     var inp = document.getElementById(inputId);
@@ -388,6 +392,24 @@
     else { startBtn.classList.add('hidden'); endBtn.classList.remove('hidden'); }
 
     var prow = document.getElementById('phases-row');
+    var roster = document.getElementById('roster-strip');
+    var admEarly = s.admin || {};
+    if (roster) {
+      var cols = [
+        ['HOST', [s.host].filter(Boolean)],
+        ['CO-HOST', admEarly.cohosts || []],
+        ['RANKER', admEarly.rankers || []],
+        ['SUPERVISOR', admEarly.supervisors || []],
+        ['HELPER', admEarly.helpers || []]
+      ];
+      roster.innerHTML = cols.map(function (col) {
+        var people = col[1].filter(Boolean);
+        var body = people.length ? people.map(function (n) {
+          return '<div class="roster-person"><div class="av g-face" data-username="' + esc(n) + '"></div><span>@' + esc(n) + '</span></div>';
+        }).join('') : '<div class="roster-empty">None</div>';
+        return '<section class="roster-col"><h4>' + col[0] + '</h4>' + body + '</section>';
+      }).join('');
+    }
     prow.innerHTML = (s.phases || []).map(function (p) {
       var cls = 'phase-card';
       if (s.activePhase === p.id) cls += ' active';
@@ -422,8 +444,8 @@
         var cells = phases.map(function (ph) {
           return '<button type="button" class="check-btn' + (checks[ph.id] ? ' on' : '') + '" data-user="' + name + '" data-phase="' + ph.id + '"></button>';
         }).join('');
-        return '<div class="att-row" style="grid-template-columns:minmax(110px,1.5fr) ' + phases.map(function () { return '44px'; }).join(' ') + '">' +
-          '<div class="att-name"><div class="av"></div><div>@' + name + (rank ? '<small>' + rank + '</small>' : '') + '</div></div>' + cells + '</div>';
+        return '<div class="att-row" style="grid-template-columns:minmax(140px,1.5fr) ' + phases.map(function () { return '44px'; }).join(' ') + '">' +
+          '<div class="att-name"><div class="av g-face" data-username="' + esc(name) + '"></div><div>@' + esc(name) + (rank ? '<small>' + esc(rank) + '</small>' : '') + '</div></div>' + cells + '</div>';
       }).join('');
       listEl.querySelectorAll('.check-btn').forEach(function (btn) {
         btn.onclick = function () { toggleCheck(btn.getAttribute('data-user'), btn.getAttribute('data-phase')); };
@@ -431,16 +453,17 @@
     }
 
     var adm = s.admin || {};
-    function adminRow(name, role, pct) {
-      return '<div class="admin-person"><div class="av"></div><div class="info"><strong>@' + name + '</strong><span class="role-tag">' + role +
-        '</span></div><span class="pct' + (pct >= 90 ? ' hi' : '') + '">' + pct + '%</span></div>';
+    function adminRow(name, role) {
+      return '<div class="admin-person"><div class="av g-face" data-username="' + esc(name) + '"></div><div class="info"><strong>@' + esc(name) + '</strong><span class="role-tag">' + esc(role) +
+        '</span></div></div>';
     }
-    var adminHtml = adminRow(s.host, 'Host', 98);
-    (adm.cohosts || []).forEach(function (n) { adminHtml += adminRow(n, 'Co-host', 94); });
-    (adm.supervisors || []).forEach(function (n) { adminHtml += adminRow(n, 'Supervisor', 91); });
-    (adm.helpers || []).forEach(function (n) { adminHtml += adminRow(n, 'Helper', 89); });
-    (adm.rankers || []).forEach(function (n) { adminHtml += adminRow(n, 'Ranker', 90); });
+    var adminHtml = adminRow(s.host || 'Host', 'Host');
+    (adm.cohosts || []).forEach(function (n) { adminHtml += adminRow(n, 'Co-host'); });
+    (adm.rankers || []).forEach(function (n) { adminHtml += adminRow(n, 'Ranker'); });
+    (adm.supervisors || []).forEach(function (n) { adminHtml += adminRow(n, 'Supervisor'); });
+    (adm.helpers || []).forEach(function (n) { adminHtml += adminRow(n, 'Helper'); });
     document.getElementById('admin-list').innerHTML = adminHtml;
+    if (typeof paintAllAvatars === 'function') paintAllAvatars();
 
     if (s.status === 'ended') {
       document.getElementById('summary-box').classList.remove('hidden');
@@ -490,7 +513,7 @@
   function endSession() {
     if (!canHost()) return;
     var s = getSess(state.activeId); if (!s) return;
-    var team = [s.host].concat((s.admin && s.admin.cohosts) || [], (s.admin && s.admin.supervisors) || [], (s.admin && s.admin.helpers) || []);
+    var team = [s.host].concat((s.admin && s.admin.cohosts) || [], (s.admin && s.admin.rankers) || [], (s.admin && s.admin.supervisors) || [], (s.admin && s.admin.helpers) || []);
     team = team.filter(function (n, i, a) { return n && a.indexOf(n) === i; });
     var box = document.getElementById('grade-list');
     box.innerHTML = team.map(function (n) {

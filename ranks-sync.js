@@ -32,9 +32,13 @@
       return {
         id: String(r.id || r.roleId || ''),
         name: String(r.name || r.displayName || r.roleName || '').trim(),
-        rank: r.rank != null ? Number(r.rank) : (r.rankNumber != null ? Number(r.rankNumber) : null)
+        rank: r.rank != null ? Number(r.rank) : (r.rankNumber != null ? Number(r.rankNumber) : null),
+        permissions: r.permissions || null
       };
     }).filter(function (r) { return r.name; });
+    if (!roles.length) {
+      throw new Error('Roblox did not return any ranks. Check the group ID, then try again.');
+    }
     roles.sort(function (a, b) {
       var ra = a.rank != null && !isNaN(a.rank) ? a.rank : 999;
       var rb = b.rank != null && !isNaN(b.rank) ? b.rank : 999;
@@ -62,12 +66,22 @@
     promotableRoles.forEach(function (r) {
       var key = r.name.toLowerCase();
       if (!byName[key]) {
-        binds.push({ id: r.id, name: r.name, rank: r.rank });
+        var guess = typeof suggestGuildRoleFromRoblox === 'function' ? suggestGuildRoleFromRoblox(r) : { role: 'member', reason: '' };
+        binds.push({ id: r.id, name: r.name, rank: r.rank, role: guess.role || 'member', roleSource: 'roblox', roleReason: guess.reason || '', permissions: r.permissions || null });
         byName[key] = binds[binds.length - 1];
         added.push(r.name);
       } else {
         if (r.id) byName[key].id = r.id;
         if (r.rank != null) byName[key].rank = r.rank;
+        if (r.permissions) byName[key].permissions = r.permissions;
+        if (!byName[key].roleLocked && byName[key].roleSource !== 'manual') {
+          var again = typeof suggestGuildRoleFromRoblox === 'function' ? suggestGuildRoleFromRoblox(r) : null;
+          if (again && again.role) {
+            byName[key].role = again.role;
+            byName[key].roleSource = 'roblox';
+            byName[key].roleReason = again.reason || '';
+          }
+        }
       }
     });
     var liveKeys = {};

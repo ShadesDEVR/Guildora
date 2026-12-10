@@ -23,15 +23,20 @@
     'org-plans.html': '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
     'org-easyhook.html': '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
     'org-youtube.html': '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-    'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>'
+    'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>',
+    'org-more.html': '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
   };
   var ORDER = [
-    ['org-home.html', 'Home'], ['org-wall.html', 'Wall'], ['org-activity.html', 'Activity'],
-    ['org-quotas.html', 'Quotas'], ['org-leaderboard.html', 'Leaderboard'], ['org-servers.html', 'Servers'],
-    ['org-sessions.html', 'Sessions'], ['org-modcalls.html', 'Mod Calls'], ['org-notices.html', 'Notices'],
-    ['org-users.html', 'Staff'], ['org-lookup.html', 'Lookup'], ['org-profile.html', 'My Profile'], ['org-alliances.html', 'Alliances'],
-    ['org-appeals.html', 'Appeals'], ['org-history.html', 'History'], ['org-logbook.html', 'Logbook'], ['org-rules.html', 'Rules'],
-    ['org-ranks.html', 'Ranking'], ['org-badges.html', 'Badges'], ['org-plans.html', 'Plans'], ['org-easyhook.html', 'Hooks'], ['org-youtube.html', 'Social'], ['org-settings.html', 'Settings']
+    ['org-home.html', 'Home'],
+    ['org-wall.html', 'Wall'],
+    ['org-sessions.html', 'Sessions'],
+    ['org-servers.html', 'Servers'],
+    ['org-users.html', 'Staff'],
+    ['org-lookup.html', 'Lookup'],
+    ['org-modcalls.html', 'Mod Calls'],
+    ['org-notices.html', 'Notices'],
+    ['org-more.html', 'More'],
+    ['org-settings.html', 'Settings']
   ];
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
@@ -58,7 +63,8 @@
       profile: 'org-profile.html', alliances: 'org-alliances.html', appeals: 'org-appeals.html', history: 'org-history.html',
       rules: 'org-rules.html', ranks: 'org-ranks.html', badges: 'org-badges.html', plans: 'org-plans.html',
       settings: 'org-settings.html', manage: 'org-admin.html', sports: 'org-sports.html',
-      logbook: 'org-logbook.html', easyhook: 'org-easyhook.html', youtube: 'org-easyhook.html', social: 'org-youtube.html'
+      logbook: 'org-logbook.html', easyhook: 'org-easyhook.html', youtube: 'org-easyhook.html', social: 'org-youtube.html',
+      more: 'org-more.html'
     };
     if (map[last]) return map[last];
     if (last.indexOf('org-') === 0) return last.indexOf('.html') > 0 ? last : last + '.html';
@@ -86,13 +92,7 @@
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
-    var page = pageName(), html = '', order = ORDER.slice();
-    try {
-      var orgNow = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
-      if (orgNow && (orgNow.kind === 'Sport' || orgNow.sportsOn)) {
-        order.splice(7, 0, ['org-sports.html', 'Sports']);
-      }
-    } catch (e) {}
+    var page = pageName(), html = '', order = ORDER.slice(0, 10);
     for (var i = 0; i < order.length; i++) {
       var href = order[i][0], label = order[i][1];
       if (typeof canViewOrgTab === 'function' && typeof getCurrentOrg === 'function' && typeof getUser === 'function') {
@@ -104,7 +104,7 @@
           'org-profile.html': 'profile', 'org-alliances.html': 'alliances', 'org-appeals.html': 'appeals', 'org-history.html': 'history',
           'org-logbook.html': 'logbook', 'org-rules.html': 'rules', 'org-ranks.html': 'ranks', 'org-badges.html': 'badges',
           'org-plans.html': 'plans', 'org-easyhook.html': 'easyhook', 'org-youtube.html': 'youtube', 'org-settings.html': 'settings',
-          'org-sports.html': 'sports'
+          'org-sports.html': 'sports', 'org-more.html': 'more'
         }[href];
         if (orgNow2 && tabName && !canViewOrgTab(orgNow2, getUser(), tabName)) continue;
       }
@@ -114,6 +114,8 @@
     }
     nav.innerHTML = html;
     nav.setAttribute('data-guildora-nav', 'stable-' + page);
+    var extra = nav.querySelectorAll('a.side-item');
+    for (var n = 10; n < extra.length; n++) extra[n].remove();
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -122,6 +124,8 @@
     var d = document.querySelector('.dashboard, .app-shell');
     if (d) { d.classList.add('dashboard', 'org-workspace'); d.classList.remove('app-shell'); }
     rebuildSidebar();
+    paintProfileLink();
+    paintOrgMark();
     try {
       if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
         var org = getCurrentOrg();
@@ -130,6 +134,27 @@
     } catch (e) {}
     paintHubBar();
     paintRunStatus();
+  }
+  function paintOrgMark() {
+    var title = document.querySelector('.org-page-title');
+    if (!title || document.getElementById('org-mark') || !isOrgPage()) return;
+    var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+    var img = document.createElement('img');
+    img.id = 'org-mark';
+    img.alt = '';
+    img.src = (org && org.iconUrl) || 'logo.png';
+    if (title.parentNode) title.parentNode.insertBefore(img, title);
+  }
+  function paintProfileLink() {
+    var area = document.querySelector('.user-actions');
+    if (!area || document.getElementById('nav-my-profile') || !isOrgPage()) return;
+    var a = document.createElement('a');
+    a.id = 'nav-my-profile';
+    a.className = 'btn btn-ghost';
+    a.style.cssText = 'text-decoration:none;text-align:center';
+    a.href = (typeof guildoraPretty === 'function' && guildoraPretty('org-profile.html')) || 'org-profile.html';
+    a.textContent = 'My profile';
+    area.insertBefore(a, area.firstChild);
   }
   function paintHubBar() {
     if (!isOrgPage() || document.getElementById('hub-links')) return;
@@ -163,14 +188,15 @@
   }
   function load() {
     injectScript('gear-fix.js?v=1', 'gear-fix-js');
-    injectScript('role-owner-fix.js?v=4', 'role-owner-fix-js');
+    injectScript('role-owner-fix.js?v=6', 'role-owner-fix-js');
     injectScript('nav-icons-fix.js?v=2', 'nav-icons-fix-js');
     injectScript('dashboard-nav-fix.js?v=3', 'dashboard-nav-fix-js');
-    injectScript('guildora-assistant.js?v=8', 'guildora-assistant-js');
+    injectScript('guildora-assistant.js?v=9', 'guildora-assistant-js');
     if (!isOrgPage()) return;
     injectScript('guildora-ui.js?v=2', 'guildora-ui-js');
     injectScript('mobile.js?v=1', 'guildora-mobile-js');
-    injectScript('game-connector.js?v=2', 'game-connector-js');
+    injectScript('game-connector.js?v=4', 'game-connector-js');
+    injectScript('ranks-sync.js?v=4', 'ranks-sync-js');
     injectScript('rankbot-fix.js?v=1', 'rankbot-fix-js');
     injectScript('settings-rankbot.js?v=1', 'settings-rankbot-js');
     injectScript('rank-execute-fix.js?v=1', 'rank-execute-fix-js');
@@ -184,7 +210,7 @@
     injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=12', 'orbit-org-css');
+  inject('orbit-org.css?v=25', 'orbit-org-css');
   clean();
   load();
   if (document.readyState === 'loading') {
@@ -192,4 +218,25 @@
   }
   setTimeout(function () { try { clean(); } catch (e) {} }, 400);
   setTimeout(function () { try { clean(); } catch (e) {} }, 1200);
+  var allow = {};
+  ORDER.slice(0, 10).forEach(function (row) { allow[row[0]] = 1; });
+  var locking = false;
+  function capNav() {
+    if (locking || !isOrgPage()) return;
+    var nav = document.querySelector('.side-nav');
+    if (!nav) return;
+    var links = nav.querySelectorAll('a.side-item');
+    var bad = links.length > 10;
+    for (var i = 0; i < links.length && !bad; i++) {
+      var page = links[i].getAttribute('data-page') || '';
+      if (page && !allow[page]) bad = true;
+    }
+    if (!bad) return;
+    locking = true;
+    try { rebuildSidebar(); } catch (e) {}
+    locking = false;
+  }
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(function () { capNav(); }).observe(document.body, { childList: true, subtree: true });
+  }
 })();
