@@ -29,19 +29,53 @@
     }
     .create-tabs button.on { background:#2563eb; color:#fff; border-color:transparent; }
     #create-modal { max-width:560px; }
-    .org-grid { display: flex; flex-direction: column; gap: 0.5rem; max-width: 760px; }
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.55rem;
+      max-width: 920px;
+    }
     .org-row, .org-tile {
       display: flex; align-items: center; gap: 0.75rem;
       min-height: 0; padding: 0.7rem 0.85rem;
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid rgba(255,255,255,0.08);
       background: #12141c;
       cursor: pointer; color: inherit;
     }
+    .org-row.size-lg {
+      grid-column: 1 / -1;
+      min-height: 156px;
+      padding: 1.2rem 1.25rem;
+    }
+    .org-row.size-lg h3 { font-size: 1.35rem; }
+    .org-row.size-md {
+      grid-column: span 2;
+      min-height: 108px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .org-row.size-sm {
+      grid-column: span 1;
+      min-height: 72px;
+      padding: 0.45rem 0.45rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .org-row.size-sm h3 { font-size: 0.72rem; line-height: 1.2; }
+    .org-row.size-sm .meta, .org-row.size-sm .btn { display: none; }
+    .org-row.size-sm .org-more { width: 22px; height: 22px; font-size: 0.9rem; margin-left: 0; }
     .org-row:hover, .org-tile:hover { border-color: rgba(96,165,250,0.45); }
     .org-row-main { display: flex; align-items: center; gap: 0.7rem; min-width: 0; flex: 1; }
+    .org-row.size-md .org-row-main, .org-row.size-sm .org-row-main { align-items: flex-start; }
     .org-row h3, .org-tile h3 { margin: 0; font-size: 0.98rem; }
     .org-row .meta, .org-tile .meta { color: #a1a1aa; font-size: 0.78rem; margin-top: 0.15rem; }
+    .org-tile-new { grid-column: 1 / -1; }
+    @media (max-width: 720px) {
+      .org-row.size-md { grid-column: span 3; }
+      .org-row.size-sm { grid-column: span 2; }
+    }
     .org-tile-new {
       justify-content: flex-start; text-align: left;
       background: transparent; border-style: dashed; border-color: rgba(96,165,250,0.4);
