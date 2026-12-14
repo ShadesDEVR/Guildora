@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=25">
+  <link rel="stylesheet" href="orbit-org.css?v=26">
   <style>
     .more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.65rem}
     .more-card{display:block;text-decoration:none;color:inherit;background:#141824;border:1px solid rgba(148,163,184,0.14);border-radius:14px;padding:0.9rem 1rem}
@@ -42,7 +42,7 @@
     </main>
   </div>
   <script src="app.js?v=28"></script>
-  <script src="nav-guard.js?v=52"></script>
+  <script src="nav-guard.js?v=53"></script>
   <script>
     if (!requireAuth()) {}
     var user = getUser();
@@ -52,14 +52,9 @@
     document.getElementById('comm-name').textContent = org.name || '';
     if (typeof applyOrgTheme === 'function') applyOrgTheme(org);
     var tools = [
-      ['org-ranks.html', 'ranks', 'Ranking', 'Roles, permissions, and Roblox rank sync'],
-      ['org-notices.html', 'notices', 'Notices', 'LOA, resign, and announcements'],
       ['org-profile.html', 'profile', 'My profile', 'Your card in this group'],
-      ['org-rules.html', 'rules', 'Rules', 'What members have to follow'],
-      ['org-activity.html', 'activity', 'Activity', 'Who is on right now'],
       ['org-leaderboard.html', 'leaderboard', 'Leaderboard', 'Points and standings'],
       ['org-quotas.html', 'quotas', 'Quotas', 'Shift and quota targets'],
-      ['org-appeals.html', 'appeals', 'Appeals', 'Ban and removal appeals'],
       ['org-history.html', 'history', 'History', 'Past actions'],
       ['org-logbook.html', 'logbook', 'Logbook', 'Staff notes'],
       ['org-alliances.html', 'alliances', 'Alliances', 'Partner groups'],

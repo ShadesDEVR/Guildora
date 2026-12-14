@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=9">
   <link rel="stylesheet" href="orbit-theme.css">
-  <link rel="stylesheet" href="orbit-org.css?v=25">
+  <link rel="stylesheet" href="orbit-org.css?v=26">
   <style>
     .set-layout {
       display: grid;
@@ -236,8 +236,16 @@
           <div class="set-panel" id="panel-type">
             <div class="set-card">
               <h2>Organization type</h2>
-              <p class="sub">Pick what this community is. Sport unlocks the live board. Owners can change this any time.</p>
-              <div class="type-pick" id="kind-cards"></div>
+              <p class="sub">Owner only. This changes what the community is and which tools stay on.</p>
+              <label>Type</label>
+              <select id="org-kind-set">
+                <option>Professional</option>
+                <option>Restaurant</option>
+                <option>Prison</option>
+                <option>Sport</option>
+                <option>Other</option>
+                <option>Custom</option>
+              </select>
               <input id="org-kind-custom-set" placeholder="Custom type" style="margin-top:0.45rem;width:100%">
               <button class="btn btn-cyan" type="button" id="btn-save-kind" style="margin-top:0.75rem">Save type</button>
             </div>
@@ -474,7 +482,7 @@
   <script src="rankbot-fix.js?v=2"></script>
   <script src="settings-rankbot.js?v=2"></script>
   <script src="guildora-ui.js?v=2"></script>
-  <script src="nav-guard.js?v=52"></script>
+  <script src="nav-guard.js?v=53"></script>
   <script src="orbit-boot.js?v=12"></script>
   <script src="progression.js"></script>
   <script>
@@ -717,21 +725,10 @@
       var nav = document.getElementById('nav-type');
       if (nav) nav.style.display = '';
       var kinds = ['Professional', 'Restaurant', 'Prison', 'Sport', 'Other', 'Custom'];
-      var current = kinds.indexOf(org.kind) >= 0 ? org.kind : (org.kind ? 'Custom' : 'Professional');
-      var cards = document.getElementById('kind-cards');
-      if (cards) {
-        cards.innerHTML = kinds.map(function (k) {
-          return '<button type="button" data-kind="' + k + '"' + (current === k ? ' class="on"' : '') + '>' + k + '</button>';
-        }).join('');
-        cards.querySelectorAll('button').forEach(function (btn) {
-          btn.onclick = function () {
-            cards.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
-            btn.classList.add('on');
-          };
-        });
-      }
+      var sel = document.getElementById('org-kind-set');
+      if (sel) sel.value = kinds.indexOf(org.kind) >= 0 ? org.kind : 'Custom';
       var custom = document.getElementById('org-kind-custom-set');
-      if (custom && current === 'Custom') custom.value = org.kind && kinds.indexOf(org.kind) < 0 ? org.kind : '';
+      if (custom && kinds.indexOf(org.kind) < 0) custom.value = org.kind || '';
       var feats = org.features || {};
       ['sessions', 'modcalls', 'appeals', 'wall', 'ranks', 'servers'].forEach(function (k) {
         var box = document.getElementById('feat-' + k);
@@ -742,8 +739,7 @@
       var saveKind = document.getElementById('btn-save-kind');
       if (saveKind) saveKind.onclick = function () {
         if (!owner) return guildoraAlert('Only the owner can change the type.', 'Settings');
-        var picked = document.querySelector('#kind-cards .on');
-        var kind = picked ? picked.getAttribute('data-kind') : 'Professional';
+        var kind = sel ? sel.value : 'Professional';
         if (kind === 'Custom') kind = (custom.value || 'Custom').trim();
         org.kind = kind;
         if (kind === 'Sport') org.sportsOn = true;

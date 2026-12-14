@@ -322,3 +322,23 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
   color: #dbe4f0;
   font-size: 0.88rem;
 }
+.org-workspace .sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.org-workspace .side-nav {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 0.6rem;
+}
+.org-workspace .nav-cat {
+  margin: 0.7rem 0.2rem 0.15rem;
+  padding: 0 0.55rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  font-weight: 800;
+}

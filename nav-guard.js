@@ -26,17 +26,31 @@
     'org-settings.html': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>',
     'org-more.html': '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
   };
-  var ORDER = [
-    ['org-home.html', 'Home'],
-    ['org-wall.html', 'Wall'],
-    ['org-sessions.html', 'Sessions'],
-    ['org-servers.html', 'Servers'],
-    ['org-users.html', 'Staff'],
-    ['org-lookup.html', 'Lookup'],
-    ['org-modcalls.html', 'Mod Calls'],
-    ['org-notices.html', 'Notices'],
-    ['org-more.html', 'More'],
-    ['org-settings.html', 'Settings']
+  var GROUPS = [
+    ['Home', [
+      ['org-home.html', 'Home'],
+      ['org-wall.html', 'Wall']
+    ]],
+    ['Work', [
+      ['org-sessions.html', 'Sessions'],
+      ['org-servers.html', 'Servers'],
+      ['org-modcalls.html', 'Mod Calls']
+    ]],
+    ['People', [
+      ['org-users.html', 'Staff'],
+      ['org-lookup.html', 'Lookup'],
+      ['org-ranks.html', 'Ranking']
+    ]],
+    ['Group', [
+      ['org-notices.html', 'Notices'],
+      ['org-rules.html', 'Rules'],
+      ['org-activity.html', 'Activity'],
+      ['org-appeals.html', 'Appeals']
+    ]],
+    ['Account', [
+      ['org-more.html', 'More'],
+      ['org-settings.html', 'Settings']
+    ]]
   ];
   function inject(href, id) {
     if (id && document.getElementById(id)) return;
@@ -92,30 +106,32 @@
   function rebuildSidebar() {
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
-    var page = pageName(), html = '', order = ORDER.slice(0, 10);
-    for (var i = 0; i < order.length; i++) {
-      var href = order[i][0], label = order[i][1];
-      if (typeof canViewOrgTab === 'function' && typeof getCurrentOrg === 'function' && typeof getUser === 'function') {
-        var orgNow2 = getCurrentOrg();
-        var tabName = {
-          'org-home.html': 'home', 'org-wall.html': 'wall', 'org-activity.html': 'activity', 'org-quotas.html': 'quotas',
-          'org-leaderboard.html': 'leaderboard', 'org-servers.html': 'servers', 'org-sessions.html': 'sessions',
-          'org-modcalls.html': 'modcalls', 'org-notices.html': 'notices', 'org-users.html': 'users', 'org-lookup.html': 'lookup',
-          'org-profile.html': 'profile', 'org-alliances.html': 'alliances', 'org-appeals.html': 'appeals', 'org-history.html': 'history',
-          'org-logbook.html': 'logbook', 'org-rules.html': 'rules', 'org-ranks.html': 'ranks', 'org-badges.html': 'badges',
-          'org-plans.html': 'plans', 'org-easyhook.html': 'easyhook', 'org-youtube.html': 'youtube', 'org-settings.html': 'settings',
-          'org-sports.html': 'sports', 'org-more.html': 'more'
-        }[href];
-        if (orgNow2 && tabName && !canViewOrgTab(orgNow2, getUser(), tabName)) continue;
-      }
-      var shown = (typeof guildoraPretty === 'function' && guildoraPretty(href)) || href;
-      var active = page === href ? ' active' : '';
-      html += '<a class="side-item' + active + '" data-page="' + href + '" href="' + shown + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
-    }
+    var page = pageName(), html = '';
+    GROUPS.forEach(function (group) {
+      var bits = '';
+      group[1].forEach(function (row) {
+        var href = row[0], label = row[1];
+        if (typeof canViewOrgTab === 'function' && typeof getCurrentOrg === 'function' && typeof getUser === 'function') {
+          var orgNow2 = getCurrentOrg();
+          var tabName = {
+            'org-home.html': 'home', 'org-wall.html': 'wall', 'org-activity.html': 'activity', 'org-quotas.html': 'quotas',
+            'org-leaderboard.html': 'leaderboard', 'org-servers.html': 'servers', 'org-sessions.html': 'sessions',
+            'org-modcalls.html': 'modcalls', 'org-notices.html': 'notices', 'org-users.html': 'users', 'org-lookup.html': 'lookup',
+            'org-profile.html': 'profile', 'org-alliances.html': 'alliances', 'org-appeals.html': 'appeals', 'org-history.html': 'history',
+            'org-logbook.html': 'logbook', 'org-rules.html': 'rules', 'org-ranks.html': 'ranks', 'org-badges.html': 'badges',
+            'org-plans.html': 'plans', 'org-easyhook.html': 'easyhook', 'org-youtube.html': 'youtube', 'org-settings.html': 'settings',
+            'org-sports.html': 'sports', 'org-more.html': 'more'
+          }[href];
+          if (orgNow2 && tabName && !canViewOrgTab(orgNow2, getUser(), tabName)) return;
+        }
+        var shown = (typeof guildoraPretty === 'function' && guildoraPretty(href)) || href;
+        var active = page === href ? ' active' : '';
+        bits += '<a class="side-item' + active + '" data-page="' + href + '" href="' + shown + '"><span class="nav-icon">' + (ICONS[href] || '') + '</span><span>' + label + '</span></a>';
+      });
+      if (bits) html += '<div class="nav-cat">' + group[0] + '</div>' + bits;
+    });
     nav.innerHTML = html;
     nav.setAttribute('data-guildora-nav', 'stable-' + page);
-    var extra = nav.querySelectorAll('a.side-item');
-    for (var n = 10; n < extra.length; n++) extra[n].remove();
   }
   function clean() {
     stripOrgLinksFromGlobal();
@@ -210,7 +226,7 @@
     injectScript('staff-hub-fix.js?v=1', 'staff-hub-fix-js');
   }
   inject('orbit-theme.css?v=5');
-  inject('orbit-org.css?v=25', 'orbit-org-css');
+  inject('orbit-org.css?v=26', 'orbit-org-css');
   clean();
   load();
   if (document.readyState === 'loading') {
@@ -219,18 +235,19 @@
   setTimeout(function () { try { clean(); } catch (e) {} }, 400);
   setTimeout(function () { try { clean(); } catch (e) {} }, 1200);
   var allow = {};
-  ORDER.slice(0, 10).forEach(function (row) { allow[row[0]] = 1; });
+  GROUPS.forEach(function (group) { group[1].forEach(function (row) { allow[row[0]] = 1; }); });
   var locking = false;
   function capNav() {
     if (locking || !isOrgPage()) return;
     var nav = document.querySelector('.side-nav');
     if (!nav) return;
     var links = nav.querySelectorAll('a.side-item');
-    var bad = links.length > 10;
+    var bad = !links.length;
     for (var i = 0; i < links.length && !bad; i++) {
       var page = links[i].getAttribute('data-page') || '';
       if (page && !allow[page]) bad = true;
     }
+    if (!bad && !nav.querySelector('.nav-cat')) bad = true;
     if (!bad) return;
     locking = true;
     try { rebuildSidebar(); } catch (e) {}
