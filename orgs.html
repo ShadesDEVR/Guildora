@@ -395,7 +395,8 @@
       var locked = typeof userMayOpenOrg === "function" && !isOwner && !userMayOpenOrg(org, user);
       var gateLabel = gate.mode === "rank" ? ((gate.minRankName || "Rank") + "+") : gate.mode === "invite" ? "Invite only" : gate.mode === "approve" ? "Approve only" : gate.mode === "members" ? "Listed only" : "";
       var isPrimary = primaryId ? String(org.id) === String(primaryId) : idx === 0;
-      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, 40) : "";
+      var size = idx === 0 ? "lg" : (idx <= 5 ? "md" : "sm");
+      var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, size === "lg" ? 56 : size === "md" ? 36 : 22) : "";
       var role = isOwner ? "Owner" : "Member";
       var sub = banned
         ? "Taken down"
@@ -404,7 +405,7 @@
         ? '<button type="button" class="btn btn-primary" style="padding:0.4rem 0.8rem" onclick="event.stopPropagation();openAppealById(\'' + org.id + '\')">Appeal</button>'
         : '<button type="button" class="btn btn-primary" style="padding:0.4rem 0.8rem" onclick="event.stopPropagation();openOrg(\'' + org.id + '\')">Open</button>';
       return (
-        '<div class="org-row" onclick="openOrg(\'' + org.id + '\')">' +
+        '<div class="org-row size-' + size + '" onclick="openOrg(\'' + org.id + '\')">' +
         '<div class="org-row-main">' + icon +
         '<div style="min-width:0"><h3>' + (org.name || "Organization") + " " + badges + '</h3>' +
         '<div class="meta">' + sub + (isPrimary ? " · Primary" : "") + '</div></div></div>' +
