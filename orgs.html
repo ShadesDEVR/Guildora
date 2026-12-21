@@ -91,7 +91,7 @@
       cursor: pointer; font-size: 1.1rem; line-height: 1;
     }
     .org-menu {
-      position: fixed; z-index: 80; min-width: 180px;
+      position: fixed; z-index: 4000; min-width: 180px;
       background: #12141c; border: 1px solid rgba(255,255,255,0.12);
       border-radius: 12px; padding: 0.35rem; box-shadow: 0 16px 40px rgba(0,0,0,0.45);
     }
@@ -206,7 +206,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=28"></script>
+  <script src="app.js?v=29"></script>
   <script src="ranks-sync.js?v=3"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
@@ -502,7 +502,7 @@
         });
       }, 0);
     }
-    list.querySelectorAll(".org-tile").forEach(function (card) {
+    list.querySelectorAll(".org-row").forEach(function (card) {
       var more = card.querySelector(".org-more");
       var id = more && more.getAttribute("data-pid");
       if (!id) return;
@@ -511,6 +511,7 @@
         openOrgMenu(id, ev.clientX, ev.clientY);
       });
       more.onclick = function (ev) {
+        ev.preventDefault();
         ev.stopPropagation();
         var r = more.getBoundingClientRect();
         openOrgMenu(id, r.left, r.bottom + 6);

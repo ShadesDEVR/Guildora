@@ -1525,14 +1525,20 @@ function orgAccessDenial(org, username) {
 }
 async function guardOpenOrg(org, username) {
   if (!org) return false;
-  if (org.groupId && typeof refreshMyGroupRole === 'function') {
-    try { await refreshMyGroupRole(org); } catch (e) {}
-  }
-  if (typeof pullOrgAccess === 'function') {
-    try { await pullOrgAccess(org); } catch (ePull) {}
-    var fresh = typeof getOrgById === 'function' ? getOrgById(org.id) : null;
-    if (fresh) org = fresh;
-  }
+  var u = String(username || '').toLowerCase();
+  if (String(org.ownerUsername || '').toLowerCase() === u) return true;
+  if (nameOnOrgList(org.staff || org.admins, u) || nameOnOrgList(org.members, u)) return true;
+  try {
+    await Promise.race([
+      (async function () {
+        if (org.groupId && typeof refreshMyGroupRole === 'function') await refreshMyGroupRole(org);
+        if (typeof pullOrgAccess === 'function') await pullOrgAccess(org);
+      })(),
+      new Promise(function (resolve) { setTimeout(resolve, 4000); })
+    ]);
+  } catch (e) {}
+  var fresh = typeof getOrgById === 'function' ? getOrgById(org.id) : null;
+  if (fresh) org = fresh;
   if (userMayOpenOrg(org, username)) return true;
   var mode = orgAccess(org).mode;
   if (mode === 'approve' && typeof updateOrgFields === 'function') {
@@ -2843,7 +2849,10 @@ document.addEventListener('DOMContentLoaded', function () {
           var pull = typeof pullOrgAccess === 'function' ? pullOrgAccess(outside) : Promise.resolve();
           return pull.then(function () {
             var fresh = typeof getOrgById === 'function' ? getOrgById(outside.id) : outside;
-            if (typeof userMayOpenOrg === 'function' && !userMayOpenOrg(fresh || outside, getUser())) {
+            var who = getUser();
+            var mine = String((fresh || outside).ownerUsername || '').toLowerCase() === String(who || '').toLowerCase();
+            var listed = typeof nameOnOrgList === 'function' && (nameOnOrgList((fresh || outside).members, who) || nameOnOrgList((fresh || outside).staff, who));
+            if (!mine && !listed && typeof userMayOpenOrg === 'function' && !userMayOpenOrg(fresh || outside, who)) {
               try { sessionStorage.setItem('guildora_access_note', orgAccessDenial(fresh || outside, getUser())); } catch (eNote) {}
               location.href = '/orgs';
               return;
