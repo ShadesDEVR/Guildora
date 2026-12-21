@@ -142,6 +142,7 @@
     if (d) { d.classList.add('dashboard', 'org-workspace'); d.classList.remove('app-shell'); }
     rebuildSidebar();
     paintProfileLink();
+    paintRole();
     paintOrgMark();
     try {
       if (typeof getCurrentOrg === 'function' && typeof applySideNavPermissions === 'function') {
@@ -161,6 +162,21 @@
     img.alt = '';
     img.src = (org && org.iconUrl) || 'logo.png';
     if (title.parentNode) title.parentNode.insertBefore(img, title);
+  }
+  function paintRole() {
+    var name = document.getElementById('user-name');
+    if (!name || !isOrgPage()) return;
+    var sub = name.nextElementSibling;
+    if (!sub) return;
+    var org = typeof getCurrentOrg === 'function' ? getCurrentOrg() : null;
+    var user = typeof getUser === 'function' ? getUser() : '';
+    var role = 'Member';
+    if (org && user && String(org.ownerUsername || '').toLowerCase() === String(user).toLowerCase()) role = 'Owner';
+    else if (org && typeof getOrgMemberRole === 'function') {
+      var id = String(getOrgMemberRole(org, user) || 'member');
+      role = id.charAt(0).toUpperCase() + id.slice(1);
+    }
+    sub.textContent = role;
   }
   function paintProfileLink() {
     var area = document.querySelector('.user-actions');
