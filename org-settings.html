@@ -367,10 +367,41 @@
 
           <div class="set-panel" id="panel-discord">
             <div class="set-card">
-              <h2>Discord Bot</h2>
-              <p class="sub">Optional webhook for alerts.</p>
-              <div class="set-row"><label>Webhook URL</label><input type="text" id="discord-webhook" placeholder="https://discord.com/api/webhooks/…"></div>
-              <button class="btn btn-cyan" type="button" id="btn-save-discord">Save</button>
+              <h2>Guildora bot</h2>
+              <p class="sub">The bot creates a webhook for each host. GSDobie hosting makes a webhook named GSDobie's session, then Guildora edits that post as the roster changes. It also posts when the organization goes offline, and it can ban, kick, or timeout people in Discord.</p>
+              <div class="set-row"><label>Bot token</label><input type="password" id="bot-token" placeholder="From the Discord developer portal" autocomplete="off"></div>
+              <div class="set-row"><label>Server ID</label><input type="text" id="bot-guild" placeholder="Right click the server, Copy Server ID"></div>
+              <div class="set-row"><label>Session channel ID</label><input type="text" id="bot-sessions" placeholder="Channel where session webhooks are created"></div>
+              <div class="set-row"><label>Alert channel ID</label><input type="text" id="bot-alerts" placeholder="Offline alerts and mod logs"></div>
+              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem"><input type="checkbox" id="bot-alerts-on" checked> Alert when this organization goes offline</label>
+              <p class="text-muted" id="bot-invite" style="font-size:0.82rem;margin:0 0 0.75rem">Save a token to get the invite link. The bot needs Manage Webhooks, Ban, Kick, Timeout, and Send Messages.</p>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+                <button class="btn btn-cyan" type="button" id="btn-save-discord">Save bot</button>
+                <button class="btn btn-ghost" type="button" id="btn-test-discord">Test connection</button>
+              </div>
+              <p id="bot-status" class="text-muted" style="margin-top:0.7rem;font-size:0.85rem"></p>
+            </div>
+            <div class="set-card">
+              <h2>Discord moderation</h2>
+              <p class="sub">Looks the person up in your server, then bans, kicks, or times them out. The bot's role has to be higher than theirs.</p>
+              <div class="set-row"><label>Discord username or user ID</label><input type="text" id="bot-mod-user" placeholder="@name or 123456789"></div>
+              <div class="set-row"><label>Reason</label><input type="text" id="bot-mod-reason" placeholder="Shown in Discord's audit log"></div>
+              <div class="set-row"><label>Timeout</label>
+                <select id="bot-mod-minutes">
+                  <option value="10">10 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="1440">1 day</option>
+                  <option value="10080">7 days</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+                <button class="btn btn-primary" type="button" data-mod="ban">Ban</button>
+                <button class="btn btn-ghost" type="button" data-mod="kick">Kick</button>
+                <button class="btn btn-ghost" type="button" data-mod="timeout">Timeout</button>
+                <button class="btn btn-ghost" type="button" data-mod="clear">Clear timeout</button>
+                <button class="btn btn-ghost" type="button" data-mod="unban">Unban</button>
+              </div>
+              <p id="bot-mod-status" class="text-muted" style="margin-top:0.7rem;font-size:0.85rem"></p>
             </div>
           </div>
 
@@ -707,11 +738,98 @@
     };
 
     var bsd = document.getElementById('btn-save-discord');
-    if (bsd) bsd.onclick = function () {
-      var url = (document.getElementById('discord-webhook') && document.getElementById('discord-webhook').value) || '';
-      localStorage.setItem('guildora_discord_' + org.id, url);
-      if (typeof guildoraAlert === 'function') guildoraAlert('Discord webhook saved', 'Settings');
-    };
+    (function () {
+      function botKey() { return 'guildora_bot_' + org.id; }
+      function readBot() {
+        try { return JSON.parse(localStorage.getItem(botKey()) || 'null') || {}; } catch (e) { return {}; }
+      }
+      function writeBot(cfg) {
+        localStorage.setItem(botKey(), JSON.stringify(cfg));
+      }
+      var saved = readBot();
+      var guild = document.getElementById('bot-guild');
+      var sessions = document.getElementById('bot-sessions');
+      var alerts = document.getElementById('bot-alerts');
+      var alertsOn = document.getElementById('bot-alerts-on');
+      var tokenBox = document.getElementById('bot-token');
+      if (guild) guild.value = saved.guildId || '';
+      if (sessions) sessions.value = saved.sessionChannel || '';
+      if (alerts) alerts.value = saved.alertChannel || '';
+      if (alertsOn) alertsOn.checked = saved.alerts !== false;
+      if (tokenBox && saved.token) tokenBox.placeholder = 'Token saved. Paste a new one to replace it.';
+      function clientId(token) {
+        try {
+          var part = String(token || '').split('.')[0];
+          var pad = part + '==='.slice((part.length + 3) % 4);
+          var bin = atob(pad.replace(/-/g, '+').replace(/_/g, '/'));
+          return /^\d+$/.test(bin) ? bin : '';
+        } catch (e) { return ''; }
+      }
+      function paintInvite(token) {
+        var line = document.getElementById('bot-invite');
+        var cid = clientId(token);
+        if (!line || !cid) return;
+        var url = 'https://discord.com/oauth2/authorize?client_id=' + cid + '&permissions=1100048509962&scope=bot';
+        line.innerHTML = 'Invite the bot: <a href="' + url + '" target="_blank" rel="noopener" style="color:#7dd3fc">add Guildora to your server</a>. It needs Manage Webhooks, Ban, Kick, Timeout, and Send Messages.';
+      }
+      paintInvite(saved.token);
+      function current() {
+        var prev = readBot();
+        var typed = tokenBox ? tokenBox.value.trim() : '';
+        return {
+          token: typed || prev.token || '',
+          guildId: guild ? guild.value.replace(/\D/g, '') : '',
+          sessionChannel: sessions ? sessions.value.replace(/\D/g, '') : '',
+          alertChannel: alerts ? alerts.value.replace(/\D/g, '') : '',
+          alerts: alertsOn ? alertsOn.checked : true,
+          hooks: prev.hooks || {}
+        };
+      }
+      if (bsd) bsd.onclick = function () {
+        var cfg = current();
+        if (!cfg.token) return guildoraAlert('Paste the bot token first.', 'Discord');
+        writeBot(cfg);
+        paintInvite(cfg.token);
+        if (tokenBox) { tokenBox.value = ''; tokenBox.placeholder = 'Token saved. Paste a new one to replace it.'; }
+        guildoraAlert('Guildora bot saved on this browser.', 'Discord');
+      };
+      var test = document.getElementById('btn-test-discord');
+      if (test) test.onclick = function () {
+        var cfg = current();
+        var status = document.getElementById('bot-status');
+        if (!cfg.token) { if (status) status.textContent = 'Paste the bot token first.'; return; }
+        if (status) status.textContent = 'Checking Discord…';
+        fetch('/api/discord-bot', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'test', token: cfg.token, guildId: cfg.guildId })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+          if (status) status.textContent = data && data.ok
+            ? 'Connected as ' + (data.bot || 'the bot') + (data.guild ? ' in ' + data.guild : '') + '.'
+            : ((data && data.error) || 'Could not connect.');
+        }).catch(function () { if (status) status.textContent = 'Could not reach the bot API.'; });
+      };
+      document.querySelectorAll('[data-mod]').forEach(function (btn) {
+        btn.onclick = function () {
+          var cfg = current();
+          var status = document.getElementById('bot-mod-status');
+          var who = (document.getElementById('bot-mod-user').value || '').trim();
+          var reason = (document.getElementById('bot-mod-reason').value || '').trim();
+          var minutes = Number((document.getElementById('bot-mod-minutes') || {}).value || 10);
+          if (!cfg.token || !cfg.guildId) { if (status) status.textContent = 'Save the bot token and server ID first.'; return; }
+          if (!who) { if (status) status.textContent = 'Type a Discord username or user ID.'; return; }
+          if (status) status.textContent = 'Sending to Discord…';
+          var body = { action: 'moderate', token: cfg.token, guildId: cfg.guildId, kind: btn.getAttribute('data-mod'), reason: reason, minutes: minutes };
+          if (/^\d{8,}$/.test(who)) body.userId = who;
+          else body.username = who.replace(/^@/, '');
+          fetch('/api/discord-bot', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (status) status.textContent = data && data.ok ? 'Done. Discord user ' + (data.userId || '') + ' was updated.' : ((data && data.error) || 'Discord refused that.');
+            }).catch(function () { if (status) status.textContent = 'Could not reach the bot API.'; });
+        };
+      });
+    })();
     var bsn = document.getElementById('btn-save-notif');
     if (bsn) bsn.onclick = function () {
       if (typeof guildoraAlert === 'function') guildoraAlert('Notifications saved', 'Settings');
@@ -925,6 +1043,6 @@
     })();
   </script>
 
-  <script src="/site-shell.js?v=24"></script>
+  <script src="/site-shell.js?v=26"></script>
 </body>
 </html>

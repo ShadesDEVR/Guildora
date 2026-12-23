@@ -364,17 +364,25 @@
     });
   }
   function pushSession(org, sess) {
-    var hook = alertsOn(org);
-    if (!hook || !sess) return Promise.resolve(sess);
-    if (sess.status === 'ended') return pushEnded(hook, sess).catch(function () { return sess; });
-    var built = sessionPayload(sess, hook);
-    return drawCard(sess).then(function (image) {
-      if (image) built.payload.embeds[0].image = { url: 'attachment://session-card.png' };
-      return postDiscord(hook.webhook, built.payload, sess.discordMessageId || '', image);
-    }).then(function (data) {
-      if (data && data.id) sess.discordMessageId = data.id;
-      return sess;
-    }).catch(function () { return sess; });
+    var ready = (typeof window.guildoraBotEnsureSessionHook === 'function')
+      ? window.guildoraBotEnsureSessionHook(org, sess)
+      : Promise.resolve(null);
+    return ready.then(function (made) {
+      var hook = (made && made.url)
+        ? { webhook: made.url, username: made.name || 'Guildora', sessionAlerts: true }
+        : alertsOn(org);
+      if (!hook || !hook.webhook || !sess) return sess;
+      if (sess.status === 'ended') return pushEnded(hook, sess).catch(function () { return sess; });
+      var built = sessionPayload(sess, hook);
+      return drawCard(sess).then(function (image) {
+        if (image) built.payload.embeds[0].image = { url: 'attachment://session-card.png' };
+        return postDiscord(hook.webhook, built.payload, sess.discordMessageId || '', image);
+      }).then(function (data) {
+        if (data && data.id) sess.discordMessageId = data.id;
+        if (made && made.url) sess.discordWebhook = made.url;
+        return sess;
+      }).catch(function () { return sess; });
+    });
   }
   window.guildoraDrawSessionCard = drawCard;
   window.guildoraSessionPayload = sessionPayload;

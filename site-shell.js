@@ -221,6 +221,13 @@
     document.body.appendChild(s);
   }
 
+  function ensureBot() {
+    if (document.querySelector('script[src*="guildora-bot.js"]')) return;
+    var s = document.createElement('script');
+    s.src = '/guildora-bot.js?v=1';
+    document.body.appendChild(s);
+  }
+
   function ensureAds() {
     if (document.querySelector('script[src*="/ads.js"]')) return;
     var s = document.createElement('script');
@@ -313,6 +320,7 @@
     ensureLock();
     ensureMail();
     ensureAds();
+    ensureBot();
     confirmPaid();
     staffSwap();
     var copy = document.querySelector('.footer-copy');

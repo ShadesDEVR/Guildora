@@ -1,4 +1,5 @@
 import { postCard, facesApi } from "./card-api.js";
+import { handleDiscordBot } from "./discord-bot-api.js";
 const RESERVED = {
   login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
   admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1
@@ -286,6 +287,18 @@ export default {
     const last = parts[parts.length - 1] || "";
     if (parts[0] === "api" && parts[1] === "roblox") return robloxApi(request, url);
     if (parts[0] === "api" && parts[1] === "faces") return facesApi(url);
+    if (parts[0] === "api" && parts[1] === "discord-bot") {
+      if (request.method === "OPTIONS") {
+        return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
+      }
+      let botBody = {};
+      try { botBody = await request.json(); } catch (e) { botBody = {}; }
+      const botOut = await handleDiscordBot(botBody);
+      return new Response(JSON.stringify(botOut.data), {
+        status: botOut.status,
+        headers: { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" }
+      });
+    }
     if (parts[0] === "api" && parts[1] === "discord") return discordHook(request);
     if (parts[0] === "api" && parts[1] === "group-roles") return groupRolesApi(url);
     if (parts[0] === "api" && parts[1] === "group-member") return groupMemberApi(url);
