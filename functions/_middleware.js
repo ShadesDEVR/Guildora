@@ -5,7 +5,7 @@ export async function onRequest(context) {
   const last = parts[parts.length - 1] || "";
   const reserved = {
     login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
-    admin: 1, account: 1, staff: 1, index: 1, join: 1,
+    admin: 1, account: 1, staff: 1, index: 1, join: 1, bot: 1,
     "platform-admin": 1, "user-settings": 1
   };
 
@@ -73,6 +73,7 @@ export async function onRequest(context) {
     "admin": "/platform-admin.html",
     "orgs": "/orgs.html",
     "join": "/join.html",
+    "bot": "/bot.html",
     "org-more": "/org-more.html"
   };
 

@@ -224,7 +224,7 @@
   function ensureBot() {
     if (document.querySelector('script[src*="guildora-bot.js"]')) return;
     var s = document.createElement('script');
-    s.src = '/guildora-bot.js?v=1';
+    s.src = '/guildora-bot.js?v=3';
     document.body.appendChild(s);
   }
 

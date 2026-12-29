@@ -30,13 +30,21 @@
   }
   function ensureHook(org, sess) {
     var cfg = org && load(org.id);
-    if (!cfg || !cfg.token || !cfg.sessionChannel) return Promise.resolve(null);
+    if (!cfg || !cfg.sessionChannel) return Promise.resolve(null);
+    if (cfg.sessions === false) return Promise.resolve(null);
     var name = hostLabel(sess);
     var id = name.toLowerCase();
     cfg.hooks = cfg.hooks || {};
     if (cfg.hooks[id] && cfg.hooks[id].url) return Promise.resolve(cfg.hooks[id]);
-    return call({ action: 'webhook', token: cfg.token, channelId: cfg.sessionChannel, name: name }).then(function (data) {
-      if (!data.ok || !data.url) return null;
+    var request = cfg.token
+      ? call({ action: 'webhook', token: cfg.token, channelId: cfg.sessionChannel, name: name })
+      : fetch('/api/bot-live', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ guildId: cfg.guildId, channelId: cfg.sessionChannel, name: name })
+        }).then(function (r) { return r.json().catch(function () { return {}; }); });
+    return request.then(function (data) {
+      if (!data || !data.ok || !data.url) return null;
       cfg.hooks[id] = { url: data.url, name: data.name || name };
       save(org.id, cfg);
       return cfg.hooks[id];
@@ -44,7 +52,9 @@
   }
   function alertOrg(org, kind) {
     var cfg = org && load(org.id);
-    if (!cfg || !cfg.token || !cfg.alertChannel || cfg.alerts === false) return Promise.resolve(null);
+    if (!cfg || cfg.alerts === false) return Promise.resolve(null);
+    var channel = cfg.alertChannel || cfg.sessionChannel;
+    if (!channel) return Promise.resolve(null);
     var down = kind === 'offline';
     var flag = 'guildora_bot_ping_' + org.id + '_' + (down ? 'down' : 'up');
     try {
@@ -52,18 +62,32 @@
       sessionStorage.setItem(flag, '1');
       sessionStorage.removeItem('guildora_bot_ping_' + org.id + '_' + (down ? 'up' : 'down'));
     } catch (e) {}
-    return call({
-      action: 'alert',
-      token: cfg.token,
-      channelId: cfg.alertChannel,
-      embed: {
-        title: down ? 'System offline' : 'System online',
-        description: (org.name || 'Organization') + (down ? ' is offline.' : ' is back online.') + (org.runStatus ? ' Status: ' + org.runStatus + '.' : ''),
-        color: down ? 0xef4444 : 0x22c55e,
-        footer: { text: 'Guildora' },
-        timestamp: new Date().toISOString()
-      }
-    });
+    if (cfg.token) {
+      return call({
+        action: 'alert',
+        token: cfg.token,
+        channelId: channel,
+        embed: {
+          title: down ? 'System offline' : 'System online',
+          description: (org.name || 'Organization') + (down ? ' is offline.' : ' is back online.') + (org.runStatus ? ' Status: ' + org.runStatus + '.' : ''),
+          color: down ? 0xef4444 : 0x22c55e,
+          footer: { text: 'Guildora' },
+          timestamp: new Date().toISOString()
+        }
+      });
+    }
+    if (!cfg.guildId) return Promise.resolve(null);
+    return fetch('/api/bot-action', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        action: 'alert',
+        guildId: cfg.guildId,
+        channelId: channel,
+        name: org.name || 'Organization',
+        status: down ? 'offline' : 'online'
+      })
+    }).catch(function () { return null; });
   }
   function watchRun() {
     if (watchRun.done || typeof window.setOrgRun !== 'function') return;

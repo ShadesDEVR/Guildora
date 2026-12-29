@@ -2,7 +2,7 @@ import { postCard, facesApi } from "./card-api.js";
 import { handleDiscordBot } from "./discord-bot-api.js";
 const RESERVED = {
   login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
-  admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1
+  admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1, bot: 1
 };
 
 const PAGES = {
@@ -13,7 +13,8 @@ const PAGES = {
   privacy: "/privacy.html",
   admin: "/platform-admin.html",
   account: "/user-settings.html",
-  join: "/join.html"
+  join: "/join.html",
+  bot: "/bot.html"
 };
 
 const TABS = {
@@ -280,6 +281,39 @@ async function oembedApi(url) {
   }), { headers });
 }
 
+async function botProxy(request, env, kind) {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
+  if (request.method === "OPTIONS") return new Response(JSON.stringify({ ok: true }), { headers });
+  if (request.method !== "POST") return new Response(JSON.stringify({ ok: false, error: "POST only" }), { status: 405, headers });
+  const base = String(env.BOT_HTTP_URL || "").replace(/\/$/, "");
+  if (!base) {
+    return new Response(JSON.stringify({ ok: false, error: "The Guildora bot is not connected to this site yet." }), { status: 502, headers });
+  }
+  let body = {};
+  try { body = await request.json(); } catch (e) { body = {}; }
+  const action = String(body.action || "");
+  const route = kind === "link" ? "/guildora/link"
+    : kind === "config" ? "/guildora/config"
+    : action === "channels" ? "/guildora/channels"
+    : action === "apply" ? "/guildora/apply"
+    : action === "alert" ? "/guildora/alert"
+    : "/guildora/webhook";
+  try {
+    const live = await fetch(base + route, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer " + String(env.BOT_HTTP_SECRET || "")
+      },
+      body: JSON.stringify(body)
+    });
+    const text = await live.text();
+    return new Response(text || "{}", { status: live.status, headers });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: "The Guildora bot did not answer." }), { status: 502, headers });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -300,6 +334,9 @@ export default {
       });
     }
     if (parts[0] === "api" && parts[1] === "discord") return discordHook(request);
+    if (parts[0] === "api" && parts[1] === "discord-link") return botProxy(request, env, "link");
+    if (parts[0] === "api" && parts[1] === "bot-config") return botProxy(request, env, "config");
+    if (parts[0] === "api" && (parts[1] === "bot-action" || parts[1] === "bot-live")) return botProxy(request, env, "action");
     if (parts[0] === "api" && parts[1] === "group-roles") return groupRolesApi(url);
     if (parts[0] === "api" && parts[1] === "group-member") return groupMemberApi(url);
     if (parts[0] === "api" && parts[1] === "oembed") return oembedApi(url);

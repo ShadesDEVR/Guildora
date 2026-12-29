@@ -107,7 +107,7 @@
           <a href="#" data-panel="places">Session places</a>
           <a href="#" data-panel="progression">Time promotions <span class="pill">Pro</span></a>
           <h4>Alerts</h4>
-          <a href="#" data-panel="discord">Discord Bot</a>
+          <a href="/orgs">Moderation bot</a>
           <a href="#" data-panel="notifications">Notifications</a>
           <a href="#" data-panel="audit">Audit Log</a>
           <h4>More</h4>
@@ -367,41 +367,9 @@
 
           <div class="set-panel" id="panel-discord">
             <div class="set-card">
-              <h2>Guildora bot</h2>
-              <p class="sub">The bot creates a webhook for each host. GSDobie hosting makes a webhook named GSDobie's session, then Guildora edits that post as the roster changes. It also posts when the organization goes offline, and it can ban, kick, or timeout people in Discord.</p>
-              <div class="set-row"><label>Bot token</label><input type="password" id="bot-token" placeholder="From the Discord developer portal" autocomplete="off"></div>
-              <div class="set-row"><label>Server ID</label><input type="text" id="bot-guild" placeholder="Right click the server, Copy Server ID"></div>
-              <div class="set-row"><label>Session channel ID</label><input type="text" id="bot-sessions" placeholder="Channel where session webhooks are created"></div>
-              <div class="set-row"><label>Alert channel ID</label><input type="text" id="bot-alerts" placeholder="Offline alerts and mod logs"></div>
-              <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem"><input type="checkbox" id="bot-alerts-on" checked> Alert when this organization goes offline</label>
-              <p class="text-muted" id="bot-invite" style="font-size:0.82rem;margin:0 0 0.75rem">Save a token to get the invite link. The bot needs Manage Webhooks, Ban, Kick, Timeout, and Send Messages.</p>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
-                <button class="btn btn-cyan" type="button" id="btn-save-discord">Save bot</button>
-                <button class="btn btn-ghost" type="button" id="btn-test-discord">Test connection</button>
-              </div>
-              <p id="bot-status" class="text-muted" style="margin-top:0.7rem;font-size:0.85rem"></p>
-            </div>
-            <div class="set-card">
-              <h2>Discord moderation</h2>
-              <p class="sub">Looks the person up in your server, then bans, kicks, or times them out. The bot's role has to be higher than theirs.</p>
-              <div class="set-row"><label>Discord username or user ID</label><input type="text" id="bot-mod-user" placeholder="@name or 123456789"></div>
-              <div class="set-row"><label>Reason</label><input type="text" id="bot-mod-reason" placeholder="Shown in Discord's audit log"></div>
-              <div class="set-row"><label>Timeout</label>
-                <select id="bot-mod-minutes">
-                  <option value="10">10 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="1440">1 day</option>
-                  <option value="10080">7 days</option>
-                </select>
-              </div>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
-                <button class="btn btn-primary" type="button" data-mod="ban">Ban</button>
-                <button class="btn btn-ghost" type="button" data-mod="kick">Kick</button>
-                <button class="btn btn-ghost" type="button" data-mod="timeout">Timeout</button>
-                <button class="btn btn-ghost" type="button" data-mod="clear">Clear timeout</button>
-                <button class="btn btn-ghost" type="button" data-mod="unban">Unban</button>
-              </div>
-              <p id="bot-mod-status" class="text-muted" style="margin-top:0.7rem;font-size:0.85rem"></p>
+              <h2>Moderation bot</h2>
+              <p class="sub">This is not part of the Roblox organization. Scroll below your organizations and choose Create moderation server. You can link that Discord server to this org from there.</p>
+              <a class="btn btn-primary" href="/orgs" style="text-decoration:none;display:inline-block">Open moderation bot</a>
             </div>
           </div>
 
@@ -1043,6 +1011,6 @@
     })();
   </script>
 
-  <script src="/site-shell.js?v=26"></script>
+  <script src="/site-shell.js?v=27"></script>
 </body>
 </html>

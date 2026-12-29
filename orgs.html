@@ -85,6 +85,13 @@
       display: grid; place-items: center;
       background: #2563eb; color: #fff; font-size: 1.35rem; flex: none;
     }
+    .org-plus.bot { background: #7c3aed; }
+    .org-link {
+      width: 32px; height: 32px; border-radius: 10px; flex: none;
+      border: 1px solid rgba(255,255,255,0.12); background: #12141c; color: #fff;
+      cursor: pointer; display: grid; place-items: center;
+    }
+    .org-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
     .org-more {
       margin-left: auto; width: 32px; height: 32px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.12); background: #12141c; color: #fff;
@@ -159,9 +166,54 @@
         </p>
         <button class="btn btn-primary" type="button" id="btn-create-empty" style="min-width:200px">Create organization</button>
       </div>
+      <section id="bot-own" style="max-width:920px;margin-top:1.4rem">
+        <h2 style="margin:0 0 0.25rem">Bot server</h2>
+        <p class="text-muted" style="margin:0 0 0.8rem;font-size:0.88rem">This is yours, not a Roblox organization. Connect Discord with a code, link an organization when you want, and manage everything on the dashboard.</p>
+        <div id="bot-owned"></div>
+        <button type="button" class="org-tile org-tile-new" id="tile-bot" style="width:100%;margin-top:0.45rem">
+          <span class="org-plus bot">+</span>
+          <div>
+            <h3 style="margin:0">Create bot server</h3>
+            <div class="meta">Paste the code from /connect</div>
+          </div>
+        </button>
+      </section>
     </main>
   </div>
 
+  <div id="bot-overlay" class="overlay" style="z-index:5000">
+    <div class="modal" style="max-width:520px;max-height:86vh;overflow:auto">
+      <h2 id="bot-modal-title">Create bot server</h2>
+      <div id="bot-step-code">
+        <p class="text-muted" style="font-size:0.88rem">Invite Guildora if it is not in the Discord server yet. Then run <strong>/connect</strong> there and paste the code.</p>
+        <p style="margin:0.4rem 0 0.75rem"><a href="https://discord.com/oauth2/authorize?client_id=1585405480430338101&permissions=1100048591894&scope=bot%20applications.commands" target="_blank" rel="noopener" style="color:#93c5fd">Invite the bot</a></p>
+        <input id="bot-code" placeholder="Code from /connect" autocomplete="off" style="width:100%;padding:0.65rem 0.75rem;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#0c0c0f;color:#f4f4f5">
+      </div>
+      <div id="bot-step-orgs" style="display:none">
+        <p class="text-muted" style="font-size:0.88rem">Connect <strong id="bot-server-name">this server</strong> to an organization now, or leave it for later. You can change this from the connect symbol.</p>
+        <div id="bot-org-picks" style="max-height:220px;overflow:auto;margin-top:0.5rem"></div>
+      </div>
+      <div id="bot-step-edit" style="display:none">
+        <p class="text-muted" style="font-size:0.88rem;margin-top:0">Choose where sessions and alerts post, which commands are on, and which Discord filters to enforce.</p>
+        <label style="display:block;margin:0.55rem 0 0.25rem">Session channel</label>
+        <select id="bot-edit-session" style="width:100%;padding:0.55rem;border-radius:10px;background:#0c0c0f;color:#f4f4f5;border:1px solid rgba(255,255,255,0.12)"></select>
+        <label style="display:block;margin:0.7rem 0 0.25rem">Alert channel</label>
+        <select id="bot-edit-alert" style="width:100%;padding:0.55rem;border-radius:10px;background:#0c0c0f;color:#f4f4f5;border:1px solid rgba(255,255,255,0.12)"></select>
+        <h3 style="margin:0.9rem 0 0.35rem;font-size:0.95rem">Modules</h3>
+        <div id="bot-edit-modules"></div>
+        <h3 style="margin:0.9rem 0 0.35rem;font-size:0.95rem">Discord filters</h3>
+        <div id="bot-edit-filters"></div>
+        <p class="text-muted" style="font-size:0.78rem">Filters are applied in Discord when you save. The bot needs Manage Server.</p>
+      </div>
+      <p id="bot-modal-status" class="text-muted" style="font-size:0.85rem;min-height:1.2em"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="bot-cancel">Cancel</button>
+        <button class="btn btn-ghost" type="button" id="bot-later" style="display:none">Later</button>
+        <button class="btn btn-ghost" type="button" id="bot-remove" style="display:none">Remove</button>
+        <button class="btn btn-primary" type="button" id="bot-go">Connect Discord</button>
+      </div>
+    </div>
+  </div>
   <div id="mail-overlay" class="overlay">
     <div class="modal" style="max-width:420px">
       <h2>Mailbox</h2>
@@ -207,6 +259,7 @@
   </div>
 
   <script src="app.js?v=29"></script>
+  <script src="mod-servers.js?v=5"></script>
   <script src="ranks-sync.js?v=3"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
@@ -419,6 +472,7 @@
       '<div class="meta">A Roblox group you own</div></div></button>';
     var tile = document.getElementById("tile-create");
     if (tile) tile.onclick = function () { if (typeof openCreate === "function") openCreate(); };
+    if (typeof window.guildoraBindBotTiles === "function") window.guildoraBindBotTiles();
     if (typeof orgStoreGet === "function" && !window.__runSync) {
       window.__runSync = true;
       orgs.forEach(function (org) {
@@ -958,6 +1012,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=9"></script>
-  <script src="/site-shell.js?v=26"></script>
+  <script src="/site-shell.js?v=27"></script>
 </body>
 </html>
