@@ -1,8 +1,10 @@
 import { postCard, facesApi } from "./card-api.js";
 import { handleDiscordBot } from "./discord-bot-api.js";
+import { readLinkCode } from "./link-codec.js";
 const RESERVED = {
   login: 1, menu: 1, orgs: 1, dashboard: 1, pricing: 1, creator: 1, terms: 1, privacy: 1,
-  admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1, bot: 1
+  admin: 1, account: 1, staff: 1, index: 1, home: 1, join: 1, "platform-admin": 1, "user-settings": 1, bot: 1,
+  guide: 1, about: 1
 };
 
 const PAGES = {
@@ -14,7 +16,9 @@ const PAGES = {
   admin: "/platform-admin.html",
   account: "/user-settings.html",
   join: "/join.html",
-  bot: "/bot.html"
+  bot: "/bot.html",
+  guide: "/guide.html",
+  about: "/about.html"
 };
 
 const TABS = {
@@ -285,12 +289,24 @@ async function botProxy(request, env, kind) {
   const headers = { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
   if (request.method === "OPTIONS") return new Response(JSON.stringify({ ok: true }), { headers });
   if (request.method !== "POST") return new Response(JSON.stringify({ ok: false, error: "POST only" }), { status: 405, headers });
-  const base = String(env.BOT_HTTP_URL || "").replace(/\/$/, "");
-  if (!base) {
-    return new Response(JSON.stringify({ ok: false, error: "The Guildora bot is not connected to this site yet." }), { status: 502, headers });
-  }
   let body = {};
   try { body = await request.json(); } catch (e) { body = {}; }
+  if (kind === "link") {
+    const linked = await readLinkCode(body.code);
+    if (linked) return new Response(JSON.stringify(linked), { headers });
+    return new Response(JSON.stringify({ ok: false, error: "That code expired or does not match. Run /connect again." }), { status: 404, headers });
+  }
+  if (kind === "config") {
+    return new Response(JSON.stringify({ ok: true }), { headers });
+  }
+  const base = String(env.BOT_HTTP_URL || "").replace(/\/$/, "");
+  if (!base) {
+    const action = String(body.action || "");
+    if (action === "channels") {
+      return new Response(JSON.stringify({ ok: false, error: "Showing the channels saved from /connect. Run /connect again to refresh them." }), { status: 200, headers });
+    }
+    return new Response(JSON.stringify({ ok: true, note: "Saved on this site. Run the matching command in Discord if a live change is still needed." }), { headers });
+  }
   const action = String(body.action || "");
   const route = kind === "link" ? "/guildora/link"
     : kind === "config" ? "/guildora/config"

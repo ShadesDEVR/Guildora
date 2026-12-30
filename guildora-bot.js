@@ -33,6 +33,7 @@
     if (!cfg || !cfg.sessionChannel) return Promise.resolve(null);
     if (cfg.sessions === false) return Promise.resolve(null);
     var name = hostLabel(sess);
+    if (cfg.webhookUrl) return Promise.resolve({ url: cfg.webhookUrl, name: name });
     var id = name.toLowerCase();
     cfg.hooks = cfg.hooks || {};
     if (cfg.hooks[id] && cfg.hooks[id].url) return Promise.resolve(cfg.hooks[id]);
@@ -75,6 +76,25 @@
           timestamp: new Date().toISOString()
         }
       });
+    }
+    if (cfg.webhookUrl) {
+      return fetch('/api/discord', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          webhook: cfg.webhookUrl,
+          payload: {
+            username: 'Guildora',
+            embeds: [{
+              title: down ? 'System offline' : 'System online',
+              description: (org.name || 'Organization') + (down ? ' is offline.' : ' is back online.') + (org.runStatus ? ' Status: ' + org.runStatus + '.' : ''),
+              color: down ? 0xef4444 : 0x22c55e,
+              footer: { text: 'Guildora' },
+              timestamp: new Date().toISOString()
+            }]
+          }
+        })
+      }).catch(function () { return null; });
     }
     if (!cfg.guildId) return Promise.resolve(null);
     return fetch('/api/bot-action', {

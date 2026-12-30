@@ -9,8 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="home.css?v=3">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1338018424455362"
-     crossorigin="anonymous"></script>
 </head>
 <body class="home">
   <nav class="nav">
@@ -19,6 +17,8 @@
       <span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span>
     </div>
     <div class="nav-actions">
+      <a class="btn btn-ghost" href="/guide">Guide</a>
+      <a class="btn btn-ghost" href="/about">About</a>
       <a class="btn btn-ghost" href="/bot">Bot</a>
       <a class="btn btn-ghost" href="/pricing">Pricing</a>
       <a class="btn btn-ghost" href="/login">Log in</a>
@@ -101,6 +101,20 @@
     <article><h3><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Phone</h3><p>The same dashboard, stacked for a small screen.</p></article>
   </section>
 
+  <main class="home-guide" data-publisher style="max-width:880px;margin:0 auto;padding:0 1.25rem 2.5rem;line-height:1.65;color:#d4d4d8">
+    <h2 style="color:#fafafa;font-size:1.6rem;margin:0 0 0.6rem">How a Roblox group actually runs on Guildora</h2>
+    <p>Guildora is a staff tool for Roblox groups. It is not a game, a catalog, or a page of links. Owners and high ranks use it to host sessions, read mod calls, promote people, and keep one rules page. Members see the home page, their profile, notices, and the community wall. They do not get the host tools unless a role says they should.</p>
+    <p>You start by signing in with Roblox and creating an organization for a group you own or hold the top rank in. The organization can be open to the group, limited to a minimum rank, invite-only, or approve-only. That stops someone who merely joined the Roblox group from opening a staff workspace they were not given.</p>
+    <h3 style="color:#fafafa">Sessions</h3>
+    <p>A host opens a session from the organization, not from a Discord command. The card shows who is hosting, who is co-hosting, and the role of each person. When the session ends, the Discord post can say the session is concluded and then remove itself. If the Discord bot is linked, the post uses the host's name so the channel shows whose session it is.</p>
+    <h3 style="color:#fafafa">Ranks and permissions</h3>
+    <p>Rank binds read the Roblox group role and apply the closest Guildora permissions. A normal member can view sessions and the wall, and can use home, profile, and notices. Announcements, hosting, settings, and rank changes stay with the ranks you mark. You can set that by hand or ask the assistant to suggest a setup from the Roblox permissions on the role. Owners choose which roles can see which areas.</p>
+    <h3 style="color:#fafafa">The Discord bot</h3>
+    <p>The bot is a separate server you connect with a code. In Discord, run /connect. Guildora replies with a code that only that command can create. Paste it under Create bot server on the organizations page. The server icon shows on the card. You can link the bot to an organization now or later. Sessions and offline alerts go to the channel you choose. Moderation commands such as ban, kick, timeout, warn, and purge run in Discord. The bot dashboard is not a Roblox organization.</p>
+    <p>Plans are split on purpose. A personal Pro plan is a tag and themes for one account. An organization plan raises the limits for that group only. Free is enough for a small community: sessions, mod calls, activity, and a short list of rank binds. Larger groups use Premium or Guild Plus when they need more organizations, more binds, and live server tracking.</p>
+    <p>Guildora is independent. It is not made by Roblox or Discord, and using it does not change those companies' rules. Read the <a href="/guide">full guide</a> if you are setting a group up, or the <a href="/about">about page</a> for what the site is and is not.</p>
+  </main>
+
   <footer class="footer">
     <p class="footer-tagline">Discord and Roblox, one place</p>
     <div class="integrations">
@@ -108,7 +122,7 @@
       <img src="logo.png" alt="Guildora" width="28" height="28" style="border-radius:6px">
       <img src="https://cdn.simpleicons.org/roblox/E2231A" alt="Roblox" width="28" height="28">
     </div>
-    <p class="footer-copy">&copy; 2026 Guildora · guildora.online · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+    <p class="footer-copy">&copy; 2026 Guildora · guildora.online · <a href="/guide">Guide</a> · <a href="/about">About</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
   </footer>
 
   <script src="app.js?v=29"></script>
@@ -266,6 +280,6 @@
       }
     })();
   </script>
-    <script src="/site-shell.js?v=27"></script>
+    <script src="/site-shell.js?v=28"></script>
 </body>
 </html>

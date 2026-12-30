@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide | Guildora</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo" onclick="location.href='/'"><img class="logo-img" src="logo.png" alt=""><span class="g">Guild</span><span class="o">ora</span><span class="logo-dot">.online</span></div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="/about">About</a>
+      <a class="btn btn-ghost" href="/pricing">Pricing</a>
+      <a class="btn btn-primary" href="/login">Get started</a>
+    </div>
+  </nav>
+  <main data-publisher style="max-width:760px;margin:2rem auto 3rem;padding:0 1.25rem;line-height:1.7;color:#d4d4d8">
+    <h1 style="color:#fafafa;font-size:2rem;margin-bottom:0.4rem">Set up a community</h1>
+    <p>This is the operating guide for Guildora. It explains how a Roblox group becomes an organization, who is allowed in, how sessions and ranks behave, and how the Discord bot is connected. It is written for owners and the people they trust with staff tools.</p>
+
+    <h2 style="color:#fafafa">1. Sign in and create the organization</h2>
+    <p>Sign in with the Roblox account that owns the group, or that holds the highest rank in it. On Organizations, press Create organization and pick the group from the list or paste its id. Guildora reads the group so the name and the roles are the ones Roblox already has. You do not type a second copy of the rank list by hand unless you want to rename how a role appears.</p>
+    <p>One Roblox group should have one Guildora organization. If you run several groups, each one is its own organization with its own plan, sessions, and permissions. A personal plan on your account does not upgrade those organizations.</p>
+
+    <h2 style="color:#fafafa">2. Decide who can open it</h2>
+    <p>Joining the Roblox group is not the same as opening the staff workspace. In the organization settings, choose how people get in. Open to the group means a member can enter at the member level. A minimum rank, often something like MR and above, keeps the tools to people who already earned that rank in Roblox. Invite-only means you send the invite. Approve-only means a request waits until a staff member accepts it.</p>
+    <p>A new member starts with a small set of permissions: they can view sessions, read the community wall, and use home, profile, and notices. They cannot announce, host, change settings, or promote people. Those actions stay off until a rank bind or an owner grants them. If someone can see host tools and they are only a member, the rank bind is too generous and should be edited.</p>
+
+    <h2 style="color:#fafafa">3. Bind ranks once</h2>
+    <p>Open Ranking and sync the Roblox roles. Each role can keep the permissions that match what that role can already do in the group. A trainee does not need the same switches as a founder. Owners can also pick which roles see which areas, instead of giving every staff role the full sidebar.</p>
+    <p>Auto sync can run when you want the Roblox role list to refresh. If a role is renamed in Roblox, sync again so the bind still points at the right role. Promotions made in Guildora should land on the Roblox role you bound, and the log should show who did it. If a promotion fails, it is usually a permission or a role order problem in the Roblox group, not a missing button.</p>
+
+    <h2 style="color:#fafafa">4. Host a session</h2>
+    <p>Sessions start from the organization. The host, co-host, and the other named roles show with their names and pictures. People on the session can be recorded without turning every attendee into a host. When the session ends, the Discord message can say the session is concluded and then delete itself, so the channel does not fill with dead posts.</p>
+    <p>There is no slash command to start a session. If Discord is linked, the organization pushes the post. That way the session cannot exist in Discord without existing on the staff screen.</p>
+
+    <h2 style="color:#fafafa">5. Connect the Discord bot</h2>
+    <p>The bot is not another Roblox organization. On the organizations page, under Create organization, press Create bot server. In the Discord server, run /connect. Guildora replies with a code only you can see. Paste the whole code. The card then shows the server icon and name.</p>
+    <p>Use the connect symbol on that card when you want the bot to serve an organization. You can do that immediately or leave the bot unlinked until the group is ready. The dashboard for the bot is where channels, modules, and filters are chosen. Session posts use the channel you were in when you ran /connect, unless you pick another saved channel. Run /connect again if the channel list is old.</p>
+    <p>/help lists the commands. Moderation covers ban, unban, kick, timeout, warn, and clearing warnings. Channel tools cover lock, unlock, slowmode, and purge. The bot has to be in the server and above the member for a moderation action to work. A code expires in ten minutes. If it fails, run /connect again and paste the new one.</p>
+
+    <h2 style="color:#fafafa">6. Everyday staff work</h2>
+    <p>Mod calls are for things that happen in game: the person, the reason, and where it happened. Activity is playtime and attendance, not a second copy of the Roblox profile. Rules live on one page so you are not pasting them into a new announcement every week. The mailbox is for notes between people in the organization. Notices are the short posts members are allowed to read.</p>
+    <p>If a screen looks empty, it is usually because that organization has not used it yet. Create the session, write the rule, or sync the ranks. The public site, this guide, and the pricing page are the articles. The workspace after you sign in is the tool, and it is not an ad page.</p>
+  </main>
+  <footer class="footer">
+    <p class="footer-copy">&copy; 2026 Guildora · <a href="/">Home</a> · <a href="/about">About</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+  </footer>
+  <script src="/site-shell.js?v=28"></script>
+</body>
+</html>

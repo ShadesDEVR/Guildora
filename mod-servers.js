@@ -43,6 +43,7 @@
       guildName: row.name,
       sessionChannel: row.sessionChannel || '',
       alertChannel: row.alertChannel || '',
+      webhookUrl: row.webhookUrl || prev.webhookUrl || '',
       sessions: !row.modules || row.modules.sessions !== false,
       hooks: prev.hooks || {}
     })));
@@ -154,24 +155,24 @@
     document.getElementById('bot-edit-filters').innerHTML = filters.map(function (item) {
       return '<label style="display:flex;gap:0.5rem;align-items:center;margin:0.35rem 0"><input type="checkbox" data-bot-filter="' + item[0] + '"' + (row.automod[item[0]] ? ' checked' : '') + '> ' + item[1] + '</label>';
     }).join('');
-    fillSelect('bot-edit-session', [], row.sessionChannel);
-    fillSelect('bot-edit-alert', [], row.alertChannel);
-    document.getElementById('bot-modal-status').textContent = 'Loading channels from Discord…';
+    fillSelect('bot-edit-session', row.channels || [], row.sessionChannel);
+    fillSelect('bot-edit-alert', row.channels || [], row.alertChannel);
+    document.getElementById('bot-modal-status').textContent = (row.channels && row.channels.length) ? '' : 'Loading channels from Discord…';
     overlay(true);
     fetch('/api/bot-action', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action: 'channels', guildId: row.guildId })
     }).then(function (r) { return r.json(); }).then(function (data) {
-      if (!data || !data.ok) {
-        document.getElementById('bot-modal-status').textContent = (data && data.error) || 'Could not list channels. The saved ones still work.';
+      if (!data || !data.ok || !data.channels) {
+        document.getElementById('bot-modal-status').textContent = (row.channels && row.channels.length) ? '' : ((data && data.error) || 'Could not list channels. The saved ones still work.');
         return;
       }
       fillSelect('bot-edit-session', data.channels, row.sessionChannel);
       fillSelect('bot-edit-alert', data.channels, row.alertChannel);
       document.getElementById('bot-modal-status').textContent = '';
     }).catch(function () {
-      document.getElementById('bot-modal-status').textContent = 'Could not list channels. The saved ones still work.';
+      document.getElementById('bot-modal-status').textContent = (row.channels && row.channels.length) ? '' : 'Could not list channels. The saved ones still work.';
     });
   }
   function showOrgs(row) {
@@ -310,6 +311,8 @@
           icon: safeIcon(data.guildIcon),
           sessionChannel: data.channelId || '',
           alertChannel: data.channelId || '',
+          webhookUrl: data.webhookUrl || '',
+          channels: Array.isArray(data.channels) ? data.channels : [],
           linkedBy: data.userTag || '',
           orgId: '',
           orgIds: [],

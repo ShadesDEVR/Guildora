@@ -231,7 +231,7 @@
   function ensureAds() {
     if (document.querySelector('script[src*="/ads.js"]')) return;
     var s = document.createElement('script');
-    s.src = '/ads.js?v=3';
+    s.src = '/ads.js?v=5';
     document.body.appendChild(s);
   }
 
