@@ -4,60 +4,68 @@
   <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bot server</title>
+  <title>Guildora Bot</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=8">
   <style>
-    body { background:#0c0c0f; color:#f4f4f5; }
-    .bot-nav { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.9rem 1.2rem; border-bottom:1px solid rgba(255,255,255,0.08); }
-    .bot-wrap { display:grid; grid-template-columns:280px 1fr; min-height:calc(100vh - 64px); }
-    .bot-side { border-right:1px solid rgba(255,255,255,0.08); padding:1rem; }
-    .bot-main { padding:1.25rem 1.4rem 2.5rem; max-width:860px; }
-    .guild-btn, .mod-card { width:100%; text-align:left; background:#141418; color:#f4f4f5; border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.7rem 0.8rem; margin-bottom:0.5rem; cursor:pointer; display:flex; gap:0.65rem; align-items:center; }
-    .guild-btn.on, .mod-card.on { border-color:#a78bfa; }
-    .mod-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:0.75rem; }
-    .mod-card { display:block; }
-    .mod-card h3 { margin:0 0 0.25rem; font-size:1rem; }
-    .mod-card p { margin:0; color:#a1a1aa; font-size:0.82rem; }
-    .lock { color:#fbbf24; font-size:0.75rem; font-weight:700; }
-    .connect-box, .panel { background:#141418; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:1rem; margin-bottom:1rem; }
-    input, select { background:#0c0c0f; color:#f4f4f5; border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:0.6rem 0.7rem; width:100%; }
-    .row { display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; }
-    .pro-pill { display:inline-block; background:#fbbf24; color:#111; border-radius:999px; font-size:0.72rem; font-weight:800; padding:0.1rem 0.45rem; margin-left:0.35rem; }
-    .face { width:36px; height:36px; border-radius:10px; object-fit:cover; flex:none; background:#7c3aed; display:grid; place-items:center; font-weight:800; }
-    .hero { display:flex; gap:0.9rem; align-items:center; }
-    .hero img, .hero .face { width:64px; height:64px; border-radius:16px; }
-    @media (max-width:800px) { .bot-wrap { grid-template-columns:1fr; } .bot-side { border-right:0; border-bottom:1px solid rgba(255,255,255,0.08); } }
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #07080c; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; }
+    a { color: #93c5fd; }
+    button, input, select, textarea { font-family: inherit; }
+    .top { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); background: #0c0e14; position: sticky; top: 0; z-index: 5; }
+    .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 800; letter-spacing: -0.03em; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .layout { display: grid; grid-template-columns: 250px 230px minmax(0, 1fr); min-height: calc(100vh - 58px); }
+    .servers, .mods { border-right: 1px solid rgba(255,255,255,0.08); padding: 0.85rem; background: #0b0d12; }
+    .stage { padding: 1.2rem 1.4rem 3rem; max-width: 980px; }
+    .kicker { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a; margin: 0 0 0.45rem; }
+    .server, .mod { width: 100%; text-align: left; background: transparent; color: #e4e4e7; border: 1px solid transparent; border-radius: 10px; padding: 0.55rem 0.6rem; margin-bottom: 0.25rem; cursor: pointer; display: flex; gap: 0.55rem; align-items: center; }
+    .server.on, .mod.on { background: #171a22; border-color: rgba(251,191,36,0.35); }
+    .server:hover, .mod:hover { background: #141821; }
+    .face, .hero-face { width: 32px; height: 32px; border-radius: 10px; object-fit: cover; background: #7c3aed; display: grid; place-items: center; font-weight: 800; flex: none; }
+    .hero { display: flex; gap: 0.9rem; align-items: center; background: linear-gradient(180deg, #161a24, #10131a); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1rem; margin-bottom: 0.9rem; }
+    .hero-face { width: 64px; height: 64px; border-radius: 18px; font-size: 1.4rem; }
+    .panel { background: #10131a; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1rem 1.05rem; margin-bottom: 0.85rem; }
+    .panel h3 { margin: 0 0 0.35rem; }
+    .muted { color: #a1a1aa; font-size: 0.88rem; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    label.field { display: block; font-size: 0.8rem; color: #d4d4d8; margin: 0.55rem 0; }
+    input, select, textarea { width: 100%; box-sizing: border-box; background: #0b0d12; color: #f4f4f5; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 0.6rem 0.7rem; }
+    textarea { min-height: 74px; resize: vertical; }
+    .check { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.4rem 0; color: #e4e4e7; }
+    .check input { width: auto; margin-top: 0.2rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .chip { background: #181c27; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 0.28rem 0.55rem; font-size: 0.78rem; color: #d4d4d8; }
+    .row { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+    .pro { background: #fbbf24; color: #111; border-radius: 999px; font-size: 0.68rem; font-weight: 800; padding: 0.08rem 0.4rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.4rem; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .servers, .mods { border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.08); } .grid, .pair { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="bot-nav">
-    <a href="/orgs" style="text-decoration:none;color:inherit;font-weight:800">Bot server</a>
+  <header class="top">
+    <a class="brand" href="/bot" style="text-decoration:none;color:inherit"><img src="logo.png" alt=""> Guildora Bot</a>
     <div class="row">
       <a class="btn btn-ghost" href="/orgs">Organizations</a>
-      <a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1585405480430338101&permissions=1100048591894&scope=bot%20applications.commands" target="_blank" rel="noopener">Invite bot</a>
+      <a class="btn btn-primary" href="https://discord.com/oauth2/authorize?client_id=1585405480430338101&permissions=1100048591894&scope=bot%20applications.commands" target="_blank" rel="noopener">Add to Discord</a>
     </div>
-  </div>
-  <div class="bot-wrap">
-    <aside class="bot-side">
-      <p class="text-muted" style="font-size:0.8rem;margin-top:0">Your bot servers</p>
+  </header>
+  <div class="layout">
+    <aside class="servers">
+      <p class="kicker">Servers</p>
+      <div class="panel" style="padding:0.75rem">
+        <p class="muted" style="margin:0 0 0.55rem">Run <strong>/connect</strong> in Discord, then paste the code.</p>
+        <input id="link-code" placeholder="Code from /connect" autocomplete="off">
+        <button class="btn btn-primary" type="button" id="link-go" style="margin-top:0.45rem;width:100%">Connect server</button>
+        <p id="link-status" class="muted" style="margin:0.45rem 0 0"></p>
+      </div>
       <div id="guild-list"></div>
     </aside>
-    <main class="bot-main">
-      <div class="connect-box" id="connect-box">
-        <h2 style="margin:0 0 0.35rem">Connect with a code</h2>
-        <p class="text-muted" style="margin:0 0 0.75rem">In Discord, run <strong>/connect</strong>. Paste the code. This dashboard is the bot server you own. It is not a Roblox organization. Linked organizations only receive session posts and offline alerts.</p>
-        <div class="row">
-          <input id="link-code" placeholder="Code from /connect" autocomplete="off" style="flex:1;min-width:180px">
-          <button class="btn btn-primary" type="button" id="link-go">Connect</button>
-        </div>
-        <p id="link-status" class="text-muted" style="margin:0.7rem 0 0"></p>
-      </div>
-      <div id="guild-panel"></div>
-    </main>
+    <nav class="mods" id="mod-nav"></nav>
+    <main class="stage" id="guild-panel"></main>
   </div>
   <script src="app.js?v=29"></script>
-  <script src="bot-dashboard.js?v=3"></script>
+  <script src="bot-dashboard.js?v=6"></script>
 </body>
 </html>
