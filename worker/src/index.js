@@ -1,5 +1,5 @@
 /**
- * Guildora API — Cloudflare Worker + KV
+ * Guildora API  -  Cloudflare Worker + KV
  * Rank bot uses Roblox Open Cloud User API keys.
  * Deploy: cd worker && npm install && npx wrangler deploy
  */
@@ -39,6 +39,6 @@ export default {
     }
     // Proxy note: full route table lives on the currently deployed Worker (rank-v2).
     // To update ranking: deploy the fixed index.js from your PC with wrangler.
-    return err("Route handled by previous deploy — run wrangler deploy with fixed worker source from Desktop", 404);
+    return err("Route handled by previous deploy  -  run wrangler deploy with fixed worker source from Desktop", 404);
   },
 };

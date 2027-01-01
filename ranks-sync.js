@@ -1,4 +1,4 @@
-/* ranks-sync.js — live Roblox ranks into promotable list; prune deleted */
+/* ranks-sync.js  -  live Roblox ranks into promotable list; prune deleted */
 (function (w) {
   function isPlaceholderRank(name) {
     var n = String(name || '').toLowerCase().trim();

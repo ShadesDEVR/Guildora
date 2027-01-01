@@ -1,4 +1,4 @@
-/* departments.js — quotas submit/approve/deny + sync */
+/* departments.js  -  quotas submit/approve/deny + sync */
 (function (w) {
   function keyDepts(orgId) { return 'guildora_depts_' + orgId; }
   function keySubs(orgId) { return 'guildora_quota_subs_' + orgId; }

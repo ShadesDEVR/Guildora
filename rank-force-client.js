@@ -1,4 +1,4 @@
-/* rank-force-client.js — always send force:true + rankId on rank calls */
+/* rank-force-client.js  -  always send force:true + rankId on rank calls */
 (function () {
   function wrap() {
     if (window.__rankForceWrapped) return;

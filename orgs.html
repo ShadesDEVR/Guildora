@@ -7,7 +7,7 @@
   <title>Dashboard | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="orbit-theme.css">
   <style>
     .plan-pick { display:flex; flex-direction:column; gap:0.55rem; }
@@ -18,7 +18,7 @@
     }
     .plan-option:hover, .group-option:hover { border-color:rgba(59,130,246,0.5); transform:translateY(-1px); }
     .plan-option.pro { border-color:rgba(59,130,246,0.35); }
-    .plan-option.guild { border-color:rgba(244,63,94,0.4); background:linear-gradient(180deg,#1a0f12,#121212); }
+    .plan-option.guild { border-color:rgba(244,63,94,0.4); background:#1a0f12; }
     .plan-option h3, .group-option h3 { margin:0 0 0.15rem; font-size:0.95rem; }
     .plan-option p, .group-option p { margin:0; font-size:0.78rem; color:#a1a1aa; }
     .group-option.selected { border-color:#3b82f6; background:rgba(59,130,246,0.12); }
@@ -258,7 +258,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="mod-servers.js?v=5"></script>
   <script src="ranks-sync.js?v=3"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
@@ -647,7 +647,7 @@
   function openAppeal(org) {
     appealTarget = org;
     document.getElementById("appeal-org-label").textContent =
-      (org.name || "Organization") + " · " + (org.banReason || "—");
+      (org.name || "Organization") + " · " + (org.banReason || " - ");
     document.getElementById("appeal-msg").value = "";
     document.getElementById("appeal-overlay").classList.add("active");
   }
@@ -962,7 +962,7 @@
     apiSyncOrgsFromServer(user)
       .then(function () { renderOrgs(); })
       .catch(function () {
-        if (st) st.textContent = "Could not reach server — showing local data.";
+        if (st) st.textContent = "Could not reach server  -  showing local data.";
         renderOrgs();
       });
   } else {
@@ -993,7 +993,7 @@
 })();
   </script>
 <script>
-/* STRIP_DASH_NAV — never show Ranking/Appeals on dashboard */
+/* STRIP_DASH_NAV  -  never show Ranking/Appeals on dashboard */
 (function(){
   function strip(){
     var nav = document.getElementById('dash-side-nav') || document.querySelector('.side-nav');
@@ -1012,6 +1012,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=9"></script>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

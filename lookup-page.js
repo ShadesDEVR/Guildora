@@ -1,4 +1,4 @@
-/* lookup-page.js — player audit, logbook, reversible warnings */
+/* lookup-page.js  -  player audit, logbook, reversible warnings */
 (function () {
   if (typeof requireAuth === 'function' && !requireAuth()) return;
   var user = (typeof getUser === 'function' ? getUser() : null) || localStorage.getItem('guildora_user') || 'Staff';
@@ -134,8 +134,8 @@
     var staffBtn = document.getElementById('lk-make-staff');
     if (viewBtn) viewBtn.onclick = function () { giveAccess('viewer'); };
     if (staffBtn) staffBtn.onclick = function () { giveAccess('staff'); };
-    var fps = liveInfo && liveInfo.fps != null ? liveInfo.fps : '—';
-    var ping = liveInfo && liveInfo.ping != null ? liveInfo.ping + ' ms' : '—';
+    var fps = liveInfo && liveInfo.fps != null ? liveInfo.fps : ' - ';
+    var ping = liveInfo && liveInfo.ping != null ? liveInfo.ping + ' ms' : ' - ';
     var place = liveInfo && liveInfo.placeName ? liveInfo.placeName : 'Offline / unknown';
     document.getElementById('lk-conn-stats').innerHTML =
       '<span>Server <b>' + place + '</b></span>' +

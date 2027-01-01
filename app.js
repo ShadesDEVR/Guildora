@@ -81,7 +81,7 @@ async function apiCreateOrg(org) {
     if (!data || data.ok === false) {
       throw new Error((data && data.error) || "Create failed");
     }
-    if (!data.org || !data.org.id) throw new Error("Create failed — no org returned");
+    if (!data.org || !data.org.id) throw new Error("Create failed  -  no org returned");
     return data.org;
   } catch (e) {
     var msg = String((e && e.message) || e || '');
@@ -205,7 +205,7 @@ async function apiDeleteOrg(id) {
   }
 }
 
-/* Guildora core — static frontend, backend later */
+/* Guildora core  -  static frontend, backend later */
 const ADMINS = ['GSDobie', 'bixqen', 'gsdobie', 'Bixqen'];
 const CREATE_LIMITS = { Free: 3, Pro: 5, Premium: 5, 'Guild+': 15, Plus: 15, Ultimate: 30 };
 function normalizeOrgPlan(p) {
@@ -462,7 +462,7 @@ function memberSafePerms() {
 }
 
 function defaultTabAccess(role) {
-  // legacy helper — prefer hasPerm
+  // legacy helper  -  prefer hasPerm
   var map = {
     home: 'view_home', activity: 'view_activity', leaderboard: 'view_leaderboard',
     servers: 'view_servers', sessions: 'view_sessions', users: 'view_users',
@@ -908,12 +908,11 @@ function applyUserTheme() {
     const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
     const isGuild = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
     let theme = (prefs && prefs.theme) || 'default';
-    if (theme === 'white') theme = 'default';
-    if (!isPro && (theme === 'gradient' || theme === 'glass' || theme === 'wave')) theme = 'default';
-    if (!isGuild && theme === 'aura') theme = isPro ? 'gradient' : 'default';
+    if (theme === 'gradient' || theme === 'wave' || theme === 'aura' || theme === 'custom' || theme === 'glass') theme = theme === 'glass' ? 'white' : 'gray';
+    if (theme !== 'white' && theme !== 'gray' && theme !== 'dark' && theme !== 'default') theme = 'default';
 
     const body = document.body;
-    ['theme-default','theme-dark','theme-white','theme-gradient','theme-glass','theme-wave','theme-aura','theme-custom'].forEach(function (c) {
+    ['theme-default','theme-dark','theme-white','theme-gray','theme-gradient','theme-glass','theme-wave','theme-aura','theme-custom'].forEach(function (c) {
       body.classList.remove(c);
     });
     body.classList.add('theme-' + theme);
@@ -959,17 +958,17 @@ function applyUserTheme() {
       body.style.setProperty('background-color', '#05060a', 'important');
       body.style.setProperty('color', '#e2e8f0', 'important');
     } else if (theme === 'gradient') {
-      body.style.setProperty('background', 'linear-gradient(155deg, #0f172a 0%, #1e3a8a 50%, #312e81 100%)', 'important');
+      body.style.setProperty('background', '#0f172a', 'important');
       body.style.setProperty('background-attachment', 'fixed', 'important');
       body.style.setProperty('color', '#e2e8f0', 'important');
     } else if (theme === 'glass') {
       body.style.setProperty('background', '#070a12', 'important');
       body.style.setProperty('color', '#e2e8f0', 'important');
     } else if (theme === 'wave') {
-      body.style.setProperty('background', 'radial-gradient(ellipse at 20% 30%, rgba(59,130,246,0.35), transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(99,102,241,0.3), transparent 45%), #06080f', 'important');
+      body.style.setProperty('background', 'rgba(59,130,246,0.35), rgba(99,102,241,0.3), #06080f', 'important');
       body.style.setProperty('color', '#e2e8f0', 'important');
     } else if (theme === 'aura') {
-      body.style.setProperty('background', 'radial-gradient(circle at 30% 20%, rgba(251,191,36,0.22), transparent 42%), radial-gradient(circle at 75% 75%, rgba(59,130,246,0.25), transparent 45%), #060810', 'important');
+      body.style.setProperty('background', 'rgba(251,191,36,0.22), rgba(59,130,246,0.25), #060810', 'important');
       body.style.setProperty('color', '#e2e8f0', 'important');
     } else {
       body.style.removeProperty('background');
@@ -1064,12 +1063,9 @@ function paintUserSettingsPanel() {
   if (badgeRow) badgeRow.innerHTML = planBadgeHtml(plan, plan !== 'Free') + (perk === 'Pro' ? '<span class="plan-badge pro" title="Pro">Pro</span>' : '');
 
   const themes = [
-    { id: 'default', label: 'Default', need: 'free' },
-    { id: 'dark', label: 'Dark', need: 'free' },
-    { id: 'gradient', label: 'Gradient', need: 'pro' },
-    { id: 'glass', label: 'Glass', need: 'pro' },
-    { id: 'wave', label: 'Wave', need: 'pro' },
-    { id: 'aura', label: 'Aura', need: 'guild' },
+    { id: 'default', label: 'Gray', need: 'free' },
+    { id: 'dark', label: 'Dark gray', need: 'free' },
+    { id: 'white', label: 'White', need: 'free' },
   ];
   const isPro = perk === 'Pro' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(u));
   const isGuild = isPro;
@@ -1693,7 +1689,7 @@ function orgIconHtml(org, size) {
     return '<img src="' + org.iconUrl + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;object-fit:cover">';
   }
   const letter = (org && org.name ? org.name[0] : '?').toUpperCase();
-  return '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff">' + letter + '</div>';
+  return '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:10px;background:#3b82f6;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff">' + letter + '</div>';
 }
 
 /* Modals */
@@ -1910,7 +1906,7 @@ function isPremiumUser(username) {
   return ['gsdobie', 'bixqen'].includes(u);
 }
 function clearThemeClasses() {
-  ['theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-custom'].forEach(c => {
+  ['theme-gradient','theme-glass','theme-wave','theme-aura','theme-dark','theme-white','theme-gray','theme-custom'].forEach(c => {
     document.body.classList.remove(c);
   });
   document.body.style.backgroundImage = '';
@@ -1919,39 +1915,22 @@ function clearThemeClasses() {
   document.body.style.backgroundPosition = '';
   document.body.style.backgroundAttachment = '';
 }
-function paintThemeName(theme, custom) {
+function paintThemeName(theme) {
   clearThemeClasses();
   if (!theme || theme === 'default') return;
+  if (theme === 'gradient' || theme === 'wave' || theme === 'aura' || theme === 'custom') theme = 'gray';
+  if (theme === 'glass') theme = 'white';
   document.body.classList.add('theme-' + theme);
-  if (theme === 'custom' && custom) {
-    document.body.classList.add('theme-custom');
-    if (custom.customImage) {
-      document.body.style.backgroundImage = 'linear-gradient(rgba(6,8,14,0.55), rgba(6,8,14,0.75)), url(' + custom.customImage + ')';
-      document.body.style.backgroundSize = 'cover';
-      document.body.style.backgroundPosition = 'center';
-      document.body.style.backgroundAttachment = 'fixed';
-    } else if (custom.customFrom && custom.customTo) {
-      document.body.style.background = 'linear-gradient(155deg, ' + custom.customFrom + ', ' + custom.customTo + ')';
-    }
-  }
 }
-/** Org-wide theme: Pro/Guild+ only. Affects everyone viewing the org. */
 function applyOrgTheme(org) {
-  const plan = normalizeOrgPlan((org && typeof effectiveOrgPlan === 'function') ? effectiveOrgPlan(org, org.ownerUsername) : ((org && org.plan) || 'Free'));
   const settings = org && org.id ? loadOrgSettings(org.id) : {};
   let theme = settings.theme || 'default';
-  const isPro = plan === 'Premium' || plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
-  const isPlus = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
-  if (!isPro) theme = 'default';
-  if ((theme === 'custom' || theme === 'aura') && !isPlus) theme = isPro ? 'gradient' : 'default';
-  if (['dark','white','gradient','glass','wave'].includes(theme) && !isPro) theme = 'default';
-  paintThemeName(theme, {
-    customFrom: settings.customFrom,
-    customTo: settings.customTo,
-    customImage: settings.customImage
-  });
+  if (theme === 'gradient' || theme === 'wave' || theme === 'aura' || theme === 'custom') theme = 'gray';
+  if (theme === 'glass') theme = 'white';
+  if (theme !== 'white' && theme !== 'gray' && theme !== 'dark' && theme !== 'default') theme = 'default';
+  paintThemeName(theme);
 }
-/** Personal theme: Premium user perk only. Affects only this user (dashboard + override). */
+/** Personal theme. White or gray only. */
 
 
 function isPlatformAdmin(username) {
@@ -2755,7 +2734,7 @@ async function promoteInRoblox(orgId, username, toRank, reason) {
   return { ok: true, queued: true };
 }
 async function executeOrgRank(orgId, payload) {
-  if (!apiEnabled()) throw new Error('API offline — check Worker URL in app.js');
+  if (!apiEnabled()) throw new Error('API offline  -  check Worker URL in app.js');
   const data = await api('/orgs/' + encodeURIComponent(orgId) + '/rank', {
     method: 'POST',
     body: JSON.stringify(payload || {}),

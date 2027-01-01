@@ -88,7 +88,7 @@
     else host.appendChild(ban);
     var keyInput = document.getElementById('rb-apikey');
     if (keyInput) {
-      keyInput.placeholder = 'Optional — paste later to enable auto-rank';
+      keyInput.placeholder = 'Optional  -  paste later to enable auto-rank';
       var prev = keyInput.previousElementSibling;
       if (prev && prev.tagName === 'LABEL' && prev.textContent.indexOf('optional') < 0) {
         prev.innerHTML = 'User Open Cloud API key <span style="color:#a1a1aa;font-weight:500">(optional)</span>';

@@ -7,7 +7,7 @@
   <title>Pricing | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=10">
 <style>
     .pricing-wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
     .pricing-wrap > h1 { text-align:center; font-size:2rem; font-weight:800; margin-bottom:0.35rem; }
@@ -22,7 +22,7 @@
       padding:0.5rem 1.1rem; border-radius:999px; cursor:pointer; font-family:inherit;
     }
     .billing-toggle button.active {
-      background:linear-gradient(135deg,#3b82f6,#6366f1); color:#fff;
+      background:#3b82f6; color:#fff;
     }
     .plan-grid {
       display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;
@@ -35,13 +35,13 @@
     }
     .plan-card.popular {
       border-color:rgba(99,102,241,0.55);
-      background:linear-gradient(180deg,#12122a 0%,#0c0e16 100%);
+      background:#12122a;
       box-shadow:0 0 40px rgba(99,102,241,0.15);
     }
     .plan-card .pop {
       position:absolute; top:1rem; right:1rem;
       font-size:0.65rem; font-weight:800; letter-spacing:0.04em;
-      background:linear-gradient(135deg,#6366f1,#3b82f6); color:#fff;
+      background:#6366f1; color:#fff;
       padding:0.25rem 0.55rem; border-radius:999px;
     }
     .plan-card h2 { font-size:1.25rem; margin-bottom:0.25rem; }
@@ -56,7 +56,7 @@
       color:#fff; background:#2563eb;
     }
     .plan-card .cta.primary {
-      background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff;
+      background:#2563eb; color:#fff;
     }
     .plan-card .cta:hover { filter:brightness(1.08); }
     .plan-card ul { list-style:none; padding:0; margin:0; flex:1; }
@@ -89,7 +89,7 @@
 
   <div class="pricing-wrap">
     <h1>Pricing</h1>
-    <div id="free-mode-banner" class="card" style="display:none;padding:0.75rem 1rem;margin-bottom:1rem;text-align:center;border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">Free mode is ON</strong> — upgrades are free until a platform admin turns it off.</div>
+    <div id="free-mode-banner" class="card" style="display:none;padding:0.75rem 1rem;margin-bottom:1rem;text-align:center;border-color:rgba(74,222,128,0.35)"><strong style="color:#4ade80">Free mode is ON</strong>  -  upgrades are free until a platform admin turns it off.</div>
     <p class="pricing-sub">Your account and your organizations are billed separately. No lifetime unlocks.</p>
 
     <h2 style="margin:0 0 0.75rem;font-size:1.05rem">For you</h2>
@@ -175,7 +175,7 @@
     <p class="footer-copy">&copy; 2026 Guildora · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="index.html">Home</a></p>
   </footer>
 
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script>
     let annual = false;
     let freeMode = false;
@@ -303,6 +303,6 @@
     <p>Ads, when Google is serving them, sit on this page and on the public guide. They are not placed on sign-in, on the organization workspace, or on the bot dashboard. Those screens are tools, and an ad there would sit on a page that is not an article.</p>
     <p>If a charge fails or you need a plan moved, use the account you paid with and the organization name. Platform staff can see accounts and gift a plan when a purchase has to be corrected. Read the <a href="/guide">guide</a> before you buy a larger plan, so you know whether the limit you hit is binds, organizations, or just a permission a member should not have.</p>
   </main>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

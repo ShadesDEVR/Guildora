@@ -36,9 +36,9 @@
     .bg {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(34,211,238,0.28), transparent 55%),
-        radial-gradient(ellipse 60% 45% at 100% 0%, rgba(167,139,250,0.22), transparent 50%),
-        radial-gradient(ellipse 50% 40% at 50% 110%, rgba(244,114,182,0.12), transparent 55%);
+        rgba(34,211,238,0.28),
+        rgba(167,139,250,0.22),
+        rgba(244,114,182,0.12);
       animation: drift 14s ease-in-out infinite alternate;
     }
     @keyframes drift {
@@ -63,7 +63,7 @@
     .brand { text-align: center; flex: 1; min-width: 180px; }
     .brand h1 {
       font-size: clamp(1.55rem, 4.5vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em;
-      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--pink));
+      background: #1c1c1c;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 0 28px rgba(34,211,238,0.25));
       animation: in 0.55s ease;
@@ -108,7 +108,7 @@
     .nav button:hover { color: var(--text); }
     .nav button.active {
       color: #041018;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: #1c1c1c;
       box-shadow: 0 6px 24px rgba(34,211,238,0.25);
     }
 
@@ -134,7 +134,7 @@
     .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin-bottom: 0.75rem; }
     .stat {
       font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: #1c1c1c;
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
 
@@ -154,7 +154,7 @@
     .tile .ico {
       width: 32px; height: 32px; border-radius: 10px; margin-bottom: 0.35rem;
       display: grid; place-items: center; font-size: 1rem;
-      background: linear-gradient(135deg, rgba(34,211,238,0.2), rgba(167,139,250,0.2));
+      background: rgba(34,211,238,0.2);
     }
     .tile h4 { font-size: 0.88rem; font-weight: 700; }
     .tile span { font-size: 0.72rem; color: var(--muted); }
@@ -174,7 +174,7 @@
     .btn:hover { border-color: rgba(34,211,238,0.45); background: rgba(34,211,238,0.08); }
     .btn-primary {
       border: 0; color: #041018; font-weight: 700;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: #1c1c1c;
       box-shadow: 0 6px 22px rgba(34,211,238,0.22);
     }
     .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -212,7 +212,7 @@
     }
     .action-chips button:hover, .action-chips button.on {
       border-color: transparent;
-      background: linear-gradient(135deg, rgba(34,211,238,0.25), rgba(167,139,250,0.25));
+      background: rgba(34,211,238,0.25);
     }
     .action-chips button.warn.on { background: rgba(251,191,36,0.25); }
     .action-chips button.danger.on { background: rgba(248,113,113,0.25); }
@@ -231,7 +231,7 @@
       padding: 2rem 1.5rem;
     }
     .gate h1 { margin-bottom: 0.5rem; font-size: 1.6rem;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: #1c1c1c;
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .gate p { color: var(--muted); margin-bottom: 1.2rem; font-size: 0.9rem; line-height: 1.45; }
@@ -297,8 +297,8 @@
         <div class="hero-grid">
           <div class="card">
             <h3>Hey <span id="greet-name">staff</span></h3>
-            <p id="welcome-line">Everything you need for your community — fast.</p>
-            <div class="stat" id="plan-label">—</div>
+            <p id="welcome-line">Everything you need for your community  -  fast.</p>
+            <div class="stat" id="plan-label"> - </div>
             <div style="font-size:0.72rem;color:var(--muted);margin-top:0.15rem">Plan</div>
             <div class="btn-row" style="margin-top:0.9rem">
               <button type="button" class="btn btn-primary" data-goto="mod">Moderate someone</button>
@@ -394,7 +394,7 @@
       <section class="panel" id="tab-domain">
         <div class="card">
           <h3>Custom staff subdomain</h3>
-          <p>Point your own domain at this hub — e.g. <code style="color:var(--accent)">staffhub.aquaspringslake.xyz</code></p>
+          <p>Point your own domain at this hub  -  e.g. <code style="color:var(--accent)">staffhub.aquaspringslake.xyz</code></p>
           <div class="field">
             <label>Staff hub hostname (no https://)</label>
             <input id="dom-host" placeholder="staffhub.aquaspringslake.xyz">
@@ -440,7 +440,7 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="avatars.js?v=2"></script>
   <script src="departments.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
@@ -692,7 +692,7 @@
     if (!rank) { msg.className = 'msg err'; msg.textContent = 'Enter exact rank name.'; return; }
     msg.className = 'msg'; msg.textContent = 'Ranking…';
     try {
-      if (typeof executeOrgRank !== 'function') throw new Error('Rank API missing — redeploy worker + hard refresh');
+      if (typeof executeOrgRank !== 'function') throw new Error('Rank API missing  -  redeploy worker + hard refresh');
       var bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
       var r = await executeOrgRank(org.id, {
         username: u, toRank: rank, force: true,
@@ -758,6 +758,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=9"></script>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

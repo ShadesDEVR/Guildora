@@ -1,4 +1,4 @@
-/* sessions-pfp.js — upgrade checks to show grader Roblox PFP */
+/* sessions-pfp.js  -  upgrade checks to show grader Roblox PFP */
 (function () {
   var cache = {};
   function resolve(name) {

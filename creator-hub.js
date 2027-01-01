@@ -163,7 +163,7 @@
     var linkFields = LINKS.map(function (key) {
       return '<label>' + key + '</label><input class="field" data-link="' + key + '" value="' + esc((p.links || {})[key] || '') + '">';
     }).join('');
-    box.innerHTML = '<div class="panel"><div class="banner" style="background:' + esc(p.banner || 'linear-gradient(90deg,#1d4ed8,#fbbf24)') + '"></div><div class="body">' +
+    box.innerHTML = '<div class="panel"><div class="banner" style="background:' + esc(p.banner || '#1d4ed8') + '"></div><div class="body">' +
       '<h2 style="margin:0.4rem 0">@' + esc(me) + '</h2>' + badgeHtml(p.badges) +
       '<label>Display name</label><input class="field" id="pf-display" value="' + esc(p.display || me) + '">' +
       '<label>Pronouns</label><input class="field" id="pf-pronouns" value="' + esc(p.pronouns || '') + '">' +
@@ -347,7 +347,7 @@
         return '<button class="btn btn-ghost" type="button" data-badge="' + b[0] + '">' + b[1] + '</button>';
       }).join('') + '<button class="btn btn-danger" type="button" id="person-ban">' + (banned(name) ? 'Unban' : 'Ban') + '</button></div>';
     }
-    document.getElementById('people').innerHTML = '<div class="card" style="width:100%"><div class="banner" style="background:' + esc(p.banner || 'linear-gradient(90deg,#1d4ed8,#fbbf24)') + '"></div><div class="body"><h2 style="margin:0.3rem 0">@' + esc(p.username) + '</h2><div>' + esc(p.display || '') + (p.pronouns && !lock ? ' · ' + esc(p.pronouns) : '') + '</div>' + badgeHtml(p.badges) +
+    document.getElementById('people').innerHTML = '<div class="card" style="width:100%"><div class="banner" style="background:' + esc(p.banner || '#1d4ed8') + '"></div><div class="body"><h2 style="margin:0.3rem 0">@' + esc(p.username) + '</h2><div>' + esc(p.display || '') + (p.pronouns && !lock ? ' · ' + esc(p.pronouns) : '') + '</div>' + badgeHtml(p.badges) +
       (banned(name) ? '<p>Banned</p>' : '') +
       (lock ? '<p class="muted">This account is private.</p>' : '<p>' + esc(p.bio || '') + '</p><div class="links">' + links + '</div>') +
       tools + '<div class="row-actions"><button class="btn btn-ghost" type="button" id="person-dm">Message</button><button class="btn btn-ghost" type="button" id="person-back">Back</button></div></div></div>';

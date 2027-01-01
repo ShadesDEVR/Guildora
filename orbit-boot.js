@@ -1,4 +1,4 @@
-/* Light Guildora polish — inspired by modern UIs, keep each page unique */
+/* Light Guildora polish  -  inspired by modern UIs, keep each page unique */
 (function () {
   function page() {
     return ((location.pathname || '').split('/').pop() || '').split('?')[0].toLowerCase();

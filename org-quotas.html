@@ -7,7 +7,7 @@
   <title>Quotas | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=15">
   <style>
@@ -17,7 +17,7 @@
     .q-card .sub{font-size:0.8rem;color:#a1a1aa;margin-bottom:0.5rem}
     .q-card .val{font-size:1.6rem;font-weight:800}
     .q-bar{height:8px;border-radius:99px;background:rgba(255,255,255,0.06);overflow:hidden;margin-top:0.5rem}
-    .q-bar>span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22d3ee);border-radius:99px}
+    .q-bar>span{display:block;height:100%;background:#3b82f6;border-radius:99px}
     .q-panel{background:#121212;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:1.15rem;margin-bottom:1rem}
     .q-panel h3{margin:0 0 0.75rem;font-size:1rem}
     .q-row{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end}
@@ -59,7 +59,7 @@
 
       <div class="q-panel">
         <h3>Submit progress</h3>
-        <p class="text-muted" style="font-size:0.85rem;margin:0 0 0.75rem">Only departments you’re in (plus General). Owners approve or deny — you’ll get a mailbox notice.</p>
+        <p class="text-muted" style="font-size:0.85rem;margin:0 0 0.75rem">Only departments you’re in (plus General). Owners approve or deny  -  you’ll get a mailbox notice.</p>
         <div class="q-row">
           <div class="f"><label>Department</label><select id="sub-dept"></select></div>
           <div class="f"><label>Amount</label><input type="number" id="sub-amt" min="0.5" step="0.5" value="1"></div>
@@ -80,7 +80,7 @@
       </div>
     </main>
   </div>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="departments.js?v=1"></script>
   <script src="avatars.js?v=2"></script>
   <script src="nav-guard.js?v=55"></script>
@@ -193,7 +193,7 @@
           source: 'manual'
         });
         msg.style.color = '#4ade80';
-        msg.textContent = 'Submitted — waiting for approval. You’ll get mail when reviewed.';
+        msg.textContent = 'Submitted  -  waiting for approval. You’ll get mail when reviewed.';
         paintMine(); paintReview();
       } catch (e) {
         msg.style.color = '#f87171';
@@ -212,6 +212,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=9"></script>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

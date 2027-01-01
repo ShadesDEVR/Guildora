@@ -1,4 +1,4 @@
-/* Guildora workspace — inspired by modern dashboards, not a clone */
+/* Guildora workspace  -  inspired by modern dashboards, not a clone */
 :root {
   --g-bg: #0a0b10;
   --g-panel: #12141c;
@@ -167,7 +167,7 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 }
 .org-workspace .side-item { gap: 0.65rem !important; }
 
-/* Appeals / filter pills — not browser-white */
+/* Appeals / filter pills  -  not browser-white */
 .pill-tabs {
   display: flex;
   gap: 0.4rem;
@@ -221,12 +221,12 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 .org-workspace .stat-card {
   border-radius: 16px !important;
   border: 1px solid rgba(255,255,255,0.08) !important;
-  background: linear-gradient(160deg, #312e81, #0f172a 72%) !important;
+  background: #312e81 !important;
   min-height: 92px;
 }
-.org-workspace .stat-card:nth-child(2) { background: linear-gradient(160deg, #134e4a, #0f172a 74%) !important; }
-.org-workspace .stat-card:nth-child(3) { background: linear-gradient(160deg, #1e3a8a, #0f172a 74%) !important; }
-.org-workspace .stat-card:nth-child(4) { background: linear-gradient(160deg, #4c1d95, #1e1b4b 74%) !important; }
+.org-workspace .stat-card:nth-child(2) { background: #134e4a !important; }
+.org-workspace .stat-card:nth-child(3) { background: #1e3a8a !important; }
+.org-workspace .stat-card:nth-child(4) { background: #4c1d95 !important; }
 .org-workspace .stat-card .value,
 .org-workspace .stat-card .value.yellow { color: #fff !important; }
 .org-workspace .home-hero h1 { letter-spacing: -0.03em; }
@@ -281,12 +281,12 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 .org-empty p { color: var(--g-muted); font-size: 0.88rem; margin: 0 0 1rem; }
 
 .org-workspace .side-item.active {
-  background: linear-gradient(90deg, rgba(56,189,248,0.2), rgba(59,130,246,0.06)) !important;
+  background: rgba(56,189,248,0.2) !important;
   color: #e0f2fe !important;
   box-shadow: inset 2px 0 0 #38bdf8;
 }
 .org-workspace .sidebar {
-  background: linear-gradient(180deg, #10131c 0%, #0b0d14 100%) !important;
+  background: #10131c !important;
   width: 208px !important;
 }
 .org-workspace .sidebar .logo-img {
@@ -309,7 +309,7 @@ html, body { background: var(--g-bg) !important; color: var(--g-text) !important
 }
 .org-workspace .btn-primary,
 .org-workspace .btn-cyan {
-  background: linear-gradient(180deg, #38bdf8, #2563eb) !important;
+  background: #38bdf8 !important;
   color: #fff !important;
   border: none !important;
 }

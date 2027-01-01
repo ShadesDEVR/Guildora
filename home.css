@@ -1,7 +1,7 @@
 body.home {
   background:
-    radial-gradient(720px 380px at 80% 8%, rgba(56, 189, 248, 0.16), transparent 60%),
-    radial-gradient(640px 360px at 8% 0%, rgba(99, 102, 241, 0.2), transparent 55%),
+    rgba(56, 189, 248, 0.16),
+    rgba(99, 102, 241, 0.2),
     #05060a;
   color: #f4f4f5;
 }
@@ -27,7 +27,7 @@ body.home .nav {
   line-height: 1.02; letter-spacing: -0.045em; font-weight: 800;
 }
 .split h1 span {
-  background: linear-gradient(90deg, #93c5fd, #c4b5fd);
+  background: #93c5fd;
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .split .lead { color: #a1a1aa; font-size: 1rem; margin: 0 0 1.1rem; max-width: 36ch; }
@@ -49,9 +49,9 @@ body.home .nav {
 .win-wallpaper {
   height: 430px;
   background:
-    radial-gradient(420px 220px at 20% 20%, rgba(56,189,248,0.55), transparent 60%),
-    radial-gradient(380px 240px at 80% 70%, rgba(99,102,241,0.55), transparent 62%),
-    linear-gradient(160deg, #0ea5e9, #1e1b4b 55%, #312e81);
+    rgba(56,189,248,0.55),
+    rgba(99,102,241,0.55),
+    #0ea5e9;
   padding: 18px 18px 8px;
 }
 .browser {
@@ -91,7 +91,7 @@ body.home .nav {
 }
 .side button.on { background: #27272a; color: #fff; }
 .side svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; flex: none; }
-.desk-main { padding: 0.55rem 0.6rem; background: radial-gradient(280px 120px at 80% 0%, rgba(88,28,135,0.35), transparent 70%); overflow: hidden; }
+.desk-main { padding: 0.55rem 0.6rem; background: rgba(88,28,135,0.35); overflow: hidden; }
 .who { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; }
 .who img, .who .av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #27272a; }
 .who .av { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.68rem; }
@@ -102,9 +102,9 @@ body.home .nav {
 .stat small { display: block; color: #e4e4e7; font-size: 0.55rem; letter-spacing: 0.05em; font-weight: 700; }
 .stat b { display: block; margin-top: 0.15rem; font-size: 0.95rem; }
 .stat span { color: #a1a1aa; font-size: 0.58rem; }
-.s1 { background: linear-gradient(160deg, #4c1d95, #1e1b4b 70%); }
-.s2 { background: linear-gradient(160deg, #134e4a, #0f172a 72%); }
-.s3 { background: linear-gradient(160deg, #1e3a8a, #0f172a 72%); }
+.s1 { background: #4c1d95; }
+.s2 { background: #134e4a; }
+.s3 { background: #1e3a8a; }
 .list { margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.22rem; }
 .list div {
   display: flex; justify-content: space-between; align-items: center;
@@ -129,7 +129,7 @@ body.home .nav {
 
 .iphone {
   position: absolute; right: 8px; bottom: 28px; width: 196px; height: 400px;
-  background: linear-gradient(160deg, #6b6b70, #2a2a2e 40%, #1a1a1c);
+  background: #6b6b70;
   border-radius: 36px; padding: 7px;
   box-shadow: 0 22px 50px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.25);
 }
@@ -153,7 +153,7 @@ body.home .nav {
   margin: 8px 10px 0; background: #18181b; border-radius: 999px;
   text-align: center; font-size: 0.62rem; color: #e4e4e7; padding: 0.28rem 0.4rem;
 }
-.ip-app { padding: 0.55rem 0.6rem 0.4rem; flex: 1; background: radial-gradient(180px 90px at 80% 0%, rgba(127,29,29,0.45), transparent 70%); }
+.ip-app { padding: 0.55rem 0.6rem 0.4rem; flex: 1; background: rgba(127,29,29,0.45); }
 .ip-app h3 { margin: 0 0 0.4rem; font-size: 0.95rem; }
 .chip {
   display: flex; justify-content: space-between; align-items: center;

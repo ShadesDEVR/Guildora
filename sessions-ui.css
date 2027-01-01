@@ -1,4 +1,4 @@
-/* Guildora Sessions — BloxCord HQ */
+/* Guildora Sessions  -  BloxCord HQ */
 .sess-main { max-width: 1120px; padding-bottom: 3rem; }
 .sess-title {
   font-size: 1.5rem; font-weight: 700; margin: 0;
@@ -36,20 +36,20 @@
 }
 .btn-sess:active { transform: scale(0.98); }
 .btn-sess.primary {
-  background: linear-gradient(180deg, #4f6ef7 0%, #3b5bdb 100%) !important;
+  background: #4f6ef7 !important;
   border-color: transparent !important; color: #fff !important;
   box-shadow: 0 4px 14px rgba(59,91,219,0.35);
 }
 .btn-sess.primary:hover {
-  background: linear-gradient(180deg, #5b7aff 0%, #4563e8 100%) !important;
+  background: #5b7aff !important;
   filter: none; box-shadow: 0 6px 18px rgba(59,91,219,0.45);
 }
 .btn-sess.danger {
-  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%) !important;
+  background: #f43f5e !important;
   border-color: transparent !important; color: #fff !important;
   box-shadow: 0 4px 14px rgba(225,29,72,0.3);
 }
-.btn-sess.danger:hover { background: linear-gradient(180deg, #fb7185 0%, #f43f5e 100%) !important; }
+.btn-sess.danger:hover { background: #fb7185 !important; }
 .btn-sess.ghost { background: transparent !important; border-color: rgba(148,163,184,0.2) !important; }
 .btn-sess.ghost:hover { background: rgba(255,255,255,0.05) !important; }
 .btn-sess.sm { padding: 0.4rem 0.75rem !important; font-size: 0.8rem !important; }
@@ -81,7 +81,7 @@
 @media (max-width: 960px) { .sess-cal { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .sess-cal { grid-template-columns: 1fr; } }
 .cal-day {
-  background: linear-gradient(180deg, #151a27 0%, #11151f 100%);
+  background: #151a27;
   border: 1px solid rgba(255,255,255,0.06);
   border-radius: 16px; padding: 0.75rem 0.6rem 0.65rem; min-height: 175px;
 }
@@ -99,22 +99,22 @@
 .cal-slot:hover { border-color: rgba(79,110,247,0.45); border-style: solid; color: #e2e8f0; background: rgba(79,110,247,0.08); }
 .cal-slot.live {
   border-style: solid; border-color: rgba(34,197,94,0.4);
-  background: linear-gradient(135deg, rgba(34,197,94,0.18), rgba(16,185,129,0.1)); color: #bbf7d0;
+  background: rgba(34,197,94,0.18); color: #bbf7d0;
 }
 .cal-slot.upcoming {
   border-style: solid; border-color: rgba(56,189,248,0.35);
-  background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(14,165,233,0.08)); color: #bae6fd;
+  background: rgba(56,189,248,0.15); color: #bae6fd;
 }
 .cal-slot.reserved {
   border-style: solid; border-color: rgba(167,139,250,0.4);
-  background: linear-gradient(135deg, rgba(167,139,250,0.16), rgba(139,92,246,0.08)); color: #ddd6fe;
+  background: rgba(167,139,250,0.16); color: #ddd6fe;
 }
 .cal-slot.ended { opacity: 0.4; border-style: solid; }
 .cal-slot.quiet { opacity: 0.4; pointer-events: none; cursor: default; }
 
 .live-strip {
   margin-top: 1.35rem;
-  background: linear-gradient(180deg, #151a27 0%, #11151f 100%);
+  background: #151a27;
   border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1.05rem 1.15rem;
 }
 .live-strip-head { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #f1f5f9; margin-bottom: 0.75rem; font-size: 0.95rem; }
@@ -130,13 +130,13 @@
 .host-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.35rem; }
 @media (max-width: 640px) { .host-grid { grid-template-columns: 1fr; } }
 .host-card {
-  background: linear-gradient(180deg, #151a27 0%, #11151f 100%);
+  background: #151a27;
   border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.15rem 1.2rem; cursor: pointer;
 }
 .host-card:hover { border-color: rgba(79,110,247,0.4); }
 .host-card.selected {
   border-color: rgba(79,110,247,0.55);
-  background: linear-gradient(180deg, rgba(79,110,247,0.12) 0%, rgba(59,91,219,0.06) 100%);
+  background: rgba(79,110,247,0.12);
 }
 .host-card-title { font-weight: 700; color: #f1f5f9; margin-bottom: 0.3rem; font-size: 0.95rem; }
 .host-card-sub { font-size: 0.82rem; color: #94a3b8; font-weight: 500; }
@@ -154,7 +154,7 @@
 .role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
 @media (max-width: 800px) { .role-grid { grid-template-columns: 1fr; } }
 .role-box {
-  background: linear-gradient(180deg, #151a27 0%, #11151f 100%);
+  background: #151a27;
   border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 0.85rem;
 }
 .role-head { font-weight: 600; color: #cbd5e1; font-size: 0.85rem; margin-bottom: 0.5rem; }
@@ -286,7 +286,7 @@
 }
 .overlay.active { display: flex; }
 .modal {
-  background: linear-gradient(180deg, #1a1f2e 0%, #12151e 100%);
+  background: #1a1f2e;
   border: 1px solid rgba(255,255,255,0.1); border-radius: 18px;
   padding: 1.35rem 1.4rem; width: 100%; max-width: 420px;
   box-shadow: 0 28px 90px rgba(0,0,0,0.55);

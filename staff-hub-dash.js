@@ -1,4 +1,4 @@
-/* staff-hub-dash.js — Staff Hub button on My Organizations */
+/* staff-hub-dash.js  -  Staff Hub button on My Organizations */
 (function () {
   function inject() {
     if (typeof window.openStaffHub !== 'function') {

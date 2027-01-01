@@ -1,4 +1,4 @@
-/* staff-hub-fix.js — fix broken arrow text + Roblox avatar on hub */
+/* staff-hub-fix.js  -  fix broken arrow text + Roblox avatar on hub */
 (function () {
   if (((location.pathname || '') + location.href).indexOf('staff-hub') < 0) return;
   function fix() {

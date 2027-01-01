@@ -7,7 +7,7 @@
   <title>Settings | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=10">
   <style>
     .us-page { max-width: 520px; margin: 0 auto; padding: 5.5rem 1.25rem 3rem; position: relative; z-index: 1; }
     .us-card {
@@ -64,13 +64,13 @@
 
     <div class="us-card">
       <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Your theme</h3>
-      <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.75rem">Only affects you. Dark & White for everyone. Gradient / Glass / Wave need Pro. Aura needs Guild+.</p>
+      <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.75rem">White, gray, or dark gray. Flat colors only.</p>
       <div class="us-themes" id="us-themes"></div>
     </div>
 
     <div class="us-card">
       <h3 style="margin-bottom:0.65rem;font-size:0.95rem">Cursor</h3>
-      <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.75rem">Blue, yellow, or white. Gradient needs Pro.</p>
+      <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.75rem">White, gray, or black.</p>
       <div class="us-themes" id="us-cursors"></div>
     </div>
 
@@ -83,7 +83,7 @@
           <span class="slider"></span>
         </span>
       </label>
-      <p class="text-muted" style="font-size:0.78rem;margin:0">Pro = silver nameplate. Guild+ = gold nameplate. Does nothing if you have no plan.</p>
+      <p class="text-muted" style="font-size:0.78rem;margin:0">Premium, Guild Plus, and Ultimate show a gray plaque by your name.</p>
     </div>
 
     <div class="us-card" style="display:flex;gap:0.5rem;flex-wrap:wrap">
@@ -94,8 +94,8 @@
   </div>
 
   
-  <script src="app.js?v=29"></script>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="app.js?v=30"></script>
+  <script src="/site-shell.js?v=30"></script>
   <script>
     if (typeof requireAuth === 'function' && !requireAuth()) {}
     const user = typeof getUser === 'function' ? getUser() : localStorage.getItem('guildora_user');
@@ -128,12 +128,9 @@
       const isPro = plan === 'Pro' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate' || plan === 'Premium';
       const isGuild = plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
       const themes = [
-        { id: 'default', label: 'Default', need: 'free' },
-        { id: 'dark', label: 'Dark', need: 'free' },
-        { id: 'gradient', label: 'Gradient', need: 'pro' },
-        { id: 'glass', label: 'Glass', need: 'pro' },
-        { id: 'wave', label: 'Wave', need: 'pro' },
-        { id: 'aura', label: 'Aura', need: 'guild' },
+        { id: 'default', label: 'Gray', need: 'free' },
+        { id: 'dark', label: 'Dark gray', need: 'free' },
+        { id: 'white', label: 'White', need: 'free' }
       ];
       const box = document.getElementById('us-themes');
       box.innerHTML = themes.map(function (t) {
@@ -184,10 +181,9 @@
 
       if (typeof applyUserTheme === 'function') applyUserTheme();
       var cursors = [
-        { id: 'blue', label: 'Blue' },
-        { id: 'yellow', label: 'Yellow' },
         { id: 'white', label: 'White' },
-        { id: 'gradient', label: 'Gradient', pro: true }
+        { id: 'gray', label: 'Gray' },
+        { id: 'black', label: 'Black' }
       ];
       var chosen = typeof guildoraCursorChoice === 'function' ? guildoraCursorChoice() : 'blue';
       var cbox = document.getElementById('us-cursors');

@@ -32,7 +32,7 @@
       el.id = 'g-platform-banner';
       document.body.appendChild(el);
     }
-    el.textContent = (a.title ? a.title + ' — ' : 'Guildora — ') + (a.text || '');
+    el.textContent = (a.title ? a.title + '  -  ' : 'Guildora  -  ') + (a.text || '');
   }
 
   function esc(s) {

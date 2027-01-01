@@ -1,4 +1,4 @@
-/* rank-execute-fix.js — harden executeOrgRank with rankbot key */
+/* rank-execute-fix.js  -  harden executeOrgRank with rankbot key */
 (function () {
   var _orig = typeof executeOrgRank === 'function' ? executeOrgRank : null;
   window.executeOrgRank = async function (orgId, payload) {

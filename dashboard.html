@@ -7,7 +7,7 @@
   <title>Dashboard | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="orbit-theme.css">
   <style>
     .plan-pick { display:flex; flex-direction:column; gap:0.55rem; }
@@ -18,7 +18,7 @@
     }
     .plan-option:hover, .group-option:hover { border-color:rgba(59,130,246,0.5); transform:translateY(-1px); }
     .plan-option.pro { border-color:rgba(59,130,246,0.35); }
-    .plan-option.guild { border-color:rgba(244,63,94,0.4); background:linear-gradient(180deg,#1a0f12,#121212); }
+    .plan-option.guild { border-color:rgba(244,63,94,0.4); background:#1a0f12; }
     .plan-option h3, .group-option h3 { margin:0 0 0.15rem; font-size:0.95rem; }
     .plan-option p, .group-option p { margin:0; font-size:0.78rem; color:#a1a1aa; }
     .group-option.selected { border-color:#3b82f6; background:rgba(59,130,246,0.12); }
@@ -36,7 +36,7 @@
       gap: 1rem;
     }
     .org-tile { grid-column: span 4; }
-    .org-tile.featured { grid-column: span 8; min-height: 300px; background: linear-gradient(145deg, #1c2140, #0c0e14 62%); }
+    .org-tile.featured { grid-column: span 8; min-height: 300px; background: #1c2140; }
     .org-tile-new { grid-column: span 4; }
     .org-tile-new:only-child { grid-column: span 6; min-height: 280px; }
     @media (max-width: 980px) {
@@ -49,7 +49,7 @@
       min-height: 240px;
       border-radius: 22px;
       border: 1px solid rgba(255,255,255,0.08);
-      background: linear-gradient(180deg, #161822, #0c0e14);
+      background: #161822;
       padding: 1.2rem;
       display: flex;
       flex-direction: column;
@@ -156,7 +156,7 @@
     <div class="modal" id="create-modal"></div>
   </div>
 
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="dashboard-nav-fix.js?v=2"></script>
   <script src="nav-icons-fix.js?v=2"></script>
   <script>
@@ -275,7 +275,7 @@
       var icon = typeof orgIconHtml === "function" ? orgIconHtml(org, idx === 0 ? 84 : 64) : "";
       var sub = banned
         ? '<span style="color:#f87171">Banned / removed</span>'
-        : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || "—") + " · " + (org.plan || "Free");
+        : (org.groupName ? org.groupName + " · " : "") + "Group " + (org.groupId || " - ") + " · " + (org.plan || "Free");
       var staffPlan = typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org, user) : (org.plan || '');
       var staff = (banned || !(staffPlan === 'Guild+' || staffPlan === 'Plus' || staffPlan === 'Ultimate' || (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user))))
         ? ''
@@ -344,7 +344,7 @@
   function openAppeal(org) {
     appealTarget = org;
     document.getElementById("appeal-org-label").textContent =
-      (org.name || "Organization") + " · " + (org.banReason || "—");
+      (org.name || "Organization") + " · " + (org.banReason || " - ");
     document.getElementById("appeal-msg").value = "";
     document.getElementById("appeal-overlay").classList.add("active");
   }
@@ -578,7 +578,7 @@
     apiSyncOrgsFromServer(user)
       .then(function () { renderOrgs(); })
       .catch(function () {
-        if (st) st.textContent = "Could not reach server — showing local data.";
+        if (st) st.textContent = "Could not reach server  -  showing local data.";
         renderOrgs();
       });
   } else {
@@ -587,7 +587,7 @@
 })();
   </script>
 <script>
-/* STRIP_DASH_NAV — never show Ranking/Appeals on dashboard */
+/* STRIP_DASH_NAV  -  never show Ranking/Appeals on dashboard */
 (function(){
   function strip(){
     var nav = document.getElementById('dash-side-nav') || document.querySelector('.side-nav');
@@ -606,6 +606,6 @@
 </script>
 
   <script src="guildora-assistant.js?v=9"></script>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

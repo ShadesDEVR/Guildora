@@ -151,7 +151,7 @@
     var sorted = binds.slice().sort(function (a, b) { return Number(b.rank) - Number(a.rank); });
     box.innerHTML = sorted.map(function (b) {
       var role = roles.find(function (r) { return r.id === b.role; });
-      return '<div class="bind-row"><div style="font-weight:700">#' + b.rank + '</div><div>' + (b.name || '—') +
+      return '<div class="bind-row"><div style="font-weight:700">#' + b.rank + '</div><div>' + (b.name || ' - ') +
         '</div><div style="color:#94a3b8">' + ((role && role.name) || b.role) + '</div>' +
         (canEdit ? '<button type="button" class="btn btn-ghost bind-del" data-rank="' + b.rank +
           '" style="padding:0.25rem 0.4rem;color:#f87171">×</button>' : '<span></span>') + '</div>';

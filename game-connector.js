@@ -1,4 +1,4 @@
-/* game-connector.js — polished in-game Lua builder + live server helpers */
+/* game-connector.js  -  polished in-game Lua builder + live server helpers */
 (function () {
   function apiBase() {
     try {

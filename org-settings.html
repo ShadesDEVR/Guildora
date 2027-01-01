@@ -7,7 +7,7 @@
   <title>Settings | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=26">
   <style>
@@ -272,12 +272,11 @@
           <div class="set-panel" id="panel-theme">
             <div class="set-card">
               <h2>Theme</h2>
-              <p class="sub">Workspace theme for everyone in this org (Pro / Guild+ for extras).</p>
+              <p class="sub">Workspace theme for everyone in this org. White or gray only.</p>
               <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem">
-                <button type="button" class="btn btn-ghost theme-pick" data-theme="default">Default</button>
-                <button type="button" class="btn btn-ghost theme-pick" data-theme="dark">Dark</button>
-                <button type="button" class="btn btn-ghost theme-pick" data-theme="glass">Glass</button>
-                <button type="button" class="btn btn-ghost theme-pick" data-theme="gradient">Gradient</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="default">Gray</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="dark">Dark gray</button>
+                <button type="button" class="btn btn-ghost theme-pick" data-theme="white">White</button>
               </div>
               <p class="text-muted" style="font-size:0.85rem">Current: <strong id="theme-current">default</strong></p>
               <button class="btn btn-cyan" type="button" id="btn-save-theme">Save theme</button>
@@ -395,7 +394,7 @@
     </main>
   </div>
 
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="ranks-sync.js?v=4"></script>
   <script>
     (function () {
@@ -859,7 +858,7 @@
     };
 
 
-    // Rank bot — native handlers (backup if settings-rankbot.js is cached)
+    // Rank bot  -  native handlers (backup if settings-rankbot.js is cached)
     (function () {
       var en = document.getElementById('rb-enabled');
       var bot = typeof loadRankBotSettings === 'function' ? loadRankBotSettings(org.id) : {};
@@ -875,7 +874,7 @@
         if (b.enabled && (b.apiKey || b.openCloudKey) && b.groupId)
           st.innerHTML = '<span style="color:#4ade80">● Rank bot ON</span> · Group ' + b.groupId;
         else if (b.enabled)
-          st.innerHTML = '<span style="color:#fbbf24">● ON — add API key</span>';
+          st.innerHTML = '<span style="color:#fbbf24">● ON  -  add API key</span>';
         else
           st.innerHTML = '<span style="color:#f87171">● Rank bot OFF</span>';
       }
@@ -1011,6 +1010,6 @@
     })();
   </script>
 
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

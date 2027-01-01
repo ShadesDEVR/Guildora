@@ -16,10 +16,17 @@
   }
   function planPro() {
     var user = typeof getUser === 'function' ? getUser() : '';
-    var acct = typeof getAccountPlan === 'function' ? getAccountPlan(user) : { plan: 'Free' };
-    var plan = acct && acct.plan;
     if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return true;
-    return plan === 'Pro' || plan === 'Premium' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
+    if (typeof isPremiumUser === 'function' && isPremiumUser(user)) return true;
+    var acct = typeof getAccountPlan === 'function' ? getAccountPlan(user) : { plan: 'Free' };
+    var plan = typeof normalizeOrgPlan === 'function' ? normalizeOrgPlan(acct && acct.plan) : (acct && acct.plan);
+    if (plan === 'Premium' || plan === 'Guild+' || plan === 'Ultimate') return true;
+    var rows = typeof loadPlatformOrgs === 'function' ? (loadPlatformOrgs() || []) : [];
+    return rows.some(function (org) {
+      if (!org || String(org.ownerUsername || '').toLowerCase() !== String(user || '').toLowerCase()) return false;
+      var p = typeof normalizeOrgPlan === 'function' ? normalizeOrgPlan(org.plan) : org.plan;
+      return p === 'Premium' || p === 'Guild+' || p === 'Ultimate';
+    });
   }
   function idsOf(row) {
     var ids = Array.isArray(row.orgIds) ? row.orgIds.filter(Boolean).map(String) : [];

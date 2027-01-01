@@ -1,4 +1,4 @@
-/* settings-departments.js — owner manages departments + member assignments */
+/* settings-departments.js  -  owner manages departments + member assignments */
 (function () {
   function isSettings() {
     return ((location.pathname || '') + location.href).toLowerCase().indexOf('org-settings') !== -1;

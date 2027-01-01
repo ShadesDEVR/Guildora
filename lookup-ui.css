@@ -2,13 +2,13 @@
 .lookup-main { max-width: 1100px; }
 .lookup-grid { display: grid; grid-template-columns: 320px 1fr; gap: 0.85rem; align-items: start; }
 @media (max-width: 860px) { .lookup-grid { grid-template-columns: 1fr; } }
-.lk-panel { background: linear-gradient(180deg, #141924 0%, #0f131b 100%); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1rem 1.1rem; }
+.lk-panel { background: #141924; border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1rem 1.1rem; }
 .lk-search-row { display: flex; gap: 0.45rem; margin-bottom: 0.9rem; }
 .lk-search-row input { flex: 1; padding: 0.55rem 0.8rem; border-radius: 11px; border: 1px solid rgba(255,255,255,0.1); background: #0a0d14; color: #f1f5f9; font: 500 0.88rem Inter, system-ui, sans-serif; outline: none; }
 .lk-search-row input:focus { border-color: rgba(59,130,246,0.5); }
 .btn-lk { appearance: none; border: 1px solid rgba(148,163,184,0.2); background: rgba(30,36,48,0.9); color: #e2e8f0; border-radius: 999px; padding: 0.45rem 0.9rem; font: 600 0.8rem Inter, system-ui, sans-serif; cursor: pointer; }
 .btn-lk:hover { background: rgba(45,54,72,0.95); }
-.btn-lk.primary { background: linear-gradient(180deg, #4f7df8, #3b63e0); border-color: transparent; color: #fff; }
+.btn-lk.primary { background: #4f7df8; border-color: transparent; color: #fff; }
 .btn-lk.warn { border-color: rgba(251,191,36,0.35); color: #fbbf24; }
 .btn-lk.danger { border-color: rgba(244,63,94,0.35); color: #fb7185; }
 .btn-lk.sm { padding: 0.28rem 0.55rem; font-size: 0.72rem; }
@@ -35,7 +35,7 @@
 .lk-metric .label { font-size: 0.62rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
 .lk-metric .val { font-size: 1.05rem; font-weight: 750; color: #f1f5f9; margin-top: 0.15rem; }
 .lk-metric .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.06); margin-top: 0.4rem; overflow: hidden; }
-.lk-metric .bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #3b82f6, #22c55e); }
+.lk-metric .bar i { display: block; height: 100%; border-radius: 2px; background: #3b82f6; }
 .lk-log { max-height: 360px; overflow: auto; }
 .lk-entry { padding: 0.7rem 0.75rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); background: rgba(12,15,22,0.55); margin-bottom: 0.45rem; }
 .lk-entry.reverted { opacity: 0.5; }
@@ -52,7 +52,7 @@
 .hidden { display: none !important; }
 .overlay { position: fixed; inset: 0; background: rgba(4,6,12,0.78); backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 1rem; }
 .overlay.active { display: flex; }
-.modal { background: linear-gradient(180deg, #171c28, #10141c); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 1.25rem 1.3rem; width: 100%; max-width: 400px; }
+.modal { background: #171c28; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 1.25rem 1.3rem; width: 100%; max-width: 400px; }
 .modal h2 { margin: 0 0 0.75rem; font-size: 1.05rem; color: #f8fafc; }
 .modal label { display: block; font-size: 0.74rem; color: #94a3b8; font-weight: 600; margin-bottom: 0.3rem; }
 .modal textarea { width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border-radius: 11px; border: 1px solid rgba(255,255,255,0.1); background: #0a0d14; color: #e2e8f0; font: 500 0.88rem Inter, system-ui, sans-serif; resize: vertical; min-height: 80px; }

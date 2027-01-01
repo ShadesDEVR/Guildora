@@ -25,12 +25,33 @@
   function safeIcon(url) {
     return /^https:\/\/(cdn|media)\.discordapp\.com\//.test(String(url || '')) ? String(url) : '';
   }
-  function planPro() {
+  function paidName(plan) {
+    var p = typeof normalizeOrgPlan === 'function' ? normalizeOrgPlan(plan) : plan;
+    if (p === 'Premium' || p === 'Guild+' || p === 'Ultimate') return p;
+    return '';
+  }
+  function premiumState() {
     var user = typeof getUser === 'function' ? getUser() : '';
+    if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return { on: true, plan: 'Guild+' };
     var acct = typeof getAccountPlan === 'function' ? getAccountPlan(user) : { plan: 'Free' };
-    if (typeof isPlatformAdmin === 'function' && isPlatformAdmin(user)) return true;
-    var plan = acct && acct.plan;
-    return plan === 'Pro' || plan === 'Premium' || plan === 'Guild+' || plan === 'Plus' || plan === 'Ultimate';
+    var fromAcct = '';
+    if (!acct || acct.active !== false) fromAcct = paidName(acct && acct.plan);
+    if (!fromAcct && typeof userPlanLabel === 'function') fromAcct = paidName(userPlanLabel(user));
+    if (!fromAcct && typeof isPremiumUser === 'function' && isPremiumUser(user)) fromAcct = 'Premium';
+    var best = fromAcct;
+    orgs().forEach(function (org) {
+      if (!org) return;
+      var mine = String(org.ownerUsername || '').toLowerCase() === String(user || '').toLowerCase();
+      if (!mine) return;
+      var p = paidName(typeof getEffectiveOrgPlan === 'function' ? getEffectiveOrgPlan(org, user) : org.plan);
+      if (p === 'Ultimate') best = 'Ultimate';
+      else if (p === 'Guild+' && best !== 'Ultimate') best = 'Guild+';
+      else if (p && !best) best = p;
+    });
+    return { on: !!best, plan: best || 'Free' };
+  }
+  function planPro() {
+    return premiumState().on;
   }
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
@@ -52,9 +73,13 @@
     };
   }
   function ensure(row) {
-    var pro = planPro();
-    row.pro = pro;
-    row.modules = Object.assign(defaults(pro), row.modules || {});
+    var state = premiumState();
+    row.pro = state.on;
+    row.premium = state.on;
+    row.plan = state.plan;
+    row.modules = Object.assign(defaults(state.on), row.modules || {});
+    row.modules.pro = state.on;
+    if (!state.on) row.modules.tickets = false;
     row.automod = row.automod || {};
     row.welcome = row.welcome || { message: 'Welcome to {server}, {user}.', goodbye: 'Goodbye, {user}.' };
     row.levels = row.levels || {};
@@ -96,7 +121,7 @@
     return html;
   }
   function check(path, on, title, about) {
-    return '<label class="check"><input type="checkbox" data-bind="' + path + '"' + (on ? ' checked' : '') + '><span><strong>' + title + '</strong><br><span class="muted">' + about + '</span></span></label>';
+    return '<label class="switch"><input type="checkbox" data-bind="' + path + '"' + (on ? ' checked' : '') + '><span class="track"></span><span><strong>' + title + '</strong><br><span class="muted">' + about + '</span></span></label>';
   }
   function field(label, inner) {
     return '<label class="field">' + label + inner + '</label>';
@@ -148,9 +173,9 @@
       var chosen = linkedIds(row);
       var orgBoxes = orgs().map(function (org) {
         var on = chosen.indexOf(String(org.id)) >= 0;
-        return '<label class="check"><input type="checkbox" data-org="' + esc(org.id) + '"' + (on ? ' checked' : '') + '><span>' + esc(org.name || org.id) + '</span></label>';
+        return '<label class="switch"><input type="checkbox" data-org="' + esc(org.id) + '"' + (on ? ' checked' : '') + '><span class="track"></span><span>' + esc(org.name || org.id) + '</span></label>';
       }).join('');
-      return '<div class="hero">' + face(row, true) + '<div><h2 style="margin:0">Hello, ' + esc(row.name || 'server') + '</h2><p class="muted" style="margin:0.25rem 0 0">Bot dashboard' + (row.linkedBy ? ' · connected by ' + esc(row.linkedBy) : '') + (row.pro ? ' · <span class="pro">PRO</span>' : '') + '</p></div></div>' +
+      return '<div class="hero">' + face(row, true) + '<div><h2 style="margin:0">Hello, ' + esc(row.name || 'server') + '</h2><p class="muted" style="margin:0.25rem 0 0">Bot dashboard' + (row.linkedBy ? ' · connected by ' + esc(row.linkedBy) : '') + (row.premium ? ' · <span class="pro">' + esc(row.plan || 'Premium') + '</span>' : ' · <span class="pro off">Free</span>') + '</p></div></div>' +
         '<div class="panel"><h3>What this server can do</h3><p class="muted">Moderation, automod, welcome, reaction roles, levels, starboard, custom commands, music, logging, and session posts. Turn a module off from its page. Nothing here is a Roblox organization.</p></div>' +
         '<div class="panel"><h3>Link an organization</h3><p class="muted">Optional. A linked organization can post sessions and offline alerts into the channels you pick under Sessions. The bot settings stay here.</p>' + (orgBoxes || '<p class="muted">No organizations on this account yet.</p>') + '</div>' +
         commandsBlock();
@@ -228,7 +253,7 @@
         '</div>';
     }
     var locked = !row.pro;
-    return '<div class="panel"><h3>Tickets <span class="pro">PRO</span></h3><p class="muted">' + (locked ? 'Tickets need a Pro plan. /ticket stays locked until then.' : 'Members run /ticket. The bot opens a private channel. The close button deletes it.') + '</p>' +
+    return '<div class="panel"><h3>Tickets <span class="pro">PREMIUM</span></h3><p class="muted">' + (locked ? 'Tickets need Premium, Guild Plus, or Guild Ultimate. Press Save after the plan is on your account or an organization you own.' : 'Members run /ticket. The bot opens a private channel. The close button deletes it.') + '</p>' +
       check('modules.tickets', row.modules.tickets !== false && !locked, 'Tickets', 'Also covers /giveaway, /embed, /steal, and /banner.') +
       '</div>';
   }
@@ -296,6 +321,8 @@
     }
     panel.innerHTML = panelFor(row) + '<div class="row"><button class="btn btn-primary" type="button" id="save-guild">Save</button><button class="btn btn-ghost" type="button" id="drop-guild">Remove server</button><span id="save-status" class="muted"></span></div>';
     bind(row);
+    persist(row);
+    publish(row);
     document.getElementById('save-guild').onclick = function () {
       persist(row);
       publish(row);

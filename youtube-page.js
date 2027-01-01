@@ -1,4 +1,4 @@
-/* YouTube bot — Guild Ultimate. Search, comments, playlists, pin, delete. */
+/* YouTube bot  -  Guild Ultimate. Search, comments, playlists, pin, delete. */
 (function () {
   if (typeof requireAuth === 'function' && !requireAuth()) return;
   var user = (typeof getUser === 'function' && getUser()) || '';

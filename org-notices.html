@@ -7,7 +7,7 @@
   <title>Notices | Guildora</title>
   <link rel="icon" href="logo.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="stylesheet" href="orbit-theme.css">
   <link rel="stylesheet" href="orbit-org.css?v=26">
   <style>
@@ -61,7 +61,7 @@
       <div id="notice-view"></div>
     </main>
   </div>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="avatars.js?v=2"></script>
   <script src="rank-force-client.js?v=1"></script>
   <script src="nav-guard.js?v=55"></script>
@@ -134,7 +134,7 @@
             + '</p>'
             + '<div class="notice-field"><label>Set rank on approve (Roblox exact name)</label>'
             + '<input class="review-rank" data-id="'+n.id+'" placeholder="e.g. Civilian" value="'+(n.requestedRank||'')+'"></div>'
-            + '<div class="notice-field"><label>Reason (optional — sent to their mailbox)</label>'
+            + '<div class="notice-field"><label>Reason (optional  -  sent to their mailbox)</label>'
             + '<input class="review-reason" data-id="'+n.id+'" placeholder="Optional note for the member"></div>'
             + '<div style="display:flex;gap:0.4rem;flex-wrap:wrap">'
             + '<button type="button" class="btn btn-primary n-ok" data-id="'+n.id+'">Approve</button>'
@@ -162,7 +162,7 @@
               + ' was approved by @' + user + '.'
               + (list2[i].setRank ? ' Rank set to: ' + list2[i].setRank + '.' : '')
               + (reason ? ' Reason: ' + reason : '');
-            mailUser(list2[i].user, 'Notice approved — ' + (org.name||'Guildora'), body, 'notice_approved');
+            mailUser(list2[i].user, 'Notice approved  -  ' + (org.name||'Guildora'), body, 'notice_approved');
             if (typeof guildoraAlert === 'function') guildoraAlert('Approved. Mailbox notified.', 'Notices');
             renderN();
           };
@@ -183,7 +183,7 @@
             var body = (list2[i].kind === 'resign' ? 'Your resignation' : 'Your LOA ('+(list2[i].type||'')+')')
               + ' was denied by @' + user + '.'
               + (reason ? ' Reason: ' + reason : ' No reason was provided.');
-            mailUser(list2[i].user, 'Notice denied — ' + (org.name||'Guildora'), body, 'notice_denied');
+            mailUser(list2[i].user, 'Notice denied  -  ' + (org.name||'Guildora'), body, 'notice_denied');
             if (typeof guildoraAlert === 'function') guildoraAlert('Denied. Mailbox notified.', 'Notices');
             renderN();
           };
@@ -202,7 +202,7 @@
         + '<button type="button" data-t="Other">Other</button></div>'
         + '<div class="notice-field"><label>Start</label><input type="date" id="n-start"></div>'
         + '<div class="notice-field"><label>End</label><input type="date" id="n-end"></div>'
-        + '<div class="notice-field"><label>Rank during LOA (optional — exact Roblox rank name)</label>'
+        + '<div class="notice-field"><label>Rank during LOA (optional  -  exact Roblox rank name)</label>'
         + '<input id="n-loa-rank" placeholder="e.g. LOA / Inactive"></div>'
         + '<div class="notice-field"><label>Note (optional)</label><input id="n-loa-note" placeholder="Short note"></div>'
         + '<button type="button" class="btn btn-primary" id="n-submit">Submit LOA</button></div>'
@@ -292,6 +292,6 @@
   </script>
 
   <script src="guildora-assistant.js?v=9"></script>
-  <script src="/site-shell.js?v=28"></script>
+  <script src="/site-shell.js?v=30"></script>
 </body>
 </html>

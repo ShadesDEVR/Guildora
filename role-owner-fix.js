@@ -1,4 +1,4 @@
-/* role-owner-fix.js — Owner is the org creator. Members stay members. */
+/* role-owner-fix.js  -  Owner is the org creator. Members stay members. */
 (function () {
   function sanitizeRole(role, rankName) {
     var r = String(role || 'member').toLowerCase();

@@ -1,4 +1,4 @@
-/* Guildora Assistant — top AI tab finder + bottom-right support */
+/* Guildora Assistant  -  top AI tab finder + bottom-right support */
 (function () {
   'use strict';
 

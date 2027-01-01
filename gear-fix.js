@@ -1,4 +1,4 @@
-/* gear-fix.js — never show a giant settings gear */
+/* gear-fix.js  -  never show a giant settings gear */
 (function () {
   function fix() {
     var path = ((location.pathname || '') + (location.href || '')).toLowerCase();
